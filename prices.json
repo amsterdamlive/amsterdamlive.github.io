@@ -843,7 +843,7 @@
 },
 "https://gashouder.nl/programma/bonobo": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/concertgebouworkest": {
 "p": null,
@@ -859,11 +859,11 @@
 },
 "https://gashouder.nl/programma/jacob-banks": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/jesse-welles": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/jordan-rakei": {
 "p": null,
@@ -871,7 +871,7 @@
 },
 "https://gashouder.nl/programma/jpegmafia": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/kingfishr": {
 "p": null,
@@ -879,11 +879,11 @@
 },
 "https://gashouder.nl/programma/klangphonics": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/komm-schon-alter": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/levels-fight-league-lfl-26": {
 "p": null,
@@ -895,11 +895,11 @@
 },
 "https://gashouder.nl/programma/naika": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/nessa-barrett": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/nia-archives": {
 "p": null,
@@ -907,7 +907,7 @@
 },
 "https://gashouder.nl/programma/palace": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/ry-x": {
 "p": null,
@@ -927,11 +927,11 @@
 },
 "https://gashouder.nl/programma/warhaus": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://gashouder.nl/programma/yousukeyukimatsu": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://hipsy.nl/event/255381-cacao-ecstatic-dance-yarun-dee": {
 "p": "from €26,80",
@@ -1115,19 +1115,19 @@
 },
 "https://krakeling.nl/programma/anansi-de-spin-en-de-gulzige-tijger": {
 "p": "€1 to €18,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/de-kersthaas": {
 "p": "€1 to €18,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/het-meisje-met-de-zwavelstokjes-5": {
 "p": "€1 to €18,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/krakeling-met-de-kleintjes-15": {
 "p": "€1 to €5",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/li-cht": {
 "p": "€1 to €18,50",
@@ -1139,15 +1139,15 @@
 },
 "https://krakeling.nl/programma/robin-hood-2": {
 "p": "€1 to €18,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/samar-en-de-bange-koning": {
 "p": "€1 to €19,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/skeletje": {
 "p": "€1 to €18,50",
-"t": "2026-11-29"
+"t": "2026-12-20"
 },
 "https://krakeling.nl/programma/stilzitten-is-voor-stoelen": {
 "p": null,
@@ -2312,6 +2312,10 @@
 "https://offbeat.amsterdam/event/amsterdam-indie-game-developers-4": {
 "p": null,
 "t": "2026-11-21"
+},
+"https://offbeat.amsterdam/event/amsterdam-indie-game-developers-5": {
+"p": null,
+"t": "2026-12-20"
 },
 "https://offbeat.amsterdam/event/amsterdam-museum-nacht-screen-to-scene": {
 "p": null,
@@ -5737,6 +5741,10 @@
 "p": null,
 "t": "2026-12-15"
 },
+"https://offbeat.amsterdam/event/infocafe-bollox-18": {
+"p": null,
+"t": "2026-12-20"
+},
 "https://offbeat.amsterdam/event/infocafe-bollox-2": {
 "p": null,
 "t": "2026-10-26"
@@ -6224,6 +6232,10 @@
 "https://offbeat.amsterdam/event/kabra-or-acupuncture-and-cupping-66": {
 "p": null,
 "t": "2026-12-17"
+},
+"https://offbeat.amsterdam/event/kabra-or-acupuncture-and-cupping-67": {
+"p": null,
+"t": "2026-12-20"
 },
 "https://offbeat.amsterdam/event/kabra-or-herbal-treatment-and-massage-50": {
 "p": null,
@@ -7114,6 +7126,10 @@
 "t": "2026-12-17"
 },
 "https://offbeat.amsterdam/event/lunch-at-cafe-gilde-108": {
+"p": null,
+"t": "2026-12-20"
+},
+"https://offbeat.amsterdam/event/lunch-at-cafe-gilde-109": {
 "p": null,
 "t": "2026-12-20"
 },
@@ -8352,6 +8368,10 @@
 "https://offbeat.amsterdam/event/open-stage-storytelling-night-92": {
 "p": null,
 "t": "2026-12-14"
+},
+"https://offbeat.amsterdam/event/open-stage-storytelling-night-93": {
+"p": null,
+"t": "2026-12-20"
 },
 "https://offbeat.amsterdam/event/open-studio-day": {
 "p": null,
@@ -10021,6 +10041,10 @@
 "p": null,
 "t": "2026-12-08"
 },
+"https://offbeat.amsterdam/event/techno-tuesday-dexon-14": {
+"p": null,
+"t": "2026-12-20"
+},
 "https://offbeat.amsterdam/event/techno-tuesday-esther-dune-2": {
 "p": null,
 "t": "2026-12-15"
@@ -10868,6 +10892,10 @@
 "https://offbeat.amsterdam/event/verzet-per-couplet-strijdliederenkoor-protest-song-choir-41": {
 "p": null,
 "t": "2026-12-07"
+},
+"https://offbeat.amsterdam/event/verzet-per-couplet-strijdliederenkoor-protest-song-choir-42": {
+"p": null,
+"t": "2026-12-20"
 },
 "https://offbeat.amsterdam/event/viaphia-clubseries": {
 "p": null,
@@ -17336,7 +17364,7 @@
 },
 "https://www.comedytrain.nl/": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://www.eventbrite.co.uk/e/tedxamsterdam-2026-after-growth-tickets-1999762520531": {
 "p": null,
@@ -17390,7 +17418,7 @@
 },
 "https://www.garagenoord.com/club/kebra-ethiopia-sound-system-on-covenant-sound": {
 "p": "€20,50",
-"t": "2026-11-29",
+"t": "2026-12-20",
 "tk": "https://garagenoord.weticket.io/kebra-ethiopia-sound-system-x-covenant-sound/shop",
 "tm": {
 "eh": "23:00",
@@ -17489,7 +17517,7 @@
 },
 "https://www.gashouder.nl/programma/sienna-spiro": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://www.het-stadscafe.nl/agenda/kerstmarkt-bij-stadscaf%C3%A9": {
 "p": null,
@@ -28834,7 +28862,7 @@
 },
 "https://www.splendoramsterdam.com/en/agenda/111681863/ledenconcert-bart-de-vrees": {
 "p": "from €9,50",
-"t": "2026-11-29",
+"t": "2026-12-20",
 "tk": "https://splendor.stager.co/shop/default/events/111681863"
 },
 "https://www.splendoramsterdam.com/en/agenda/111681864/ledenconcert-maarten-ornstein": {
@@ -29021,7 +29049,7 @@
 },
 "https://www.sundaymarket.nl/agenda": {
 "p": null,
-"t": "2026-12-13"
+"t": "2026-12-20"
 },
 "https://www.verzetsmuseum.org/nl/agenda/buurtwandeling": {
 "p": null,

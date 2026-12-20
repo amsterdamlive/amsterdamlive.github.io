@@ -9,7 +9,7 @@
 },
 "https://gashouder.nl/programma/ziggy-alberts": {
 "none": true,
-"chk": "2026-12-13"
+"chk": "2026-12-20"
 },
 "https://hipsy.nl/event/255381-cacao-ecstatic-dance-yarun-dee": {
 "h": "18:00",
@@ -183,6 +183,10 @@
 "none": true,
 "chk": "2026-12-20"
 },
+"https://hipsy.nl/event/255432-morning-ecstatic-dance-potluck-inphiknight-": {
+"none": true,
+"chk": "2026-12-20"
+},
 "https://hipsy.nl/event/255432-morning-ecstatic-dance-potluck-tba": {
 "none": true,
 "chk": "2026-12-20"
@@ -209,6 +213,10 @@
 "chk": "2026-12-20"
 },
 "https://hipsy.nl/event/263645-queerstatic-tba": {
+"none": true,
+"chk": "2026-12-20"
+},
+"https://hipsy.nl/event/263646-ecstatic-dance-samaya": {
 "none": true,
 "chk": "2026-12-20"
 },
