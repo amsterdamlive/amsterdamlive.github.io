@@ -6636,8 +6636,10 @@
 "area": "Centrum"
 },
 "Spui, Amsterdam": {
-"skip": true,
-"q": "not found"
+"lat": 52.36878,
+"lon": 4.88968,
+"q": "text",
+"area": "Centrum"
 },
 "Spui, bij ‘t Lieverdje": {
 "lat": 52.36878,
@@ -6978,7 +6980,7 @@
 },
 "Supermercator": {
 "skip": true,
-"q": "not found"
+"q": "not found (text)"
 },
 "Supper Cruise": {
 "lat": 52.37868,

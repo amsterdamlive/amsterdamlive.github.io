@@ -11,11 +11,6 @@
 "none": true,
 "chk": "2026-12-13"
 },
-"https://hipsy.nl/event/255377-ecstatic-dance-jethro": {
-"h": "18:00",
-"eh": "22:00",
-"chk": "2026-10-20"
-},
 "https://hipsy.nl/event/255381-cacao-ecstatic-dance-yarun-dee": {
 "h": "18:00",
 "eh": "23:00",
@@ -186,11 +181,11 @@
 },
 "https://hipsy.nl/event/255431-conscious-kerstmis-leela": {
 "none": true,
-"chk": "2026-12-13"
+"chk": "2026-12-20"
 },
 "https://hipsy.nl/event/255432-morning-ecstatic-dance-potluck-tba": {
 "none": true,
-"chk": "2026-12-13"
+"chk": "2026-12-20"
 },
 "https://hipsy.nl/event/255444-new-year-party-samaya-inphiknight": {
 "none": true,
@@ -208,6 +203,14 @@
 "https://hipsy.nl/event/263642-ecstatic-journey-yona": {
 "none": true,
 "chk": "2026-12-19"
+},
+"https://hipsy.nl/event/263644-morning-ecstatic-dance-potluck-inphiknight": {
+"none": true,
+"chk": "2026-12-20"
+},
+"https://hipsy.nl/event/263645-queerstatic-tba": {
+"none": true,
+"chk": "2026-12-20"
 },
 "https://hipsy.nl/event/271219-acroyoga-at-odessa-fairy-dragon": {
 "h": "16:00",
@@ -261,11 +264,6 @@
 "h": "10:00",
 "eh": "18:00",
 "chk": "2026-10-29"
-},
-"https://marineterrein.nl/agenda/wekelijkse-kledingruil-in-studio-de-kat-2": {
-"h": "12:00",
-"eh": "17:00",
-"chk": "2026-10-18"
 },
 "https://marineterrein.nl/agenda/workshop-fermenteren-met-edwin-flores": {
 "h": "11:00",
@@ -542,16 +540,6 @@
 "h": "13:15",
 "eh": null,
 "chk": "2026-10-26"
-},
-"https://tolhuistuin.nl/en/events/brainwash-festival/0": {
-"h": "12:00",
-"eh": null,
-"chk": "2026-10-20"
-},
-"https://tolhuistuin.nl/en/events/brainwash-festival/1": {
-"h": "10:00",
-"eh": null,
-"chk": "2026-10-20"
 },
 "https://tolhuistuin.nl/en/events/brainwash-festival?x-craft-preview=dcdf9298ee604684e504738816aa46a4794260fd872340dae81f3cc5613f3aabwmplfhqzjw/0": {
 "h": "12:00",
@@ -1611,11 +1599,11 @@
 },
 "https://vrankrijk.org/events/amsterdam-street-medics-11/": {
 "none": true,
-"chk": "2026-12-13"
+"chk": "2026-12-20"
 },
 "https://vrankrijk.org/events/amsterdam-street-medics-12/": {
 "none": true,
-"chk": "2026-12-13"
+"chk": "2026-12-20"
 },
 "https://vrankrijk.org/events/amsterdam-street-medics-9/": {
 "none": true,
@@ -2698,10 +2686,6 @@
 "h": "20:00",
 "chk": "2026-11-25"
 },
-"https://www.cinetol.nl/events/lemur": {
-"h": "20:30",
-"chk": "2026-10-20"
-},
 "https://www.cinetol.nl/events/logic1000": {
 "h": "20:30",
 "chk": "2026-11-21"
@@ -2822,11 +2806,6 @@
 "none": true,
 "chk": "2026-12-15"
 },
-"https://www.dehallen-amsterdam.nl/en/agenda/coffee-croissant-concert-3": {
-"h": "11:30",
-"eh": "12:15",
-"chk": "2026-10-20"
-},
 "https://www.dehallen-amsterdam.nl/en/agenda/de-na-zit-vrijmibo-met-vinyl-djs-311": {
 "none": true,
 "chk": "2026-11-29"
@@ -2885,11 +2864,6 @@
 "h": "14:00",
 "eh": "18:00",
 "chk": "2026-10-28"
-},
-"https://www.dehallen-amsterdam.nl/en/agenda/lets-talk-about-our-bodies": {
-"h": "20:00",
-"eh": "21:30",
-"chk": "2026-10-20"
 },
 "https://www.dehallen-amsterdam.nl/en/agenda/make-your-own-jeans-2-days-lab-treatments-one-week-course": {
 "none": true,
@@ -2952,11 +2926,6 @@
 "h": "11:00",
 "eh": "17:00",
 "chk": "2026-11-27"
-},
-"https://www.dehallen-amsterdam.nl/en/agenda/vintage-markt-door-block-market": {
-"h": "11:00",
-"eh": "18:00",
-"chk": "2026-10-20"
 },
 "https://www.dehallen-amsterdam.nl/en/agenda/vinylmarkt": {
 "h": "11:00",
@@ -3130,14 +3099,6 @@
 }
 },
 "chk": "2026-11-08"
-},
-"https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/coffin": {
-"dates": {
-"2026-11-22": {
-"h": "19:30"
-}
-},
-"chk": "2026-10-20"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/concertgebouworkest-and-klaus-makela-beethovens-missa-solemnis": {
 "dates": {
@@ -3749,7 +3710,7 @@
 "eh": "22:35"
 }
 },
-"chk": "2026-12-08"
+"chk": "2026-12-20"
 },
 "https://www.iamsterdam.com/uit/agenda/festivals/events/huishoudbeurs": {
 "dates": {
@@ -4198,6 +4159,23 @@
 },
 "chk": "2026-11-18"
 },
+"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/der-fliegende-hollander": {
+"dates": {
+"2026-12-22": {
+"h": "19:30",
+"eh": "22:20"
+},
+"2026-12-25": {
+"h": "14:00",
+"eh": "16:50"
+},
+"2026-12-27": {
+"h": "14:00",
+"eh": "16:50"
+}
+},
+"chk": "2026-12-20"
+},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/dikkie-dik-and-dirk-scheele-zing-spring-miauw-2-t-m-7-jaar": {
 "dates": {
 "2027-01-31": {
@@ -4611,19 +4589,6 @@
 },
 "chk": "2026-12-04"
 },
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/love-22-love": {
-"dates": {
-"2026-10-27": {
-"h": "11:15",
-"eh": "12:49"
-},
-"2026-10-28": {
-"h": "10:45",
-"eh": "12:19"
-}
-},
-"chk": "2026-10-20"
-},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/maas-theater-en-dans-acteursgroep-wunderbaum-en-nou-gaan-we-even-helemaal-uit-onze-plaat-een-topshow-6": {
 "dates": {
 "2027-01-20": {
@@ -4636,15 +4601,6 @@
 }
 },
 "chk": "2026-11-27"
-},
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/maeva-dolle-francofilia": {
-"dates": {
-"2026-10-23": {
-"h": "19:25",
-"eh": "19:45"
-}
-},
-"chk": "2026-10-20"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/matthew-bournes-the-car-man": {
 "dates": {
@@ -4730,15 +4686,6 @@
 }
 },
 "chk": "2026-12-18"
-},
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/nick-van-keulen-horen-zeggen": {
-"dates": {
-"2026-10-24": {
-"h": "19:30",
-"eh": "19:50"
-}
-},
-"chk": "2026-10-20"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/north-by-northwest-4k-restoration": {
 "dates": {
@@ -4865,19 +4812,6 @@
 },
 "chk": "2026-10-27"
 },
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/rachid-larouz-wakker-worden-1": {
-"dates": {
-"2026-12-05": {
-"h": "20:00",
-"eh": "22:00"
-},
-"2026-12-06": {
-"h": "15:30",
-"eh": "17:30"
-}
-},
-"chk": "2026-10-20"
-},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/rayen-panday-and-friends-wonderful-christmastime": {
 "dates": {
 "2026-12-18": {
@@ -4888,15 +4822,6 @@
 }
 },
 "chk": "2026-11-12"
-},
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/raymond-mens": {
-"dates": {
-"2026-11-29": {
-"h": "14:30",
-"eh": "16:00"
-}
-},
-"chk": "2026-10-20"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/richard-iii": {
 "dates": {
@@ -4945,19 +4870,6 @@
 },
 "chk": "2026-10-22"
 },
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/shy-collectief-blauwdruk-tar": {
-"dates": {
-"2026-10-31": {
-"h": "20:30",
-"eh": "22:00"
-},
-"2026-11-01": {
-"h": "16:00",
-"eh": "17:30"
-}
-},
-"chk": "2026-10-20"
-},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/siddhartha": {
 "dates": {
 "2027-01-23": {
@@ -4996,15 +4908,6 @@
 }
 },
 "chk": "2026-12-19"
-},
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/space-academy": {
-"dates": {
-"2026-11-28": {
-"h": "14:30",
-"eh": "16:00"
-}
-},
-"chk": "2026-10-20"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/spinoza": {
 "dates": {
@@ -5127,16 +5030,16 @@
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/time-and-water": {
 "dates": {
-"2026-12-10": {
-"h": "12:15",
-"eh": "13:57"
+"2026-12-22": {
+"h": "10:30",
+"eh": "12:12"
 },
-"2026-12-15": {
-"h": "11:00",
-"eh": "12:42"
+"2026-12-23": {
+"h": "12:00",
+"eh": "13:42"
 }
 },
-"chk": "2026-12-08"
+"chk": "2026-12-20"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/twelve-monkeys": {
 "dates": {
