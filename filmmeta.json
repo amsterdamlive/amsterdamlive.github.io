@@ -511,6 +511,11 @@
 "st": "https://offbeat.amsterdam/media/50f8b98cc0caafe9d6cf8fbcdd3df98b.jpg",
 "tried": "2026-12-08"
 },
+"https://offbeat.amsterdam/event/yalda-night-celebration": {
+"d": "We are back this year with another Yalda Night celebration at Treehouse NDSM. Join us at the creative home of Treehouse NDSM to celebrate Yalda, the ancient Persian celebration of Winter Solstice on December 21st. Yalda is the longest night of the year, a 3,000-year-old tradition where people gather to welcome the return of light, share stories, eat pomegranates, read poetry, and stay together until the darkness begins to fade. This event is for anyone who loves culture, poetry, music, or simply warm community vibes. You don’t need to know anything about Yalda; just come with curiosity and an open heart. English-friendly, cozy winter vibes. Optional: wear a touch of red to honor the spirit of the night. What to Expect A brief introduction to the traditions of Yalda Live music performances Screenings of animated short films by Iranian artists Collective Hafez divination ritual Lighthearted storytelling and connection A lively dance and disco set to round out the evening",
+"st": "https://offbeat.amsterdam/media/0f695d1659f2db8594735b54bfe79f72.jpg",
+"tried": "2026-12-21"
+},
 "https://ot301.nl/agenda/23322": {
 "d": "We Are Making A Film About Mark Fisher is a 65-minute cinematic experiment exploring the continuing relevance of the late theorist’s ideas on capitalism, culture, and the future. Directed by Simon Poulter and Sophie Mellor (collaborating as Close and Remote) the film was made in 2024-2025 using Instagram ( @markfisherfilm ) as a methodological tool to find collaborators, generate research and disseminate content.",
 "tried": "2026-12-08"
@@ -32219,6 +32224,16 @@
 "tm5": true,
 "tmdb": true,
 "tried": "2026-11-08",
+"v": 4
+},
+"yalda night celebration": {
+"tm5": true,
+"tm6": true,
+"tm7": true,
+"tm8": true,
+"tm9": true,
+"tmdb": true,
+"tried": "2026-12-21",
 "v": 4
 },
 "yellow fever with kiriko mechanicus": {

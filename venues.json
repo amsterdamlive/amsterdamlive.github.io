@@ -1724,6 +1724,12 @@
 "skip": true,
 "q": "not found"
 },
+"Catcha": {
+"lat": 52.35171,
+"lon": 4.85676,
+"q": "name",
+"area": "Zuid"
+},
 "Ceintuur Theater": {
 "lat": 52.35267,
 "lon": 4.8915,
@@ -7141,6 +7147,9 @@
 "skip": true
 },
 "TBA - announced only to the ticket holders via email 48h before the event": {
+"skip": true
+},
+"TBA - announced via email to the ticket holders 48h before the event": {
 "skip": true
 },
 "TBA - noord": {
