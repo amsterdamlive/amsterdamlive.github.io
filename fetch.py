@@ -5,9 +5,8 @@
 
 Venue pages are rendered in headless Chromium (Playwright) and saved as markdown
 (_data/<key>.md); Cinetol is also saved as raw HTML. radar.squat.net comes from its
-JSON API and I amsterdam from its listing pages. De Zwijger and The School of Life block
-automated browsers: if their files come back as 'blocked', fetch them with WebFetch
-(see README).
+JSON API and I amsterdam from its listing pages. Stichting Aralez and
+The School of Life block automated browsers, so they are not fetched at all.
 """
 import asyncio, datetime, json, os, re, subprocess, sys, time, concurrent.futures as cf
 
@@ -28,7 +27,6 @@ PAGES = {
     "supermercator6040": "https://www.supermercator.nl/6040-playspace/6040-playspace-agenda",
     "mezrab": "https://mezrab.nl/full-program/",
     "vrankrijk": "https://vrankrijk.org/events/",
-    "aralez": "https://stichtingaralez.com/events/",
     "desering": "https://desering.org/events",
     "amsterdamalternative": "https://www.amsterdamalternative.nl/agenda",
     "offbeat": "https://offbeat.amsterdam/",
@@ -47,7 +45,6 @@ PAGES = {
     "lab111": "https://www.lab111.nl/programma/",
     "tolhuistuin": "https://tolhuistuin.nl/en/agenda",
     "dezwijger": "https://dezwijger.nl/agenda",
-    "schooloflife": "https://www.theschooloflife.com/amsterdam/agenda/",
     "verbroederij": "https://deverbroederij.nl/",
     "radion": "https://radion.amsterdam/program",
     "parallel": "https://parallel.am/",
@@ -65,7 +62,6 @@ PAGES = {
 }
 KEEP_HTML = {"cinetol", "tolhuistuin", "nieuweanita"}
 LOAD_MORE = {"tolhuistuin", "dehallen", "frascati"}
-BLOCKED_OK = {"schooloflife"}  # Claude writes this file via WebFetch, keep it
 EMPTY_HINTS = ["Sorry, no events right now"]
 
 def to_md(html):
@@ -101,7 +97,7 @@ async def render_one(browser, key, url, sem, status):
                 # drop any older copy so build.py never parses stale data
                 for ext in (".md", ".html"):
                     f = os.path.join(DATA, key + ext)
-                    if os.path.exists(f) and not (key in BLOCKED_OK and ext == ".md"): os.remove(f)
+                    if os.path.exists(f): os.remove(f)
                 status[key] = f"blocked ({code})"; return
             if key in KEEP_HTML:
                 open(os.path.join(DATA, f"{key}.html"), "w").write(html)

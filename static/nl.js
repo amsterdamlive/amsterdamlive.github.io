@@ -127,6 +127,8 @@
  "My pass": "Mijn pas",
  "No pass": "Geen pas",
  "Only cinemas where my pass works": "Alleen bioscopen waar mijn pas werkt",
+ "Want your event here? Send it to me through the": "Wil je je evenement hier? Stuur het me via het",
+ "contact form": "contactformulier",
  "About these passes": "Over deze passen",
  "What are these?": "Wat zijn dit?",
  "Monthly pass: unlimited films at the independent member cinemas": "Maandpas: onbeperkt films in de aangesloten filmhuizen",
