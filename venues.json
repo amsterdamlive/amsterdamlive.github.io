@@ -4106,6 +4106,10 @@
 "q": "addr",
 "area": "Zuid"
 },
+"Jazzcafé NieuweMeer Aalsmeer": {
+"skip": true,
+"q": "not found (address)"
+},
 "Jekkah": {
 "lat": 52.31354,
 "lon": 4.95068,
@@ -4777,6 +4781,12 @@
 "q": "name",
 "area": "Centrum"
 },
+"Mediamatic Biotoop, Sluisdeurenloods, Mediamatic Biotoop": {
+"lat": 52.37647,
+"lon": 4.91328,
+"q": "name",
+"area": "Centrum"
+},
 "Meerdere locaties": {
 "skip": true,
 "q": "not found"
@@ -5398,6 +5408,12 @@
 "lon": 4.86569,
 "q": "addr",
 "area": "West"
+},
+"OUT Latin Club Amsterdam": {
+"lat": 52.36922,
+"lon": 4.8951,
+"q": "name",
+"area": "Centrum"
 },
 "Oberhaum": {
 "skip": true,
@@ -7846,6 +7862,12 @@
 "VROG Trampoline, Parkour/freerun, Urban Dance": {
 "skip": true,
 "q": "not found (text)"
+},
+"VU ART SCIENCE gallery, Nieuwe Universiteitsgebouw": {
+"lat": 52.3349,
+"lon": 4.86449,
+"q": "name",
+"area": "Zuid"
 },
 "VU Amsterdam": {
 "skip": true,

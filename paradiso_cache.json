@@ -116,6 +116,19 @@
 "t": "Michael Prins + DEHAZE",
 "u": "https://www.paradiso.nl/en/program/michael-prins/2847418"
 },
+"2853007": {
+"chk": "2026-12-22",
+"d": "2026-12-07",
+"en": "2026-12-07T20:30:00+01:00",
+"loc": "Paradiso",
+"p": "Free",
+"room": "Main Hall",
+"so": 1,
+"st": "2026-12-07T18:30:00+01:00",
+"status": "EventScheduled",
+"t": "Bente + Brittneysgat",
+"u": "https://www.paradiso.nl/en/program/bente/2853007"
+},
 "2853012": {
 "chk": "2026-12-22",
 "d": "2026-12-20",
@@ -336,6 +349,19 @@
 "status": "EventScheduled",
 "t": "The Lilacs",
 "u": "https://www.paradiso.nl/en/program/the-lilacs/2886901"
+},
+"2886934": {
+"chk": "2026-12-22",
+"d": "2026-12-06",
+"en": "2026-12-06T21:30:00+01:00",
+"loc": "Tolhuistuin",
+"p": null,
+"room": null,
+"so": 0,
+"st": "2026-12-06T19:30:00+01:00",
+"status": "EventScheduled",
+"t": "The Tubs + The Hobknobs",
+"u": "https://www.paradiso.nl/en/program/the-tubs/2886934"
 },
 "2886959": {
 "chk": "2026-12-22",
@@ -2053,6 +2079,19 @@
 "t": "Basht.",
 "u": "https://www.paradiso.nl/en/program/basht/2932092"
 },
+"2932710": {
+"chk": "2026-12-22",
+"d": "2026-12-07",
+"en": "2026-12-07T20:30:00+01:00",
+"loc": "Paradiso",
+"p": "Free",
+"room": "Upstairs Room",
+"so": 1,
+"st": "2026-12-07T18:30:00+01:00",
+"status": "EventScheduled",
+"t": "Lelo - 19:30",
+"u": "https://www.paradiso.nl/en/program/lelo/2932710"
+},
 "2932816": {
 "chk": "2026-11-29",
 "d": "2027-03-30",
@@ -2533,6 +2572,19 @@
 "status": "EventScheduled",
 "t": "Cardinal Black",
 "u": "https://www.paradiso.nl/en/program/cardinal-black/2941112"
+},
+"2941187": {
+"chk": "2026-12-22",
+"d": "2026-12-06",
+"en": "2026-12-06T22:00:00+01:00",
+"loc": "Paradiso",
+"p": "Free",
+"room": "Upstairs Room",
+"so": 0,
+"st": "2026-12-06T20:00:00+01:00",
+"status": "EventScheduled",
+"t": "Ledbyher + Earfzilla",
+"u": "https://www.paradiso.nl/en/program/ledbyher/2941187"
 },
 "2941197": {
 "chk": "2026-11-29",

@@ -57,6 +57,16 @@
 "t": "2026-11-29",
 "tk": "https://tickets.ccamstel.nl/nl-NL/Show/Details/45651"
 },
+"https://ccamstel.nl/programma/beyond-sien-more-is-more/": {
+"p": "€15",
+"pd": {
+"cjp": "€10",
+"stadspas": "€10",
+"student": "€10"
+},
+"t": "2026-12-22",
+"tk": "https://tickets.ccamstel.nl/nl-NL/Show/Details/46372"
+},
 "https://ccamstel.nl/programma/chicks-in-dialogue/": {
 "p": "€20,50",
 "pd": {
@@ -352,6 +362,14 @@
 "t": "2026-12-09",
 "tk": "https://tickets.debalie.nl/nl-NL/Show/Details/11840186"
 },
+"https://debalie.nl/programma/cinedialoog-alleen-met-jenever-13-01-2027/": {
+"p": "from €11,50",
+"pd": {
+"stadspas": "€9,75"
+},
+"t": "2026-12-22",
+"tk": "https://tickets.debalie.nl/nl-NL/Show/Details/11840324"
+},
 "https://debalie.nl/programma/cinedialoog-diario-de-observaciones-diary-of-observations-14-12-2026/": {
 "p": "€13,50",
 "pd": {
@@ -360,6 +378,15 @@
 },
 "t": "2026-11-29",
 "tk": "https://tickets.debalie.nl/nl-NL/Show/Details/11839950"
+},
+"https://debalie.nl/programma/cinedialoog-how-to-catch-a-butterfly-15-01-2027/": {
+"p": "€13,95",
+"pd": {
+"cjp": "€9,50",
+"stadspas": "€8,50"
+},
+"t": "2026-12-22",
+"tk": "https://tickets.debalie.nl/nl-NL/Show/Details/11840443"
 },
 "https://debalie.nl/programma/cinedialoog-rehearsals-for-a-revolution-01-02-2027/": {
 "p": "€13,50",
@@ -446,6 +473,14 @@
 },
 "t": "2026-12-12",
 "tk": "https://tickets.debalie.nl/en-GB/Show/Details/11840259"
+},
+"https://debalie.nl/programma/je-mag-ook-niks-meer-schrijven-31-01-2027/": {
+"p": "from €11,50",
+"pd": {
+"stadspas": "€9,75"
+},
+"t": "2026-12-22",
+"tk": "https://tickets.debalie.nl/nl-NL/Show/Details/11840325"
 },
 "https://debalie.nl/programma/journalistiek-theater-een-gezin-zonder-thuis-25-01-2027/": {
 "p": "Free",
@@ -737,6 +772,22 @@
 "https://desering.org/event/fish-bowl-books-read-club": {
 "p": null,
 "t": "2026-12-14"
+},
+"https://desering.org/event/jazz-mondays-fenix": {
+"p": null,
+"t": "2026-12-22"
+},
+"https://desering.org/event/jazz-mondays-william--jelle--jamie-": {
+"p": null,
+"t": "2026-12-22"
+},
+"https://desering.org/event/jazz-mondays-william--kika--ludvik": {
+"p": null,
+"t": "2026-12-22"
+},
+"https://desering.org/event/jazz-mondays-william--wouter--gijs": {
+"p": null,
+"t": "2026-12-22"
 },
 "https://desering.org/event/klimaatborrel-climate-drinks---copy---copy": {
 "p": null,
@@ -1104,6 +1155,10 @@
 "p": null,
 "t": "2026-11-30"
 },
+"https://iisg.amsterdam/nl/events/gen-z-en-hot-autumn-wat-gebeurt-er-frankrijk": {
+"p": null,
+"t": "2026-12-22"
+},
 "https://iisg.amsterdam/nl/events/global-slavery-history-fellowship-presentations": {
 "p": null,
 "t": "2026-12-09"
@@ -1115,6 +1170,10 @@
 "https://iisg.amsterdam/nl/events/palestine-focus-tatreez-through-generations-heritage-and-political-expression-palestinian": {
 "p": null,
 "t": "2026-11-27"
+},
+"https://iisg.amsterdam/nl/events/phd-defence-hanna-te-velde-women-and-making-dutch-colonial-world": {
+"p": null,
+"t": "2026-12-22"
 },
 "https://iisg.amsterdam/nl/events/publicatie-manifest-aan-het-werk": {
 "p": null,
@@ -5156,6 +5215,10 @@
 "p": null,
 "t": "2026-11-24"
 },
+"https://offbeat.amsterdam/event/geen-xmas-dinner": {
+"p": null,
+"t": "2026-12-22"
+},
 "https://offbeat.amsterdam/event/gember-en-citroenen-veerle-ernalsteen": {
 "p": null,
 "t": "2026-11-14"
@@ -5549,6 +5612,10 @@
 "t": "2026-12-21"
 },
 "https://offbeat.amsterdam/event/het-verhaal-van-prinsesje-reutemeteut-en-de-onbedwingbare-wirwar-1": {
+"p": null,
+"t": "2026-12-22"
+},
+"https://offbeat.amsterdam/event/het-verhaal-van-prinsesje-reutemeteut-en-de-onbedwingbare-wirwar-2": {
 "p": null,
 "t": "2026-12-22"
 },
@@ -6349,6 +6416,10 @@
 "t": "2026-12-20"
 },
 "https://offbeat.amsterdam/event/kabra-or-herbal-treatment-and-massage-68": {
+"p": null,
+"t": "2026-12-22"
+},
+"https://offbeat.amsterdam/event/kabra-or-herbal-treatment-and-massage-69": {
 "p": null,
 "t": "2026-12-22"
 },
@@ -11692,6 +11763,10 @@
 "p": null,
 "t": "2026-12-20"
 },
+"https://offbeat.amsterdam/event/yoga-special-class-chronic-issues-injuries-etc-18": {
+"p": null,
+"t": "2026-12-22"
+},
 "https://offbeat.amsterdam/event/yoga-special-class-chronic-issues-injuries-etc-9": {
 "p": null,
 "t": "2026-10-25"
@@ -13435,6 +13510,10 @@
 "https://radar.squat.net/en/event/amsterdam/nieuwland/2027-04-05/yoga-level-2-3-iyengar-yoga-practitioners": {
 "p": "€5",
 "t": "2026-12-21"
+},
+"https://radar.squat.net/en/event/amsterdam/nieuwland/2027-04-06/yoga-special-class-chronic-issues-injuries-etc": {
+"p": null,
+"t": "2026-12-22"
 },
 "https://radar.squat.net/en/event/amsterdam/nieuwland/2027-04-07/yoga-all-levels-all-welcome": {
 "p": null,
@@ -18861,6 +18940,10 @@
 "p": null,
 "t": "2026-10-31"
 },
+"https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/chamber-music-weesp-brahms-and-dvorak": {
+"p": "from €27,50",
+"t": "2026-12-22"
+},
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/chanpan-autogratis-world-tour": {
 "p": "from €20,70",
 "t": "2026-12-12"
@@ -21845,6 +21928,10 @@
 "p": null,
 "t": "2026-12-18"
 },
+"https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/modern-figure-ep-release-and-supports-plus-instruments-and-haackula": {
+"p": "from €11,25",
+"t": "2026-12-22"
+},
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/modeselektor": {
 "p": "from €34,30",
 "t": "2026-12-13"
@@ -22272,6 +22359,10 @@
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/opus13-speelt-schuberts-der-tod-und-das-madchen": {
 "p": "from €29",
 "t": "2026-11-28"
+},
+"https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/orbits-festival-2027": {
+"p": "from €17,50",
+"t": "2026-12-22"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/orchestre-partout-and-new-european-ensemble-a-ticket-to-aleppo": {
 "p": "from €16",
@@ -23380,6 +23471,10 @@
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/tessa-spaaij-trio-ft-aurore-voilque": {
 "p": "from €13",
 "t": "2026-12-03"
+},
+"https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/textures-andrius-dereviancenko-and-ilya-ziblat-shay-and-myophant": {
+"p": "from €8,25",
+"t": "2026-12-22"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/the-academic": {
 "p": "from €28,70",
@@ -25861,6 +25956,10 @@
 "p": null,
 "t": "2026-11-06"
 },
+"https://www.iamsterdam.com/uit/agenda/tentoonstellingen/alle-tentoonstellingen/camille-orso-cael-light-catch": {
+"p": null,
+"t": "2026-12-22"
+},
 "https://www.iamsterdam.com/uit/agenda/tentoonstellingen/alle-tentoonstellingen/chez-matisse": {
 "p": "from €29,50",
 "t": "2026-12-18"
@@ -25996,6 +26095,10 @@
 "https://www.iamsterdam.com/uit/agenda/tentoonstellingen/alle-tentoonstellingen/pan-amsterdam": {
 "p": null,
 "t": "2026-11-07"
+},
+"https://www.iamsterdam.com/uit/agenda/tentoonstellingen/alle-tentoonstellingen/plakt": {
+"p": null,
+"t": "2026-12-22"
 },
 "https://www.iamsterdam.com/uit/agenda/tentoonstellingen/alle-tentoonstellingen/prikkelvriendelijke-openstelling": {
 "p": null,
@@ -27133,6 +27236,10 @@
 "p": "from €16,50",
 "t": "2026-12-09"
 },
+"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/ga-ervan-uit-dat-ze-gelukkig-zijn": {
+"p": "from €5",
+"t": "2026-12-22"
+},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/gala-van-de-wetenschap": {
 "p": "from €24",
 "t": "2026-11-12"
@@ -28064,6 +28171,10 @@
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/nienke-plas": {
 "p": "from €25,50",
 "t": "2026-11-11"
+},
+"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/nienke-plas-appeltje-eitje": {
+"p": "from €19,50",
+"t": "2026-12-22"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/nienke-plas-appeltje-eitje-1": {
 "p": "from €19,50",

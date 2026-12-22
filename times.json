@@ -340,10 +340,6 @@
 "none": true,
 "chk": "2026-11-22"
 },
-"https://parallel.am/programme/scientist": {
-"h": "20:00",
-"chk": "2026-10-18"
-},
 "https://parallel.am/programme/the-gardens-of-babylon-be-svendsen-all-night-long": {
 "none": true,
 "chk": "2026-12-22"
@@ -1937,6 +1933,11 @@
 "eh": "23:30",
 "chk": "2026-12-09"
 },
+"https://www.amsterdamalternative.nl/agenda/23666/muzikale-hoogtepunten-uit-de-opera-qaqnas-in-een-concertante-uitvoering": {
+"h": "20:30",
+"eh": "21:30",
+"chk": "2026-12-22"
+},
 "https://www.amsterdamalternative.nl/agenda/23666/qaqnas": {
 "h": "20:30",
 "eh": "21:30",
@@ -2901,6 +2902,10 @@
 "https://www.dehallen-amsterdam.nl/en/agenda/make-your-own-jeans-3-day-course-2": {
 "none": true,
 "chk": "2026-12-09"
+},
+"https://www.dehallen-amsterdam.nl/en/agenda/make-your-own-jeans-3-day-course-3": {
+"none": true,
+"chk": "2026-12-22"
 },
 "https://www.dehallen-amsterdam.nl/en/agenda/palestine-design-market": {
 "h": "12:00",
@@ -4270,6 +4275,15 @@
 }
 },
 "chk": "2026-11-14"
+},
+"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/ga-ervan-uit-dat-ze-gelukkig-zijn": {
+"dates": {
+"2027-02-05": {
+"h": "14:00",
+"eh": "15:30"
+}
+},
+"chk": "2026-12-22"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/glodi-lugungu-in-de-hemel-ken-ik-jullie-niet-premiere": {
 "dates": {
