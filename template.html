@@ -158,6 +158,8 @@ a{color:inherit}
 .fest{all:unset;display:inline-flex;gap:4px;align-items:center;margin-left:8px;font:700 12px var(--body);color:var(--fc);cursor:pointer;border-bottom:1.5px dotted var(--fc)}.fest i{width:8px;height:8px;background:var(--fc);display:inline-block}.fest:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
 .fnow{margin:0 0 10px;font-size:13.5px;background:#fff;border:1.5px solid #151213;border-left:6px solid var(--fc);padding:8px 11px}.fnow b{color:var(--fc)}.fnowx{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}
 .nl{font:700 10px var(--body);border:1px solid #888;padding:0 4px;color:#666;margin-left:6px}
+.dl{display:inline-block;font:800 10px/1.6 var(--body);text-transform:uppercase;letter-spacing:.06em;background:var(--hred);color:#fff;padding:0 6px;vertical-align:middle;white-space:nowrap}
+.rep{white-space:nowrap}
 .lbl{display:inline-block;font:800 11px var(--body);padding:0 6px;border:1.5px solid var(--ink);color:var(--ink);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;margin-left:4px}
 .tag{display:inline-block;color:#fff;font:800 11px var(--body);padding:2px 7px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .ib{width:34px;height:34px;border:var(--bw) solid #8a8683;background:transparent;color:#8a8683;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.85;text-decoration:none}
@@ -1073,7 +1075,8 @@ body.mapopen #totop{display:none}
 .film .syn{display:block;max-width:none;color:#4f4a45;font-size:13.5px;line-height:1.5;margin:8px 0 2px}
 .cin a.st em.sub{font:800 9px var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);margin-top:2px}
 .cin a.st em.sub.dub{color:var(--hred)}
-.cin a.st:hover em.sub{color:#fff}
+.cin a.st em.sub.fx{background:#FFD500;color:var(--ink);padding:0 4px}
+.cin a.st:hover em.sub:not(.fx){color:#fff}
 .cnote.how{margin:6px 0 0}
 .qmk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--ctlb,#BDB6AC);font:800 12px/1 var(--body);color:var(--soft)}
 .qmk:hover,.qmk[aria-expanded=true]{border-color:var(--ink);color:var(--ink)}
@@ -1119,6 +1122,8 @@ body.mapopen #totop{display:none}
 .zt h3{margin:0;font:800 14px/1.25 var(--body)}
 .zt h3 a{color:inherit;text-decoration:none}.zt h3 a:hover{text-decoration:underline}
 .zt .zm{margin:0;font:600 11.5px/1.35 var(--body);color:var(--soft)}
+.zt .zf{margin:-4px 0 0;font:500 11.5px/1.35 var(--body);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zp .zk{position:absolute;left:0;top:0;z-index:2;background:#FFD500;color:var(--ink);font:800 11px/1 var(--body);letter-spacing:.03em;padding:5px 7px}
 .zt .zm b{color:var(--gc);font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase}
 /* our own poster, for films the cinemas give no poster for */
 .np{position:absolute;inset:0;display:flex;flex-direction:column;background:#EDE8DF;color:var(--ink);text-align:left}
@@ -1698,13 +1703,29 @@ function priceBits(e){   // [text, small note, class]: what this visitor pays, s
 }
 const venueLink = v => v ? `<a class="vlink" href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a>` : "";
 const areaLink = a => a ? `<button type="button" class="alink" data-a="ag.pickarea" data-v="${esc(a)}" title="Show only ${esc(a)}">${esc(a)}</button>` : "";
+/* "every Wed": the same title at the same place on the same weekday, at least 3 dates ahead and most weeks in between.
+   At most two weekdays, and nearly all of its dates on them, so a play that runs all week gets no note. */
+const REPEATS=(()=>{
+  const by=new Map(), out=new Map();
+  EVENTS.forEach(e=>{ const k=repKey(e); if(!k||e.d<todayIso) return; if(!by.has(k)) by.set(k,new Set()); by.get(k).add(e.d); });
+  by.forEach((ds,k)=>{
+    if(ds.size<3) return;
+    const wd={}; ds.forEach(d=>{ const x=parse(d); (wd[x.getDay()]=wd[x.getDay()]||[]).push(+x); });
+    const days=Object.keys(wd).map(Number).filter(w=>{ const l=wd[w], weeks=Math.round((Math.max(...l)-Math.min(...l))/6048e5)+1; return l.length>=3&&l.length/weeks>=.7; });
+    if(!days.length||days.length>2||days.reduce((n,w)=>n+wd[w].length,0)<.8*ds.size) return;
+    out.set(k,{days,text:"every "+days.sort((a,b)=>(a||7)-(b||7)).map(w=>DW[w]).join(" & ")});
+  });
+  return out;
+})();
+function repKey(e){ return e.c==="film"||e.c==="exhibition"||span(e)||!e.v ? "" : e.t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")+"|"+e.v; }
+function repText(e){ const r=REPEATS.get(repKey(e)); return r&&r.days.includes(parse(e.d).getDay()) ? `<span class="rep">${r.text}</span>` : ""; }
 function metaLine(e,tl,tc){
   const [,who]=myPrice(e);
   const sep='<span class="sep">·</span>';
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
   const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${c[2]}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${KIDS[1]}"><i></i>Kids</span>`:"");
   const head=(tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"")+labels+(e.nl?'<span class="nl" title="Looks Dutch-language">NL</span>':"");
-  const bits=[head, venueLink(e.v), areaLink(e.ar)].filter(Boolean);
+  const bits=[head, venueLink(e.v), areaLink(e.ar), repText(e)].filter(Boolean);
   return bits.join(sep) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${festCol(e.fest)}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
 }
 function doorStill(f){   // every opened film starts with its still (or poster), linking to the film page
@@ -1743,9 +1764,10 @@ function leftText(e){
   if(e.d>todayIso){ const n=Math.round((parse(e.d)-parse(todayIso))/864e5); return n===1?"opens tomorrow":`opens in ${n} days`; }
   const n=daysLeft(e.ed); return n<0?"closed":n===0?"closes today":n===1?"closes tomorrow":`${n} days left`;
 }
+const dlTag = iso => { const n=daysLeft(iso); return n<0||n>3 ? "" : ` <span class="dl">${n===0?"Last day":n===1?"Closes tomorrow":`${n} days left`}</span>`; };   // the last days stand out next to the title
 function rowX(e,ws,opens){
-  const i=VISIBLE.push(e)-1; const src=SOURCES[e.s]; const on=ws.has(keyOf(e)); const [tl,tc]=tagFor(e); const [pt,,pc]=priceBits(e);
-  return `<div class="ev xr st" style="--tc:${tc}"><div class="xd"><small>${opens?"from":"until"}</small>${fmt(opens?e.d:e.ed)}</div><div class="mid"><a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${tc}">${esc(tl)}</span><span class="sep">·</span>${venueLink(e.v)}${e.ar?'<span class="sep">·</span>'+esc(e.ar):""}<span class="sep">·</span>${esc(leftText(e))}</p>${descH(e)}</div><div class="pr${pc}">${pt?esc(pt):""}</div><button class="act want${on?" saved":""}" data-i="${i}">${wantLabel(on)}</button></div>`;
+  const i=VISIBLE.push(e)-1; const src=SOURCES[e.s]; const on=ws.has(keyOf(e)); const [tl,tc]=tagFor(e); const [pt,,pc]=priceBits(e), dl=opens?"":dlTag(e.ed);
+  return `<div class="ev xr st" style="--tc:${tc}"><div class="xd"><small>${opens?"from":"until"}</small>${fmt(opens?e.d:e.ed)}</div><div class="mid"><a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener">${esc(e.t)}</a>${dl}<p><span class="ty" style="color:${tc}">${esc(tl)}</span><span class="sep">·</span>${venueLink(e.v)}${e.ar?'<span class="sep">·</span>'+esc(e.ar):""}${dl?"":`<span class="sep">·</span>${esc(leftText(e))}`}</p>${descH(e)}</div><div class="pr${pc}">${pt?esc(pt):""}</div><button class="act want${on?" saved":""}" data-i="${i}">${wantLabel(on)}</button></div>`;
 }
 
 /* ---------- Agenda ---------- */
@@ -2348,7 +2370,7 @@ function showsH(f){
   const by=new Map(); f.s.forEach(e=>{ const v=e.v||"Unknown"; if(!by.has(v)) by.set(v,[]); by.get(v).push(e); });
   const rows=[...by.entries()];   // already in order of each cinema's first showing
   const exp=cinState.exp.has(f.k), vis=exp?rows:rows.slice(0,CIN_SHOWN);
-  const row=([v,list])=>`<div class="cin"><b>${v==="Unknown"?esc(v):`<a href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a>`}</b><div>${list.map(e=>{ const [pt]=priceBits(e); return `<a class="st" href="${esc(e.u||"#")}" target="_blank" rel="noopener">${e.h||"Time?"}${pt?`<span>${esc(pt.replace(/^from /,""))}</span>`:""}${subH(e)}</a>`; }).join("")}</div></div>`;
+  const row=([v,list])=>`<div class="cin"><b>${v==="Unknown"?esc(v):`<a href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a>`}</b><div>${list.map(e=>{ const [pt]=priceBits(e); return `<a class="st" href="${esc(e.u||"#")}" target="_blank" rel="noopener">${e.h||"Time?"}${pt?`<span>${esc(pt.replace(/^from /,""))}</span>`:""}${subH(e)}${(e.fx||[]).map(x=>`<em class="sub fx">${esc(x)}</em>`).join("")}</a>`; }).join("")}</div></div>`;
   return `<div class="shows2">${vis.map(row).join("")}</div>${!exp&&rows.length>CIN_SHOWN?`<button class="morec" data-a="cin.more" data-v="${esc(f.k)}">+ ${rows.length-CIN_SHOWN} more cinemas</button>`:""}`;
 }
 let lastFilms=new Map();
@@ -2370,9 +2392,10 @@ function npH(f,info,gs){   // a photocopied poster we print ourselves: genre ban
 function filmZine(f){
   const {gs}=factsOf(f), info=FI[f.k]||{}, nx=nextOf(f), on=cinState.open.has(f.k);
   const nv=new Set(f.s.map(e=>e.v)).size, n=f.s.length;
-  return `<article class="zt${on?" on":""}" data-k="${esc(f.k)}" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><button type="button" class="zp" data-a="cin.zopen" data-v="${esc(f.k)}" aria-expanded="${on}" aria-label="${esc(f.t)}: times and cinemas">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,360))}" alt="">`:npH(f,info,gs)}${nx?`<span class="zn">${nx.h}</span>`:""}</button>
+  const xs=[...new Set(f.s.flatMap(e=>e.fx||[]))], fl=[f.dr&&f.dr.split(", ")[0],f.yr,f.du?f.du+" min":""].filter(Boolean).join(" · ");
+  return `<article class="zt${on?" on":""}" data-k="${esc(f.k)}" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><button type="button" class="zp" data-a="cin.zopen" data-v="${esc(f.k)}" aria-expanded="${on}" aria-label="${esc(f.t)}: times and cinemas">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,360))}" alt="">`:npH(f,info,gs)}${nx?`<span class="zn">${nx.h}</span>`:""}${xs.length?`<span class="zk">${xs.map(esc).join(" + ")}</span>`:""}</button>
     <h3><a href="${filmUrl(f.k)}">${esc(f.t)}</a></h3>
-    <p class="zm">${gs[0]?`<b>${esc(gs[0])}</b> · `:""}${n} ${n===1?"time":"times"}${nv>1?`, ${nv} cinemas`:""}</p></article>`;
+    <p class="zm">${gs[0]?`<b>${esc(gs[0])}</b> · `:""}${n} ${n===1?"time":"times"}${nv>1?`, ${nv} cinemas`:""}</p>${fl?`<p class="zf" title="${esc(fl)}">${esc(fl)}</p>`:""}</article>`;
 }
 function zDrawer(f){
   const {gs,line}=factsOf(f);
@@ -2515,7 +2538,7 @@ function renderMine(){
   const row=w=>{
     const days=Math.round((w.end-t0)/864e5);
     const left = w.end<t0 ? "closed" : days===0 ? "closes today" : days===1 ? "closes tomorrow" : `${days} days left`;
-    return `<div class="ev xr"><div class="xd"><small>${w.end<t0?"closed":"until"}</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${[w.v,w.end<t0?"":left].filter(Boolean).map(esc).join(" · ")}</p></div><span></span><button class="act" data-a="ex.rm" data-v="${esc(w.k)}" aria-label="Remove ${esc(w.t)} from my list">Remove</button></div>`;
+    return `<div class="ev xr"><div class="xd"><small>${w.end<t0?"closed":"until"}</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a>${dlTag(w.ed)}<p>${[w.v,w.end<t0||dlTag(w.ed)?"":left].filter(Boolean).map(esc).join(" · ")}</p></div><span></span><button class="act" data-a="ex.rm" data-v="${esc(w.k)}" aria-label="Remove ${esc(w.t)} from my list">Remove</button></div>`;
   };
   const grp=(title,list)=>list.length?grpH(title,"",list.length)+`<div class="evl">${list.map(row).join("")}</div>`:"";
   const closing=items.filter(w=>w.end>=t0&&w.end<=soon), later=items.filter(w=>w.end>soon), past=items.filter(w=>w.end<t0);
