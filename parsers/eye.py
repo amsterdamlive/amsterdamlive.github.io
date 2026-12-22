@@ -4,22 +4,31 @@ https://service.eyefilm.nl/graphql, no login. Show titles are placeholders ("sho
 is production[0].title. Times are Europe/Amsterdam local (ISO with offset), so the first 16 chars are used as is."""
 import datetime, json, subprocess, time
 
+# Per screening: the kind of film print and what comes with it, by the codes eyefilm.nl uses (first 8 characters of the
+# carrier id; label numbers as in the site's own texts, "with introduction", "with Q&A"...). DCP and video get no mention.
+PRINTS = {"342d5a1e": "70mm", "89eae84d": "35mm", "b9bf2863": "16mm", "017650b3": "16mm"}
+LABELS = {"1": "Intro", "2": "Q&A", "4": "Panel", "8": "Live music"}
 ENDPOINT = "https://service.eyefilm.nl/graphql"
 QUERY = ("query shows($site:String!,$startDateTime:String,$offset:Int,$limit:Int,$sort:ShowSortEnum)"
          "{items:show(site:$site,startDateTime:$startDateTime,offset:$offset,limit:$limit,sort:$sort)"
-         "{id url title startDateTime endDateTime cinemaRoom ticketUrl production{id url title}}}")
+         "{id url title startDateTime endDateTime cinemaRoom ticketUrl%s production{id url title}}}")
+EXTRA = " label carrier{carrier}"
 
 
 def fetch_json(today, out_path, ua="Mozilla/5.0"):
     """curl step: pages of 100 shows from today on (about 320 shows = 4 requests, 1 per second)."""
-    items, off = [], 0
+    items, off, extra = [], 0, EXTRA
     while off <= 3000:
-        body = {"query": QUERY, "variables": {"site": "eyeEnglish", "startDateTime": f"> {today} 00:00",
+        body = {"query": QUERY % extra, "variables": {"site": "eyeEnglish", "startDateTime": f"> {today} 00:00",
                                               "offset": off, "limit": 100, "sort": "DATE"}}
         r = subprocess.run(["curl", "-sS", "-m", "60", "-A", ua, "-H", "content-type: application/json",
                             "--data", json.dumps(body), ENDPOINT], capture_output=True, text=True).stdout
         d = json.loads(r)
         page = (d.get("data") or {}).get("items") or []
+        if d.get("errors") and not page and extra:   # the extras are a bonus: without them the programme still loads
+            print(f"  !! eye: no film prints or Q&A labels ({str(d['errors'])[:120]})")
+            extra = ""
+            continue
         if d.get("errors") and not page:
             raise RuntimeError(str(d["errors"])[:200])
         items += page
@@ -58,5 +67,9 @@ def parse(text, today):
              "u": prod.get("url") or s.get("url") or "https://www.eyefilm.nl/en/whats-on"}
         if h:
             e["h"] = h
+        prints = [PRINTS.get(str((c or {}).get("carrier"))[:8]) for c in s.get("carrier") or []]
+        fx = list(dict.fromkeys(x for x in prints + [LABELS.get(str(s.get("label")))] if x))
+        if fx:
+            e["fx"] = fx
         out.append(e)
     return out
