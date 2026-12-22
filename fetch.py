@@ -352,6 +352,7 @@ def extra_jobs(status, today, want):
         try: status["tribe"] = f"ok ({tribe.fetch(os.path.join(DATA, 'tribe'), [k for k in tribe.SITES if not want or k in want])} events)"
         except Exception as ex: status["tribe"] = f"error {str(ex)[:60]}"
     add("tribe", tribe_job, set(tribe.SITES))
+    add("stadsherstel", _dir_job(status, "stadsherstel"))
     add("stadspas", _dir_job(status, "stadspas", label="deals", cleanup=False))
     def eventcard_job():
         try: status["eventcard"] = f"ok ({eventcard.fetch(os.path.join(DATA, 'eventcard'), [k for k in eventcard.SITES if not want or k in want])} shows)"
