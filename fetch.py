@@ -168,7 +168,7 @@ def cinema_jobs(status, today):
     """Cinemas whose programme comes from an API or per-day request, as (key, function) pairs. Each writes one file
     in _data/ for its parser. The Cineville venues share one API, so they run one after another in a single job."""
     sys.path.insert(0, os.path.join(HERE, "parsers"))
-    import eye, rialto, uitkijk, studiok, ketelhuis, cineville_common
+    import eye, rialto, uitkijk, studiok, ketelhuis, cineville_common, bijlmerbios
     single = {
         "eye": lambda p: eye.fetch_json(today, p),
         "rialto": lambda p: rialto.fetch_text(today, p),
@@ -186,7 +186,9 @@ def cinema_jobs(status, today):
         out = os.path.join(DATA, f"{k}.cin")
         try:
             job(out)
-            status[k] = "ok" if os.path.exists(out) and os.path.getsize(out) > 20 else "empty"
+            rx = getattr(sys.modules.get(k), "EMPTY", None)     # the source may say itself that it lists nothing
+            if rx and os.path.exists(out) and re.search(rx, open(out).read()): status[k] = "ok (lists nothing now)"
+            else: status[k] = "ok" if os.path.exists(out) and os.path.getsize(out) > 20 else "empty"
         except Exception as ex:
             status[k] = f"error {str(ex)[:60]}"
     jobs = [(k, (lambda kk, jj: lambda: one(kk, jj))(k, j)) for k, j in single.items()]

@@ -238,7 +238,10 @@ def collect(today):
     per["radar"] = run("radar", importlib.import_module("radar").parse_api, radar, today) if radar else []
     for key in CINEMA_KEYS:
         f = os.path.join(DATA, f"{key}.cin")
-        per[key] = run(key, importlib.import_module(key).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+        if not os.path.exists(f): per[key] = []; continue
+        _m, _txt = importlib.import_module(key), open(f, errors="ignore").read()
+        per[key] = run(key, _m.parse, _txt, today)
+        if not per[key] and getattr(_m, "EMPTY", None) and re.search(_m.EMPTY, _txt): EMPTY.add(key)
     ade_pages = []
     for p in sorted(glob.glob(os.path.join(DATA, "ade", "p*.json"))):
         try: ade_pages.append(json.load(open(p)))
