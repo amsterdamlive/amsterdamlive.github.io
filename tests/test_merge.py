@@ -28,6 +28,10 @@ class Merge(unittest.TestCase):
                     ev("iamsterdam", "Open Mic", "Mezrab", "20:00", p="€5"))
         self.assertEqual({e["v"]: e.get("p") for e in out}, {"Cinetol": None, "Mezrab": "€5"})
 
+    def test_one_house_two_names(self):
+        self.assertEqual(len(merge(ev("ra", "Homohop", "Club Annie", "23:00"), ev("ia_melkweg", "Homohop", "Melkweg", "23:00"))), 1)
+        self.assertEqual(len(merge(ev("paradiso", "Super-Sonic Series", "Skatecafe", "19:00"), ev("iamsterdam", "Super-Sonic Series", "Het Skatecafé", "20:00"))), 1)
+
     def test_own_site_beats_ra_whatever_the_order(self):
         for order in (0, 1):
             pair = [ev("ra", "Night Shift", "RADION", "23:00", c="club", p="€15", eh="06:00"), ev("radion", "Night Shift", "Radion Amsterdam", c="club")]

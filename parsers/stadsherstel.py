@@ -11,6 +11,7 @@ except ImportError:
 
 API = "https://stadsherstel.nl/wp-json/shapi/v1/cultuuragenda"
 DAYS = 120
+OUTSIDE = {"Seinwezen", "Rosenstock-Huessy Huis"}    # its buildings in Haarlem
 
 
 def fetch(dirpath):
@@ -48,6 +49,7 @@ def parse(text, today):
             try: d = datetime.datetime.strptime(s["date_str"], "%d-%m-%Y").date()
             except (KeyError, ValueError): continue
             slots.append((d, s.get("time_str") or "", txt(s.get("eventlocatie")) or txt(p.get("eventloc_title"))))
+        slots = [x for x in slots if x[2] not in OUTSIDE]
         if not slots: continue
         slots.sort()
         first, last = slots[0][0], slots[-1][0]

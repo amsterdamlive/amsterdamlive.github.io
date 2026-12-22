@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import datetime, glob, importlib, json, os, re, sys
+import datetime, glob, importlib, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -445,8 +445,10 @@ VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-def _segs(v): return {x for x in (re.sub(r"[^a-z0-9]", "", w.lower()) for w in v.split(" · ")) if x and x != "amsterdam"}
-def _venue_words(v): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", v.lower()) if w not in VENUE_NOISE and len(w) >= 4}
+SAME_HOUSE = {"clubannie": "melkweg"}       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
+def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
+def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
 
 def same_venue(a, b):
     sa, sb = _segs(a.get("v", "")), _segs(b.get("v", ""))
