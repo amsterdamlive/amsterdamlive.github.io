@@ -491,7 +491,6 @@
     [/^(\d[\d,.]*) (listing|listings)$/, function (m) { return m[1] + ' ' + (m[2] == 'listing' ? 'vermelding' : 'vermeldingen'); }],
     [/^(\d[\d,.]*) shown$/, function (m) { return m[1] + ' getoond'; }],
     [/^(\d+) days left$/, function (m) { return 'nog ' + m[1] + ' dagen'; }],
-    [new RegExp('^every ' + WA + '(?: & ' + WA + ')?$'), function (m) { return 'elke ' + DA[m[1]].toLowerCase() + (m[2] ? ' & ' + DA[m[2]].toLowerCase() : ''); }],
     [/^(\d+) weeks left$/, function (m) { return 'nog ' + m[1] + ' weken'; }],
     [/^(\d+) quick steps$/, function (m) { return m[1] + ' korte stappen'; }],
     [/^(\d+) min walk$/, function (m) { return m[1] + ' min lopen'; }],
