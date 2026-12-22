@@ -398,8 +398,10 @@
 "area": "Centrum"
 },
 "Amsterdams Most Wanted": {
-"skip": true,
-"q": "not found"
+"lat": 52.40043,
+"lon": 4.89548,
+"q": "addr",
+"area": "Noord"
 },
 "Amsterdams Most Wanted Radio": {
 "skip": true,
@@ -1146,6 +1148,12 @@
 "lon": 4.89105,
 "q": "name",
 "area": "Zuid"
+},
+"Bruggebouw Noord (West)": {
+"lat": 52.40257,
+"lon": 4.93533,
+"q": "text",
+"area": "Noord"
 },
 "Buddies Brink": {
 "lat": 52.30111,
@@ -2368,6 +2376,12 @@
 "q": "name",
 "area": "West"
 },
+"De Hallen Studio's": {
+"lat": 52.36695,
+"lon": 4.8682,
+"q": "name",
+"area": "West"
+},
 "De Hallen Studio's, Hannie Dankbaarpassage 24, Amsterdam": {
 "lat": 52.3669,
 "lon": 4.86889,
@@ -2569,6 +2583,12 @@
 "lon": 4.86235,
 "q": "name",
 "area": "West"
+},
+"De Thomas": {
+"lat": 52.35606,
+"lon": 4.90458,
+"q": "name",
+"area": "Zuid"
 },
 "De Thomaskerk": {
 "lat": 52.34209,
@@ -2781,6 +2801,12 @@
 "q": "name",
 "area": "Zuidoost"
 },
+"DoubleTree by Hilton Amsterdam Centraal Station": {
+"lat": 52.37679,
+"lon": 4.90487,
+"q": "name",
+"area": "Centrum"
+},
 "Dufay Café": {
 "lat": 52.32356,
 "lon": 4.97121,
@@ -2910,6 +2936,12 @@
 "lon": 4.88745,
 "q": "name",
 "area": "Centrum"
+},
+"Energy Benders": {
+"lat": 52.38913,
+"lon": 4.90045,
+"q": "name",
+"area": "Noord"
 },
 "Epicenter Amsterdam": {
 "skip": true,
@@ -5833,6 +5865,12 @@
 "q": "name",
 "area": "Nieuw-West"
 },
+"Polanentheater": {
+"lat": 52.39081,
+"lon": 4.87663,
+"q": "name",
+"area": "West"
+},
 "Pompstation": {
 "lat": 52.36591,
 "lon": 4.93349,
@@ -6972,7 +7010,7 @@
 },
 "Sugarfactory": {
 "skip": true,
-"q": "not found"
+"q": "not found (address)"
 },
 "Suki matcha club": {
 "skip": true,
@@ -7701,6 +7739,12 @@
 "q": "name",
 "area": "Noord"
 },
+"Transnatural Art & Design": {
+"lat": 52.34186,
+"lon": 4.8248,
+"q": "name",
+"area": "Nieuw-West"
+},
 "Treehouse NDSM": {
 "lat": 52.40037,
 "lon": 4.89295,
@@ -7774,6 +7818,12 @@
 "UvA Founder Space": {
 "skip": true,
 "q": "not found"
+},
+"Uva FNWI": {
+"lat": 52.36922,
+"lon": 4.8951,
+"q": "name",
+"area": "Centrum"
 },
 "VESSEL": {
 "lat": 52.39446,
@@ -8649,6 +8699,12 @@
 "op het Spuiplein (het Lieverdje)": {
 "skip": true,
 "q": "not found (text)"
+},
+"pakhuis de zwijger": {
+"lat": 52.37686,
+"lon": 4.92208,
+"q": "name",
+"area": "Oost"
 },
 "pos (possibilities open studio)": {
 "skip": true,
