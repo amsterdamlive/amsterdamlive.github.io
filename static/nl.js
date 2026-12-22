@@ -187,8 +187,6 @@
  "Closing within 2 weeks": "Sluit binnen 2 weken",
  "closes today": "sluit vandaag",
  "closes tomorrow": "sluit morgen",
- "Last day": "Laatste dag",
- "Closes tomorrow": "Sluit morgen",
  "opens tomorrow": "opent morgen",
  "Already closed": "Al gesloten",
  "until": "tot",
