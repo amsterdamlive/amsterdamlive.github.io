@@ -1,0 +1,70 @@
+"""Listings of one event from several sources become one; the same title at two venues stays two."""
+import os, sys, unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import build
+
+
+def ev(s, t, v, h=None, c="music", d="2027-01-06", **kw):
+    e = {"s": s, "t": t, "v": v, "c": c, "d": d, "u": "https://example.org/" + s, **kw}
+    if h: e["h"] = h
+    return e
+
+
+def merge(*events):
+    per = {}
+    for e in events: per.setdefault(e["s"], []).append(e)
+    return build.merge_same_night(build.merge(per))
+
+
+class Merge(unittest.TestCase):
+    def test_same_title_other_venue_stays(self):
+        out = merge(ev("cinetol", "Jam Session", "Cinetol", "20:00"), ev("ra", "Jam Session", "Skatecafe", "20:00"),
+                    ev("iamsterdam", "Jam Session", "Bimhuis", "21:00"))
+        self.assertEqual(len(out), 3)
+
+    def test_third_listing_joins_the_right_venue(self):
+        out = merge(ev("cinetol", "Open Mic", "Cinetol", "20:00"), ev("mezrab", "Open Mic", "Mezrab", "20:00"),
+                    ev("iamsterdam", "Open Mic", "Mezrab", "20:00", p="€5"))
+        self.assertEqual({e["v"]: e.get("p") for e in out}, {"Cinetol": None, "Mezrab": "€5"})
+
+    def test_own_site_beats_ra_whatever_the_order(self):
+        for order in (0, 1):
+            pair = [ev("ra", "Night Shift", "RADION", "23:00", c="club", p="€15", eh="06:00"), ev("radion", "Night Shift", "Radion Amsterdam", c="club")]
+            out = merge(*(pair if order else pair[::-1]))
+            self.assertEqual(len(out), 1)
+            self.assertEqual((out[0]["s"], out[0]["a"], out[0]["h"], out[0]["eh"], out[0]["p"]), ("radion", ["ra"], "23:00", "06:00", "€15"))
+
+    def test_what_the_kept_listing_says_is_not_overwritten(self):
+        out = merge(ev("radion", "Night Shift", "RADION", "22:00", p="€10"), ev("ra", "Night Shift", "RADION", "23:00", p="€15", eh="06:00"))
+        self.assertEqual((len(out), out[0]["h"], out[0]["p"], out[0].get("eh")), (1, "22:00", "€10", None))
+
+    def test_copy_goes_to_the_closest_session(self):
+        out = merge(ev("frascati", "Hamlet", "Frascati", "14:00", c="theatre"), ev("frascati", "Hamlet", "Frascati", "20:00", c="theatre"),
+                    ev("iamsterdam", "Hamlet", "Frascati", "20:00", c="theatre", p="€18"))
+        self.assertEqual({e["h"]: e.get("p") for e in out}, {"14:00": None, "20:00": "€18"})
+
+    def test_no_real_venue_is_the_same_event(self):
+        for v in ("", "Amsterdam", "Various locations"):
+            self.assertEqual(len(merge(ev("cinetol", "Jam Session", "Cinetol", "20:00"), ev("iamsterdam", "Jam Session", v, "20:00"))), 1, v)
+
+    def test_protest_place_in_other_words(self):
+        out = merge(ev("xr", "Klimaatmars", "Dam", "13:00", c="protest"), ev("radar", "Klimaatmars", "Paleisstraat 1", "13:00", c="protest"))
+        self.assertEqual(len(out), 1)
+
+    def test_exhibition_at_the_same_spot_under_another_name(self):
+        spot = {"la": 52.3580, "lo": 4.8810, "ed": "2027-03-01"}
+        out = merge(ev("eye", "Light Years", "Gebouw A", c="exhibition", **spot), ev("iamsterdam", "Light Years", "Pand B", c="exhibition", **spot))
+        self.assertEqual(len(out), 1)
+        far = {**spot, "la": 52.40}
+        out = merge(ev("eye", "Light Years", "Gebouw A", c="exhibition", **spot), ev("iamsterdam", "Light Years", "Pand B", c="exhibition", **far))
+        self.assertEqual(len(out), 2)
+
+    def test_film_extras_come_from_what_the_cinema_says(self):
+        for title, want in (("Kain + Nagesprek", ["Q&A"]), ("Playtime (70mm)", ["70mm"]), ("Control (2007) incl. introduction", ["Intro"]),
+                            ("The Introvert", None), ("Q", None)):
+            self.assertEqual(merge(ev("lab111", title, "LAB111", "20:00", c="film"))[0].get("fx"), want, title)
+
+
+if __name__ == "__main__":
+    unittest.main()

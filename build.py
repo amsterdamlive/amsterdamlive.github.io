@@ -370,6 +370,17 @@ def same_event(t1, t2):
     if not small <= big: return False
     return len(small) > 1 or len(next(iter(small))) >= 4
 
+def fill_gaps(keep, copy):
+    """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
+    for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
+        if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
+    for f in ("nl", "ef", "fest"):
+        if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    if copy["s"] != keep["s"]:
+        a = keep.setdefault("a", [])
+        for s in [copy["s"]] + copy.get("a", []):
+            if s != keep["s"] and s not in a: a.append(s)
+
 def merge_doubles(out):
     """Same date, start time and venue plus clearly the same title = one event listed twice."""
     groups, keep, merged = {}, [], 0
@@ -378,10 +389,7 @@ def merge_doubles(out):
         k = (e["d"], e["h"], norm(e["v"])[:8])
         hit = next((x for x in groups.get(k, []) if same_event(x["t"], e["t"])), None)
         if hit:
-            if e["s"] != hit["s"]:
-                a = hit.setdefault("a", [])
-                if e["s"] not in a: a.append(e["s"])
-            if e.get("nl"): hit["nl"] = 1
+            fill_gaps(hit, e)
             merged += 1
             continue
         groups.setdefault(k, []).append(e); keep.append(e)
@@ -427,6 +435,7 @@ def merge_protests(out):
 # long runs with no time that are still things you go to (not list items): they stay on the Agenda
 NOT_A_LIST = re.compile(r"(?i)high tea|pop-?up|winteravond|kerst bij|rouwen|dansmiddag|(?<!light )festival")
 RANK = {"ra": 1, "iamsterdam": 3, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
                                  "hosted host bar40 concert show voorstelling sold out uitverkocht new".split())
@@ -434,7 +443,7 @@ VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-def _segs(v): return {x for x in (re.sub(r"[^a-z0-9]", "", w.lower()) for w in v.split(" · ")) if x}
+def _segs(v): return {x for x in (re.sub(r"[^a-z0-9]", "", w.lower()) for w in v.split(" · ")) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", v.lower()) if w not in VENUE_NOISE and len(w) >= 4}
 
 def same_venue(a, b):
@@ -484,29 +493,22 @@ def night_match(a, b):
     return 3 if both and gap <= 30 and sv == 2 else 0             # one shared word: only same venue name and (nearly) the same start
 
 def merge_same_night(events):
-    rank = lambda e: RANK.get(e["s"], 2 if e["s"] in AGG else 0)
-    skip = lambda e: e.get("c") in ("film", "exhibition") or not e.get("v")
-    order = sorted(range(len(events)), key=lambda i: (rank(events[i]), i))
+    skip = lambda e: e.get("c") == "film" or not e.get("v")
+    order = sorted(range(len(events)), key=lambda i: (source_rank(events[i]["s"]), i))
     by_day, gone, n = {}, set(), 0
     for i in order:
         e = events[i]
         if skip(e): continue
         best, bs = None, 0
         for x in by_day.get(e["d"], []):
+            if "exhibition" in (x.get("c"), e.get("c")) and not (x.get("c") == e.get("c") and x["s"] != e["s"] and norm(x["t"]) == norm(e["t"])): continue   # exhibitions: only the same title from another source
             sc = night_match(x, e)
             if sc and e.get("h") and x.get("h"): sc -= abs(_mins(x["h"]) - _mins(e["h"])) / 1000   # the closest session wins
             if sc > bs: best, bs = x, sc
         if not best:
             by_day.setdefault(e["d"], []).append(e); continue
         gone.add(i); n += 1
-        for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
-            if e.get(f) and not best.get(f) and not (f == "eh" and best.get("h") and e.get("h") != best.get("h")): best[f] = e[f]
-        for f in ("nl", "ef", "fest"):
-            if e.get(f) and not best.get(f): best[f] = e[f]
-        if e["s"] != best["s"]:
-            a = best.setdefault("a", [])
-            for s2 in [e["s"]] + e.get("a", []):
-                if s2 != best["s"] and s2 not in a: a.append(s2)
+        fill_gaps(best, e)
     if n: print(f"  merged {n} events listed twice (same day and venue, overlapping times, the same title)")
     return [e for i, e in enumerate(events) if i not in gone]
 
@@ -520,6 +522,19 @@ FESTIVALS = [("Humans of Film Festival", r"humans of film"), ("Anarchist Film Fe
              ("Cinedans", r"\bcinedans\b"), ("Amsterdam Museum Festival", r"amsterdam museum festival"), ("Oorzaken Festival", r"oorzaken festival")]
 FEST_RX = [(n, re.compile(r, re.I)) for n, r in FESTIVALS]
 FEST_PREFIX = re.compile(r"^\W*((?:[A-Z0-9][\w'&.-]*\s){0,4}[\w'&.-]*\s?Festival)\s*(?:20\d\d\s*)?(?::|\u2013|-|\bx\b|presents)", re.I)
+
+
+# What a cinema adds to one screening, when it says so in the title or its own note: film print, talk or introduction ("fx")
+FILM_EXTRAS = [("70mm", r"\b70 ?mm\b"), ("35mm", r"\b35 ?mm\b"), ("16mm", r"\b16 ?mm\b"),
+               ("Q&A", r"\bq ?(?:&|&amp;|and|en) ?a\b|\bnagesprek\b"), ("Intro", r"\bintroduction\b|\binleiding\b|(?:\bincl\.?|\bmet|\bwith|\+) (?:an? |een )?intro\b")]
+FILM_EXTRAS = [(n, re.compile(r, re.I)) for n, r in FILM_EXTRAS]
+
+
+def tag_film_extras(events):
+    for e in events:
+        if e.get("c") != "film": continue
+        found = [n for n, rx in FILM_EXTRAS if rx.search(e["t"] + " | " + (e.get("b") or ""))]
+        if found: e["fx"] = found
 
 
 def tag_festivals(events):
@@ -569,8 +584,16 @@ def lang_of(e):
     return "?"
 
 
+VAGUE_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende) (?:locations?|venues|locaties)|online|location|locatie|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
+
+def same_place(a, b):
+    """Can two listings with the same title and day be one event? Not when both name a venue and the venues differ
+    (Open Mic at two cafes). Protests are the exception: agendas describe the same square in different words."""
+    va, vb = a.get("v") or "", b.get("v") or ""
+    if VAGUE_VENUE.fullmatch(va) or VAGUE_VENUE.fullmatch(vb) or norm(va) == norm(vb) or same_venue(a, b): return True
+    return a.get("c") == b.get("c") == "protest" and (not a.get("h") or not b.get("h") or a["h"] == b["h"])
+
 def merge(per):
-    order = {"iamsterdam": 3, "radar": 2, "amsterdamalternative": 1, "offbeat": 1, **{k: 2.5 for k in RANK if k.startswith("ia_")}}
     allev = [e for k in per for e in per[k]]
     for e in allev:
         v = e.get("v", "")
@@ -580,16 +603,16 @@ def merge(per):
         elif e["s"] == "deceuvel": e["v"] = "De Ceuvel"
         e["v"] = re.sub(r"^OT301-", "OT301 · ", e.get("v", ""))
         if re.fullmatch(r"(?i)de nieuwe anita", e["v"]): e["v"] = "De Nieuwe Anita"
-    allev.sort(key=lambda e: order.get(e["s"], 0))
+    allev.sort(key=lambda e: source_rank(e["s"]))
     seen, out = {}, []
     for e in allev:
         k = (e["d"], norm(e["t"])) if e.get("c") != "film" else (e["d"], norm(e["t"]), norm(e.get("v", ""))[:10], e.get("h") or "")
-        if k in seen and seen[k]["s"] != e["s"]:
-            s0 = seen[k]; a = s0.setdefault("a", [])
-            if e["s"] not in a: a.append(e["s"])
-            if e.get("nl"): s0["nl"] = 1
+        same = [x for x in seen.get(k, []) if x["s"] != e["s"] and (e.get("c") == "film" or same_place(x, e))]
+        if same:                                    # several sessions that day: the copy belongs to the closest one
+            far = lambda x: abs(_mins(x["h"]) - _mins(e["h"])) if x.get("h") and e.get("h") else 0
+            fill_gaps(min(same, key=far), e)
             continue
-        seen.setdefault(k, e); out.append(e)
+        seen.setdefault(k, []).append(e); out.append(e)
     out = merge_doubles(out)
     for e in out:                                   # films: English signals in the title when the cinema gives no language data
         if e.get("c") == "film" and not e.get("ef") and not e.get("nl") and re.search(r"eng(?:lish)?\.? ?subs?|english sub|\bOV\b|english spoken", e["t"], re.I): e["ef"] = 1
@@ -623,6 +646,7 @@ def merge(per):
             except ValueError: pass
     out = merge_protests(out)
     tag_festivals(out)
+    tag_film_extras(out)
     for e in out:
         if e.get("nl") or e.get("en") or e.get("c") not in LANGCATS: continue
         words = re.findall(r"[a-zà-ÿ']+", (e["t"] + " " + e.get("b", "")).lower())
@@ -685,10 +709,14 @@ def main():
                 match = stale or agg.startswith("ia_")
                 drop = lambda e: (e.get("v", "").lower().startswith(vname.lower()) and e["d"] <= last and e.get("c") != "film" and not e.get("ed")
                                   and (not match or any(same_event(t, e["t"]) for t in by_day.get(e["d"], []))))
-                for e in per[agg]:          # keep a price the venue's own site does not give (Ziggo Dome sells via Ticketmaster)
-                    if e.get("p") and drop(e):
-                        hit = next((x for x in own if x["d"] == e["d"] and not x.get("p") and same_event(x["t"], e["t"])), None)
-                        if hit: hit["p"] = e["p"]
+                for e in per[agg]:          # keep a price or time the venue's own site does not give (Ziggo Dome sells via Ticketmaster)
+                    if (e.get("p") or e.get("h")) and drop(e):
+                        hits = [x for x in own if x["d"] == e["d"] and same_event(x["t"], e["t"])]
+                        unpriced = next((x for x in hits if not x.get("p")), None)
+                        if e.get("p") and unpriced: unpriced["p"] = e["p"]
+                        if len(hits) == 1 and e.get("h") and not hits[0].get("h"):
+                            hits[0]["h"] = e["h"]
+                            if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
     events = merge(per)
     try:
