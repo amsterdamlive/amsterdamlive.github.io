@@ -680,6 +680,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     today = datetime.date.today()
     per = collect(today)
+    try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
+    except Exception: uit = []
     previous = load_previous(prev) if prev else []
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
@@ -774,6 +776,10 @@ def main():
         n_sp = sp.apply(events, sp.load(os.path.join(DATA, "stadspas")))
         if n_sp: print(f"  stadspas: deal price on {n_sp} events")
     except Exception as ex: print(f"  !! stadspas deals skipped ({ex})")
+    try:                                             # Uitpas: mark the events its discount applies to
+        up = importlib.import_module("uitpas")
+        print(f"  uitpas: {len(uit)} tagged entries, mark on {up.apply(events, uit)} events")
+    except Exception as ex: print(f"  !! uitpas marks skipped ({ex})")
     import geo
     looked = geo.enrich(events)
     events = merge_same_night(events)
