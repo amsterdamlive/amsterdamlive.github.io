@@ -18,6 +18,8 @@ SITES = {
     "maloemelo": {"base": "https://www.maloemelo.com", "c": "live", "v": "Maloe Melo", "name": "Maloe Melo"},
     # Plantage Dok: artist-run former squat near Artis; Thursday Dok Nights (vegan dinner plus art, music or film) and
     # one-off concerts, workshops and festivals. Its halls (Dokhuis, Dokzaal) are shown as Plantage Dok.
+    # de Brug: the neighbourhood paper for Oost. Its agenda also lists a few Muiden events, which are left out.
+    "debrug": {"base": "https://debrugkrant.nl", "c": "community", "v": "Amsterdam Oost", "name": "de Brug", "skip_city": r"muiden"},
     "plantagedok": {"base": "https://plantagedok.nl", "c": "community", "v": "Plantage Dok", "name": "Plantage Dok", "own": r"dok|plantage"},
 }
 MAX_PAGES = 4
@@ -82,6 +84,8 @@ def parse_pages(data, details, today):
             st = e.get("start_date") or ""
             if not title or len(st) < 16: continue
             d, h = st[:10], st[11:16]
+            vd = e.get("venue") if isinstance(e.get("venue"), dict) else {}
+            if cfg.get("skip_city") and re.search(cfg["skip_city"], f"{vd.get('city')} {vd.get('venue')}", re.I): continue
             if d < today.isoformat(): continue
             if re.search(r"cancel+ed|geannuleerd|afgelast", title, re.I): continue
             ven = _t((e.get("venue") or {}).get("venue") if isinstance(e.get("venue"), dict) else "") or cfg["v"]
@@ -100,7 +104,7 @@ def parse_pages(data, details, today):
                 p = clean_price(cost.split("–")[0].split("-")[0].strip())
                 if p: ev["p"] = p
             if so: ev["so"] = 1
-            ex = _t(e.get("excerpt") or e.get("description") or "")
+            ex = _t(e.get("excerpt") or e.get("description") or "").lstrip("@ ")
             words = re.findall(r"[a-zà-ÿ]+", (title + " " + ex).lower())
             dutch = words and sum(w in NL for w in words) / len(words) > 0.12
             if cfg["c"] in ("live", "club"): pass   # music: language does not matter

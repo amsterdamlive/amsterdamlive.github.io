@@ -88,6 +88,8 @@ SOURCES = {
     "comedycafe": ("Comedy Café Amsterdam", "https://www.comedycafe.nl/agenda/"),
     "maloemelo": ("Maloe Melo", "https://www.maloemelo.com/"),
     "plantagedok": ("Plantage Dok", "https://plantagedok.nl/events/"),
+    "debrug": ("de Brug (Oost)", "https://debrugkrant.nl/agenda/"),
+    "stadsherstel": ("Stadsherstel cultuuragenda", "https://stadsherstel.nl/culturele-activiteiten/cultuuragenda/"),
     "jazzin": ("Jazzin' Amsterdam", "https://jazzin.amsterdam/"),
     "plukdeliefde": ("Pluk de Liefde", "https://www.plukdeliefde.nl/agenda/"),
     "knit": ("KNIT", "https://knit.amsterdam/events"),
@@ -269,7 +271,7 @@ def collect(today):
         _m = importlib.import_module(_k)
         _in = _m.load(os.path.join(DATA, _k)) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
         per[_k] = run(_k, _m.parse_pages, *_in, today) if _in[0] else []
-    for _k in ("bimhuis", "nieuweliefde", "pllek", "melkweg", "paradiso", "zaal100", "perdu", "framerframed", "muziekgebouw", "splendor", "orgelpark"):
+    for _k in ("bimhuis", "nieuweliefde", "pllek", "melkweg", "paradiso", "zaal100", "perdu", "framerframed", "muziekgebouw", "splendor", "orgelpark", "stadsherstel"):
         _d = os.path.join(DATA, _k)
         _m = importlib.import_module(_k)
         _in = _m.load(_d) if os.path.isdir(_d) else ("", {})
