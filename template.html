@@ -3011,7 +3011,7 @@ function srcView(D){
   const tot=rows.reduce((a,r)=>a+r.n,0), live=rows.filter(r=>r.n).length, direct=rows.filter(r=>!r.agg).length;
   const wrap=document.createElement('div'); wrap.id='srcnew';
   wrap.innerHTML='<p class="sx-intro">Almost every listing here comes from a public page we read automatically, every 3 hours. The few exceptions are standing weekly nights, which are entered by hand from the venue websites (see Weekly nights). If a venue shows 0, we are working on it or its page has no dated events right now.</p>'+
-    '<p class="sx-intro">Want your event here? Send it to me through the <a href="about.html#contact" style="color:inherit;font-weight:800">contact form</a>.</p>'+
+    '<p class="sx-intro" style="margin-top:-14px">Want your event here? Send it to me through the <a href="about.html#contact" style="color:inherit;font-weight:800">contact form</a>.</p>'+
    '<div class="sx-top"><div><b>'+rows.length+'</b><span>places we read</span></div><div><b>'+tot.toLocaleString('en')+'</b><span>listings right now</span></div><div><b>'+direct+'</b><span>venues read directly</span></div><div><b>'+(rows.length-live)+'</b><span>with nothing found yet</span></div></div>'+
    '<div class="sx-bar"><input id="sxq" type="search" placeholder="Find a venue or site"><button class="on" data-f="all">All</button><button data-f="direct">Venues</button><button data-f="agg">Listing sites</button><button data-f="zero">Nothing yet</button></div><div id="sxout"></div>'+
    '<p class="sx-note">Some venues only publish their next few days (Odessa, Volkshotel, offbeat), so they look thin further out. Always check the venue\'s own page before you go.</p>';
