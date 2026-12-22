@@ -384,6 +384,17 @@ def extra_jobs(status, today, want):
         return run
     for key in ("watkanikdoen", "rightsforum", "xr"):
         add(key, protest_job(key))
+    import venuefeeds
+    def feed_job(key):                   # venues that publish their dates as data (see parsers/venuefeeds.py)
+        def run():
+            out = os.path.join(DATA, f"feed_{key}.txt")
+            try: status[key] = f"ok ({venuefeeds.fetch(out, key)} listings)"
+            except Exception as ex:
+                status[key] = f"error {str(ex)[:60]}"
+                if os.path.exists(out): os.remove(out)    # build.py then keeps the previous events
+        return run
+    for key in venuefeeds.SITES:
+        add(key, feed_job(key))
     def socialisme_job():
         import socialisme
         out = os.path.join(DATA, "socialisme.html")

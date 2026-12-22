@@ -115,6 +115,11 @@ SOURCES = {
     "ra": ("Resident Advisor", "https://ra.co/events/nl/amsterdam"),
     "verbroederij": ("De VerbroederIJ", "https://deverbroederij.nl/"),
     "ruigoord": ("Ruigoord", "https://ruigoord.nl/programma/"),
+    "w139": ("W139", "https://w139.nl/en/events/"),
+    "jantjes": ("Jantjes Verjaardag", "https://jantjesverjaardag.nl/nl/agenda/"),
+    "unknownart": ("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on"),
+    "heeren": ("De Heeren van Aemstel", "https://deheerenvanaemstel.nl/agenda/"),
+    "geelvinck": ("Museum Geelvinck", "https://geelvinck.nl/concerten-en-events/"),
     "radion": ("RADION", "https://radion.amsterdam/program"),
     "parallel": ("Parallel", "https://parallel.am/"),
     "opsolder": ("Museum Ons' Lieve Heer op Solder", "https://opsolder.nl/agenda/"),
@@ -227,6 +232,10 @@ def collect(today):
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    vf = importlib.import_module("venuefeeds")
+    for _k in vf.SITES:
+        f = os.path.join(DATA, f"feed_{_k}.txt")
+        per[_k] = run(_k, vf.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
