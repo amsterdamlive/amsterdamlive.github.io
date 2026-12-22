@@ -83,7 +83,7 @@ the source keeps its previous events.
 - **Plantage Dok**: through The Events Calendar API in `parsers/tribe.py` (add a WordPress venue there with one line).
 - **Pluk de Liefde** (`parsers/plukdeliefde.py`), Amsterdam entries only; **KNIT** (`parsers/knit.py`); **Play Partners**
   (`parsers/playpartners.py`, its Squarespace events page answers as JSON), Amsterdam events only.
-- **Opera**: theater.nl blocks automated visits (Cloudflare) since late November, so opera nights now come from the
+- **Opera**: opera nights come from the
   same I amsterdam event pages as ballet (`parsers/iamsterdamballet.py`).
 - **Museum admission** (`parsers/museumprices.py`): exhibitions without a price get the museum's adult ticket price
   from its museum.nl page.

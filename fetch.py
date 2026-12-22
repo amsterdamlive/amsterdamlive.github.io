@@ -120,28 +120,6 @@ async def render_all(pages, status):
         await asyncio.gather(*[render_one(browser, k, u, sem, status) for k, u in pages.items()])
         await browser.close()
 
-async def render_theaternl(status):
-    """theater.nl opera listing, 10 per page: read the first 5 pages one after another with a pause between them."""
-    from playwright.async_api import async_playwright
-    base = "https://www.theater.nl/voorstellingen/opera/amsterdam"
-    parts, st = [], {}
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch()
-        sem = asyncio.Semaphore(1)
-        for i in range(5):
-            key = f"theaternl_{i}"
-            await render_one(browser, key, base if i == 0 else f"{base}?start={i * 10}", sem, st)
-            f = os.path.join(DATA, key + ".md")
-            if not str(st.get(key)).startswith("ok") or not os.path.exists(f): break
-            parts.append(open(f).read()); os.remove(f)
-            await asyncio.sleep(4)
-        await browser.close()
-    if parts and "Aanvang" in "".join(parts):
-        open(os.path.join(DATA, "theaternl.md"), "w").write("\n".join(parts))
-        status["theaternl"] = f"ok ({len(parts)} pages)"
-    else:
-        status["theaternl"] = "error: no listing"
-
 def curl(url, out, timeout=60):
     r = subprocess.run(["curl", "-sS", "-g", "-m", str(timeout), "-A", UA, "-o", out, "-w", "%{http_code}", url], capture_output=True, text=True)
     return r.stdout.strip()
@@ -213,7 +191,7 @@ def cinema_jobs(status, today):
             status[k] = f"error {str(ex)[:60]}"
     jobs = [(k, (lambda kk, jj: lambda: one(kk, jj))(k, j)) for k, j in single.items()]
     def cineville():
-        for k in ("amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion"):
+        for k in ("amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios"):
             one(k, lambda p, kk=k: cineville_common.fetch_venue(kk, today, p))
             time.sleep(1.0)
     jobs.append(("cineville", cineville))
@@ -478,7 +456,6 @@ def main():
 
     jobs = []
     if pages or not want or want & {"dehallen", "frascati"}: jobs.append(("browser", browser_job))
-    if "theaternl" in want: jobs.append(("theaternl", lambda: asyncio.run(render_theaternl(status))))   # blocked by Cloudflare since late Nov 2026; opera now comes from I amsterdam
     if not want or "iamsterdam" in want: jobs.append(("iamsterdam", lambda: fetch_iamsterdam(status)))
     if not want or "cinemas" in want:
         for name, fn in cinema_jobs(status, today): jobs.append((name, fn))

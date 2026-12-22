@@ -2477,7 +2477,7 @@ function exSubject(e){
   for(const [k,rx] of EX_RX) if(rx.test(t)) return k;
   return e.c==="exhibition" ? "Art" : "Other";
 }
-const EX_STATUS = [["any","Any"],["ending","Ending within two weeks"],["running","Running"],["opening","Opening soon"]];
+const EX_STATUS = [["any","Any"],["ending","Closing soon"],["running","Running"],["opening","Opening soon"]];
 const exState = {view:"all", q:"", status:"any", sub:null, map:false};
 EXH.forEach(e=>{ e.exs=exSubject(e); });
 const exMatch = e => !exState.q || (e.t+" "+(e.v||"")).toLowerCase().includes(exState.q.toLowerCase());
@@ -2507,7 +2507,7 @@ function renderExh(){
     $("#exlist").innerHTML=mapHtml("exmap");
     drawMap(all,"exmap"); return;
   }
-  $("#exlist").innerHTML = n ? grp("Ending within two weeks",ending,false)+grp("Running",later,false)+grp("Opening soon",opening,true) : `<div class="empty">No exhibitions match.${clrS("ex")}</div>`;
+  $("#exlist").innerHTML = n ? grp("Closing soon",ending,false)+grp("Running",later,false)+grp("Opening soon",opening,true) : `<div class="empty">No exhibitions match.${clrS("ex")}</div>`;
 }
 function renderMine(){
   const t0=parse(todayIso), soon=new Date(t0.getTime()+14*864e5);

@@ -180,7 +180,7 @@
  "Running": "Loopt nu",
  "Opening soon": "Opent binnenkort",
  "Coming up": "Binnenkort",
- "Ending within two weeks": "Sluit binnen twee weken",
+ "Closing soon": "Sluit binnenkort",
  "Closing within two weeks": "Sluit binnen twee weken",
  "Closing within 2 weeks": "Sluit binnen 2 weken",
  "closes today": "sluit vandaag",

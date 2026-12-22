@@ -13,7 +13,7 @@ DATA = os.path.join(HERE, "_data")
 sys.path.insert(0, os.path.join(HERE, "parsers"))
 
 CINEMA_KEYS = ["eye", "rialto", "uitkijk", "themovies", "studiok", "ketelhuis", "hyena", "filmhallen", "cinecenter",
-               "melkwegcinema", "amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "filmladder"]
+               "melkwegcinema", "amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios", "filmladder"]
 AGG = {"radar", "offbeat", "amsterdamalternative", "iamsterdam", "luma", "amsterdamcal", "activismeagenda", "aktieagenda", "jazzin"}
 # Page keys whose markdown feeds a parser of the same name
 MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "likeminds",
@@ -69,6 +69,7 @@ SOURCES = {
     "omval": ("De Omval", "https://www.cineville.nl/"),
     "docpaviljoen": ("Het Documentaire Paviljoen", "https://www.idfa.nl/vondelpark/agenda-het-documentaire-paviljoen"),
     "kriterion": ("Kriterion", "https://www.cineville.nl/nl-NL/theaters/kriterion"),
+    "bijlmerbios": ("Bijlmerbios", "https://www.cineville.nl/"),
     "filmladder": ("Pathé and Vue (via Filmladder)", "https://www.filmladder.nl/amsterdam/bioscopen"),
     "ade": ("Amsterdam Dance Event", "https://www.amsterdam-dance-event.nl/en/program/"),
     "tolhuistuin": ("Tolhuistuin", "https://tolhuistuin.nl/en/agenda"),
