@@ -157,7 +157,7 @@ a{color:inherit}
 .sold{display:inline-block;margin-left:8px;font:800 10px var(--body);text-transform:uppercase;letter-spacing:.06em;border:var(--bw) solid var(--ink);padding:0 5px;vertical-align:middle}
 .fest{all:unset;display:inline-flex;gap:4px;align-items:center;margin-left:8px;font:700 12px var(--body);color:var(--fc);cursor:pointer;border-bottom:1.5px dotted var(--fc)}.fest i{width:8px;height:8px;background:var(--fc);display:inline-block}.fest:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
 .fnow{margin:0 0 10px;font-size:13.5px;background:#fff;border:1.5px solid #151213;border-left:6px solid var(--fc);padding:8px 11px}.fnow b{color:var(--fc)}.fnowx{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}
-.fnote[hidden]{display:none}.fnote .al b+b::before{content:"\00b7";margin:0 5px 0 1px;font-weight:400}
+.fnote[hidden]{display:none}
 .nl{font:700 10px var(--body);border:1px solid #888;padding:0 4px;color:#666;margin-left:6px}
 .rep{font-weight:600;color:#B55550}
 .lastd{color:var(--hred);white-space:nowrap}
@@ -1303,7 +1303,7 @@ body.mapopen #totop{display:none}
     <div class="upbar"><b>Next 4 weeks</b><button type="button" data-a="up.toggle" id="upbtn">Pick a day</button></div>
     <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="agtitle"></h2><span class="hr"><span class="n" id="agcount"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><input type="search" id="q" placeholder="Search" aria-label="Search events"></span></div>
-    <div class="fnote" id="agarr" hidden></div>
+    <div class="fnote" id="agkept" hidden></div>
     <div id="agfilters"></div>
     <div id="aglist"></div>
   </section>
@@ -1311,7 +1311,6 @@ body.mapopen #totop{display:none}
   <section id="view-cin" hidden>
         <div class="daybar"><button class="arr" data-a="day.prev" data-for="cindays" aria-label="Earlier days">‹</button><div class="days" id="cindays" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="cindays" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="cintitle">Cinema</h2><span class="hr"><span class="n" id="cincount"></span><button type="button" class="clr" id="cinclr" data-a="clr.cin" hidden>Clear filters</button><input type="search" id="cinq" placeholder="Search" aria-label="Search films"></span></div>
-    <div class="fnote" id="cinarr" hidden></div>
     <div id="cinfilters"></div>
     <div id="cinpicks"></div>
     <div id="cinlist"></div>
@@ -1319,7 +1318,6 @@ body.mapopen #totop{display:none}
 
   <section id="view-exh" hidden>
     <div class="dayhead"><h2 id="extitle">On now</h2><span class="hr"><span class="n" id="excount"></span><button type="button" class="clr" id="exclr" data-a="clr.ex" hidden>Clear filters</button><input type="search" id="exq" placeholder="Search" aria-label="Search exhibitions"></span></div>
-    <div class="fnote" id="exarr" hidden></div>
     <div id="exfilters"></div>
     <div id="exsw"></div>
     <div id="exlist"></div>
@@ -1679,19 +1677,9 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
     exState.status=one("status",v=>EX_STATUS.some(x=>x[0]===v))||"any"; exState.q=q; $("#exq").value=q;
   }
 }
-/* Arriving with filters already on (a shared link, or your own from last time): one line says so, until you change a filter. */
-let ARR=null;   // {tab, f: the filters on arrival, link}
-function arrH(tab){
-  if(!ARR||ARR.tab!==tab||filtersNow(tab)!==ARR.f) return "";
-  const p=new URLSearchParams(ARR.f), out=[], list=(k,name=x=>x,no)=>{ const a=(p.get(k)||"").split("_").filter(Boolean); a.slice(0,3).forEach(x=>out.push([x==="none"?"nothing picked":name(x),no])); if(a.length>3) out.push([`+${a.length-3}`]); };
-  const tn=k=>(CATS.find(c=>c[0]===k)||[0,k])[1]
-  list("type",tn); list("notype",tn,1); for(const k of ["genre","subject"]){ list(k); list("no"+k,x=>x,1); } list("status",k=>EX_STATUS.find(x=>x[0]===k)[1]);
-  list("kind",k=>k==="independent"?"Independent":"Mainstream"); list("area"); list("venue"); list("cinema"); list("pass",k=>CPASS[k].n);
-  list("time",k=>TODS.find(t=>t[0]===k)[1]); if(p.has("from")) out.push(["From "+fmtT(+p.get("from"))]); if(p.has("price")) out.push([priceBig(+p.get("price"))]); if(p.has("en")) out.push(["English-friendly"]);
-  if(p.has("q")) out.push(["\u201c"+p.get("q")+"\u201d"]);
-  return (ARR.link?`<span class="al"><span>Filters on in this link:</span> ${out.map(([x,no])=>`<b>${no?"<span>not</span> ":""}<span>${esc(x)}</span></b>`).join(" ")}</span>`:"<span>Filters from your last visit are still on.</span>")
-    +`<button type="button" data-a="clr.${FTAB[tab]}">Show everything</button><button type="button" class="x" data-a="arr.x" aria-label="Dismiss">&times;</button>`;
-}
+/* Your own Agenda filters from last time are still on: one line says so, until you change a filter. Not for shared links (Gil: no banner). */
+let KEPT=null;   // the filters on arrival
+const keptH = () => KEPT===null||filtersNow("agenda")!==KEPT ? "" : '<span>Filters from your last visit are still on.</span><button type="button" data-a="clr.ag">Show everything</button><button type="button" class="x" data-a="kept.x" aria-label="Dismiss">&times;</button>';
 function route(push){
   if(ROUTING) return;
   const h=hashNow(), url=location.pathname+location.search+h;
@@ -1704,7 +1692,7 @@ function applyHash(ev){
   const tab=UNSLUG[seg[0]]||"agenda"; ROUTING=true;
   try{
     if(FTAB[tab]&&(f||ev)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
-    if(!ev){ const nav=performance.getEntriesByType("navigation")[0]; const nt=nav?nav.type:"navigate"; if(nt!=="back_forward"&&FTAB[tab]&&filtersNow(tab)) ARR={tab,f:filtersNow(tab),link:!!f&&nt==="navigate"}; }
+    if(!ev&&tab==="agenda"&&filtersNow(tab)){ const nav=performance.getEntriesByType("navigation")[0]; if(!f||(nav&&nav.type==="reload")) KEPT=filtersNow(tab); }
     const day=seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x));
     if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso); }
     if(tab==="cin") cinState.day=day||"";
@@ -2646,7 +2634,7 @@ function clrCount(tab){
 }
 function clrS(tab){ return clrCount(tab) ? `<button type="button" class="clrs" data-a="clr.${tab}">Clear search and filters</button>` : ""; }
 function updateClr(tab){
-  const ar=$("#"+tab+"arr"); if(ar){ const h=arrH(CUR); ar.hidden=!h; ar.innerHTML=h; }
+  if(tab==="ag"){ const k=$("#agkept"), h=keptH(); k.hidden=!h; k.innerHTML=h; }
   const b=$("#"+tab+"clr"); if(!b) return;
   const n=clrCount(tab); b.hidden=!n; b.innerHTML=n?`Clear filters <b>${n}</b>`:"Clear filters";
 }
@@ -2676,7 +2664,7 @@ document.addEventListener("pointerdown",ev=>{
 ["pointerup","pointercancel","pointermove","scroll"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTimer),true));
 document.addEventListener("contextmenu",ev=>{ if(ev.target.closest&&ev.target.closest(".chip")) ev.preventDefault(); });
 const ACT = {
-  "noop":()=>{}, "arr.x":(v,el)=>{ ARR=null; el.closest(".fnote").hidden=true; },
+  "noop":()=>{}, "kept.x":(v,el)=>{ KEPT=null; el.closest(".fnote").hidden=true; },
   "clr.ag":()=>CLR.ag(), "clr.cin":()=>CLR.cin(), "clr.ex":()=>CLR.ex(), "clr.ade":()=>CLR.ade(),
   "day.prev":(v,el)=>{ const b=$("#"+el.dataset.for); b.scrollBy({left:-b.clientWidth*.7,behavior:"smooth"}); },
   "day.next":(v,el)=>{ const b=$("#"+el.dataset.for); b.scrollBy({left:b.clientWidth*.7,behavior:"smooth"}); },
