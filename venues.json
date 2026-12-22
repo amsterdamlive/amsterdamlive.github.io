@@ -379,6 +379,12 @@
 "q": "name",
 "area": "Noord"
 },
+"Amsterdam Oost": {
+"lat": 52.35181,
+"lon": 4.93055,
+"q": "name",
+"area": "Oost"
+},
 "Amsterdam Zuid": {
 "lat": 52.33872,
 "lon": 4.87134,
@@ -872,6 +878,12 @@
 "lon": 4.92175,
 "q": "name",
 "area": "Noord"
+},
+"Bertus": {
+"lat": 52.36325,
+"lon": 4.91921,
+"q": "name",
+"area": "Centrum"
 },
 "Beth Hamidrasj": {
 "lat": 52.31598,
@@ -2388,6 +2400,12 @@
 "q": "name",
 "area": "West"
 },
+"De Hofkerk": {
+"lat": 52.35304,
+"lon": 4.93364,
+"q": "name",
+"area": "Oost"
+},
 "De Hortus: historische groene rustplek in Amsterdam": {
 "skip": true,
 "q": "not found (text)"
@@ -2507,6 +2525,12 @@
 "De Nieuwe Meent": {
 "lat": 52.35294,
 "lon": 4.94753,
+"q": "name",
+"area": "Oost"
+},
+"De Oceaan": {
+"lat": 52.37144,
+"lon": 4.94676,
 "q": "name",
 "area": "Oost"
 },
@@ -2685,6 +2709,12 @@
 "lon": 4.88069,
 "q": "name",
 "area": "Centrum"
+},
+"Derde Oosterparkstraat 159": {
+"lat": 52.35753,
+"lon": 4.92023,
+"q": "text",
+"area": "Oost"
 },
 "Desmet Studio's": {
 "lat": 52.36335,
@@ -3767,6 +3797,12 @@
 "q": "name",
 "area": "Oost"
 },
+"Hotel Casa": {
+"lat": 52.35,
+"lon": 4.91855,
+"q": "name",
+"area": "Oost"
+},
 "Hotel Die Port van Cleve": {
 "lat": 52.37406,
 "lon": 4.8906,
@@ -3943,6 +3979,12 @@
 "IJ-zijde achter het Centraal Station": {
 "skip": true,
 "q": "not found"
+},
+"IJburg": {
+"lat": 52.35499,
+"lon": 4.99716,
+"q": "name",
+"area": "Oost"
 },
 "IJland": {
 "lat": 52.4112,
@@ -4867,6 +4909,12 @@
 "q": "name",
 "area": "West"
 },
+"Mike’s Badhuistheater": {
+"lat": 52.35946,
+"lon": 4.91271,
+"q": "name",
+"area": "Oost"
+},
 "Mindspace": {
 "skip": true,
 "q": "not found"
@@ -5555,6 +5603,12 @@
 "q": "name",
 "area": "Centrum"
 },
+"Ouder- en Kindteam Watergraafsmeer": {
+"lat": 52.33933,
+"lon": 4.92505,
+"q": "name",
+"area": "Oost"
+},
 "Oudeschans 16": {
 "lat": 52.37185,
 "lon": 4.90479,
@@ -5805,6 +5859,12 @@
 "skip": true,
 "q": "not found"
 },
+"Pinksterkerk": {
+"lat": 52.32507,
+"lon": 4.87106,
+"q": "name",
+"area": "Zuid"
+},
 "Plantage": {
 "lat": 52.3683,
 "lon": 4.91117,
@@ -5974,6 +6034,12 @@
 "lon": 4.89284,
 "q": "name",
 "area": "Centrum"
+},
+"ProFit Gym": {
+"lat": 52.3576,
+"lon": 4.94017,
+"q": "name",
+"area": "Oost"
 },
 "Proeflokaal Wispe & stadsbrouwerij": {
 "lat": 52.30911,
@@ -6237,6 +6303,10 @@
 "q": "name",
 "area": "Centrum"
 },
+"Rosenstock-Huessy Huis": {
+"skip": true,
+"q": "not found"
+},
 "Rosti": {
 "lat": 52.36391,
 "lon": 4.86307,
@@ -6445,6 +6515,12 @@
 "q": "name",
 "area": "Oost"
 },
+"Schuilkerk De Hoop": {
+"lat": 52.33239,
+"lon": 4.8547,
+"q": "name",
+"area": "Zuid"
+},
 "Schuilkerk de Hoop": {
 "lat": 52.36546,
 "lon": 4.88649,
@@ -6462,6 +6538,10 @@
 "lon": 4.89998,
 "q": "name",
 "area": "Centrum"
+},
+"Seinwezen": {
+"skip": true,
+"q": "not found"
 },
 "Shelter": {
 "lat": 52.38366,
@@ -7801,6 +7881,12 @@
 "q": "name",
 "area": "Nieuw-West"
 },
+"Tweede Oosterparkstraat 247-A": {
+"lat": 52.35922,
+"lon": 4.92419,
+"q": "text",
+"area": "Oost"
+},
 "UGE Studio": {
 "lat": 52.31816,
 "lon": 4.98068,
@@ -8585,6 +8671,12 @@
 "q": "name",
 "area": "Centrum"
 },
+"buurtcentrum De Meevaart": {
+"lat": 52.36301,
+"lon": 4.93413,
+"q": "name",
+"area": "Oost"
+},
 "café40": {
 "lat": 52.37526,
 "lon": 4.89744,
@@ -8737,6 +8829,12 @@
 "lon": 4.92115,
 "q": "name",
 "area": null
+},
+"q factory, atlantisplein 1, 1093 NE Amsterdam": {
+"lat": 52.35767,
+"lon": 4.9305,
+"q": "name",
+"area": "Oost"
 },
 "raam art space": {
 "skip": true,
