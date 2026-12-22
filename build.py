@@ -535,7 +535,8 @@ FILM_EXTRAS = [(n, re.compile(r, re.I)) for n, r in FILM_EXTRAS]
 def tag_film_extras(events):
     for e in events:
         if e.get("c") != "film": continue
-        found = [n for n, rx in FILM_EXTRAS if rx.search(e["t"] + " | " + (e.get("b") or ""))]
+        said = e.get("fx") or []                    # Eye gives them per screening
+        found = said + [n for n, rx in FILM_EXTRAS if n not in said and rx.search(e["t"] + " | " + (e.get("b") or ""))]
         if found: e["fx"] = found
 
 

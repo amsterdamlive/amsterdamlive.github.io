@@ -65,6 +65,16 @@ class Merge(unittest.TestCase):
                             ("The Introvert", None), ("Q", None)):
             self.assertEqual(merge(ev("lab111", title, "LAB111", "20:00", c="film"))[0].get("fx"), want, title)
 
+    def test_eye_screening_labels(self):
+        import datetime, json
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
+        import eye
+        show = lambda h, **kw: {"startDateTime": f"2027-01-06T{h}:00+01:00", "production": [{"title": "Dune", "url": "u"}], **kw}
+        text = json.dumps({"data": {"items": [show("12:00", label="0", carrier=[{"carrier": "8f34ffe1-bc79"}]), show("20:00", label="1", carrier=[{"carrier": "342d5a1e-f6e0"}]),
+                                              show("22:00", label="2", carrier=[{"carrier": None}]), show("23:00")]}})
+        out = eye.parse(text, datetime.date(2027, 1, 6))
+        self.assertEqual([e.get("fx") for e in out], [None, ["70mm", "Intro"], ["Q&A"], None])
+
 
 if __name__ == "__main__":
     unittest.main()
