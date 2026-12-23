@@ -17,6 +17,7 @@ SPORT = re.compile(r"\b(?:jumping amsterdam|\w*parkloop|bosloop|parkrun|run ?clu
                    r"schaatsen|schaatsbaan|ice skating|ijshockey|ice hockey|roei\w+|rowing|urban sports)\b", re.I)
 SPORT_TRAIN = re.compile(r"\b(?:q?/?knoccii|\w*nocci+)\b", re.I)
 NOT_SPORT = re.compile(r"\bfilm|movie|disco|book|boek|lezing|lecture|\btalk\b|expo|kunst van|concert|art of", re.I)
+WALK = re.compile(r"\w*wandeling\b|\bwalking tour\b|\blight festival\b|^rondleiding\b", re.I)         # I amsterdam files walks and light art under music
 SPORT_FROM = {"community", "other", "workshop", "class", "kids"}
 
 
@@ -28,5 +29,6 @@ def apply(events):
         if NO_EVENT.match(t): continue
         if c in SPORT_FROM and (SPORT.search(t) or SPORT_TRAIN.search(t)) and not NOT_SPORT.search(t): e["c"] = "sport"; sport += 1
         elif (c in FOOD_FROM and FOOD.search(t) and not NOT_FOOD.search(t)) or (c in ("music", "other") and FOOD_FEST.search(t)): e["c"] = "food"; food += 1
+        elif c == "music" and WALK.search(t) and "concert" not in t.lower(): e["c"] = "other"
         out.append(e)
     return out, food, sport

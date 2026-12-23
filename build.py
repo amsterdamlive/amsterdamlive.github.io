@@ -382,6 +382,8 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
+    if pa: keep["pa"] = pa
     if copy["s"] != keep["s"]:
         a = keep.setdefault("a", [])
         for s in [copy["s"]] + copy.get("a", []):
@@ -778,6 +780,12 @@ def main():
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
     for e in events: e.pop("en", None)
+    try:                                             # wheelchair access per venue, for the venue page (access.py)
+        import access
+        n_acc, n_read = access.update(events, today)
+        access.publish(access.CACHE, os.path.join(out, "venue_access.json"))
+        print(f"  access: {n_acc} venues with facts, {n_read} pages read")
+    except Exception as ex: print(f"  !! venue access skipped ({ex})")
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")

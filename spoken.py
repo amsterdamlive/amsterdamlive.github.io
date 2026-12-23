@@ -160,6 +160,7 @@ def language(e, tag="", page=""):
     own = " ".join(filter(None, (e.get("t"), e.get("b"), e.get("lb"))))
     s = said(own + " | " + (e.get("x") or "")) or page
     if s: return s, 3
+    if e.get("c") == "sport" and not re.search(r"training|lesson|\bles\b|workshop|cursus|course", own, re.I): return "x", 2      # a run or a match needs no Dutch
     dutch = e["s"] in DUTCH or DUTCH_V.search(e.get("v") or "")
     if tag == "nl": return "nl", 2
     wordless = NOWORDS.search(own + " " + (e.get("x") or "")) or (e["s"] == "bijlmerparktheater" and re.search(r"[.,] Dans\b(?!.*\bTheater\b)", e.get("b") or ""))
