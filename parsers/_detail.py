@@ -13,7 +13,7 @@ try:
 except ImportError:
     from parsers._price import clean as clean_price
 
-SOURCES = ["garagenoord", "skatecafe", "ot301", "amsterdamalternative", "tolhuistuin", "parallel", "radion", "nieuweanita"]
+SOURCES = ["garagenoord", "ot301", "amsterdamalternative", "tolhuistuin", "parallel", "radion", "nieuweanita"]
 MAX = 45
 PAUSE = {"garagenoord": 4}     # seconds between pages; Garage Noord answers 429 when asked faster
 T = r"(\d{1,2})[:.](\d{2})"

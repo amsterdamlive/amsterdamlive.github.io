@@ -30,21 +30,17 @@ PAGES = {
     "desering": "https://desering.org/events",
     "amsterdamalternative": "https://www.amsterdamalternative.nl/agenda",
     "offbeat": "https://offbeat.amsterdam/",
-    "likeminds": "https://likeminds.nl/agenda/",
     "garagenoord": "https://www.garagenoord.com/club/9-lives-of-garage-noord",
-    "skatecafe": "https://skatecafe.weticket.io/",
     "deceuvel": "https://deceuvel.nl/en/events/",
     "nieuweanita": "https://denieuweanita.nl/",
     "verzetsmuseum": "https://www.verzetsmuseum.org/nl/agenda",
     "wereldmuseum": "https://amsterdam.wereldmuseum.nl/",
-    "odessa": "https://www.odessa.amsterdam/",
     "ot301": "https://ot301.nl/agenda",
     "cinetol": "https://www.cinetol.nl/programma",
     "ccamstel": "https://ccamstel.nl/programma",
     "volkshotel": "https://www.volkshotel.nl/en/agenda/",
     "lab111": "https://www.lab111.nl/programma/",
     "tolhuistuin": "https://tolhuistuin.nl/en/agenda",
-    "dezwijger": "https://dezwijger.nl/agenda",
     "verbroederij": "https://deverbroederij.nl/",
     "radion": "https://radion.amsterdam/program",
     "parallel": "https://parallel.am/",
@@ -350,7 +346,9 @@ def extra_jobs(status, today, want):
     import iamvenues
     add("iamvenues", iamvenues_job, set(iamvenues.VENUES) | {"iamvenues"})
     def tribe_job():
-        try: status["tribe"] = f"ok ({tribe.fetch(os.path.join(DATA, 'tribe'), [k for k in tribe.SITES if not want or k in want])} events)"
+        try:
+            for k, n in tribe.fetch(os.path.join(DATA, "tribe"), [k for k in tribe.SITES if not want or k in want]).items():
+                status[k] = f"ok ({n} events)" if isinstance(n, int) else n
         except Exception as ex: status["tribe"] = f"error {str(ex)[:60]}"
     add("tribe", tribe_job, set(tribe.SITES))
     add("stadsherstel", _dir_job(status, "stadsherstel"))

@@ -4,15 +4,16 @@ venue name and link, so no page scraping is needed. Add a site to SITES to add a
 
 Each entry: key (source id), base URL, default category, default venue name, and a category rule.
 """
-import datetime, json, os, re, subprocess, time
+import datetime, json, os, re
 from html import unescape
 
 try:
+    import _net
     from _price import clean as clean_price
 except ImportError:
+    from parsers import _net
     from parsers._price import clean as clean_price
 
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 SITES = {
     "comedycafe": {"base": "https://www.comedycafe.nl", "c": "comedy", "v": "Comedy Café Amsterdam", "name": "Comedy Café Amsterdam"},
     "maloemelo": {"base": "https://www.maloemelo.com", "c": "live", "v": "Maloe Melo", "name": "Maloe Melo"},
@@ -27,34 +28,27 @@ NL = set("de het een en van voor met over wat hoe jouw je jij niet ook maar naar
 DAYS = 75
 
 
-def _curl(url, out):
-    r = subprocess.run(["curl", "-sS", "-L", "-m", "45", "-A", UA, "-o", out, "-w", "%{http_code}", url], capture_output=True, text=True)
-    return r.stdout.strip()
-
-
 def fetch(dirpath, keys=None, today=None):
+    """{site: number of events, or the reason it failed}. A site that fails leaves no file, so build.py keeps its previous events."""
     today = today or datetime.date.today()
     os.makedirs(dirpath, exist_ok=True)
     got = {}
     for k, cfg in SITES.items():
         if keys and k not in keys: continue
-        evs = []
-        end = (today + datetime.timedelta(days=DAYS)).isoformat()
-        for page in range(1, MAX_PAGES + 1):
-            url = f"{cfg['base']}/wp-json/tribe/events/v1/events?per_page=50&page={page}&start_date={today.isoformat()}&end_date={end}"
-            tmp = os.path.join(dirpath, f"{k}_{page}.json")
-            if _curl(url, tmp) != "200": break
-            try: d = json.load(open(tmp))
-            except ValueError: break
-            evs += d.get("events") or []
-            if page >= int(d.get("total_pages") or 1): break
-            time.sleep(1)
-        json.dump(evs, open(os.path.join(dirpath, f"{k}.json"), "w"))
-        for f in os.listdir(dirpath):
-            if re.match(rf"{k}_\d+\.json$", f): os.remove(os.path.join(dirpath, f))
+        out = os.path.join(dirpath, f"{k}.json")
+        if os.path.exists(out): os.remove(out)
+        evs, end = [], (today + datetime.timedelta(days=DAYS)).isoformat()
+        try:
+            for page in range(1, MAX_PAGES + 1):
+                d = json.loads(_net.get(f"{cfg['base']}/wp-json/tribe/events/v1/events?per_page=50&page={page}&start_date={today.isoformat()}&end_date={end}")[0])
+                evs += d.get("events") or []
+                if page >= int(d.get("total_pages") or 1): break
+        except _net.Refused as ex: got[k] = f"blocked ({ex})"; continue
+        except (RuntimeError, ValueError) as ex:
+            if not evs: got[k] = f"error {str(ex)[:60]}"; continue
+        json.dump(evs, open(out, "w"))
         got[k] = len(evs)
-    if not any(got.values()): raise RuntimeError("no events from any Events Calendar site")
-    return sum(got.values())
+    return got
 
 
 def _t(s):
