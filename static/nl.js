@@ -133,7 +133,7 @@
  "View": "Weergave",
  "Choose": "Kies",
  "Tap to choose, several allowed": "Tik om te kiezen, meer mag",
- "My passes": "Mijn passen", "See the price you pay": "Zie wat jij betaalt", "On until you untick:": "Aan tot je uitvinkt:", "No passes on": "Geen passen aan",
+ "My passes": "Mijn passen", "See the price you pay": "Zie wat jij betaalt",
  "Kind": "Soort",
  "Status": "Status",
  "Subject": "Onderwerp",

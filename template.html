@@ -989,10 +989,6 @@ body.mapopen #totop{display:none}
 @keyframes swr{from{transform:translateX(-46px);opacity:.25}}
 #daytoast{position:fixed;left:50%;top:calc(var(--tabh,0px) + 60px);transform:translate(-50%,-8px);z-index:470;background:var(--ink);color:#fff;font:400 22px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
 #daytoast.on{opacity:1;transform:translate(-50%,0)}
-/* your passes, after a tick: one message naming all that are on, never one per tick */
-#passtoast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);z-index:470;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));background:var(--hred);color:#fff;font:500 13px/1.4 var(--body);padding:9px 14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-#passtoast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){#passtoast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.swl,.swr{animation:none}#totop,#slim{transition:none}}
 
 /* filter sheet (phones): the filters slide up from the bottom */
@@ -1586,14 +1582,6 @@ let MYPASS = new Set((()=>{ try{ return JSON.parse(localStorage.getItem("agenda-
 let passOpen = false;   // the pass list under Price is folded until you open it
 const passNames = () => PASSES.filter(p=>MYPASS.has(p[0])).map(p=>p[1]).join(", ");
 const savePass = () => { try{ localStorage.setItem("agenda-passes",JSON.stringify([...MYPASS])); }catch(e){} };
-const passBox=document.createElement("div"); passBox.id="passtoast"; passBox.setAttribute("role","status"); document.body.appendChild(passBox); let passT;
-const passToast = () => {   // one box: further ticks rewrite it and restart the clock
-  passBox.innerHTML=MYPASS.size?`<span>On until you untick:</span> <b>${passNames()}</b>`:"<span>No passes on</span>";
-  passBox.style.bottom="";   // at the bottom of the screen, or just above the list when it would cover the passes
-  const li=[...document.querySelectorAll(".mpl")].find(u=>u.offsetParent), r=li&&li.getBoundingClientRect(), y=innerHeight-parseFloat(getComputedStyle(passBox).bottom);
-  if(r && r.top<y && r.bottom>y-passBox.offsetHeight) passBox.style.bottom=Math.min(innerHeight-r.top+4,innerHeight-passBox.offsetHeight-8)+"px";
-  passBox.classList.add("on"); clearTimeout(passT); passT=setTimeout(()=>passBox.classList.remove("on"),3000);
-};
 /* Price this visitor pays: the lowest discount tier they hold, when the ticket shop lists one. */
 const myPrice = e => { if(!MYPASS.size) return [e.p,null]; const free=(e.pa||[]).find(k=>MYPASS.has(k)); if(free) return ["Free",free]; if(!e.pd) return [e.p,null]; let best=null,who=null; for(const k of MYPASS){ const v=e.pd[k]; if(v){ const lo=lowPrice(v); if(best===null||lo<best[0]){best=[lo,v];who=k;} } } return best?[best[1],who]:[e.p,null]; };
 const state = {
@@ -2820,7 +2808,7 @@ const ACT = {
   "ag.en":(v,el)=>{ state.en=el.checked; save(); render(); },
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.passes":()=>{ passOpen=!passOpen; CUR==="exh"?renderExh():drawAgFilters(); if(passOpen) setTimeout(()=>{ const m=[...document.querySelectorAll(".mypass")].find(x=>x.offsetParent); if(m) m.scrollIntoView({block:"nearest",behavior:"smooth"}); },30); },
-  "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); passToast(); },
+  "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
   "ade.day":v=>{ adeState.day=v; renderAde(); route(false); },
