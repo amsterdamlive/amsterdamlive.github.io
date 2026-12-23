@@ -11,13 +11,17 @@ on:
         description: "Skip the full source download and run only the probes"
         type: boolean
         default: false
+      check_tools:
+        description: "Visit no source: install the pinned tools, translate a sentence, build from the live events and open the page"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   dump:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -27,17 +31,18 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install playwright beautifulsoup4 markdownify
+        run: pip install -r requirements.txt
 
       - name: Install browser
+        if: ${{ !inputs.check_tools }}
         run: python -m playwright install --with-deps chromium
 
       - name: Fetch listings
-        if: ${{ !inputs.only_probes }}
+        if: ${{ !inputs.only_probes && !inputs.check_tools }}
         run: python fetch.py
 
       - name: Probe Resident Advisor for a price field
-        if: ${{ !inputs.only_probes }}
+        if: ${{ !inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: |
           mkdir -p _data/probe
@@ -50,23 +55,40 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests
 
+      - name: Check the pinned tools and the whole build
+        if: ${{ inputs.check_tools }}
+        env:
+          TZ: Europe/Amsterdam
+          FILMMETA_MAX: "0"
+          PAGE_PRICES_MAX: "0"
+          BLURBS_MAX: "0"
+          NO_PAGE_TIMES: "1"
+        run: |
+          pip install -r requirements-translate.txt
+          python -c "import translate; out = translate._call_local('', ['Demonstratie voor betaalbare woningen op de Dam']); print(out); assert 'emonstration' in out[0] or 'rotest' in out[0]"
+          mkdir -p _data
+          set -o pipefail
+          python -u build.py --out public --previous https://amsterdamlive.github.io/events.json 2>&1 | tee _data/build.log
+          MACHINE_REGION=$(curl -sf -m 3 -H "Metadata: true" "http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text" || echo "not Azure") python health.py
+          python -u smoke.py public
+
       - name: Live check of the price readers
-        if: ${{ inputs.only_probes }}
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u live_check.py
 
       - name: Live check of the ticket shop second hop
-        if: ${{ inputs.only_probes }}
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u live_check_tickets.py
 
       - name: Probe Paradiso ticket pages
-        if: ${{ inputs.only_probes }}
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u probe_paradiso.py
 
       - name: Time the production price step
-        if: ${{ inputs.only_probes }}
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u perf_check.py
 
