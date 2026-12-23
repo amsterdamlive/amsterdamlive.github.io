@@ -33,6 +33,20 @@ pages per run, one per second. Events whose page has no time stay as "Time to be
 - **Contact address on the site:** set a repository variable `CONTACT_EMAIL` (Settings → Secrets and variables → Actions → Variables).
 - **Manual refresh:** Actions → Refresh agenda → Run workflow.
 
+## Health
+
+- **`HEALTH.md`** is rewritten by every full refresh (`health.py`): which sources need a fix, which went quiet or stopped
+  changing, and whether the site as a whole looks normal. The history is in `health.json`. The same text is on the run's
+  page under Actions. Nothing is sent to anyone.
+- One bad day is not a broken source: GitHub's machines come from Azure or Amazon and some sites refuse one of the two.
+  The site bridges such days with the last good events, so a source counts as broken after 4 days in a row.
+- **The site is never replaced by a bad one.** A refresh stops, and the old site stays online, when the published
+  `events.json` cannot be read, when more than half of the events would disappear, or when the built page does not open
+  or shows no events (`smoke.py`). For a big drop on purpose or a new address, set the repository variable `ALLOW_DROP` to `1` for one run.
+- **Tool versions are fixed** in `requirements.txt` and `requirements-translate.txt`. To update them, change the numbers on
+  a branch and run "Dump source data" there with `check_tools`; it visits no source and publishes nothing.
+- GitHub's own schedule is only a backup clock: it runs when cron-job.org has been silent for 14 hours or its last run failed.
+
 ## Protest and activism sources
 
 Four national agendas are read for Amsterdam entries only: Wat kan ik doen? (its public JSON API), The Rights Forum,
