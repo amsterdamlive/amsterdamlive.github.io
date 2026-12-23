@@ -989,6 +989,11 @@ body.mapopen #totop{display:none}
 @keyframes swr{from{transform:translateX(-46px);opacity:.25}}
 #daytoast{position:fixed;left:50%;top:calc(var(--tabh,0px) + 60px);transform:translate(-50%,-8px);z-index:470;background:var(--ink);color:#fff;font:400 22px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
 #daytoast.on{opacity:1;transform:translate(-50%,0)}
+/* your passes, after a tick: one message naming all that are on, never one per tick */
+#passtoast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);z-index:470;box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));background:var(--ink);color:#fff;font:500 14px/1.4 var(--body);padding:11px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#passtoast.on{opacity:1;transform:translate(-50%,0)}
+#passtoast small{display:block;font:500 12px/1.4 var(--body);color:#CFC8BD}
+@media(max-width:700px){#passtoast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.swl,.swr{animation:none}#totop,#slim{transition:none}}
 
 /* filter sheet (phones): the filters slide up from the bottom */
@@ -1199,9 +1204,16 @@ body.mapopen #totop{display:none}
 .passsel select.on{background-color:#FFD500;border-color:var(--ink)}
 #cvinfo,.pinfo.pass{grid-template-columns:auto 1fr auto}
 /* Price panel: the passes you hold, one tick row each, two side by side when there is room */
-.mypass{border-top:1px solid var(--line);padding-top:12px}
-.mypass h4{margin:0 0 4px;font:800 11px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
-.mypass ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;column-gap:28px}
+.mypass .mph{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;padding:8px 14px 8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;position:relative;padding-right:36px;border:1.5px solid var(--ink);background:var(--card2)}
+.mypass .mph::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+.mypass .mph[aria-expanded="true"]::after{transform:translateY(-30%) rotate(-135deg)}
+.mypass .mph:hover{background:var(--card)}
+.mypass .mph:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.mypass .mph span{font:500 13px/1.35 var(--body);color:var(--soft)}
+.mypass .mph .now{font-weight:700;color:var(--hred)}
+.mypass ul[hidden]{display:none}
+.mypass{scroll-margin:80px 0 20px}@media(max-width:700px){.mypass{scroll-margin:170px 0 104px}}
+.mypass ul{list-style:none;margin:0;padding:4px 0 0;display:grid;grid-template-columns:1fr;column-gap:28px}
 .mypass li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .mypass .mp{all:unset;box-sizing:border-box;flex:1;min-width:0;display:grid;grid-template-columns:18px 1fr;column-gap:11px;align-items:center;padding:8px 0;cursor:pointer}
 .mypass .mp i{width:18px;height:18px;box-sizing:border-box;border:1.5px solid var(--ctl);background:#fff;display:grid;place-items:center}
@@ -1213,7 +1225,7 @@ body.mapopen #totop{display:none}
 .mypass small{display:block;font:500 12px/1.35 var(--body);color:var(--soft)}
 .mypass a{flex:none;padding:10px 4px 10px 12px;color:var(--soft);text-decoration:none;font:600 13px var(--body)}
 .mypass a:hover{color:var(--ink)}
-.pnb:has(.mypass){max-height:none;overflow:visible;padding-bottom:6px}
+.pnb:has(.mypass){max-height:none;overflow:visible}
 .mypass li:last-child{border-bottom:0}
 @media(min-width:701px){.mypass ul{grid-template-columns:1fr 1fr}.mypass li:nth-last-child(-n+2){border-bottom:0}}
 @media(min-width:1000px){.mypass ul{grid-template-columns:repeat(3,1fr)}.mypass li:nth-last-child(-n+3){border-bottom:0}}
@@ -1532,12 +1544,14 @@ const priceLabel = v => v===null?"Price":v===0?"Price: free":"Price: up to €"+
 const priceBig = v => v===null?"Any price":v===0?"Free":"Up to €"+v;
 const priceVal = v => v===null?51:v;
 const priceFill = v => (priceVal(v)/51*100)+"%";
-const pricePanelH = (open,st=state,tab="ag") => !open ? "" : pnH("Price", "", st.price!==null?tab+".clrprice":"", `<div class="pqk">${PQK.map(([v,l])=>`<button type="button" data-a="${tab}.pq" data-v="${v===null?"any":v}" class="${st.price===v?"on":""}">${l}</button>`).join("")}</div><span class="prbig" id="prbig">${priceBig(st.price)}</span><input type="range" class="prr" id="prr" data-tab="${tab}" min="0" max="51" step="1" value="${priceVal(st.price)}" style="--f:${priceFill(st.price)}" aria-label="Maximum price in euros" aria-valuetext="${priceBig(st.price)}"><div class="prt" aria-hidden="true"><span>Free</span><span>€10</span><span>€20</span><span>€30</span><span>€40</span><span>€50</span><span>Any</span></div>${tab==="ag"||EXH.some(e=>e.pd)?`<div class="mypass"><h4>I have</h4><ul>${PASSES.map(([k,l,info,url])=>`<li><button type="button" class="mp${MYPASS.has(k)?" on":""}" data-a="ag.pass" data-v="${k}" aria-pressed="${MYPASS.has(k)}"><i></i><span><b>${l}</b><small>${info}</small></span></button>${url?`<a href="${url}" target="_blank" rel="noopener" aria-label="${l}, website">&#8599;</a>`:""}</li>`).join("")}</ul></div>`:""}`);
+const pricePanelH = (open,st=state,tab="ag") => !open ? "" : pnH("Price", "", st.price!==null?tab+".clrprice":"", `<div class="pqk">${PQK.map(([v,l])=>`<button type="button" data-a="${tab}.pq" data-v="${v===null?"any":v}" class="${st.price===v?"on":""}">${l}</button>`).join("")}</div><span class="prbig" id="prbig">${priceBig(st.price)}</span><input type="range" class="prr" id="prr" data-tab="${tab}" min="0" max="51" step="1" value="${priceVal(st.price)}" style="--f:${priceFill(st.price)}" aria-label="Maximum price in euros" aria-valuetext="${priceBig(st.price)}"><div class="prt" aria-hidden="true"><span>Free</span><span>€10</span><span>€20</span><span>€30</span><span>€40</span><span>€50</span><span>Any</span></div>${tab==="ag"||EXH.some(e=>e.pd)?`<div class="mypass"><button type="button" class="mph" data-a="ag.passes" data-v="list" aria-expanded="${passOpen}"><b>I have a pass or student card</b>${MYPASS.size?`<span class="now">${passNames()}</span>`:"<span>See the price you pay</span>"}</button><ul${passOpen?"":" hidden"}>${PASSES.map(([k,l,info,url])=>`<li><button type="button" class="mp${MYPASS.has(k)?" on":""}" data-a="ag.pass" data-v="${k}" aria-pressed="${MYPASS.has(k)}"><i></i><span><b>${l}</b><small>${info}</small></span></button>${url?`<a href="${url}" target="_blank" rel="noopener" aria-label="${l}, website">&#8599;</a>`:""}</li>`).join("")}</ul></div>`:""}`);
 const grpH = (label,hours) => `<h3 class="grp">${esc(label)}${hours?`<span>${hours}</span>`:""}</h3>`;
 const tagH = ([l,c],cls="") => `<span class="tag${cls}${l==="Queer"?" tq":""}" style="background:${c}">${esc(l)}</span>`;
 function setFilters(sel,html){
   const p=document.querySelector(sel+" .ddp.on"), st=p?p.scrollTop:0;
+  const f=document.querySelector(sel+" .fpanel"), fs=f?f.scrollTop:0;
   document.querySelector(sel).innerHTML=html;
+  if(fs){ const n=document.querySelector(sel+" .fpanel"); if(n) n.scrollTop=fs; }
   if(st){ const n=document.querySelector(sel+" .ddp.on"); if(n) n.scrollTop=st; }
 }
 const toggleIn = (set,v) => { set.has(v)?set.delete(v):set.add(v); };
@@ -1584,7 +1598,18 @@ const PASSES = [["cjp","CJP","Culture card for people up to 30","https://www.cjp
   ["student","Student","With a valid student card"],["uitpas","Uitpas","€2.50 a month, up to 40% off last minute","https://www.iamsterdam.com/en/tickets/uitpas"],
   ["wap","We Are Public","€18 a month, free concerts, theatre, dance","https://www.wearepublic.nl"],["nachtpas","Nachtpas","€24.50 a month (min. 3), free club nights","https://nachtpas.nl"]];   // wap and nachtpas let you in free: events carry them in "pa"
 let MYPASS = new Set((()=>{ try{ return JSON.parse(localStorage.getItem("agenda-passes")||"[]"); }catch(e){ return []; } })());
+let passOpen = false;   // the pass list under Price is folded until you open it
+const passNames = () => PASSES.filter(p=>MYPASS.has(p[0])).map(p=>p[1]).join(", ");
 const savePass = () => { try{ localStorage.setItem("agenda-passes",JSON.stringify([...MYPASS])); }catch(e){} };
+const passBox=document.createElement("div"); passBox.id="passtoast"; passBox.setAttribute("role","status"); document.body.appendChild(passBox); let passT;
+const passToast = added => {   // one box: further ticks rewrite it and restart the clock
+  const names=passNames();
+  passBox.innerHTML=names?`<b>${names}</b> <span>${added?"now on":"still on"}</span><small>Stays on until you untick it</small>`:"<span>No passes on</span>";
+  passBox.style.bottom="";   // at the bottom of the screen, or just above the list when it would cover the passes
+  const li=[...document.querySelectorAll(".mypass ul")].find(u=>u.offsetParent), r=li&&li.getBoundingClientRect(), y=innerHeight-parseFloat(getComputedStyle(passBox).bottom);
+  if(r && r.top<y && r.bottom>y-passBox.offsetHeight) passBox.style.bottom=Math.min(innerHeight-r.top+4,innerHeight-passBox.offsetHeight-8)+"px";
+  passBox.classList.add("on"); clearTimeout(passT); passT=setTimeout(()=>passBox.classList.remove("on"),3000);
+};
 /* Price this visitor pays: the lowest discount tier they hold, when the ticket shop lists one. */
 const myPrice = e => { if(!MYPASS.size) return [e.p,null]; const free=(e.pa||[]).find(k=>MYPASS.has(k)); if(free) return ["Free",free]; if(!e.pd) return [e.p,null]; let best=null,who=null; for(const k of MYPASS){ const v=e.pd[k]; if(v){ const lo=lowPrice(v); if(best===null||lo<best[0]){best=[lo,v];who=k;} } } return best?[best[1],who]:[e.p,null]; };
 const state = {
@@ -2800,7 +2825,7 @@ const ACT = {
   "q.go":v=>{ const q=$({agenda:"#q",cin:"#cinq",exh:"#exq"}[CUR]).value.trim(), [st,box]={agenda:[state,"#q"],cin:[cinState,"#cinq"],exh:[exState,"#exq"]}[v]; st.q=q; $(box).value=q; if(v==="exh") exState.view="all"; if(v==="cin") cinState.jump=true; showTab(v); scrollTo({top:0}); },
   "up.toggle":()=>{ state.pick=!state.pick; render(); },
   "ag.catall":()=>{ const all=allCats(); state.cats=all?new Set():new Set(CATS.map(c=>c[0])); state.pm=all; save(); render(); },
-  "ag.panel":v=>{ state.panel=state.panel===v?"":v; drawAgFilters(); },
+  "ag.panel":v=>{ passOpen=false; state.panel=state.panel===v?"":v; drawAgFilters(); },
   "ag.area":v=>{ toggleIn(state.areas,v); save(); render(); },
   "ag.venue":v=>{ toggleIn(state.venues,v); save(); render(); },
   "ag.clrarea":()=>{ state.areas.clear(); save(); render(); },
@@ -2810,7 +2835,8 @@ const ACT = {
   "ag.clrvenue":()=>{ state.venues.clear(); save(); render(); },
   "ag.en":(v,el)=>{ state.en=el.checked; save(); render(); },
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
-  "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
+  "ag.passes":()=>{ passOpen=!passOpen; CUR==="exh"?renderExh():drawAgFilters(); if(passOpen) setTimeout(()=>{ const m=[...document.querySelectorAll(".mypass")].find(x=>x.offsetParent); if(m) m.scrollIntoView({block:"nearest",behavior:"smooth"}); },30); },
+  "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); passToast(MYPASS.has(v)); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
   "ade.day":v=>{ adeState.day=v; renderAde(); route(false); },
@@ -2844,7 +2870,7 @@ const ACT = {
   "cin.zclose":()=>{ const k=[...cinState.open][0]; cinState.open.clear(); zMark(); zPlace(); const t=k&&[...document.querySelectorAll("#cinlist .zt")].find(a=>a.dataset.k===k); if(t){ t.querySelector(".zp").focus({preventScroll:true}); const r=t.getBoundingClientRect(); if(r.top<0) t.scrollIntoView({block:"center",behavior:"smooth"}); } },
   "cin.zsort":v=>{ ZSORT=v; cinState.open.clear(); renderCin(); },
 
-  "ex.panel":v=>{ exState.panel=exState.panel===v?"":v; renderExh(); },
+  "ex.panel":v=>{ passOpen=false; exState.panel=exState.panel===v?"":v; renderExh(); },
   "ex.area":v=>{ toggleIn(exState.areas,v); renderExh(); route(false); },
   "ex.clrarea":()=>{ exState.areas.clear(); renderExh(); route(false); },
   "ex.pickarea":v=>{ exState.areas=new Set([v]); exState.panel=""; renderExh(); route(false); const h=$("#extitle"); window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-90),behavior:"smooth"}); },
@@ -3030,7 +3056,7 @@ function syncSheet(){
   sf.querySelector("button").textContent=m?`Show ${m[1]} ${w}${m[1]==="1"?"":"s"}`:`Show ${w}s`;
   sh.querySelector("small").textContent=m?(m[2]?`${m[1]} of ${m[2]} ${w}s`:`${m[1]} ${w}${m[1]==="1"?"":"s"}`):"";
   sh.querySelector(".cl").style.visibility=$("#"+F.n+"clr").hidden?"hidden":"visible";
-  const p=F.el.querySelector(".fpanel"); if(p&&!p.__fs){ p.__fs=1; p.scrollTop=shScroll; p.addEventListener("scroll",()=>{ shScroll=p.scrollTop; },{passive:true}); }
+  const p=F.el.querySelector(".fpanel"); if(p&&!p.__fs){ p.__fs=1; if(p.scrollTop) shScroll=p.scrollTop; else p.scrollTop=shScroll; p.addEventListener("scroll",()=>{ shScroll=p.scrollTop; },{passive:true}); }
   /* an Area, Venue or Price list that just opened scrolls into view inside the sheet */
   const dd=F.el.querySelector(".ddp.on"), k=dd?(F.el.querySelector('.ddb[aria-expanded="true"]')||{}).dataset?.v:"";
   if(k&&k!==lastDd&&p){ const top=dd.offsetTop-60; if(top>p.scrollTop) p.scrollTo({top,behavior:"smooth"}); }

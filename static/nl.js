@@ -133,7 +133,7 @@
  "View": "Weergave",
  "Choose": "Kies",
  "Tap to choose, several allowed": "Tik om te kiezen, meer mag",
- "I have": "Ik heb",
+ "I have a pass or student card": "Ik heb een pas of studentenkaart", "See the price you pay": "Zie wat jij betaalt", "now on": "nu aan", "still on": "nog aan", "Stays on until you untick it": "Blijft aan tot je het uitvinkt", "No passes on": "Geen passen aan",
  "Kind": "Soort",
  "Status": "Status",
  "Subject": "Onderwerp",
