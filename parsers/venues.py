@@ -1,0 +1,407 @@
+"""Venues read from their own website: one table, one reader. To add a venue, add a line to VENUES.
+
+    "key": V("Name on the site", "https://.../agenda", "category", "Street 1")
+
+That is usually all: _auto.py finds the events on the page by their links and dates, _net.py asks for the page politely,
+and event pages are opened once for a start time or price that the agenda leaves out (kept in pages.json).
+build.py and fetch.py pick up new lines by themselves.
+
+Options for V(...), only when the plain line does not give a clean list:
+    link, item, title, date, skip, scope, heads ...   passed on to _auto.read (explained there)
+    kind    "ics"    iCal feed
+            "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
+            "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
+    more    list of extra pages of the same agenda
+    facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
+    only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
+    show    True: a run of days is a stage run; its separate nights are read from the event page
+    at      {regex: place} when the list says in which hall it is     strip  regex to take out of titles
+
+Each venue is its own source: when its site fails, the events of the last good refresh stay (see build.py).
+"""
+import datetime, json, os, re, sys
+from html import unescape
+
+try:
+    import _auto, _net
+    from _price import clean as clean_price, from_text as price_from_text
+    from ruigoord import _unfold, _unesc, _stamp
+except ImportError:
+    from parsers import _auto, _net
+    from parsers._price import clean as clean_price, from_text as price_from_text
+    from parsers.ruigoord import _unfold, _unesc, _stamp
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FACTS = os.path.join(ROOT, "pages.json")      # {event page: {"h", "eh", "p", "so", "x", "chk"}}, kept in the repository
+FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead
+FACTS_AGAIN = 21                              # days before a page that did not say it is looked at once more
+DAYS = 240
+WP_PAGES = 3                                  # pages of 100, newest post first: enough to reach every date still to come
+
+
+def V(name, url, c, addr=None, **opt):
+    return dict(opt, name=name, url=url, c=c, addr=addr)
+
+
+VENUES = {
+    # stages
+    "polanentheater": V("Polanentheater", "https://polanentheater.nl/agenda/", "theatre", "Polanenstraat 174"),
+    "brakkegrond": V("Vlaams Cultuurhuis de Brakke Grond", "https://brakkegrond.nl/agenda", "theatre", "Nes 45", link=r"/agenda/\d+", show=True, skip=r"^residentie"),
+    "clubdauphine": V("Club Dauphine", "https://www.clubdauphine.nl/tickets-events", "live", "Prins Bernhardplein 175"),
+    "ick": V("ICK Dans Amsterdam", "https://ickamsterdam.nl/agenda/", "workshop", "Rijnlandlaan 3", link=r"/academy/", guess=False),
+    "boomchicago": V("Boom Chicago", "https://boomchicago.nl/shows/", "comedy", "Rozengracht 117", guess=False, cats=[]),
+    "westweelde": V("WestWeelde", "https://www.westweelde.nl/events", "club", "Klönneplein 4", link=r"/events/."),
+    "vrijburcht": V("Theater Vrijburcht", "https://theatervrijburcht.nl/programma/", "theatre", "Jan Olphert Vaillantlaan 143", link=r"/agenda/"),
+    "nowhere": V("Nowhere", "https://nowhere.nl/", "workshop", "Madurastraat 90", skip=r"closed", strip=r"^COMMUNITY[\W〇]+", guess=False),
+    "nedpho": V("Nederlands Philharmonisch", "https://orkest.nl/concerten/", "classical", None, link=r"/concerten/\d+", only=r"concertgebouw|nedpho-koepel|opera & ballet", guess=False,
+                at={r"opera & ballet": "Nationale Opera & Ballet", r"nedpho-koepel": "NedPhO-Koepel", r"concertgebouw": "Het Koninklijk Concertgebouw Amsterdam"}),
+    "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Breitnerstraat 2", link=r"/shows/", guess=False, cats=[]),
+    "theateramsterdam": V("Theater Amsterdam", "https://www.theateramsterdam.nl/agenda", "theatre", "Danzigerkade 5", link=r"/agenda/."),
+    "tobacco": V("TOBACCO Theater", "https://tobacco.nl/programma/", "theatre", "Nes 75", link=r"/evenementen/."),
+    "marionettentheater": V("Amsterdams Marionetten Theater", "https://www.marionettentheater.nl/agenda/", "theatre", "Nieuwe Jonkerstraat 8"),
+    "olympischstadion": V("Olympisch Stadion Amsterdam", "https://www.olympischstadion.nl/agenda/", "community", "Olympisch Stadion 2", link=r"/evenement/", skip=r"stembureau"),
+    # bars and clubs
+    "escape": V("Escape", "https://escape.nl/en/agenda/", "club", "Rembrandtplein 11", guess=False, cats=[]),
+    "bourbonstreet": V("Bourbon Street", "https://bourbonstreet.nl/shows/", "live", "Leidsekruisstraat 6", link=r"/shows/", guess=False, cats=[]),
+    "waterhole": V("The Waterhole", "https://waterhole.nl/gigs/", "live", "Korte Leidsedwarsstraat 49", item=".gig-item", skip=r"announced", guess=False),
+    "pacific": V("Pacific Amsterdam", "https://www.pacificamsterdam.nl/events", "live", "Polonceaukade 23", link=r"/events/."),
+    "zeppos": V("Kapitein Zeppos", "https://zeppos.nl/", "live", "Gebed Zonder End 5", skip=r"in paradiso|gesloten", guess=False),
+    "jantjes": V("Jantjes Verjaardag", "https://jantjesverjaardag.nl/nl/agenda/", "club", "Reguliersdwarsstraat 114", door=True, guess=False, cats=[]),
+    "heeren": V("De Heeren van Aemstel", "https://deheerenvanaemstel.nl/wp-json/wp/v2/agendas", "live", "Thorbeckeplein 5", kind="heeren", page="https://deheerenvanaemstel.nl/agenda/"),
+    # museums, heritage, community
+    "wittekerkje": V("Het Witte Kerkje", "https://witte-kerkje.nl/agenda/", "community", "Dorpsstraat 30", link=r"/agenda/.", skip=r"zondagsdienst|^kerkdienst", cats=[(r"concert|kwartet|koor|orgel", "classical")], guess=False),
+    "embassyfreemind": V("Embassy of the Free Mind", "https://www.embassyofthefreemind.com/events", "talk", "Keizersgracht 123", link=r"/(?:events|academy-courses)/."),
+    "vaneesteren": V("Van Eesteren Museum", "https://www.vaneesterenmuseum.nl/agenda", "talk", "Noordzijde 31", link=r"/events/", skip=r"^vaste tentoonstelling", recur=True),
+    "imagineic": V("Imagine IC", "https://imagineic.nl/agenda/", "community", "Bijlmerplein 393", link=r"/agenda/."),
+    "ihlia": V("IHLIA LGBTI Heritage", "https://ihlia.nl/wp-json/wp/v2/ajde_events", "community", "Oosterdokskade 143", kind="posts", page="https://ihlia.nl/programma/"),
+    "geelvinck": V("Geelvinck Pianola Museum", "https://geelvinck.nl/wp-json/wp/v2/concerten-en-events", "classical", None, kind="geelvinck", page="https://geelvinck.nl/concerten-en-events/"),
+    "cloud": V("Cloud", "https://www.cloudamsterdam.com/events-cge1I", "community", "Prinsengracht 276"),
+    # art spaces and galleries
+    "w139": V("W139", "https://w139.nl/en/events/?ical=1", "community", "Warmoesstraat 139", kind="ics", page="https://w139.nl/en/events/"),
+    "deappel": V("de Appel", "https://www.deappel.nl/nl/events/", "community", "Tolstraat 160", link=r"/events/\d+-"),
+    "unknownart": V("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on", "exhibition", "Meeuwenlaan 126"),
+    "onrust": V("Galerie Onrust", "https://www.galerieonrust.nl/", "exhibition", "Planciusstraat 7"),
+    "upstream": V("Upstream Gallery", "https://www.upstreamgallery.nl/", "exhibition", "Kloveniersburgwal 95", link=r"/exhibitions/\d+"),
+    "jaski": V("Jaski Gallery", "https://www.jaski.nl/", "exhibition", "Nieuwe Spiegelstraat 29", link=r"/exhibitions/."),
+}
+
+
+# ---------------------------------------------------------------- fetching
+def _facts_cache():
+    try: return json.load(open(FACTS))
+    except Exception: return {}
+
+
+def _again(fact, today):
+    try: return (today - datetime.date.fromisoformat(fact["chk"])).days >= FACTS_AGAIN
+    except Exception: return True
+
+
+def _wp_list(url, fields):
+    posts = []
+    for page in range(1, WP_PAGES + 1):
+        batch = json.loads(_net.get(f"{url}{'&' if '?' in url else '?'}per_page=100&page={page}&_fields={fields}")[0])
+        posts += batch
+        if len(batch) < 100: break
+    return posts
+
+
+def fetch(path, key, today=None):
+    """Download one venue into path (JSON). Raises when the answer is not what this kind of source looks like."""
+    today = today or datetime.date.today()
+    cfg, cache, out = VENUES[key], _facts_cache(), {"pages": [], "facts": {}}
+    kind = cfg.get("kind")
+    if kind in ("heeren", "geelvinck"):
+        out["pages"].append([cfg["url"], json.dumps(_wp_list(cfg["url"], "title,link,acf"))])
+    elif kind == "posts":
+        out["pages"].append([cfg["url"], _posts(cfg, today, cache, out["facts"])])
+    else:
+        for url in [cfg["url"], *cfg.get("more", [])]:
+            try: text, final = _net.get(url, http1=bool(cfg.get("http1")))
+            except _net.Refused: raise
+            except RuntimeError:
+                if out["pages"]: break                        # a second page that is not there is no reason to lose the first
+                raise
+            if kind == "ics" and "BEGIN:VCALENDAR" not in text[:300]: raise RuntimeError("not a calendar")
+            out["pages"].append([final, text])
+    evs = parse(key, json.dumps(out), today, facts=False)
+    if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
+    if cfg.get("facts", True) and kind is None:
+        soon = (today + datetime.timedelta(days=FACTS_AHEAD)).isoformat()
+        listing = {u.rstrip("/") for u, _ in out["pages"]}
+        asked = 0
+        for e in sorted(evs, key=lambda e: e["d"]):
+            u = e["u"]
+            if u.rstrip("/") in listing or u in out["facts"] or e.get("c") == "exhibition": continue
+            old = cache.get(u)
+            if old is not None and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)):
+                out["facts"][u] = old; continue
+            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= FACTS_MAX: continue
+            asked += 1
+            try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))
+            except _net.Refused: break
+            except RuntimeError: continue
+            out["facts"][u] = dict(_facts(page, u, today, e), chk=today.isoformat())
+    with open(path, "w") as f: json.dump(out, f)
+    return len(evs)
+
+
+def _facts(page, url, today, e):
+    day = datetime.date.fromisoformat
+    got = _auto.page_facts(page, url, today, day(e["d"]))
+    if e.get("ed"):
+        days = _auto.page_days(page, today, day(e["d"]), day(e["ed"]))
+        if days: got["days"] = [[d.isoformat(), h] for d, h in days[:60]]
+    try:
+        sys.path.insert(0, ROOT)
+        import blurbs
+        x = blurbs.tidy(blurbs.meta(page))
+        if x: got["x"] = x
+    except ImportError: pass
+    return got
+
+
+def _posts(cfg, today, cache, facts):
+    """Event posts of a WordPress site (EventON and the like): each event page is read once for its date."""
+    out = []
+    for p in _wp_list(cfg["url"], "title,link,modified"):
+        u = p["link"]
+        if (today - datetime.date.fromisoformat(p["modified"][:10])).days > cfg.get("fresh", 200): continue
+        old = cache.get(u)
+        if old is None or old.get("mod") != p["modified"]:
+            try: page, _ = _net.get(u, timeout=30, tries=1)
+            except _net.Refused: raise
+            except RuntimeError: continue
+            evs = [e for e in (_auto._from_ld(x, u, True) for x in _auto.ld_events(_auto.soup_of(page))) if e and not e.get("off")]
+            old = {"ld": [{**{k: v for k, v in e.items() if k in ("t", "h", "eh", "so", "price", "loc")}, "d": e["d"].isoformat(),
+                           **({"ed": e["ed"].isoformat()} if e.get("ed") else {})} for e in evs[:20]], "mod": p["modified"], "chk": today.isoformat()}
+        facts[u] = old
+        out += [dict(e, u=u) for e in old.get("ld", [])]
+    return json.dumps(out)
+
+
+def keep_facts(files, today):
+    """After a refresh: pages.json holds what the event pages of all venues said. Forgets pages nobody links to any more after 60 days."""
+    cache, live = _facts_cache(), {}
+    for f in files:
+        try: live.update(json.load(open(f)).get("facts") or {})
+        except Exception: pass
+    old = (today - datetime.timedelta(days=60)).isoformat()
+    cache = {u: v for u, v in cache.items() if u in live or v.get("chk", "") > old}
+    cache.update(live)
+    json.dump(dict(sorted(cache.items())), open(FACTS, "w"), ensure_ascii=False, indent=0)
+    return len(live)
+
+
+# ---------------------------------------------------------------- what kind of event is it
+CATS = [
+    ("exhibition", r"\b(?:expositie|tentoonstelling|exhibition|finissage|vernissage)\b"),
+    ("kids", r"\b(?:kinder(?!neven)\w*|kids|kleuter\w*|peuter\w*|familievoorstelling|jeugdvoorstelling|baby\w*)\b|\([2-6]\+\)"),
+    ("workshop", r"\b(?:workshop\w*|cursus|course|masterclass|yoga|class(?:es)?|lessen|les|leergang|training|rondleiding|guided (?:tour|walk)|wandeling)\b"),
+    ("comedy", r"\b(?:comedy|stand-?up|cabaret|improv?|impro\w*)\b"),
+    ("talk", r"\b(?:lezing|lecture|talk|debat|debate|in gesprek|symposium|boekpresentatie|book launch|book talk|panel|salon)\b"),
+    ("club", r"\b(?:club ?night|clubnacht|techno|house|rave|dj'?s?|afterparty|after-party|dansavond)\b"),
+    ("classical", r"\b(?:klassiek\w*|kamermuziek|strijkkwartet|symphon\w*|philharmonisch|opera|recital|requiem|koor|choir)\b"),
+    ("live", r"\b(?:concert\w*|live muziek|live music|band|jazz|jam ?session|optreden|singer-songwriter)\b"),
+    ("film", r"\b(?:film|documentaire|documentary|cinema)\b"),
+    ("dance", r"\b(?:dansvoorstelling)\b"),
+]
+CATS = [(c, re.compile(rx, re.I)) for c, rx in CATS]
+
+
+def _cat(cfg, title):
+    for rx, c in cfg.get("cats", []):
+        if re.search(rx, title, re.I): return c
+    if cfg.get("guess", True):
+        for c, rx in CATS:
+            if c not in ("dance",) and rx.search(title): return "community" if c == "film" else c
+    return cfg["c"]
+
+
+def _t(s):
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def _short(s):
+    s = _t(s)
+    return (s[:217] + "...") if len(s) > 220 else s
+
+
+def _window(e, today):
+    last = e.get("ed") or e["d"]
+    return last >= today.isoformat() and e["d"] <= (today + datetime.timedelta(days=DAYS)).isoformat()
+
+
+def _ics(cfg, text, today):
+    for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", _unfold(text), re.S):
+        f = {}
+        for line in block.strip().splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                f.setdefault(k.split(";")[0], v)
+        d, h = _stamp(f.get("DTSTART", ""))
+        ed, eh = _stamp(f.get("DTEND", ""))
+        title = _unesc(f.get("SUMMARY", ""))
+        if not d or not title: continue
+        desc = _unesc(f.get("DESCRIPTION", ""))
+        e = {"t": title, "d": d.isoformat(), "u": f.get("URL") or cfg["url"], "c": cfg["c"]}
+        low = title.lower()
+        long_run = ed and (ed - d).days > 1
+        if long_run:
+            e["ed"], e["c"] = ed.isoformat(), "exhibition"
+        else:
+            if h and h != "00:00":
+                e["h"] = h
+                if eh and eh != h: e["eh"] = eh
+            if re.search(r"workshop", low): e["c"] = "workshop"
+            elif re.search(r"\btalk\b|lecture|lezing", low): e["c"] = "talk"
+        price = price_from_text(desc)
+        if price: e["p"] = price
+        if re.search(r"in english|in het engels|in engels gehouden", desc, re.I): e["en"] = 1
+        if desc: e["b"] = _short(desc)
+        yield e
+
+
+def _door_price(desc):
+    """'€ 12,50 online · € 20 aan de deur' -> '€12,50 (door €20)'; 'Gratis entree tot 00:00, daarna € 10' -> 'up to €10'."""
+    nums = re.findall(r"€\s*(\d+(?:[.,]\d\d)?)", desc)
+    free = re.search(r"gratis entree", desc, re.I)
+    if not nums: return "Free" if free else None
+    if free: return clean_price(f"0-{nums[0]}")
+    if len(nums) == 2 and "aan de deur" in desc:
+        a, b = clean_price(nums[0]), clean_price(nums[1])
+        if a and b: return f"{a} (door {b})"
+    return clean_price(nums[0])
+
+
+def _heeren(cfg, text, today):
+    for x in json.loads(text):
+        a = x.get("acf") or {}
+        m = re.fullmatch(r"(\d{4})(\d\d)(\d\d)", str(a.get("datum_ddmmjjjj") or ""))   # named ddmmjjjj, holds yyyymmdd
+        title = _t((x.get("title") or {}).get("rendered"))
+        if not m or not title: continue
+        title = re.sub(r"(?i)^live muziek: band volgt$", "Live music: band to be announced", title)
+        e = {"t": title, "d": "-".join(m.groups()), "u": x.get("link") or cfg["url"], "c": cfg["c"]}
+        hours = re.findall(r"(\d{1,2})[:.](\d\d)", str(a.get("tijd") or ""))
+        if hours:
+            e["h"] = f"{int(hours[0][0]):02d}:{hours[0][1]}"
+            if len(hours) > 1: e["eh"] = f"{int(hours[1][0]):02d}:{hours[1][1]}"
+        yield e
+
+
+def _in_amsterdam(loc):
+    """The museum also programmes concerts in Midwoud, Geldrop and elsewhere: keep Amsterdam addresses only."""
+    return bool(re.search(r"\b1[01]\d\d\s?[A-Z]{2}\b", _t(loc.get("post_content")))) or loc.get("post_title") == "Luther Museum"
+
+
+def _geelvinck(cfg, text, today):
+    for x in json.loads(text):
+        a = x.get("acf") or {}
+        when = str(a.get("datetime") or "")
+        title = _t((x.get("title") or {}).get("rendered"))
+        locs = [r.get("partnerlocatie") for r in (a.get("partnerlocatie_repeater") or []) if isinstance(r, dict)]
+        locs = [l for l in locs if isinstance(l, dict) and _in_amsterdam(l)]
+        if len(when) < 16 or not title or not locs: continue
+        why = str(a.get("reden_geen_kaartverkoop") or "")
+        if re.search(r"geannuleerd|afgelast|cancel", why + " " + title, re.I): continue
+        venue = locs[0]["post_title"]
+        e = {"t": title, "d": when[:10], "h": when[11:16], "u": x.get("link") or cfg["url"], "c": cfg["c"],
+             "v": cfg["name"] if venue == "Pianola Museum" else venue}
+        if re.search(r"jazz|soul|tango|flamenco|swing|blues", title, re.I): e["c"] = "live"
+        low = str(a.get("minimale_toegangsprijs") or "").strip()
+        price = clean_price(low + "+") if low else None      # the lowest of several ticket prices
+        if price: e["p"] = price
+        if re.search(r"uitverkocht|sold ?out", why, re.I): e["so"] = 1
+        intro = a.get("inleiding_voor_concertagenda")
+        if intro: e["b"] = _short(intro)
+        yield e
+
+
+def _page(cfg, pages, today):
+    """The common case: whatever _auto finds, in the site's own field names."""
+    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur")}
+    for url, html in pages:
+        for x in _auto.read(html, url, today, **opt):
+            yield _shape(cfg, x, today)
+
+
+def _shape(cfg, x, today):
+    txt = x.get("txt") or ""
+    title = re.sub(rf"\s*(?:[·|–@-]|\bat\b|\bin\b)\s*{re.escape(cfg['name'])}\s*$", "", x["t"], flags=re.I) or x["t"]
+    title = re.sub(cfg["strip"], "", title).strip() or title if cfg.get("strip") else title
+    title = re.sub(r'^"\s*(.+?)\s*"$', r"\1", title)
+    title = re.sub(r"\s*〇\s*", " · ", re.sub(r'"\s*([^"]+?)\s*"', r'"\1"', title))
+    if title.isupper() and len(title) > 12: title = re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", lambda m: m.group(0).capitalize() if len(m.group(0)) > 3 or m.start() == 0 else m.group(0), title)
+    e = {"t": title, "u": x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title), "_txt": txt}
+    if x.get("exh"): e["c"] = "exhibition"
+    for k in ("h", "eh"):
+        if x.get(k): e[k] = x[k]
+    if x.get("ed") and x["ed"].isoformat() > e["d"]:
+        e["ed"] = x["ed"].isoformat()
+        if not cfg.get("show") and cfg["c"] in ("exhibition",): e["c"] = "exhibition"
+    for rx, place in (cfg.get("at") or {}).items():
+        if re.search(rx, txt, re.I): e["v"] = place; break
+    if x.get("so"): e["so"] = 1
+    price = clean_price(x["price"]) if x.get("price") else _door_price(txt) if cfg.get("door") else price_from_text(txt)
+    if price: e["p"] = price
+    if re.search(r"\bin english\b|in het engels|voertaal:? engels|language:? english|english spoken|\bENG\b", x["t"] + " " + txt, re.I): e["en"] = 1
+    elif re.search(r"nederlandstalig|voertaal:? nederlands|language:? dutch", txt, re.I): e["nl"] = 1
+    return e
+
+
+def _posted(cfg, pages, today):
+    for _, text in pages:
+        for x in json.loads(text):
+            day = datetime.date.fromisoformat
+            yield _shape(cfg, dict(x, d=day(x["d"]), **({"ed": day(x["ed"])} if x.get("ed") else {})), today)
+
+
+def _one(fn):
+    return lambda cfg, pages, today: (e for _, text in pages for e in fn(cfg, text, today))
+
+
+KINDS = {None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
+
+
+def _add_facts(e, fact):
+    if not fact or e.get("c") == "exhibition": return
+    if fact.get("h") and not e.get("h") and not e.get("ed"): e["h"] = fact["h"]
+    if fact.get("eh") and e.get("h") == fact.get("h") and not e.get("eh") and fact["eh"] != e["h"]: e["eh"] = fact["eh"]
+    if fact.get("p") is not None and not e.get("p"):
+        p = clean_price(fact["p"])
+        if p: e["p"] = p
+    if fact.get("so"): e["so"] = 1
+    if fact.get("x") and not e.get("b"): e["x"] = fact["x"]
+
+
+def parse(key, text, today, facts=True):
+    cfg, data, out, seen = VENUES[key], json.loads(text), [], set()
+    known = data.get("facts") or {}
+    for e in KINDS[cfg.get("kind")](cfg, data["pages"], today):
+        txt = e.pop("_txt", "")
+        if cfg.get("only") and not re.search(cfg["only"], e["t"] + " " + txt, re.I): continue
+        e.setdefault("v", cfg["name"])
+        if cfg.get("addr") and e["v"] == cfg["name"]: e["addr"] = cfg["addr"]
+        e["s"] = key
+        k = (e["t"], e["d"], e.get("h"))
+        if k in seen or not _window(e, today): continue
+        seen.add(k)
+        fact = known.get(e["u"]) if facts else None
+        _add_facts(e, fact)
+        if fact and fact.get("days") and e.get("ed"):          # a run becomes its separate nights
+            for d, h in fact["days"]:
+                n = {k_: v for k_, v in e.items() if k_ not in ("ed", "h", "eh")}
+                n.update({"d": d, **({"h": h} if h else {})})
+                if _window(n, today): out.append(n)
+        else: out.append(e)
+    texts = {}
+    for e in out:
+        if e.get("x"): texts.setdefault(e["x"], set()).add(e["t"])
+    for e in out:                                             # the same words on several events are about the venue
+        if e.get("x") and len(texts[e["x"]]) > 2: del e["x"]
+    return out
+
+
+def sources():
+    """For the Sources list: {key: (name, agenda page)}."""
+    return {k: (c["name"], c.get("page") or c["url"]) for k, c in VENUES.items()}

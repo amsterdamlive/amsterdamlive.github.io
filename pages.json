@@ -1,0 +1,231 @@
+{
+"https://brakkegrond.nl/agenda/1000/this-is-not-a-circus": {
+"h": "20:30",
+"days": [
+[
+"2027-01-27",
+"13:00"
+],
+[
+"2027-01-27",
+"20:30"
+],
+[
+"2027-01-28",
+"20:30"
+],
+[
+"2027-01-29",
+"19:00"
+],
+[
+"2027-01-29",
+"20:30"
+]
+],
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/1017/rooms": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/1018/radius-reads": {
+"h": "15:00",
+"eh": "19:00",
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/895/camille-orso-cael": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/939/louis-janssens": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/941/ahilan-ratnamohan": {
+"h": "18:00",
+"days": [
+[
+"2027-02-17",
+"18:00"
+],
+[
+"2027-02-17",
+"20:00"
+],
+[
+"2027-02-18",
+"20:00"
+]
+],
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/942/aurelie-di-marino-renee-goethijn": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/943/abattoir-ferme": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/948/enkidu-khaled": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/949/hoda-siahtiri": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/957/beyond-the-black-box": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/969/sarah-jawla-en-younes-van-den-broeck": {
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/998/jef-everaert-marica-marinoni": {
+"h": "20:30",
+"eh": "21:30",
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://brakkegrond.nl/agenda/999/movedbymatter-kasper-vandenberghe": {
+"h": "19:00",
+"eh": "20:00",
+"x": "Dé expert in Nederland voor actuele vernieuwende Vlaamse podiumkunst, beeldende kunst en muziek. Bekijk hier het volledige programma.",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/a-queer-gaze/": {
+"ld": [],
+"mod": "2026-07-14T09:39:34",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/geannuleerd-wikivrijdag-bij-ihlia/": {
+"ld": [
+{
+"t": "(GEANNULEERD) WikiVrijdag bij IHLIA",
+"h": "13:00",
+"eh": "16:00",
+"loc": "IHLIA - zaal 3.1 OBA Oosterdok (3e verdieping)",
+"d": "2026-12-18"
+}
+],
+"mod": "2026-12-03T15:13:43",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/hormone-all-x-ihlia-lgbti-heritage/": {
+"ld": [
+{
+"t": "HORMONE-ALL X IHLIA LGBTI Heritage",
+"loc": "IHLIA-plein (3e verdieping OBA Oosterdok)",
+"d": "2026-11-13",
+"ed": "2026-12-13"
+}
+],
+"mod": "2026-11-17T11:16:18",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/ode-aan-roze-reuzen/": {
+"ld": [],
+"mod": "2026-06-16T11:30:28",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/queer-amsterdam-de-roze-stad/": {
+"ld": [],
+"mod": "2026-06-16T11:34:22",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/roze-reuzen-3/": {
+"ld": [
+{
+"t": "Roze Reuzen",
+"loc": "IHLIA-plein (3e verdieping OBA Oosterdok)",
+"d": "2026-10-30"
+}
+],
+"mod": "2026-10-26T11:33:42",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/roze-reuzen-meet-greet/": {
+"ld": [
+{
+"t": "Roze Reuzen: Meet & Greet",
+"h": "17:00",
+"eh": "19:00",
+"loc": "IHLIA-plein (3e verdieping OBA Oosterdok)",
+"d": "2026-11-27"
+}
+],
+"mod": "2026-11-03T11:22:36",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/save-the-date-op-zoek-naar-intersectionele-verhalen-over-hiv-en-aids/": {
+"ld": [],
+"mod": "2026-09-10T10:57:51",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/wikivrijdag-bij-ihlia-jun26/": {
+"ld": [],
+"mod": "2026-06-11T09:43:57",
+"chk": "2026-12-23"
+},
+"https://ihlia.nl/events/wikivrijdag-bij-ihlia/": {
+"ld": [
+{
+"t": "WikiVrijdag bij IHLIA",
+"h": "13:00",
+"eh": "16:00",
+"loc": "IHLIA-plein (3e verdieping OBA Oosterdok)",
+"d": "2026-10-30"
+}
+],
+"mod": "2026-10-15T12:34:05",
+"chk": "2026-12-23"
+},
+"https://nowhere.nl/communities/amsterdam-house-dance-community/": {
+"chk": "2026-12-23"
+},
+"https://nowhere.nl/communities/comun/": {
+"h": "18:30",
+"eh": "19:30",
+"chk": "2026-12-23"
+},
+"https://nowhere.nl/communities/junction/": {
+"h": "18:30",
+"eh": "19:30",
+"chk": "2026-12-23"
+},
+"https://nowhere.nl/communities/the-living-room/": {
+"chk": "2026-12-23"
+},
+"https://tobacco.nl/evenementen/katarsis-unplugged/": {
+"h": "19:30",
+"eh": "23:00",
+"p": "39",
+"x": "Katarsis is live bij Tobacco! Een Litouwse alternatieve en experimentele rockband, bekend om hun emotioneel intense sound en composities waarin ze verschillende muziekgenres samenbrengen.",
+"chk": "2026-12-23"
+},
+"https://tobacco.nl/evenementen/rogier-bak-to-the-future/": {
+"h": "21:00",
+"eh": "23:00",
+"p": "17.5",
+"x": "Rogier Bak is terug op tournee met een nieuwe comedy show en vragen die niet langer kunnen wachten.",
+"chk": "2026-12-23"
+},
+"https://zeppos.nl/club-dimanche-club-zeppos/zondag-14-februari-club-dimanche-presenteert-een-lied-voor-laura-met-jeroen-kramer-en-harry-piekema": {
+"chk": "2026-12-23"
+},
+"https://zeppos.nl/club-dimanche-club-zeppos/zondag-17-januari-club-dimanche-met-ronflonflon-een-ode-aan-wim-t-schippers": {
+"chk": "2026-12-23"
+},
+"https://zeppos.nl/club-dimanche-club-zeppos/zondag-3-januari-club-dimanche-presenteert-dansen-met-de-clabo-039-s": {
+"h": "16:00",
+"eh": "19:00",
+"p": "0",
+"chk": "2026-12-23"
+}
+}
