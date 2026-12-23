@@ -1958,7 +1958,7 @@ function renderList(){
   let html="";
   for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),by[k].length)+`<div class="evl">${rowsH(by[k])}</div>`; }
   if(evs.length>cap) html+=`<button type="button" class="act morea" data-a="ag.more">Show more</button>`;
-  if(!evs.length) html=sq?`<div class="empty">Nothing found on any day.${clrS("ag")}</div>`:`<div class="empty">Nothing coming up in the next 4 weeks. Try clearing the search or switching some filters back on.${clrS("ag")}</div>`;
+  if(!evs.length) html=sq?`<div class="empty">No events found on any day.${clrS("ag")}</div>`:`<div class="empty">Nothing coming up in the next 4 weeks. Try clearing the search or switching some filters back on.${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html;
 }
 /* Counts for the Area and Venue panels: events on the chosen day (or the coming 4 weeks) that pass every other filter. */
