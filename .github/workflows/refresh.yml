@@ -22,6 +22,7 @@ on:
     branches: [main]
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -38,10 +39,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.g.outputs.run }}
+      prelaunch: ${{ steps.g.outputs.prelaunch }}
     steps:
       - id: g
         env:
           PRELAUNCH: "true"
+          GH_TOKEN: ${{ github.token }}
         run: |
           run=true
           quick=false
@@ -49,6 +52,15 @@ jobs:
           if [ "$PRELAUNCH" = "true" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.mode }}" != "full-now" ]; then
             if [ "$quick" = "true" ] || [ "$(date -u +%H)" -ge 12 ]; then run=false; fi
           fi
+          # GitHub's own schedule is only the backup clock: skip it while cron-job.org is still pressing the button, so sites are
+          # not visited twice. When its last run failed, or there is none, the backup runs.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$run" = "true" ]; then
+            since=$(date -u -d '14 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/refresh.yml/runs?event=workflow_dispatch&created=%3E%3D$since&per_page=1" --jq '.workflow_runs[0] | select(.) | .conclusion // "running"' || echo unknown)
+            echo "main clock, last run: ${last:-none in 14 hours}"
+            if [ "$last" = "success" ] || [ "$last" = "running" ]; then run=false; fi
+          fi
+          echo "prelaunch=$PRELAUNCH" >> "$GITHUB_OUTPUT"
           echo "run=$run" >> "$GITHUB_OUTPUT"; echo "Pre-launch: $PRELAUNCH; quick: $quick; run: $run"
 
   build:
@@ -85,11 +97,11 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install playwright beautifulsoup4 markdownify
+        run: pip install -r requirements.txt
 
       - name: Install translation model tools
         if: steps.mode.outputs.fast != 'true'
-        run: pip install sentencepiece sacremoses transformers torch --extra-index-url https://download.pytorch.org/whl/cpu
+        run: pip install -r requirements-translate.txt
 
       - name: Cache translation model
         if: steps.mode.outputs.fast != 'true'
@@ -117,12 +129,28 @@ jobs:
           FILMMETA_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
           PAGE_PRICES_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
           BLURBS_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '400' }}
+          ALLOW_DROP: ${{ vars.ALLOW_DROP }}
           QUICK_REFRESH: ${{ steps.mode.outputs.quick == 'true' && '1' || '' }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           REPO="${GITHUB_REPOSITORY#*/}"
           if [ "${REPO,,}" = "${OWNER}.github.io" ]; then SITE="https://${OWNER}.github.io"; else SITE="https://${OWNER}.github.io/${REPO}"; fi
-          python -u build.py --out public --previous "${SITE}/events.json"
+          mkdir -p "$RUNNER_TEMP/log"
+          set -o pipefail
+          python -u build.py --out public --previous "${SITE}/events.json" 2>&1 | tee "$RUNNER_TEMP/log/build.log"
+
+      # Which sources broke, went quiet or stopped changing: HEALTH.md and the summary of this run. Never stops a refresh.
+      # Off until launch: it switches on together with PRELAUNCH "false" (job "gate").
+      - name: Health report
+        if: needs.gate.outputs.prelaunch == 'false' && steps.mode.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
+        continue-on-error: true
+        env:
+          TZ: Europe/Amsterdam
+        run: |
+          cp "$RUNNER_TEMP/log/build.log" _data/build.log
+          # GitHub's machines come from Azure or Amazon, and some sites refuse one of the two: worth knowing when many fail at once
+          MACHINE_REGION=$(curl -sf -m 3 -H "Metadata: true" "http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text" || echo "not Azure")
+          MACHINE_REGION="$MACHINE_REGION" python health.py
 
       - name: Save new venue locations and start times
         run: |
@@ -135,6 +163,7 @@ jobs:
           [ -f blurbs.json ] && git add blurbs.json || true
           [ -f pages.json ] && git add pages.json || true
           [ -f net_state.json ] && git add net_state.json || true
+          [ -f health.json ] && git add health.json HEALTH.md || true
           if ! git diff --cached --quiet; then
             git config user.name "agenda-bot"
             git config user.email "agenda-bot@users.noreply.github.com"
@@ -142,6 +171,10 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      # Opens the page in Chrome (already on the machine). When it does not work, nothing is published and the old site stays.
+      - name: Check that the page works
+        run: python -u smoke.py public
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -671,15 +671,27 @@ def merge(per):
     return out
 
 def load_previous(path_or_url):
-    """Events from the last published events.json (file path or URL)."""
-    try:
-        if path_or_url.startswith("http"):
-            import subprocess
-            r = subprocess.run(["curl", "-sS", "-f", "-m", "60", path_or_url], capture_output=True, text=True)
-            return json.loads(r.stdout).get("events", [])
-        return json.load(open(path_or_url)).get("events", [])
-    except Exception:
-        return []
+    """Events from the last published events.json (file path or URL). When the site is there but cannot be read, stop:
+    going on would drop every source that failed today, because their last good events come from this file."""
+    if not path_or_url.startswith("http"):
+        try: return json.load(open(path_or_url)).get("events", [])
+        except Exception: return []
+    import subprocess, time
+    code = ""
+    for wait in (0, 10, 30):
+        time.sleep(wait)
+        r = subprocess.run(["curl", "-sS", "-m", "60", "-w", "\n%{http_code}", path_or_url], capture_output=True, text=True)
+        body, _, code = r.stdout.rpartition("\n")
+        try: return json.loads(body)["events"]
+        except Exception: pass
+    if os.environ.get("ALLOW_DROP") == "1": return []        # a first publish at a new address
+    sys.exit(f"STOPPED: the published events.json could not be read (answer {code}); the site stays as it is")
+
+def check_size(events, previous, today):
+    """Never replace the site with a half-empty one. ALLOW_DROP=1 (a repository variable) switches this off for a drop on purpose."""
+    ahead = [e for e in previous if (e.get("ed") or e["d"]) >= today.isoformat()]
+    if len(ahead) >= 500 and len(events) < 0.5 * len(ahead) and os.environ.get("ALLOW_DROP") != "1":
+        sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
 def main():
     """python3 build.py [--out public] [--previous URL-or-path-of-events.json]"""
@@ -801,6 +813,7 @@ def main():
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
     except Exception as ex: print(f"  !! descriptions skipped ({ex})")
+    check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     json.dump({"updated": stamp, "events": events, "sources": src}, open(os.path.join(out, "events.json"), "w"),
@@ -843,6 +856,14 @@ def main():
     placed = sum(1 for e in events if e.get("la")); areas = sum(1 for e in events if e.get("ar"))
     print(f"\n{len(events)} events, {placed} on the map, {areas} with an area; {looked} new venue lookups")
     if warn: print("Check these sources:", ", ".join(warn))
+    # For health.py (the health report)
+    status = {k: {"n": len(v), "kept": k in kept, "empty": k in EMPTY, "final": final.get(k, 0),
+                  "last": max((e.get("ed") or e["d"] for e in v), default="")} for k, v in per.items()}
+    site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
+            "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
+    if os.path.isdir(DATA):
+        json.dump({"day": today.isoformat(), "quick": bool(os.environ.get("QUICK_REFRESH")), "names": {k: v[0] for k, v in SOURCES.items()},
+                   "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
     main()
