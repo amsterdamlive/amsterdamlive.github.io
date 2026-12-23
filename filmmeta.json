@@ -353,6 +353,11 @@
 "st": "https://filmhallen.nl/content/uploads/sites/4/2026/03/domani-interrogo-poster-400x600.jpeg",
 "tried": "2026-12-08"
 },
+"https://filmhallen.nl/films/het-zwanenmeer/": {
+"d": "Er is een LIVE* en een ENCORE vertoning. Tickets voor de LIVE vertoning zijn inclusief een welkomstdrankje en een hapje. Het Zwanenmeer heeft twee pauzes. Er is een LIVE* en een ENCORE vertoning. Tickets voor de LIVE vertoning zijn inclusief een welkomstdrankje en een hapje. De LIVE vertoning wordt ingeleid door opera en ballet-expert Bo van der Meulen. Het Zwanenmeer heeft twee pauzes. De productie van Liam Scarlett voor The Royal Ballet verenigt de imposante muziek van Tsjaikovski met de schilderachtige ontwerpen van John Macfarlane tot een tijdloos balletspektakel over liefde, verraad en vergeving. Prinses Odette is verdoemd door een vloek: de kwaadaardige tovenaar Von Rothbart heeft haar in een zwaan veranderd. De betovering kan alleen verbroken worden door een gelofte van eeuwige liefde. Als ze prins Siegfried ontmoet, is hij op slag betoverd door haar kwetsbare schoonheid en hij belooft haar te bevrijden. Odettes vrijheid is echter niet verzekerd aangezien Von Rothbart een complot smeedt om de plannen van de geliefden te dwarsbomen. De productie van Liam Scarlett voor The Royal Ballet verenigt de imposante muziek van Tsjaikovski met de schilderachtige ontwerpen van John Macfarlane tot een tijdloos balletspektakel over liefde, verraad en vergeving. NB: de Live-vertoning Bij een LIVE-vertoning kan, net als bij een live televisie-uitzending, een onverwachte storing in beeld of geluid optreden. Uiteraard doen wij er alles aan om de voorstelling zo soepel mogelijk te laten verlopen. Wij kunnen hier echter geen 100% garantie op geven.",
+"st": "https://filmhallen.nl/content/uploads/sites/4/2026/06/2627-RBO-Cinema-Thumbnails-Swan-Lake-Portrait-DUTCH-400x600.jpg",
+"tried": "2026-12-23"
+},
 "https://filmhallen.nl/films/laatbloeier/": {
 "d": "Als Joke’s man vlak voor zijn pensioen aankondigt dat hij wil scheiden en zijn koffers pakt, worstelt zij met de vraag wie ze nog meer is behalve de vrouw en moeder van. Laatbloeier is de nieuwe film van Jelle de Jonge (De Terugreis). Als Joke’s man vlak voor zijn pensioen aankondigt dat hij wil scheiden en zijn koffers pakt, worstelt zij met de vraag wie ze nog meer is behalve de vrouw en moeder van. Vastbesloten zichzelf opnieuw uit te vinden, vindt ze een baan bij een hip podcastbedrijf en daar gaat een nieuwe wereld voor haar open. Wanneer Joke onverwacht een hit wordt in de podcast van Gen-Z collega Amber, slaat haar herwonnen zelfvertrouwen door in een iets te fanatieke inhaalslag van alles wat ze jarenlang gemist heeft.",
 "st": "https://filmhallen.nl/content/uploads/sites/4/2026/10/Laatbloeier_ps_1_jpg_sd-high-scaled-400x600.jpg",
@@ -5575,7 +5580,7 @@
 "tm8": true,
 "tm9": true,
 "tmdb": true,
-"tried": "2026-12-09",
+"tried": "2026-12-23",
 "v": 4
 },
 "cinemini de gruffalo": {
@@ -12365,6 +12370,36 @@
 "tried": "2026-12-02",
 "v": 4,
 "yr": 1991
+},
+"het zwanenmeer": {
+"bd": "/3cL0UcEtvyxvbFtFoolQeMAJ0lM.jpg",
+"ca": "Tarō Shigaki, Keiko Takeshita, Asao Koike, Yoko Asagami",
+"dr": "Kimio Yabuki",
+"du": 75,
+"gn": [
+"Adventure",
+"Fantasy",
+"Animation"
+],
+"im": "tt0078349",
+"lg": [
+"ja"
+],
+"ol": "ja",
+"pp": "/yUw3JNVqGrgrRSNdx1PdrGk5NOH.jpg",
+"rt": 7.1,
+"sf": "The hero, Prince Siegfried, is out riding one day with his friends when he spies amidst swans on a lake a particularly eye-catching one with a crown on its head, the familiar Princess ...",
+"sy": "The hero, Prince Siegfried, is out riding one day with his friends when he spies amidst swans on a lake a particularly eye-catching one with a crown on its head, the familiar Princess ...",
+"tm5": true,
+"tm6": true,
+"tm7": true,
+"tm8": true,
+"tm9": true,
+"tmdb": true,
+"tmid": 85787,
+"tried": "2026-12-23",
+"v": 4,
+"yr": 1981
 },
 "hexed": {
 "bd": "/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg",
