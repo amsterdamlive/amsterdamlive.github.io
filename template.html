@@ -1571,9 +1571,10 @@ function typeOk(e){
   if(state.pm||state.cats.size===1) return keysOf(e).concat(alsoOf(e)).some(k=>state.cats.has(k));   // picking, after None or with one chip on: anything that carries a chosen chip
   return keysOf(e).every(k=>state.cats.has(k));                                                       // hiding, from All: gone when any of its chips was tapped off
 }
+const inFest = e => state.fest==="Sport" ? e.c==="sport" : e.fest===state.fest;
 function passes(e){
   if(gone(e)) return false;   // over already today
-  if(state.fest && e.fest!==state.fest) return false;   // tapped a festival label: only that festival
+  if(state.fest && !inFest(e)) return false;   // tapped a festival label or the word Sport: only those
   if(!typeOk(e)) return false;
   if(e.q && !state.q && !(state.cats.size===1 && state.cats.has("community"))) return false;   // quiet city sessions: only when Community is the only type on, or in search
   if(state.en && noEn(e)) return false;
@@ -1587,7 +1588,7 @@ const tagFor = e => {
   if(e.exs) return [e.exs, (EX_SUBJ.find(x=>x[0]===e.exs)||[])[1]||"#8A857F"];
   if(e.ak) return [e.ak, ADE_KIND_COL[e.ak]||"#55524F"];
   if(e.c==="exhibition") return ["Exhibition", CATS.find(c=>c[0]==="community")[2]];
-  if(e.c==="sport") return ["", "#8A857F"];   // matches: no type of their own yet, so no type word (grey stripe)
+  if(e.c==="sport") return ["Sport", "#6E6962"];   // too few for a chip (about one every other day): a word you can tap, like a festival; follows the Community chip
   const c=CATS.find(c=>c[0]===typeOf(e)); return [c[1],c[2]];
 };
 const tagsH = e => {
@@ -1758,7 +1759,7 @@ const wantLabel = on => on ? "✓ On my list" : "+ Want to see";
 
 /* ---------- Event rows ---------- */
 const FEST_COLS=["#B5522E","#2F5DA8","#7B3F9E","#2E7D57","#A3891F","#1F7A8C","#46698F","#8E4C8A"];
-function festCol(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return FEST_COLS[h%FEST_COLS.length]; }
+function festCol(n){ if(n==="Sport") return "#6E6962"; let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return FEST_COLS[h%FEST_COLS.length]; }
 function priceBits(e){   // [text, small note, class]: what this visitor pays, shown at the right of the row (phones: under the time)
   const [mp,who]=myPrice(e);
   if(!mp) return ["","",""];
@@ -1772,7 +1773,7 @@ function metaLine(e,tl,tc){
   const sep='<span class="sep">·</span>';
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
   const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${c[2]}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${KIDS[1]}"><i></i>Kids</span>`:"");
-  const head=(tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"")+labels+langH(e);
+  const head=(!tl?"":e.c==="sport"?`<button type="button" class="fest ty" data-fest="Sport" style="--fc:${tc};margin-left:0" title="Show only sport">${esc(tl)}</button>`:`<span class="ty" style="color:${tc}">${esc(tl)}</span>`)+labels+langH(e);
   const bits=[head, venueLink(e.v), areaLink(e.ar)].filter(Boolean);
   return bits.join(sep) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${festCol(e.fest)}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
 }
@@ -1906,8 +1907,8 @@ function drawAgFilters(){
 const upcoming = () => state.cats.size===1 && state.cats.has("protest");
 function festBar(){
   if(!state.fest) return "";
-  const all=EVENTS.filter(e=>e.fest===state.fest), ven=new Set(all.map(e=>e.v));
-  const today=EVENTS.some(e=>e.fest===state.fest&&onDay(e,state.day));
+  const all=EVENTS.filter(inFest), ven=new Set(all.map(e=>e.v));
+  const today=EVENTS.some(e=>inFest(e)&&onDay(e,state.day));
   const nx=all.filter(e=>e.d>state.day).map(e=>e.d).sort()[0], nd=nx?parse(nx):null;
   return `<div class="fnow" style="--fc:${festCol(state.fest)}">Showing only <b>${esc(state.fest)}</b> · ${all.length} event${all.length===1?"":"s"} across ${ven.size} venue${ven.size===1?"":"s"}${!today&&nd?` · next on ${DW[nd.getDay()]} ${nd.getDate()} ${MON[nd.getMonth()]}`:""} · <button type="button" class="fnowx">Show everything</button></div>`;
 }
