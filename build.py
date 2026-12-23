@@ -694,8 +694,13 @@ def main():
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept = []
+    kept, spare = [], {}
+    import _spare
     for k, evs in per.items():
+        if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
+            found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
+            if sees: spare[k] = {"sees": sees, "used": len(found)}
+            if found: per[k] = [clean(e) for e in found]; continue
         if not evs and old.get(k) and k not in EMPTY:
             per[k] = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
             for e in per[k]:
@@ -829,6 +834,7 @@ def main():
     for k in sorted(per):
         n, o = len(per[k]), old.get(k)
         flag = "  <-- kept previous data" if k in kept else ""
+        if k in spare: flag += f"  <-- own reader finds nothing, the spare reader sees {spare[k]['sees']} events" + (" and stands in" if spare[k]["used"] else "")
         if k in EMPTY: print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}  (venue lists nothing now)"); continue
         if not flag and n == 0: flag = "  <-- nothing parsed"
         elif not flag and o and n < o * 0.4: flag = "  <-- big drop"

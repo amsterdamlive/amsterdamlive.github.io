@@ -95,12 +95,13 @@ async def render_one(browser, key, url, sem, status):
             html = await page.content()
             if code >= 400:
                 # drop any older copy so build.py never parses stale data
-                for ext in (".md", ".html"):
+                for ext in (".md", ".html", ".page.html"):
                     f = os.path.join(DATA, key + ext)
                     if os.path.exists(f): os.remove(f)
                 status[key] = f"blocked ({code})"; return
             if key in KEEP_HTML:
                 open(os.path.join(DATA, f"{key}.html"), "w").write(html)
+            open(os.path.join(DATA, f"{key}.page.html"), "w").write(re.sub(r"(?is)<(script|style|svg)\b(?![^>]*ld\+json)[^>]*>.*?</\1>", "", html))   # for the spare reader
             open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + to_md(html))
             status[key] = f"ok ({len(html)//1000}k html)"
         except Exception as e:
