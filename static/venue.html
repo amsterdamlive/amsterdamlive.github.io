@@ -1,6 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Venue, Amsterdam Live</title>
 <script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}.flag h1{font-size:8.8vw!important}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'Switch to English':'Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Everything coming up at this venue in Amsterdam.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amsterdam Live">
+<meta property="og:title" content="Venue agenda, Amsterdam Live">
+<meta property="og:description" content="Everything coming up at this venue in Amsterdam.">
+<meta property="og:image" content="https://amsterdamlive.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='0' y='0' width='32' height='32' fill='%23151213'/%3E%3Crect x='0' y='0' width='32' height='4.0' fill='%23C23A35'/%3E%3Crect x='0' y='28.0' width='32' height='4.0' fill='%23C23A35'/%3E%3Cpath transform='translate%2810.65 24.60%29 scale%280.01110 -0.01110%29' d='M345 -16Q220 -16 154.5 42.0Q89 100 65.0 201.0Q41 302 41 430Q41 567 68.0 654.5Q95 742 160.5 798.0Q226 854 341 893L563 969V1123Q563 1244 484 1244Q412 1244 412 1146V1056H64Q63 1064 63.0 1076.5Q63 1089 63 1105Q63 1329 168.5 1422.5Q274 1516 503 1516Q623 1516 718.0 1473.5Q813 1431 868.5 1348.0Q924 1265 924 1143V0H568V178Q542 84 482.0 34.0Q422 -16 345 -16ZM486 262Q530 262 546.0 299.0Q562 336 562 379V797Q488 767 447.0 721.5Q406 676 406 588V395Q406 262 486 262Z' fill='%23C23A35'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -34,6 +45,7 @@ nav.tabs a:first-child{border-left:0}nav.tabs a:hover{background:#383334;color:#
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .btns a,.btns button{all:unset;cursor:pointer;height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--ink);background:var(--card);font:800 12.5px var(--body)}
 .btns .pri{background:var(--ink);color:#fff}
+.btns .sv{gap:7px}.btns .sv svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
 .btns a:hover,.btns button:hover{background:var(--hred);border-color:var(--hred);color:#fff}
 #vmap{min-height:260px;border-left:1.5px solid var(--ink);background:#E6E2D8}
 #vmap .leaflet-tile-pane{filter:grayscale(1) contrast(1.1) brightness(1.04)}
@@ -167,7 +179,11 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   // buttons
   const site=(i&&i.url)||((D.sources||{})[any.s]||{}).url||'';
   const route=any.la?`https://www.google.com/maps/dir/?api=1&destination=${any.la},${any.lo}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BASE+' Amsterdam')}`;
-  $('#btns').innerHTML=(events.length?`<button type="button" class="pri" id="only">Show only this venue in the agenda</button>`:'')+(films.length?`<a class="pri" href="index.html#cinema">Open Cinema</a>`:'')+`<a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a>`+(site?`<a href="${esc(site)}" target="_blank" rel="noopener">Website &#8599;</a>`:'');
+  $('#btns').innerHTML=(events.length?`<button type="button" class="pri" id="only">Show only this venue in the agenda</button>`:'')+(films.length?`<a class="pri" href="index.html#cinema">Open Cinema</a>`:'')+`<button type="button" class="sv" id="svb"></button><a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a>`+(site?`<a href="${esc(site)}" target="_blank" rel="noopener">Website &#8599;</a>`:'');
+  // My places: kept in this browser, shown on My list with what is coming up there
+  { const b=$('#svb'), get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-places')||'[]'); }catch(e){ return []; } };
+    const show=()=>{ const on=get().includes(BASE); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'In my places':'Save to my places'}`; };
+    b.onclick=()=>{ const l=get(), i=l.indexOf(BASE); i<0?l.push(BASE):l.splice(i,1); try{ localStorage.setItem('agenda-places',JSON.stringify(l)); }catch(e){} show(); }; show(); }
   const only=$('#only'); if(only) only.onclick=()=>{ try{sessionStorage.setItem('pickVenue',events[0].v)}catch(e){} location.href='index.html'; };
   // map
   if(any.la&&window.L){ const m=L.map('vmap',{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([any.la,any.lo],15);
