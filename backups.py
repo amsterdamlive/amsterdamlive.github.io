@@ -14,14 +14,20 @@ NO_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschille
 
 
 def _names(v):
-    """'Scala | foodbar en theater' -> {'scala'}; the house comes first, the room after it."""
+    """'Scala | foodbar en theater' -> 'scala'; the house comes first, the room after it."""
     house = re.split(r" · | \| | [–-] ", v)[0]
     plain = unicodedata.normalize("NFKD", house.lower()).encode("ascii", "ignore").decode()
-    plain = re.sub(r"\([^)]*\)|\b(?:amsterdam|the|de|het|theater|theatre|cafe|club|koninklijk|museum|galerie|gallery|poppentheater)\b|'s\b", " ", plain)
-    return re.sub(r"[^a-z0-9]", "", plain) or re.sub(r"[^a-z0-9]", "", house.lower())
+    short = re.sub(r"\([^)]*\)|\b(?:amsterdam|the|de|het|theater|theatre|theatercafe|cafe|club|koninklijk|museum|galerie|gallery|poppentheater)\b|'s\b", " ", plain)
+    return " ".join(re.findall(r"[a-z0-9]+", short)) or " ".join(re.findall(r"[a-z0-9]+", plain))
 
 
-def _same(a, b): return a == b or min(len(a), len(b)) >= 6 and (a in b or b in a)
+def _same(a, b):
+    """The same house: equal names, one name that is most of the other, or one that the other starts with
+    ('contra' and 'contra rest jazz bar'; not 'comedy' and 'comedytrain')."""
+    x, y = sorted((a.replace(" ", ""), b.replace(" ", "")), key=len)
+    if x == y: return True
+    if len(x) < 6: return False
+    return x in y and len(x) >= 0.55 * len(y) or f"{a} ".startswith(f"{b} ") or f"{b} ".startswith(f"{a} ")
 
 
 def update(per, agendas, readable=(), today=None, path=FILE):

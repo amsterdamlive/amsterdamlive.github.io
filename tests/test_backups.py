@@ -25,6 +25,15 @@ class Backups(unittest.TestCase):
                          "eye": [ev("eye", "Eye", "film")]})
         self.assertEqual(list(k), ["OT301"])
 
+    def test_names_that_only_look_alike(self):
+        same = lambda a, b: backups._same(backups._names(a), backups._names(b))
+        for a, b in (("Comedy Café Amsterdam", "Comedytrain (Toomler)"), ("Comedy Café Amsterdam", "Southend Comedy Club"), ("Museum Rembrandthuis", "Brandt Gallery")): self.assertFalse(same(a, b), (a, b))
+        for a, b in (("Contra", "Contra Rest. & Jazz Bar"), ("OT 301", "OT301"), ("Theatercafé De Roode Remise", "Roode Remise"), ("QueerHub Nieuw-West", "QueerHub")): self.assertTrue(same(a, b), (a, b))
+
+    def test_a_night_elsewhere_is_not_the_houses_own_site(self):
+        k = self.run_it({"skatecafe": [ev("skatecafe", "Skatecafe")] * 9 + [ev("skatecafe", "Doka")], "radar": [ev("radar", "Doka")]})
+        self.assertEqual(k["Doka"].get("main"), None)
+
     def test_an_agenda_that_stopped_listing_the_venue_is_forgotten(self):
         self.run_it({"occii": [ev("occii", "OCCII")], "radar": [ev("radar", "OCCII"), ev("radar", "Joe's Garage")]})
         k = self.run_it({"occii": [ev("occii", "OCCII")]}, TODAY + datetime.timedelta(days=100))
