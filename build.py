@@ -714,6 +714,12 @@ def main():
             for e in per[k]:
                 for f in ("la", "lo", "ar", "a"): e.pop(f, None)
             kept.append(k)
+    try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
+        import backups
+        readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
+                    and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
+        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today)
+    except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
                        ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré")):
@@ -854,7 +860,7 @@ def main():
     if warn: print("Check these sources:", ", ".join(warn))
     # For health.py (the health report)
     status = {k: {"n": len(v), "kept": k in kept, "empty": k in EMPTY, "final": final.get(k, 0),
-                  "last": max((e.get("ed") or e["d"] for e in v), default="")} for k, v in per.items()}
+                  "last": max((e.get("ed") or e["d"] for e in v), default=""), **({"spare": spare[k]} if k in spare else {})} for k, v in per.items()}
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
