@@ -60,9 +60,10 @@ def from_text(text):
     m = EURO_AFTER_LABEL.search(text)
     if m:
         return clean("€" + m.group(1))
-    if FREE_PHRASE.search(text):
+    if FREE_PHRASE.search(text) or re.search(r"\bprijs\s*:\s*gratis\b", text, re.I):
         return "Free"
-    return None
+    m = re.search(r"\bprijs\s*:\s*(\d+(?:[.,]\d\d)?)\s*€", text, re.I)      # 'Prijs: 12,50 €'
+    return clean("€" + m.group(1)) if m else None
 
 
 # ---- one last tidy pass over prices that parsers already wrote (applied once, in build.py) ----

@@ -384,16 +384,19 @@ def extra_jobs(status, today, want):
     for key in ("watkanikdoen", "rightsforum", "xr"):
         add(key, protest_job(key))
     import venues
-    def venue_job(key):                  # the table of venues read by the shared reader (see parsers/venues.py)
+    import festivals
+    def venue_job(key, reader=venues):   # the table of venues read by the shared reader (see parsers/venues.py); festivals.py works the same way
         def run():
             out = os.path.join(DATA, f"venue_{key}.json")
             if os.path.exists(out): os.remove(out)        # no file: build.py keeps the previous events
-            try: status[key] = f"ok ({venues.fetch(out, key, today)} events)"
+            try: status[key] = f"ok ({reader.fetch(out, key, today)} events)"
             except venues._net.Refused as ex: status[key] = f"blocked ({ex})"
             except Exception as ex: status[key] = f"error {str(ex)[:60]}"
         return run
     for key in venues.VENUES:
         add(key, venue_job(key))
+    for key in festivals.FESTIVALS:
+        add(key, venue_job(key, festivals))
     def socialisme_job():
         import socialisme
         out = os.path.join(DATA, "socialisme.html")

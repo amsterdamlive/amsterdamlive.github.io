@@ -122,6 +122,15 @@ def _title(html, venue):
     return re.sub(r"\s*[-–]?\s*\b(in|bij|at)\s+(het\s+|de\s+)?%s\s*$" % re.escape(re.sub(r"^(De|Het) ", "", venue)), "", t, flags=re.I).strip()
 
 
+def _whole(evs):
+    """A festival entered as "every day from 08:00" is one run, not a show on each of its days."""
+    days = sorted({e["d"] for e in evs})
+    if len(days) < 8 or any(e.get("h") not in (None, "08:00") for e in evs): return evs
+    first, last = (datetime.date.fromisoformat(x) for x in (days[0], days[-1]))
+    if (last - first).days + 1 != len(days): return evs
+    return [dict({k: v for k, v in evs[0].items() if k not in ("h", "eh")}, d=days[0], ed=days[-1])]
+
+
 def parse_venue(key, pages, today):
     """One event per date in the next HORIZON days."""
     import blurbs, iamsterdam
@@ -140,6 +149,7 @@ def parse_venue(key, pages, today):
         if not price and d.get("lo") is not None:
             lo, hi = d["lo"], d.get("hi")
             price = clean_price(f"{lo:g}-{hi:g}€" if hi and hi > lo else f"{lo:g}€") if (lo or hi) else None
+        mine = []
         for dd in d["dates"]:
             try:
                 a = datetime.datetime.fromisoformat(dd["from"][:19]); b = datetime.datetime.fromisoformat(dd["until"][:19])
@@ -154,5 +164,6 @@ def parse_venue(key, pages, today):
             if x: e["x"] = x
             if d["sold"]: e["so"] = True
             if "dutchlanguage" in d["tags"]: e["nl"] = 1
-            out.append(e)
+            mine.append(e)
+        out += _whole(mine)
     return out
