@@ -192,7 +192,7 @@
  "Sold out": "Uitverkocht",
  "In Dutch": "In het Nederlands", "In English": "In het Engels", "In Dutch and English": "In het Nederlands en Engels",
  "In Polish": "In het Pools", "In Turkish": "In het Turks", "In French": "In het Frans", "In Spanish": "In het Spaans", "In German": "In het Duits", "In Italian": "In het Italiaans", "In Portuguese": "In het Portugees", "In Serbian": "In het Servisch",
- "Sport": "Sport", "Accessibility": "Toegankelijkheid", "wheelchair entrance": "rolstoelingang", "accessible toilet": "aangepast toilet", "lift": "lift", "hearing loop": "ringleiding", "sign language": "gebarentaal", "quiet hours": "prikkelarme uren", "Source: I amsterdam": "Bron: I amsterdam",
+ "Show only this venue in the agenda": "Toon alleen deze locatie in de agenda", "Sport": "Sport", "Accessibility": "Toegankelijkheid", "wheelchair entrance": "rolstoelingang", "accessible toilet": "aangepast toilet", "lift": "lift", "hearing loop": "ringleiding", "sign language": "gebarentaal", "quiet hours": "prikkelarme uren", "Source: I amsterdam": "Bron: I amsterdam",
  "NL": "NL",
  "Nothing Christmassy on this day": "Niets met kerst op deze dag",
  "Nothing with this tag on this day": "Niets met dit label op deze dag",
