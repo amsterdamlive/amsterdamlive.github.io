@@ -1372,9 +1372,9 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 @media(max-width:700px){html.fsopen .fbox.open .wkb{width:100%;height:42px}}
 @media(min-width:701px){
   .dayhead:has(.one){flex-wrap:wrap;gap:4px 8px;padding-bottom:10px;margin-bottom:0}
-  .dayhead:has(.one) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dayhead:has(.one) h2{flex:none;font-size:28px;white-space:nowrap}
   .dayhead:has(.one) .hr{display:contents}
-  .dayhead:has(.one) .n{order:1;font:400 20px/1 var(--display);text-transform:uppercase;color:var(--ink);letter-spacing:.01em;margin:0 10px 0 0;white-space:nowrap}
+  .dayhead:has(.one) .n{order:1;margin:0 8px 0 0;white-space:nowrap}
   .one{order:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
   .one .w{border:0;background:none;padding:0;height:36px;display:inline-flex;align-items:center;gap:7px;font:600 14px/1 var(--body);color:var(--ink);cursor:pointer;border-radius:0;border-bottom:2px solid transparent;border-top:2px solid transparent}
   .one .w span{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
@@ -1383,22 +1383,23 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .one .w:focus-visible{outline:2px solid var(--hred);outline-offset:3px}
   .one .w.en.has::before{content:"\2713" / "";font-weight:800;margin-right:-2px}
   .dayhead:has(.one) .clr{order:3;border:0;background:none;padding:0 4px;color:var(--soft);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0}.dayhead:has(.one) .clr b{display:none}
-  .dayhead:has(.one) input[type=search],.dayhead:has(.one) input[type=search]:focus{order:4;margin-left:auto;flex:0 50 150px;width:150px;min-width:96px}
+  .dayhead:has(.one) input[type=search],.dayhead:has(.one) input[type=search]:focus{order:4;margin-left:auto;flex:0 99999 150px;width:150px;min-width:66px}
   :is(#aglist,#exlist)>.grp:first-child{margin-top:20px}
   .dayhead:has(.one) .viewsw{order:5}
-  .fbox .fpanel{display:block;padding:0!important;border:0!important}
-  .fbox .fpanel>.row{display:none}
-  .fbox .fpanel[data-p=time]>.row[data-g=time],.fbox .fpanel[data-p=type]>.row[data-g=type],.fbox .fpanel[data-p=genre]>.row[data-g=genre],.fbox .fpanel[data-p=venue]>.row[data-g=venue],.fbox .fpanel[data-p=pass]>.row[data-g=pass]{display:flex;width:auto;margin:8px 0 6px;padding:12px 14px!important;background:var(--card);border:1px solid var(--ink)!important}
+  .fbox .fpanel{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .fbox .fpanel>.row:not([data-g=type],[data-g=genre],[data-g=time]){display:none}
+  .fbox .fpanel>.ddp,.fbox .fpanel>.row:is([data-g=venue],[data-g=pass]){order:-2}
+  .fbox .fpanel>.pinfo{order:-2}
+  .fbox .fpanel[data-p=venue]>.row[data-g=venue],.fbox .fpanel[data-p=pass]>.row[data-g=pass]{display:flex;width:auto;margin:8px 0 6px;padding:12px 14px!important;background:var(--card);border:1px solid var(--ink)!important}
   .fbox .fpanel>.row .ddb,.fbox .fpanel>.row .sw{display:none}
   .fbox .fpanel>.ddp.on,.fbox .fpanel>.ddp.vn.on,.fbox .fpanel>.ddp.pr.on{margin:8px 0 6px}
   #view-agenda.up:not(.pick) .dayhead:has(.one){margin-top:14px}
 }
-@media(min-width:1121px){.dayhead:has(.one),.one{flex-wrap:nowrap}.one{min-width:0;gap:0 15px}.one .w{flex:none}.one .w.has:not(.en){flex:0 1 auto;min-width:64px}.one .w span{max-width:150px}}
+@media(min-width:1121px){.dayhead:has(.one),.one{flex-wrap:nowrap}.one{min-width:0;gap:0 12px}.one .w{flex:none}.one .w.has:not(.en){flex:0 1 auto;min-width:58px}.dayhead:has(.one) .viewsw button{padding:0 9px}.one .w span{max-width:150px}}
 @media(min-width:701px) and (max-width:1120px){.dayhead:has(.one) .one{order:6;flex:1 0 100%}.dayhead:has(.one) .clr{order:3}}
 /* rows */
 .ev:has(.tg){cursor:pointer}.ev:has(.tg) .tt{font-size:17px;line-height:1.3}
 .ev .tg svg{width:16px;height:16px;transition:transform .15s}.ev.op .tg svg{transform:rotate(180deg)}
-.ev .t.again{color:var(--soft)}
 .det{margin-top:8px;cursor:auto}.det[hidden]{display:none}.det p{margin:0 0 4px}.det p.bl,.ev .det p.bl{white-space:normal;overflow:visible;max-width:68ch;font-size:13.5px;line-height:1.5;color:var(--soft)}.det .lu,.ev .det .lu{white-space:normal}.det .tl2{white-space:normal!important;overflow:visible!important}
 .dacts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.dacts a,.dacts button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:7px 0;font:700 13px/1.2 var(--body);color:var(--ink);text-decoration:underline;text-underline-offset:3px}.dacts :is(a,button):hover{color:var(--hred)}.dacts :is(a,button):focus-visible{outline:2px solid var(--hred);outline-offset:3px}
 .dacts svg{width:16px;height:16px;flex:none}
@@ -1408,10 +1409,8 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 #savednote{white-space:nowrap;position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:470;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;font:600 14px/1 var(--body);padding:0 16px;opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}
 #savednote.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#savednote button{all:unset;cursor:pointer;padding:14px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}#savednote button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:700px){#savednote{bottom:calc(62px + env(safe-area-inset-bottom,0px))}.ev:has(.tg) .tt{font-size:16px}}
-/* My list in the header: by name where it fits, red once something is on it */
 @media(max-width:760px){.flag .bsr .xs{display:none}}
-.flag .mlt{display:none}.flag .mlh.full svg path{fill:#D9463F;stroke:#D9463F}
-@media(min-width:860px){.flag .mlt{display:inline;font:400 22px/1 var(--display);text-transform:uppercase}.flag .bsr{gap:18px}}
+.flag h1 a{color:inherit;text-decoration:none}
 </style>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1420,7 +1419,7 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 <div class="wrap">
   <header class="flag" aria-label="Amsterdam Live">
     <div class="rs"></div>
-    <div class="bs"><h1 aria-label="Amsterdam Live"><em>amsterdam</em>live</h1>
+    <div class="bs"><h1><a href="./" id="home" aria-label="Amsterdam Live"><em>amsterdam</em>live</a></h1>
       <span class="xs" aria-hidden="true">
         <svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke="#fff" stroke-width="8" fill="none"/></svg>
         <svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke="#fff" stroke-width="8" fill="none"/></svg>
@@ -1593,9 +1592,9 @@ const PRES = new Set(EVENTS.flatMap(keysOf));
 const chipH = (label,on,a,v,color,none) => v==="xmas" ? `<button class="chip xmas${on?" on":""}${none?" none":""}" style="--c:${color}" data-a="${a}" data-v="xmas" aria-pressed="${on}"${none?' disabled title="Nothing Christmassy on this day"':""}><b>&#10052;</b>Christmas</button>` : none ? `<button class="chip none" style="--c:${color}" disabled aria-disabled="true" title="Nothing with this tag on this day">${esc(label)}</button>` : `<button class="chip${on?" on":""}" style="--c:${color}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
 const allNoneH = (a,allOn) => `<button class="mini tg" data-a="${a}">${allOn?"None":"All"}</button>`;
 const segH = (a,items,cur) => `<div class="seg">${items.map(([v,l,dis])=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${cur===v}"${dis?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;
-const few=(set,word)=>!set||!set.size?"":set.size<=2?[...set].join(", "):`${set.size} ${word}`;
+const few=(set,word,names=2)=>!set||!set.size?"":set.size<=names?[...set].join(", "):`${set.size} ${word}`;
 const chipsSay=(on,all,word)=>{ const y=all.filter(x=>on.has(x[0])); return y.length===all.length?"":!y.length?`no ${word}`:y.length<=2?y.map(x=>x[1]).join(", "):`${y.length} ${word}`; };
-/* laptop: every filter is one word on the line above the list, and opens its own panel. The word says what is chosen. */
+/* laptop: the filters below Type and Time are words on the line with the date, and each opens its own panel. The word says what is chosen. */
 const wordH = (a,k,label,said,open) => `<button type="button" class="w${said?" has":""}${open?" open":""}" data-a="${a}" data-v="${k}" aria-expanded="${open}"><span>${esc(said||label)}</span></button>`;
 const enH = (a,on) => `<button type="button" class="w en${on?" has":""}" data-a="${a}" aria-pressed="${on}"><span>English-friendly</span></button>`;
 const setOne = (sel,html) => { const el=$(sel); if(el.__h!==html){ el.__h=html; el.innerHTML=html; } };
@@ -1787,7 +1786,7 @@ function toggleSeen(w){   // w: {k,t,v,u,d,ed}
   put("agenda-seen",SEEN); saveWant(); return !old;
 }
 function saveWant(){ put("agenda-want",WANT); updateWantCount(); }
-function updateWantCount(){ document.querySelectorAll(".wantcnt").forEach(c=>{ c.textContent=WANT.length||""; }); document.querySelector(".flag .mlh")?.classList.toggle("full",WANT.length>0); }
+function updateWantCount(){ document.querySelectorAll(".wantcnt").forEach(c=>{ c.textContent=WANT.length||""; }); }
 
 /* ---------- Tabs ---------- */
 const VIEWS = ["agenda","cin","exh","ade","src","mine"];
@@ -1878,6 +1877,12 @@ function applyHash(ev){
   route(false);
 }
 addEventListener("popstate",applyHash);
+$("#home").addEventListener("click",ev=>{   // the name in the header: the Agenda of today, from the top. Your filters stay, like when you open the site.
+  if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
+  ev.preventDefault(); if(CUR==="agenda"&&location.hash) history.pushState(null,"",location.href); state.q=""; $("#q").value=""; state.wk=false; state.pick=false; state.view="list"; state.panel="";
+  if(state.day!==todayIso) setDay(todayIso);
+  showTab("agenda"); scrollTo(0,0);
+});
 let adeTimer;
 function adeGlitch(){
   const fx=$("#adefx"),v=$("#view-ade");
@@ -2009,7 +2014,7 @@ function sessions(list){
   list.forEach(e=>{ const k=e.h&&!span(e)?plain(e.t)+"|"+e.v:""; const f=k&&by.get(k); if(f) f.more.push(e); else { const x={e,more:[]}; if(k) by.set(k,x); out.push(x); } });
   return out;
 }
-const rowsH = list => { let h=""; return sessions(list).map(x=>{ const again=!!x.e.h&&!span(x.e)&&x.e.h===h; h=span(x.e)?"":x.e.h||""; return rowEv(x.e,x.more,again); }).join(""); };   // a start time is red once; the rows after it with the same time are grey
+const rowsH = list => sessions(list).map(x=>rowEv(x.e,x.more)).join("");
 const moreH = more => more?.length ? `<p class="mt">Also at ${more.map(e=>`<a href="${esc(e.u||SOURCES[e.s]?.url||"#")}" target="_blank" rel="noopener"${e.so?' class="so"':""}>${e.h}</a>`).join(", ")}</p>` : "";
 /* A title that also holds the line-up or a whole sentence: the row shows the first part big, the rest in one small line under it. */
 const CUTS=[/\s+(?=(?:w\/|ft\.?|feat\.?|featuring|invites:?|presents:?)\s)/ig,/\s+[|/]\s+/g,/[.!?;]\s+(?=\p{Lu})/gu,/:\s+/g,/\s+[\u2013\u2014-]\s+/g,/\s+\+\s+/g,/,\s+/g];
@@ -2021,14 +2026,14 @@ function headTail(t){
 const ttH = (e,src) => { const [h]=headTail(e.t); return `<a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener"${h!==e.t?` title="${esc(e.t)}"`:""}>${esc(h)}</a>`; };
 const tailH = e => { const x=headTail(e.t)[1]; return x?`<p class="tl2" title="${esc(x)}">${esc(x)}</p>`:""; };
 const bmH = (on,i) => `<button type="button" class="ib want${on?" saved":""}" data-i="${i}" aria-pressed="${on}" title="${on?"On my list":"Save to my list"}" aria-label="${on?"On my list":"Save to my list"}">${VIEW_ICONS.mine}</button>`;
-function rowEv(e,more,again){
+function rowEv(e,more){
   const i=VISIBLE.push(e)-1; const src=SOURCES[e.s];
   let tm = e.h ? `${e.h}${e.eh&&!span(e)?`<small>to ${e.eh}</small>`:(!span(e)&&typeOf(e)==="club"?`<small>to late</small>`:"")}` : (e.ad ? `<small>All day</small>` : `<small>No time listed</small>`);
   if(span(e) && !e.h) tm=`<small>until</small>${fmt(e.ed)}`;
   else if(span(e)) tm+=`<small>until ${fmt(e.ed)}</small>`;
   const pr=labelsOf(e).includes("protest"), [tl,tc]=pr?["! Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e);   // protests show as Protest, like their tag
   const [pt,pn,pc]=priceBits(e);
-  return `<div class="ev st${e.so?" soldout":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":again?" again":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`;
+  return `<div class="ev st${e.so?" soldout":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`;
 }
 const daysLeft = (endIso) => Math.round((parse(endIso)-parse(todayIso))/864e5);
 function leftText(e){
@@ -2121,7 +2126,7 @@ function panelCounts(field){
 /* The weekend: Friday from 17:00 to Sunday. In a weekend it is the one you are in. */
 const WK=(()=>{ const d=parse(todayIso), w=d.getDay(); d.setDate(d.getDate()+(w===0?-2:w===6?-1:5-w)); return [0,1,2].map(i=>{ const x=new Date(d); x.setDate(d.getDate()+i); return iso(x); }); })();
 const inWk = e => span(e) ? e.d<=WK[2]&&e.ed>=WK[0] : WK.includes(e.d)&&!(e.d===WK[0]&&e.h&&e.h<"17:00");
-const wkTitle = () => { const a=parse(WK[0]), b=parse(WK[2]); return `Weekend ${a.getDate()}${a.getMonth()===b.getMonth()?"":" "+MON[a.getMonth()]} to ${b.getDate()} ${MON[b.getMonth()]}`; };
+const wkTitle = () => { const a=parse(WK[0]), b=parse(WK[2]); return `Weekend ${a.getDate()}${a.getMonth()===b.getMonth()?"\u2013":" "+MON[a.getMonth()]+" \u2013 "}${b.getDate()} ${MON[b.getMonth()]}`; };
 /* List or Map, at the right end of the heading (phones: the bar at the bottom) */
 function drawSw(){
   const box=document.querySelector(`#view-${CUR} .vsw`); if(!box) return;
@@ -2134,9 +2139,8 @@ function drawAgFilters(){
   updateClr("ag");
   if(sliding) return;
   const shown=CATS.filter(c=>PRES.has(c[0])).sort((a,b)=>(b[0]==="xmas")-(a[0]==="xmas")), allOn=shown.every(c=>state.cats.has(c[0]));
-  const up=upcoming()&&!state.pick, W=(k,l,said)=>wordH("ag.panel",k,l,said,state.panel===k);
-  setOne("#agone",W("type","Type",chipsSay(state.cats,CATS.filter(c=>PRES.has(c[0])),"types"))+(up?"":W("time","Time",[state.wk?"Weekend":"",state.tod==="all"?"":TODS.find(t=>t[0]===state.tod)[1]].filter(Boolean).join(", ")))
-    +W("area","Area",few(state.areas,"areas"))+W("venue","Venue",few(state.venues,"venues"))+W("price","Price",state.price===null?"":priceBig(state.price))+enH("ag.en1",state.en));
+  const W=(k,l,said)=>wordH("ag.panel",k,l,said,state.panel===k);
+  setOne("#agone",W("area","Area",few(state.areas,"areas",1))+W("venue","Venue",few(state.venues,"venues",1))+W("price","Price",state.price===null?"":priceBig(state.price))+enH("ag.en1",state.en));
   setFilters("#agfilters",`<div class="fpanel" data-p="${state.panel}">
     ${upcoming()&&!state.pick?"":`<div class="row" data-g="time"><span class="lab">Time of day</span>${segH("ag.tod",TODS.map(([k,l])=>[k,l,k!=="all"&&!lastTc[k]]),state.tod)}${wkBtn(state.wk)}</div>`}
     <div class="row" data-g="type"><span class="lab">Type</span>${shown.map(c=>chipH(c[1],state.cats.has(c[0]),"ag.cat",c[0],c[2],lastKc&&!lastKc[c[0]])).join("")}${allNoneH("ag.catall",allOn)}</div>
@@ -2785,8 +2789,7 @@ function renderCin(){
   $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",wkd);
   const custom = cinState.tfrom && !CIN_STARTS.some(([m])=>m===cinState.tfrom);
   const W=(k,l,said)=>wordH("cin.panel",k,l,said,cinState.panel===k);
-  setOne("#cinone",W("genre","Genre",cinState.gn?chipsSay(cinState.gn,genres.map(g=>[g,g]),"genres"):"")+W("time","Time",[wkd?"Weekend":"",cinState.tfrom?`From ${fmtT(cinState.tfrom)}`:""].filter(Boolean).join(", "))
-    +W("area","Area",few(cinState.areas,"areas"))+W("venue","Cinema",few(cinState.venues,"cinemas")||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",cinState.cv?CPASS[cinState.cv].n:"")+enH("cin.en1",cinState.en));
+  setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",cinState.cv?CPASS[cinState.cv].n:"")+enH("cin.en1",cinState.en));
   setFilters("#cinfilters",`<div class="fpanel" data-p="${cinState.panel}">
     <div class="row" data-g="time"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label>${wkBtn(wkd)}</div>
     ${genres.length?`<div class="row" data-g="genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
@@ -2839,7 +2842,7 @@ function renderExh(){
   const subs=EX_SUBJ.filter(([k])=>EXH.some(e=>e.exs===k)), sOn=exState.sub||new Set(subs.map(x=>x[0]));
   const sn=seenSet(), arC={}; if(exState.panel==="area") EXH.forEach(e=>{ if(e.ar&&!isSeen(e,sn)&&exOk(e,true)) arC[e.ar]=(arC[e.ar]||0)+1; });
   const W=(k,l,said)=>wordH("ex.panel",k,l,said,exState.panel===k);
-  setOne("#exone",W("type","Subject",exState.sub?chipsSay(exState.sub,subs.map(x=>[x[0],x[0]]),"subjects"):"")+W("time","Status",exState.status==="any"?"":EX_STATUS.find(x=>x[0]===exState.status)[1])+W("area","Area",few(exState.areas,"areas"))+W("price","Price",exState.price===null?"":priceBig(exState.price)));
+  setOne("#exone",W("area","Area",few(exState.areas,"areas",1))+W("price","Price",exState.price===null?"":priceBig(exState.price)));
   setFilters("#exfilters",`<div class="fpanel" data-p="${exState.panel}">
     <div class="row" data-g="time"><span class="lab">Status</span>${segH("ex.status",EX_STATUS,exState.status)}</div>
     <div class="row" data-g="type"><span class="lab">Subject</span>${subs.map(([k,c])=>chipH(k,sOn.has(k),"ex.sub",k,c)).join("")}${allNoneH("ex.suball",subs.every(([k])=>sOn.has(k)))}</div>
@@ -3375,7 +3378,7 @@ obs.observe(document.body,{childList:true,subtree:true});
 
 function pickF(kind,name){ if(window.__pickNative) window.__pickNative(kind,name); }
 
-function foot(){ const bs=$('.flag .bs'); if(bs&&!bs.querySelector('.abt')){const a=document.createElement('a');a.href='about.html';a.className='abt';a.textContent='About';const xs=bs.querySelector('.xs'); const w=document.createElement('span'); w.className='bsr'; xs.replaceWith(w); const m=document.createElement('a'); m.href='#my-list'; m.className='mlh'; m.title='My list'; m.setAttribute('aria-label','My list'); m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="mlt">My list</span><em class="wantcnt"></em>'; m.onclick=ev=>{ if(ev.metaKey||ev.ctrlKey) return; ev.preventDefault(); window.__mine(); }; w.append(a,m,xs);} { const w=$('.flag .bsr'); if(w&&window.langLink&&!w.querySelector('.lgl')){ langLink(w); } } const fr=$('.foot .fr'); if(fr&&!fr.querySelector('.about')){const a=document.createElement('a');a.href='about.html';a.className='about';a.textContent='About';fr.prepend(a);} }
+function foot(){ const bs=$('.flag .bs'); if(bs&&!bs.querySelector('.abt')){const a=document.createElement('a');a.href='about.html';a.className='abt';a.textContent='About';const xs=bs.querySelector('.xs'); const w=document.createElement('span'); w.className='bsr'; xs.replaceWith(w); const m=document.createElement('a'); m.href='#my-list'; m.className='mlh'; m.title='My list'; m.setAttribute('aria-label','My list'); m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><em class="wantcnt"></em>'; m.onclick=ev=>{ if(ev.metaKey||ev.ctrlKey) return; ev.preventDefault(); window.__mine(); }; w.append(a,m,xs);} { const w=$('.flag .bsr'); if(w&&window.langLink&&!w.querySelector('.lgl')){ langLink(w); } } const fr=$('.foot .fr'); if(fr&&!fr.querySelector('.about')){const a=document.createElement('a');a.href='about.html';a.className='about';a.textContent='About';fr.prepend(a);} }
 
 // ---------- welcome card and tour (V2) ----------
 const ring=document.createElement('div'); ring.id='ring'; document.body.appendChild(ring);
@@ -3384,7 +3387,7 @@ const phone=()=>innerWidth<=700;
 const STEPS=[
  {sel:'nav.tabs',tab:'agenda',t:'Three ways in',x:'<b>Agenda</b> is everything with a date and time. <b>Cinema</b> shows every film and its showtimes. <b>Exhibitions</b> are shows you can visit any day.'},
  {sel:'#view-agenda .daybar',tab:'agenda',t:'Pick a day',x:'Today is selected. Tap another day, or use the arrow to look further ahead.'},
- {sel:()=>phone()?rowBy('type'):$('#agone [data-v=type]'),open:true,tab:'agenda',t:'Choose what you like',x:'Open Type and tap one to hide it. Double tap to see only that type. <b>Clear</b> starts over.'},
+ {sel:()=>rowBy('type'),open:true,tab:'agenda',t:'Choose what you like',x:'Tap a type to hide it. Double tap one to see only that type. <b>Clear</b> starts over.'},
  {sel:()=>phone()?rowBy('show'):$('#agone'),open:true,tab:'agenda',t:'Where and how much',x:'Pick an area on a small map, one or more venues, or a top price. Have a CJP or Stadspas? Add it under Price and you see your price.'},
  {sel:'#aglist .evl .ev',tab:'agenda',t:'Every event',x:'The title opens the original listing. The <span class="vlink">venue</span> opens a page with everything on there. The bookmark saves it to My list. The arrow opens the details and Add to calendar.'},
  {sel:'.flag .mlh',tab:'agenda',t:'My list',x:'The bookmark at the top opens everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.'+'<a class="ga" href="about.html" onclick="try{localStorage.setItem(\'tour1\',\'1\')}catch(e){}">Who makes this, and how it works &rarr;</a>'}
