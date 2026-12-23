@@ -14,7 +14,7 @@ Accuracy rules (see tests/test_pageprices.py):
 Politeness: browser user agent as in fetch.py, 1 second between requests to the same site, at most MAX_FETCH
 pages per run (the quickest-coming events first), images and fonts not downloaded.
 """
-import asyncio, concurrent.futures as cf, datetime, json, os, re, subprocess, sys, threading, time
+import asyncio, concurrent.futures as cf, datetime, html, json, os, re, subprocess, sys, threading, time
 from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +33,8 @@ HOST_MAX_FAILS = 3           # a site that fails this many times in a row is ski
 HTTP_WORKERS = 6
 RENDER = {"radar", "desering"}           # sources whose pages need a real browser to show the price (all others: plain HTTP, much faster)
 LOOKAHEAD_DAYS = 120
+LOOKAHEAD = {"westergas": 400}            # few pages, sold far ahead
+RAW = re.compile(r"/Show/Details/|//stadsherstel\.nl/|//(?:www\.)?gashouder\.nl/")   # readers that need the page itself: Active Tickets' JSON, a table row, a button
 
 
 def _m(pattern, text, flags=re.M | re.I):
@@ -386,9 +388,87 @@ def read_vrankrijk(t):
     return None
 
 
+_AMOUNT = r"(\d+(?:[.,]\d{1,2})?)"
+_SH_LESS = re.compile(r"student|stadspas|cjp|vriend|(?<!niet-)leden\b|jongeren|jeugd|kind|t/m|\btot \d+ jaar|\b\d+ tot \d+|\bjaar\b|65 ?(?:\+|plus)|korting|early|steun|hogere|vinyl", re.I)
+_SH_REGULAR = re.compile(r"regul|standaard|normaal|volwassen|niet-leden", re.I)
+
+
+def _stadsherstel_lines(t):
+    """The lines of the 'Toegangsprijs' row on a stadsherstel.nl event page, without the remark about service costs."""
+    m = re.search(r"Toegangsprijs</span>\s*<span[^>]*>(.*?)</span>", t, re.S)
+    if not m:
+        return []
+    v = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<br ?/?>", "\n", m.group(1))))
+    v = re.sub(r"\(?\*?\s*(?:(?:alle|de) prijzen zijn\s*)?excl\.?\s*€\s*\d+(?:,-|,\d\d)?\s*servicekosten\)?", " ", v, flags=re.I)
+    v = re.sub(r"(\d+(?:[.,]\d{1,2})?)\s*(?:euro\b|€(?!\s*\d))", r"€\1", v)       # "6 euro" and "17€" as €6 and €17
+    return [x.strip() for x in re.split(r"\n| / ", v) if x.strip()]
+
+
+def _amounts(line):
+    return [float(x.replace(",", ".")) for x in re.findall(r"€\s*" + _AMOUNT, line)]
+
+
+def read_stadsherstel(t):
+    """The row 'Toegangsprijs' in the organiser's own words, one tier per line. The regular adult price counts; tiers for
+    children, students, passes and friends don't. Seat zones and rows give the range. In doubt: no price."""
+    lines = _stadsherstel_lines(t)
+    text = "\n".join(lines)
+    if not lines:
+        return None
+    if "€" not in text:
+        return "Free" if re.search(r"\bgratis\b", text, re.I) else "Donation" if _donation(text) or re.search(r"\bbijdrage\b", text, re.I) else None
+    euro = [x for x in lines if _amounts(x)]
+    if re.search(r"early", text, re.I) and not any(_SH_REGULAR.search(x) for x in euro):
+        return None                                      # the price changes on a date: no single answer
+    seats = [x for x in euro if re.search(r"\b(zone|rang|rij)\b", x, re.I)]
+    if len(seats) > 1:
+        nums = [n for x in seats for n in _amounts(x)]
+        return clean(f"€{min(nums)}-{max(nums)}")
+    regular = [x for x in euro if _SH_REGULAR.search(x) and not re.search(r"\bkind|student|stadspas|cjp|vriend", x, re.I)]
+    chosen = regular or [x for x in euro if not _SH_LESS.search(x)]
+    if not chosen and len(euro) == 1 and re.search(r"stadspas gratis", euro[0], re.I):
+        chosen = euro
+    nums = [n for x in chosen for n in _amounts(x) if n > 0]
+    if not nums:
+        return None
+    if len(chosen) == 1 and len(set(nums)) == 2 and re.search(r"€[\s\d.,-]+(?:-|–|en|tot)\s*€", chosen[0]):
+        return clean(f"€{min(nums)}-{max(nums)}")        # "€15 - €22,50", "Tussen de €27 en €55,50"
+    p = clean(f"€{min(nums)}")
+    return "from " + p if p and (max(nums) > min(nums) or re.search(r"\bvanaf\b", chosen[0], re.I)) else p
+
+
+def discounts_stadsherstel(t):
+    """Pass prices from the same row: {"stadspas": "€4", "student": "€12,50"}. A tier only for children is not a pass price."""
+    out = {}
+    for x in _stadsherstel_lines(t):
+        if re.search(r"\bkind", x, re.I) or len(set(_amounts(x))) > 1 and not re.search(r"stadspas gratis", x, re.I):
+            continue
+        for k, rx in PASSES.items():
+            if not rx.search(x):
+                continue
+            free = re.search(rx.pattern + r"[^€]{0,12}\bgratis\b", x, re.I)
+            v = "Free" if free else clean(f"€{_amounts(x)[0]}") if _amounts(x) else None
+            if v: out.setdefault(k, v)
+    return out
+
+
+def read_gashouder(t):
+    """gashouder.nl: the ticket button says 'Vanaf €39,95' or '€15 - €60'; without a button price, the page's own event
+    data (schema.org Offer) has it."""
+    m = re.search(r"<span>Tickets</span>(?:<!--.*?-->)*<span[^>]*>\s*([^<]*€[^<]*)<", t)
+    if m:
+        v = m.group(1).strip()
+        p = clean(v)
+        return "from " + p if p and p.startswith("€") and "-" not in p and re.match(r"vanaf", v, re.I) else p
+    m = re.search(r'"@type":"Offer"[^{}]*?"priceCurrency":"EUR","price":"?(\d+(?:\.\d+)?)', t)
+    return clean("€" + m.group(1)) if m else None
+
+
 def read_westergas(t):
     """Westergas links to each hall's own page. Theater De Krakeling: 'Prijzen tussen **€ 1,00** en **€ 5,00**' or
-    'Prijs **€ 12,50**'. Gashouder and Comedytrain sell through Ticketmaster or their own shops and show no price."""
+    'Prijs **€ 12,50**'. Gashouder: see read_gashouder. Comedytrain shows no price."""
+    if "gashouder.nl" in t and "<html" in t[:3000].lower():
+        return read_gashouder(t)
     m = _m(r"Prijzen tussen\s*\**\s*€\s*(\d+(?:[.,]\d{1,2})?)\s*\**\s*en\s*\**\s*€\s*(\d+(?:[.,]\d{1,2})?)", t)
     if m:
         f = lambda x: "€" + re.sub(r"[.,]00$", "", x.replace(".", ","))
@@ -407,6 +487,7 @@ READERS = {
     "verbroederij": read_verbroederij, "xr": read_xr, "iisg": read_iisg, "marineterrein": read_marineterrein,
     "offbeat": read_offbeat, "odessa": read_odessa, "dezwijger": read_dezwijger,
     "radion": _nothing, "garagenoord": _nothing, "debalie": _nothing, "ccamstel": _nothing, "vrankrijk": read_vrankrijk, "splendor": _nothing, "westergas": read_westergas, "desering": _nothing, "skatecafe": _nothing, "volkshotel": _nothing,
+    "stadsherstel": read_stadsherstel,
 }
 
 
@@ -446,7 +527,7 @@ def _fetch_http(urls, deadline):
                                capture_output=True, text=True)
             body, _, code = r.stdout.rpartition("\n")
             ok = code.strip() == "200" and body
-            text = (body if "/Show/Details/" in url else to_md(body)) if ok else None   # Active Tickets: prices sit in page JSON
+            text = (body if RAW.search(url) else to_md(body)) if ok else None
         except Exception:
             text = None
         with mu:
@@ -568,7 +649,7 @@ def fill(events, today, max_fetch=None):
         want_t = e.get("s") in SHOP_TIMES and not e.get("eh") and "tm" not in cache.get(e["u"], {})
         if e.get("p") and not want_t:
             continue
-        if e["d"] > horizon:
+        if e["d"] > horizon and e["d"] > (today + datetime.timedelta(days=LOOKAHEAD.get(e["s"], 0))).isoformat():
             continue
         if want_t: need_times.add(e["u"])
         cur = wanted.get(e["u"])
@@ -605,6 +686,8 @@ def fill(events, today, max_fetch=None):
                 follow[u] = tk
                 continue
             cache[u] = {"p": p, "t": today.isoformat()}
+            pd = discounts_stadsherstel(text) if p and src == "stadsherstel" else None
+            if pd: cache[u]["pd"] = pd
             stats["fetched"] += 1; st["read"] += 1
             if p:
                 stats["found"] += 1; st["price"] += 1
