@@ -748,10 +748,10 @@
 "area": "Centrum"
 },
 "Bar Restaurant Van de Werf": {
-"lat": 52.36575,
-"lon": 4.90419,
-"q": "name",
-"area": "Centrum"
+"lat": 52.40132,
+"lon": 4.89192,
+"q": "hand",
+"area": "Noord"
 },
 "Bar Rouge": {
 "lat": 52.36539,
@@ -932,9 +932,9 @@
 "area": "Zuid"
 },
 "Bijlmer Parktheater": {
-"lat": 52.31703,
-"lon": 4.96499,
-"q": "name",
+"lat": 52.31616,
+"lon": 4.95791,
+"q": "hand",
 "area": "Zuidoost"
 },
 "Bijlmerplein": {
@@ -1076,8 +1076,10 @@
 "q": "not found"
 },
 "Borisov Amsterdam": {
-"skip": true,
-"q": "not found"
+"lat": 52.39563,
+"lon": 4.87538,
+"q": "addr",
+"area": "West"
 },
 "Bottleshop": {
 "lat": 52.35462,
@@ -1156,10 +1158,10 @@
 "area": "Zuid"
 },
 "Brouwerij Troost Westergas": {
-"lat": 52.35053,
-"lon": 4.89105,
-"q": "name",
-"area": "Zuid"
+"lat": 52.38586,
+"lon": 4.87356,
+"q": "hand",
+"area": "West"
 },
 "Bruggebouw Noord (West)": {
 "lat": 52.40257,
@@ -1208,10 +1210,10 @@
 "area": "Noord"
 },
 "Buurtcentrum De Havelaar": {
-"lat": 52.39388,
-"lon": 4.92853,
-"q": "name",
-"area": "Noord"
+"lat": 52.36917,
+"lon": 4.86541,
+"q": "hand",
+"area": "West"
 },
 "Buurtcentrum Mansvelt / Amsterdam-West": {
 "lat": 52.35965,
@@ -1242,10 +1244,10 @@
 "area": "Noord"
 },
 "Buurthuis Lydia": {
-"lat": 52.39658,
-"lon": 4.91657,
-"q": "name",
-"area": "Noord"
+"lat": 52.35284,
+"lon": 4.88173,
+"q": "hand",
+"area": "Zuid"
 },
 "Buurthuis NoLimit": {
 "lat": 52.32345,
@@ -2376,6 +2378,10 @@
 "q": "name",
 "area": "West"
 },
+"De Groote Weiver": {
+"skip": true,
+"q": "not found"
+},
 "De Hallen": {
 "lat": 52.36695,
 "lon": 4.8682,
@@ -2507,10 +2513,10 @@
 "area": "West"
 },
 "De Nieuwe Kerk Amsterdam": {
-"lat": 52.31902,
-"lon": 4.96841,
-"q": "name",
-"area": "Zuidoost"
+"lat": 52.37372,
+"lon": 4.89187,
+"q": "hand",
+"area": "Centrum"
 },
 "De Nieuwe Liefde": {
 "lat": 52.36976,
@@ -2609,9 +2615,9 @@
 "area": "West"
 },
 "De Thomas": {
-"lat": 52.35606,
-"lon": 4.90458,
-"q": "name",
+"lat": 52.34201,
+"lon": 4.87493,
+"q": "hand",
 "area": "Zuid"
 },
 "De Thomaskerk": {
@@ -2838,10 +2844,10 @@
 "area": "Centrum"
 },
 "Dufay Café": {
-"lat": 52.32356,
-"lon": 4.97121,
-"q": "name",
-"area": "Zuidoost"
+"lat": 52.35301,
+"lon": 4.86849,
+"q": "hand",
+"area": "Zuid"
 },
 "Duke Of Tokyo": {
 "lat": 52.36649,
@@ -3247,10 +3253,10 @@
 "area": "Oost"
 },
 "Framer Framed Noord": {
-"lat": 52.35692,
-"lon": 4.9322,
-"q": "name",
-"area": "Oost"
+"lat": 52.42215,
+"lon": 4.89153,
+"q": "hand",
+"area": "Noord"
 },
 "Frans Halsbuurt": {
 "lat": 52.36267,
@@ -3335,6 +3341,10 @@
 "lon": 4.90153,
 "q": "name",
 "area": "Centrum"
+},
+"Gallery WM": {
+"skip": true,
+"q": "not found"
 },
 "Ganbei Karaoke": {
 "skip": true,
@@ -4468,7 +4478,7 @@
 },
 "LEIDSE Amsterdam": {
 "skip": true,
-"q": "not found"
+"q": "not found (text)"
 },
 "LILA": {
 "lat": 52.38085,
@@ -4600,9 +4610,9 @@
 "q": "not found"
 },
 "Lola Lieven": {
-"lat": 52.37625,
-"lon": 4.80521,
-"q": "name",
+"lat": 52.34783,
+"lon": 4.83844,
+"q": "hand",
 "area": "Nieuw-West"
 },
 "Lola Lijn": {
@@ -4732,10 +4742,10 @@
 "area": "Noord"
 },
 "Madam": {
-"lat": 52.3746,
-"lon": 4.88877,
-"q": "name",
-"area": "Centrum"
+"lat": 52.38442,
+"lon": 4.90245,
+"q": "hand",
+"area": "Noord"
 },
 "Madre": {
 "lat": 52.37824,
@@ -5856,8 +5866,10 @@
 "area": "West"
 },
 "Piet Heinkade 99": {
-"skip": true,
-"q": "not found"
+"lat": 52.37719,
+"lon": 4.91825,
+"q": "text",
+"area": "Oost"
 },
 "Pinksterkerk": {
 "lat": 52.32507,
@@ -6305,7 +6317,7 @@
 },
 "Rosenstock-Huessy Huis": {
 "skip": true,
-"q": "not found"
+"q": "not found (text)"
 },
 "Rosti": {
 "lat": 52.36391,
@@ -6541,7 +6553,7 @@
 },
 "Seinwezen": {
 "skip": true,
-"q": "not found"
+"q": "not found (text)"
 },
 "Shelter": {
 "lat": 52.38366,
@@ -7544,16 +7556,16 @@
 "area": null
 },
 "The Loft": {
-"lat": 52.3846,
-"lon": 4.88585,
-"q": "name",
-"area": "Centrum"
+"lat": 52.38386,
+"lon": 4.90155,
+"q": "hand",
+"area": "Noord"
 },
 "The Loft Amsterdam": {
-"lat": 52.3846,
-"lon": 4.88585,
-"q": "name",
-"area": "Centrum"
+"lat": 52.38386,
+"lon": 4.90155,
+"q": "hand",
+"area": "Noord"
 },
 "The Maker Store": {
 "lat": 52.3737,
@@ -7892,6 +7904,10 @@
 "lon": 4.98068,
 "q": "name",
 "area": "Zuidoost"
+},
+"UNKnowN Art Gallery": {
+"skip": true,
+"q": "not found"
 },
 "Uber Amsterdam": {
 "skip": true,
@@ -8554,10 +8570,10 @@
 "q": "not found (text)"
 },
 "ZOJazz Stage": {
-"lat": 52.36898,
-"lon": 4.87158,
-"q": "name",
-"area": "West"
+"lat": 52.31357,
+"lon": 4.95217,
+"q": "hand",
+"area": "Zuidoost"
 },
 "Zaal 100": {
 "lat": 52.38303,
@@ -8596,10 +8612,10 @@
 "area": "Zuidoost"
 },
 "Zojazz Stage": {
-"lat": 52.36898,
-"lon": 4.87158,
-"q": "name",
-"area": "West"
+"lat": 52.31357,
+"lon": 4.95217,
+"q": "hand",
+"area": "Zuidoost"
 },
 "Zoku": {
 "lat": 52.36394,

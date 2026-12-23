@@ -106,8 +106,9 @@ def _robots(s, url):
     s.gap = min(MAX_GAP, max(GAP, float(st.get("delay") or 0)))
 
 
-def get(url, timeout=45, tries=2, http1=False):
-    """(text, final url). Raises Refused, or RuntimeError when the site cannot be reached or answers with an error."""
+def get(url, timeout=45, tries=2, http1=False, data=None, headers=()):
+    """(text, final url). data: a body to send along, for sites whose agenda answers a question instead of being a page.
+    Raises Refused, or RuntimeError when the site cannot be reached or answers with an error."""
     s = _site(url)
     with s.lock:
         if s.off: raise Refused(s.off)
@@ -116,10 +117,11 @@ def get(url, timeout=45, tries=2, http1=False):
         if s.rules is None: _robots(s, url)
         p = urlsplit(url)
         if not allowed(s.rules, (p.path or "/") + ("?" + p.query if p.query else "")): raise Refused("robots.txt says no")
+        send = [x for h in headers for x in ("-H", h)] + (["--data-binary", data] if data is not None else [])
         extra = ["--http1.1"] if http1 else []
         for n in range(tries):
             time.sleep(max(0, s.last + s.gap - time.time()))
-            code, body, final, err = _curl(url, timeout, extra)
+            code, body, final, err = _curl(url, timeout, [*extra, *send])
             s.last = time.time()
             if code in (401, 403, 406, 429, 451) or CHECK.search(body[:6000]):
                 s.off = f"refused ({code})"

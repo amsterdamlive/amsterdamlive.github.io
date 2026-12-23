@@ -138,6 +138,10 @@ SOURCES = {
     "socialisme": ("socialisme.nu agenda", "https://socialisme.nu/agenda/"),
 }
 SOURCES.update(importlib.import_module("venues").sources())
+AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
+SOURCES.update(AGENDAS.sources())
+AGG |= set(AGENDAS.AGENDAS)
+SOURCES.update(importlib.import_module("festivals").sources())
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
          "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
@@ -149,6 +153,7 @@ NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until
          "aktieagenda": "national grassroots action agenda, Amsterdam entries only, translated to English",
          "paradiso": "only the next few days are on their page; later dates come from I amsterdam", "amsterdamcal": "city sessions and meetings: council and district meetings show always, neighbourhood sessions only under Community or in search"}
 
+NOTES.update(AGENDAS.notes())
 NL = set("de het een en van voor met over wat hoe waarom jouw je jij niet ook naar uit bij als wordt worden zijn onze ons wij we leer leren samen avond middag lezing gesprek voorstelling kinderen jeugd verhaal nieuwe zonder tegen door dan kan maar deze dit welkom spreekuur buurt".split())
 EN = set("the and of for with about what how why your you not to from at is are our we learn together evening night talk english".split())
 PROTEST = re.compile(r"\b(protest\w*|demonstratie\w*|demonstration\w*|vigil|betoging\w*|vlaggen voor)\b", re.I)
@@ -173,11 +178,6 @@ def classify_other(e):
     for c, rx in WORD_CAT:
         if re.search(rx, txt, re.I): return c
     return "other"
-LANGCATS = {"talk", "theatre", "comedy", "workshop", "community", "kids", "other"}
-DUTCH_VENUES = {"dezwijger", "schooloflife", "nieuweanita", "ccamstel", "verzetsmuseum"}
-# Venues whose shows are in Dutch unless the listing says otherwise (DeLaMar plays even "Cats" and "The Bodyguard" in Dutch)
-DUTCH_ALWAYS = {"delamar"}
-
 def clean(e):
     e["t"] = re.sub(r"\]?\s*\((?:/|https?://)[^)]*\)", "", e.get("t", "")).strip().rstrip("]").lstrip("[").strip()
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
@@ -230,6 +230,13 @@ def collect(today):
     for _k, f in _vf.items():
         per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    for _k in AGENDAS.READERS:
+        f = os.path.join(DATA, f"agenda_{_k}.json")
+        per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    fs = importlib.import_module("festivals")             # festivals with a programme of their own: most list nothing for much of the year
+    for _k in fs.FESTIVALS:
+        f = os.path.join(DATA, f"venue_{_k}.json")
+        per[_k] = run(_k, fs.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
@@ -379,8 +386,10 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest"):
+    for f in ("nl", "ef", "fest", "qr"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
+    if pa: keep["pa"] = pa
     if copy["s"] != keep["s"]:
         a = keep.setdefault("a", [])
         for s in [copy["s"]] + copy.get("a", []):
@@ -437,9 +446,7 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-# long runs with no time that are still things you go to (not list items): they stay on the Agenda
-NOT_A_LIST = re.compile(r"(?i)high tea|pop-?up|winteravond|kerst bij|rouwen|dansmiddag|(?<!light )festival")
-RANK = {"ra": 1, "iamsterdam": 3, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -448,7 +455,8 @@ VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-SAME_HOUSE = {"clubannie": "melkweg"}       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+SAME_HOUSE = {"clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
 def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
@@ -484,6 +492,7 @@ def night_match(a, b):
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
         sa, sb = _span(a), _span(b)
+        if a.get("u") != b.get("u") and a.get("p") != b.get("p") and abs(sa[0] - sb[0]) >= 120: return 0     # dinner plus party, and the party alone
         return 5 if len(wa & wb) / len(wa | wb) >= 0.6 and sa[0] < sb[1] and sb[0] < sa[1] else 0
     both = a.get("h") and b.get("h")
     if both:
@@ -525,9 +534,18 @@ def merge_same_night(events):
 FESTIVALS = [("Humans of Film Festival", r"humans of film"), ("Anarchist Film Festival", r"anarchist film festival|\bAFF 20\d\d\b"),
              ("RIGHTABOUTNOW Festival", r"rightaboutnow"), ("Amsterdam Light Festival", r"amsterdam light festival"),
              ("Kaboom Animation Festival", r"kaboom"), ("Sprouts Film Festival", r"sprouts film festival"),
-             ("Winterfestival", r"\bwinterfestival\b"), ("Imagine Film Festival", r"imagine film festival"), ("IDFA", r"\bidfa\b"),
-             ("Cinedans", r"\bcinedans\b"), ("Amsterdam Museum Festival", r"amsterdam museum festival"), ("Oorzaken Festival", r"oorzaken festival")]
+             ("Winterfestival", r"\bwinterfestival\b"), ("Imagine Film Festival", r"imagine (?:film|fantastic|amsterdam)[\w ]{0,20}festival|\bclub imagine\b"), ("IDFA", r"\bidfa\b"),
+             ("Cinedans", r"\bcinedans\b"), ("Amsterdam Museum Festival", r"amsterdam museum festival"), ("Oorzaken Festival", r"oorzaken festival"),
+             ("Pluk de Nacht", r"\bpluk de nacht\b"), ("Afrovibes", r"\bafrovibes\b"), ("Flamenco Biënnale", r"flamenco bi[eë]nn?ale"), ("FIBER Festival", r"\bfiber (?:festival|x)\b"),
+             ("Over het IJ Festival", r"over het ij[- ]festival"), ("What Design Can Do", r"what design can do|\bWDCD\b"), ("Jazzfest Amsterdam", r"\bjazzfest (?:amsterdam|minifest)\b"),
+             ("Strijkkwartet Biennale", r"strijkkwartet bi[eë]nn?ale|string quartet bi[eë]nn?ale"), ("Nederlands Theater Festival", r"nederlands theater ?festival"),
+             ("Amsterdams Kleinkunst Festival", r"amsterdams kleinkunst ?festival|\bAKF\b")]
+# Names that artists also put in their biography ("played at the Holland Festival"): in the text only during the festival's own
+# months, in the title always. Holland Festival and Cello Biennale refuse automatic readers, so this label is all we have of them.
+FEST_MONTHS = [("Holland Festival", r"\bholland festival\b", (6,)), ("Cello Biënnale", r"\bcello ?bi[eë]nn?ale\b", (10, 11)), ("Julidans", r"\bjulidans\b", (6, 7)),
+               ("Grachtenfestival", r"\bgrachtenfestival\b", (8,)), ("Cinekid", r"\bcinekid\b", (10,)), ("Sonic Acts", r"\bsonic acts\b", (2, 3))]
 FEST_RX = [(n, re.compile(r, re.I)) for n, r in FESTIVALS]
+FEST_MONTH_RX = [(n, re.compile(r, re.I), m) for n, r, m in FEST_MONTHS]
 FEST_PREFIX = re.compile(r"^\W*((?:[A-Z0-9][\w'&.-]*\s){0,4}[\w'&.-]*\s?Festival)\s*(?:20\d\d\s*)?(?::|\u2013|-|\bx\b|presents)", re.I)
 
 
@@ -550,7 +568,8 @@ def tag_festivals(events):
     for e in events:
         if e.get("fest") or e.get("c") == "exhibition": continue
         txt = (e.get("t") or "") + " " + (e.get("b") or "")
-        name = next((fn for fn, rx in FEST_RX if rx.search(txt)), None)
+        name = next((fn for fn, rx in FEST_RX if rx.search(txt)), None) or \
+               next((fn for fn, rx, ms in FEST_MONTH_RX if rx.search(txt if int(e["d"][5:7]) in ms else e.get("t") or "")), None)
         if not name:
             m = FEST_PREFIX.match(e.get("t") or "")
             if m and len(m.group(1)) > 9: name = re.sub(r"\s+", " ", m.group(1)).strip()
@@ -559,37 +578,19 @@ def tag_festivals(events):
     return n
 
 
-BOTH = re.compile(r"\b(?:nl\s*[/&+]\s*en|en\s*[/&+]\s*nl|dutch (?:and|&) english|english (?:and|&) dutch|nederlands (?:en|&) engels|"
-                  r"engels (?:en|&) nederlands|bilingual|tweetalig|english subtitles|engelse ondertiteling|english surtitles|engelse boventitels|"
-                  r"surtitled in english)\b", re.I)
-EN_MARK = re.compile(r"\b(?:in english|english[- ]spoken|english[- ]friendly|language:? english|\(en\)|\(eng\)|engelstalig|voertaal engels|"
-                     r"spoken in english|english only|no dutch needed|language no problem)\b", re.I)
-
-
-NONVERBAL = re.compile(r"\b(?:dansvoorstelling|dance performance|circus|mime|acrobat\w*|silent disco|dj|beats|rave|jam session)\b", re.I)   # shows without words (classes have a spoken language, so they stay out)
-EN_MORE = set("year eve party family drinks expat night day show live with tour guide edition special presents meets "
-              "christmas new open free kids walk dinner market festival club session series week weekend".split())
-NL_MORE = set("mijn jouw zijn haar hun nog kleuren gelooft avond middag ochtend kerst nieuwjaar familie vrouwen mannen "
-              "gesprek lezing voorstelling buurtkamer huiskamer ontmoeting koffie ochtend cursus inloop voor iedereen".split())
-
-
-def lang_of(e):
-    """Spoken language of an event, for the talk, stage and community types: en, nl, both, x (no words needed), or ? when unclear.
-    Music, club nights, film, exhibitions and protests get none: language does not matter there (films have subtitles)."""
-    if e.get("c") not in LANGCATS: return None
-    txt = (e.get("t") or "") + " " + (e.get("b") or "")
-    if BOTH.search(txt): return "both"
-    if e.get("nl"): return "nl"
-    if e.get("en") or EN_MARK.search(txt): return "en"
-    if NONVERBAL.search(txt): return "x"           # no words needed: dance, circus, yoga, open mic...
-    words = re.findall(r"[a-zà-ÿ']+", txt.lower())
-    n = sum(w in NL or w in NL_MORE for w in words); en = sum(w in EN or w in EN_MORE for w in words)
-    if en >= 1 and n == 0 and len(words) >= 2: return "en"
-    if n >= 1 and en == 0: return "nl"
-    if re.search(r"\bcabaret\b|\btry-?out\b", txt, re.I) and e.get("c") == "comedy": return "nl"   # Dutch cabaret
-    if en >= 2 and en >= 2 * n: return "en"
-    if n >= 2 and n >= 2 * en: return "nl"
-    return "?"
+def merge_umbrellas(events):
+    """A hall that lists the evening only as "<Festival>", while the festival itself says what plays there: keep the festival's line."""
+    named = {n.lower() for n, *_ in FESTIVALS + FEST_MONTHS}
+    bare = [e for e in events if e["t"].strip().lower() in named and not e.get("ed")]
+    gone = set()
+    for e in bare:
+        for x in events:
+            if x["d"] == e["d"] and (x.get("fest") or "").lower() == e["t"].strip().lower() and x["s"] != e["s"] and same_venue(x, e) \
+               and (not x.get("h") or not e.get("h") or abs(_mins(x["h"]) - _mins(e["h"])) <= 60):
+                fill_gaps(x, e); gone.add(id(e))
+                if e.get("u") and x.get("u") == SOURCES.get(x["s"], ("", ""))[1]: x["u"] = e["u"]      # the hall's ticket page beats the festival's list
+                break
+    return [e for e in events if id(e) not in gone]
 
 
 VAGUE_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende) (?:locations?|venues|locaties)|online|location|locatie|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
@@ -647,23 +648,18 @@ def merge(per):
         if not e.get("p") and (e.get("c") == "protest" or e.get("s") == "amsterdamcal"): e["p"] = "Free"   # public meetings and demonstrations cost nothing
         # Things that run for weeks with no set time (markets, light festivals, long programmes) are list items, not
         # calendar items: they go to the Exhibitions tab under "Ongoing".
-        if e.get("ed") and not e.get("h") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk") and not NOT_A_LIST.search(e["t"]):
+        if e.get("ed") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk"):
             try:
                 if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days > 10:
                     e["oc"], e["c"], e["og"] = e["c"], "exhibition", 1
             except ValueError: pass
+    import labels
+    out, n_food, n_sport = labels.apply(out)         # dinners get the Food label, sport events the type Sport
+    print(f"  types: {n_food} dinners to Food, {n_sport} events to Sport")
     out = merge_protests(out)
     tag_festivals(out)
+    out = merge_umbrellas(out)
     tag_film_extras(out)
-    for e in out:
-        if e.get("nl") or e.get("en") or e.get("c") not in LANGCATS: continue
-        words = re.findall(r"[a-zà-ÿ']+", (e["t"] + " " + e.get("b", "")).lower())
-        n = sum(w in NL for w in words); en = sum(w in EN for w in words)
-        if e["s"] in DUTCH_ALWAYS and not re.search(r"english|engels|\(en\)|surtitle|boventitel", e["t"] + " " + e.get("b", ""), re.I): e["nl"] = 1; continue
-        if (e["s"] in DUTCH_VENUES and en == 0 and n >= 1) or (n >= 2 and n > en): e["nl"] = 1
-    for e in out:
-        sl = lang_of(e); e.pop("en", None)
-        if sl: e["sl"] = sl          # spoken language (lg is the film-language field from filmmeta)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
 
@@ -697,6 +693,13 @@ def main():
     os.makedirs(out, exist_ok=True)
     today = datetime.date.today()
     per = collect(today)
+    try:                                             # long runs in I amsterdam's listing: their real dates (runs.py)
+        import runs
+        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
+        if n_runs: print(f"  long runs: {n_runs} now show their own dates")
+    except Exception as ex: print(f"  !! long runs skipped ({ex})")
+    try: lang_tags = importlib.import_module("spoken").collect(per)
+    except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
     previous = load_previous(prev) if prev else []
@@ -704,6 +707,12 @@ def main():
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
     kept, spare = [], {}
+    fs = importlib.import_module("festivals")
+    for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
+        f = os.path.join(DATA, f"venue_{k}.json")
+        try:
+            if not per.get(k) and os.path.exists(f) and fs.nothing_yet(k, open(f, errors="ignore").read(), today, k in old): EMPTY.add(k)
+        except Exception as ex: print(f"  !! {k}: {ex}")
     import _spare
     for k, evs in per.items():
         if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
@@ -723,7 +732,7 @@ def main():
     except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
-                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("scala", "Scala")):
+                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("concertgebouw", "Het Koninklijk Concertgebouw"), ("scala", "Scala")):
         own = per.get(src) or []
         if not own: continue
         last = max(e["d"] for e in own)
@@ -751,6 +760,7 @@ def main():
                             hits[0]["h"] = e["h"]
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
+    AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
     events = merge(per)
     try:
         import translate
@@ -816,6 +826,18 @@ def main():
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
     except Exception as ex: print(f"  !! descriptions skipped ({ex})")
+    try:                                             # spoken language per event (spoken.py)
+        import spoken
+        st = spoken.fill(events, lang_tags, today)
+        print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
+    except Exception as ex: print(f"  !! spoken language skipped ({ex})")
+    for e in events: e.pop("en", None)
+    try:                                             # wheelchair access per venue, for the venue page (access.py)
+        import access
+        n_acc, n_read = access.update(events, today)
+        access.publish(access.CACHE, os.path.join(out, "venue_access.json"))
+        print(f"  access: {n_acc} venues with facts, {n_read} pages read")
+    except Exception as ex: print(f"  !! venue access skipped ({ex})")
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")

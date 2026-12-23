@@ -91,6 +91,7 @@ jobs:
           python -u smoke.py public
           python backups.py
           cp public/events.json backups.json _data/
+          echo SOURCELIST $(python tests/venue_counts.py public/events.json)     # read back from the log for the private source list
 
       - name: Live check of the price readers
         if: ${{ inputs.only_probes && !inputs.check_tools }}
