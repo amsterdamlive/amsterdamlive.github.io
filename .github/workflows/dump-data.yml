@@ -68,7 +68,7 @@ jobs:
           NO_PAGE_TIMES: "1"
         run: |
           pip install -r requirements-translate.txt
-          python -c "import translate; out = translate._call_local('', ['Demonstratie voor betaalbare woningen op de Dam']); print(out); assert 'emonstration' in out[0] or 'rotest' in out[0]"
+          python -c "import translate; out = translate._call_local('', ['Demonstratie voor betaalbare woningen op de Dam', '16u – Schoenenherdenkingsprotest – Plant een Olijfboom', 'Schrijf voor Palestina | Plein ‘40/’45', 'Stop zeecruises | Stop cruise ships', 'Monument ‘de Fenix’ Kamperfoelieweg', '13.45u — Wake van Vrouwen in het Zwart']); print(*out, sep='\n'); assert 'emonstration' in out[0] or 'rotest' in out[0]; assert not any(map(translate.broken, out))"
           mkdir -p _data
           set -o pipefail
           python -u build.py --out public --previous https://amsterdamlive.github.io/events.json 2>&1 | tee _data/build.log
