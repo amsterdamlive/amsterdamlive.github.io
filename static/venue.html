@@ -67,6 +67,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .shows a span{font:600 10.5px var(--body);color:var(--soft)}
 .shows a:hover{background:var(--ink);color:#fff}.shows a:hover span{color:#ddd}
 .side{display:grid;gap:14px}
+.vac{margin:0;font:500 13px/1.5 var(--body);color:var(--soft)}.vac b{color:var(--ink);font-weight:700;margin-right:6px}.vac a{color:inherit;text-decoration:none;padding:2px 6px}.vac a:hover{color:var(--hred)}
 .box{background:var(--card);border:1.5px solid var(--ink);padding:14px 16px;display:grid;gap:8px}
 .box h4{margin:0;font:400 20px/1 var(--display);text-transform:uppercase}
 .hrs{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font:600 13px var(--body)}
@@ -114,6 +115,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
   <h2 id="vn">Venue</h2>
   <div class="vm" id="vm"></div>
   <p class="vd" id="vd" hidden></p>
+  <p class="vac" id="vac" hidden></p>
   <div class="mix" id="mix"></div><div class="mixk" id="mixk"></div>
   <div class="btns" id="btns"></div>
 </div><div id="vmap" aria-label="Map"></div></section>
@@ -143,7 +145,7 @@ const free=p=>/^\s*(free|gratis)\b/i.test(p||'');
 const span=e=>e.ed&&(pd(e.ed)-pd(e.d))/864e5>=2;
 const mine=e=>e.v&&(e.v===V||e.v.split(' · ')[0]===BASE);
 document.title=BASE+', Amsterdam Live'; $('#vn').textContent=BASE; $('#crumbv').textContent=BASE;
-Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H])=>{
+Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
   const ev=(D.events||D).filter(e=>/[\p{L}\p{N}]/u.test(e.t||''));
   const here=ev.filter(mine).filter(e=>(e.ed||e.d)>=today && !gone(e));
   const films=here.filter(e=>e.c==='film'&&!span(e)).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
@@ -158,6 +160,9 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   if(i&&i.text){ const d=$('#vd'); d.hidden=false; let tx=i.text.trim(); const cut=/(\.\.\.|…)$/.test(tx)||!/[.!?]$/.test(tx);   // venue blurbs are often cut off mid-sentence: end at the last full sentence
   if(cut){ const k=Math.max(tx.lastIndexOf('. '),tx.lastIndexOf('! '),tx.lastIndexOf('? ')); tx=k>40?tx.slice(0,k+1):tx.replace(/(\.\.\.|…)$/,'').replace(/[\s,;:]+(and|en|with|met|of|or)?\s*$/i,'')+'.'; }
   d.textContent=tx; }
+  // accessibility: only what I amsterdam's page says is there; unknown = nothing
+  const ac=AC[V]||AC[BASE];
+  if(ac){ const a=$('#vac'); a.hidden=false; a.innerHTML=`<b>Accessibility</b>${ac.f.map(x=>`<span>${esc(x)}</span>`).join(', ')}<a href="${esc(ac.u)}" target="_blank" rel="noopener" title="Source: I amsterdam" aria-label="Source: I amsterdam">&#8599;</a>`; }
   // what kind of place: a bar with the mix of types
   const mix={}; here.forEach(e=>{ const [l,c]=ty(e); if(!l) return; mix[l]=mix[l]||[c,0]; mix[l][1]++; });
   const tot=here.length||1, mx=Object.entries(mix).sort((a,b)=>b[1][1]-a[1][1]);
