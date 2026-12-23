@@ -28,7 +28,7 @@ a{color:inherit}
 .flag a{text-decoration:none}
 .flag .abt{font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#cfc9c1;text-decoration:none}
 .flag .abt:hover{color:#fff}
-nav.tabs{margin-top:-14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#151213}
+nav.tabs{margin-top:-14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;background:#151213}
 nav.tabs a{display:block;padding:12px 18px 11px;font:400 24px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;text-decoration:none;background:#2a2627;color:#cfc9c1;border-left:1px solid #151213}
 nav.tabs a:first-child{border-left:0}nav.tabs a:hover{background:#383334;color:#fff}
 nav.tabs a.on{background:#151213;color:#fff;box-shadow:inset 0 -4px 0 var(--hred)}
@@ -361,13 +361,19 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 /* phone: the title sits next to the poster, everything else uses the full width */
 @media(max-width:600px){.hero.has-poster .hl{display:contents}
   .hero .hh{grid-column:2;grid-row:2;padding:12px 14px 4px 14px;gap:8px;align-content:start}
-  .hero .hl>.facts,.hero .hl>.syn,.hero .hl>.btns{grid-column:1/-1;margin:0 14px 14px;max-width:none}
+  .hero .hl>.facts,.hero .hl>.syn,.hero .hl>.btns,.hero .hl>.ext{grid-column:1/-1;margin:0 14px 14px;max-width:none}
   .hero .hl>.facts{margin-top:10px;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}.hero .hl>.facts dt{padding-top:3px}
   .btns a,.btns button{min-height:40px}}
+nav.tabs a.ml{box-sizing:border-box;width:172px;display:flex;align-items:center;gap:9px;padding-left:20px;padding-right:20px;border-left:6px solid #151213}nav.tabs .ml svg{width:19px;height:19px;flex:none}nav.tabs .ml em{font:800 11px/1 var(--body);font-style:normal;background:var(--hred);color:#fff;padding:3px 5px}nav.tabs .ml em:empty{display:none}
+@media(max-width:350px){nav.tabs a{font-size:15px!important}}
+@media(max-width:700px){nav.tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.17fr) auto}nav.tabs a.ml{width:54px;justify-content:center;padding:0;gap:5px;border-left-width:2px}nav.tabs .ml span{display:none}nav.tabs .ml svg{width:18px;height:18px}nav.tabs .ml em{font-size:10px;padding:2px 4px}}
+.btns [hidden]{display:none!important}.btns .more{height:auto;border:0;background:none;padding:0 6px;text-decoration:underline;text-underline-offset:3px;font-weight:700}.btns .more:hover{background:none;color:var(--hred)}
+.ext{font:600 13px var(--body);color:var(--soft);margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.ext a{color:var(--ink);text-underline-offset:3px;padding:4px 0}.ext a:hover{color:var(--hred)}
 </style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr" style="display:flex;align-items:center;gap:18px"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
-<nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a class="on" href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
+<nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a class="on" href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a><a class="ml" id="mltab" href="index.html#my-list" aria-label="My list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>My list</span><em></em></a></nav>
+<script>/* how many things are on My list */(function(){var n=0;try{n=JSON.parse(localStorage.getItem("agenda-want")||"[]").length}catch(e){}document.querySelector("#mltab em").textContent=n||""})()</script>
 <div class="crumb"><a href="index.html#cinema">Cinema</a> &rsaquo; Films &rsaquo; <span id="crumbf"></span></div>
 <section class="hero" id="hero"><div class="hl"><h2 id="fn">Film</h2></div></section>
 <main id="main"></main>
@@ -468,10 +474,11 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${GCOL[x]||'#8A857F'}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
     ${facts.length?`<dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
     ${syn?`<p class="syn">${esc(syn)}</p>`:''}
-    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}${info.cv?`<a href="https://www.cineville.nl/films/${encodeURIComponent(info.cv)}" target="_blank" rel="noopener">Cineville &#8599;</a>`:''}<button type="button" class="sv" id="svb"></button><a href="${im}" target="_blank" rel="noopener">IMDb &#8599;</a><a href="${lb}" target="_blank" rel="noopener">Letterboxd &#8599;</a></div></div>`;
+    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#my-list" hidden>Go to My list</a></div>
+    <p class="ext"><span>More on</span>${info.cv?`<a href="https://www.cineville.nl/films/${encodeURIComponent(info.cv)}" target="_blank" rel="noopener">Cineville</a>`:''}<a href="${im}" target="_blank" rel="noopener">IMDb</a><a href="${lb}" target="_blank" rel="noopener">Letterboxd</a></p></div>`;
   // My list: kept in this browser, the same list as on the main page
   { const b=$('#svb'), id='film|'+KEY, get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-want')||'[]'); }catch(e){ return []; } };
-    const show=()=>{ const on=get().some(w=>w.k===id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'On my list':'Save to my list'}`; };
+    const show=()=>{ const on=get().some(w=>w.k===id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'On my list':'Save to my list'}`; $('#svl').hidden=!on; $('#mltab em').textContent=get().length||''; };
     b.onclick=()=>{ const l=get(), n=l.filter(w=>w.k!==id); if(n.length===l.length) n.push({k:id,y:'f',t:title,v:'',u:'film.html#'+encodeURIComponent(KEY),d:today,ed:(up[up.length-1]||{}).d||today}); try{ localStorage.setItem('agenda-want',JSON.stringify(n)); }catch(e){} show(); }; show(); }
   const trb=$('#trb'); if(trb) trb.onclick=()=>{ let t=$('#trailer'); if(t){ t.remove(); trb.textContent='Watch the trailer'; return; } t=document.createElement('div'); t.id='trailer'; t.innerHTML=/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(info.tr)?`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<video controls autoplay playsinline src="${esc(info.tr)}"></video>`; hero.appendChild(t); trb.textContent='Close the trailer'; };
   // screenings, by day, then cinema

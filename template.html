@@ -276,12 +276,6 @@ a{color:inherit}
 @keyframes adefade{0%,60%{opacity:.9}100%{opacity:0}}
 @keyframes adesl{0%{clip-path:inset(10% 0 55% 0)}33%{clip-path:inset(60% 0 12% 0)}66%{clip-path:inset(30% 0 40% 0)}100%{clip-path:inset(5% 0 80% 0)}}
 @media(prefers-reduced-motion:reduce){#adefx,#adefx *,#view-ade.glitchin{animation:none!important}#adefx{display:none!important}}
-/* Easter egg: Queer as the only type on. Heading prints out of register (pink and cyan plates), then settles. */
-.mp{display:inline-block;animation:mis 1.3s steps(1,end) forwards}
-.mps{display:inline-block;text-shadow:2px 0 #FF4FA3,-1px 0 var(--yel)}
-.eggd{font:800 13px var(--body);text-transform:uppercase;letter-spacing:.08em;color:#555;margin-left:10px;vertical-align:middle}
-@keyframes mis{0%{text-shadow:-7px 0 #FF4FA3,7px 0 #19C3E6}18%{text-shadow:6px 1px #FF4FA3,-6px -1px #19C3E6}36%{text-shadow:-4px 0 #FF4FA3,5px 1px #19C3E6}55%{text-shadow:3px 0 #FF4FA3,-3px 0 #19C3E6}75%{text-shadow:-2px 0 #FF4FA3,2px 0 #19C3E6}100%{text-shadow:2px 0 #FF4FA3,-1px 0 var(--yel)}}
-@media(prefers-reduced-motion:reduce){.mp{animation:none;text-shadow:2px 0 #FF4FA3,-1px 0 var(--yel)}}
 /* ===== RELEASE 1 CSS (calm look, filters, sources page, exhibition calendar) ===== */
 
 /* ===== CALM 1, ROUND 2 ===== */
@@ -419,9 +413,9 @@ body.shared #sharednote{display:flex}
   :is(#view-agenda,#view-exh,#view-mine) .grp{position:sticky;top:0;z-index:5;background:var(--card);margin:12px 0 0;padding:8px 2px 4px;border-bottom:3px solid var(--ink);justify-content:space-between}
   :is(#view-agenda,#view-exh,#view-mine) .grp span{background:none;padding:0;color:#555}
   :is(#view-agenda,#view-exh,#view-mine) .grp + .evl{border-top:0}
-  :is(#view-agenda,#view-exh,#view-cin,#view-mine) .viewsw{position:fixed;left:0;right:0;justify-self:stretch;width:auto;bottom:0;z-index:150;display:grid;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);border:0;border-top:2px solid var(--ink);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
-  :is(#view-agenda,#view-exh,#view-cin,#view-mine) .viewsw button{padding:12px 4px;font-size:13px;background:transparent}
-  :is(#view-agenda,#view-exh,#view-cin,#view-mine) .viewsw button.on{background:var(--ink);color:#fff}
+  :is(#view-agenda,#view-exh) .viewsw{position:fixed;left:0;right:0;justify-self:stretch;width:auto;bottom:0;z-index:150;display:grid;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);border:0;border-top:2px solid var(--ink);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+  :is(#view-agenda,#view-exh) .viewsw button{padding:12px 4px;font-size:13px;background:transparent}
+  :is(#view-agenda,#view-exh) .viewsw button.on{background:var(--ink);color:#fff}
   body{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))}
   body.mapopen #view-agenda .viewsw{display:none}
 }
@@ -490,8 +484,8 @@ body{background:#CEC9C2}
 .wrap{background:var(--paper)}
 
 /* tabs: three big blocks under the header, always visible (they stick to the top while you scroll) */
-nav.tabs{position:sticky;top:0;z-index:60;margin-top:-12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible;background:var(--ink);border:1.5px solid var(--ink);border-top:0}
-nav.tabs:has(#tab-ade:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs{position:sticky;top:0;z-index:60;margin-top:-12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:0;overflow:visible;background:var(--ink);border:1.5px solid var(--ink);border-top:0}
+nav.tabs:has(#tab-ade:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr)) auto}
 nav.tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:11px 18px 10px;background:var(--card);color:var(--ink);border-left:1.5px solid var(--ink);min-width:0}
 nav.tabs button:first-child{border-left:0}
 nav.tabs button .tl{font:400 26px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1308,39 +1302,42 @@ button.mon:focus-visible{outline:3px solid var(--hred);outline-offset:-3px}
 .ib.saved,.ev .ib.saved,.ev:hover .ib.saved{color:var(--hred)}.ib.saved path{fill:currentColor}.ev .ib.saved:hover{background:none;color:var(--hred);border-color:var(--ink)}
 .ev:hover .ib{border-color:transparent}.ev .ib:hover{border-color:var(--ink)}
 .ev .tt{overflow-wrap:anywhere}
-@media(max-width:350px){.viewsw svg{display:none}}
+@media(max-width:350px){.viewsw svg{display:none}nav.tabs button .tl{font-size:15px!important}}
 .ev .tt::after{content:"\00a0↗" / "";font-weight:600;font-size:.86em;color:#827B73}
 .ev .tt.in::after{content:none}.ev .tt:hover::after{color:var(--hred)}
 .ev .vlink{text-decoration:none;background:#EFEAE2;color:var(--ink);font-weight:600;padding:1px 6px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ev .vlink:hover{background:var(--ink);color:#fff}
 #guide .vlink{background:#EFEAE2;padding:1px 6px}
 .ev p.tl2{color:var(--soft);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* the heading row: weekend link beside the date, List | Map | My list beside the search */
-.wkb{font:600 13px var(--body);color:var(--soft);text-decoration-color:#B5AEA4;align-self:center;white-space:nowrap}.wkb:hover{color:var(--ink)}
+/* the heading row: search, then List | Map, always in the same place at the right */
 .vsw{display:contents}.dayhead .viewsw{height:36px;align-items:stretch;background:var(--card);border:1px solid var(--ctlb)}.dayhead .viewsw button{height:auto;border-color:var(--ctlb)}
-#view-mine .hr .vsw{display:block;margin-left:auto}
+/* My list: a tab of its own, a bit apart from the three listings */
+nav.tabs button.ml{width:172px;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;padding-left:20px;padding-right:20px;border-left:6px solid #151213}
+nav.tabs .ml svg{width:19px;height:19px;flex:none}nav.tabs .ml .tl{overflow:visible}
+/* the weekend as a cell in the day strip */
+.e.wkc i{letter-spacing:-.01em}
 .clr .cs{display:none}
-@media(min-width:701px){.dayhead{gap:8px}.clr .cl{display:none}.clr .cs{display:inline}.dayhead .viewsw [data-v=list] svg,.dayhead .viewsw [data-v=map] svg{display:none}.dayhead .clr{height:36px;box-sizing:border-box}
-.hr input[type=search],.hr input[type=search]:focus{flex:1 1 84px;min-width:84px;max-width:220px;width:84px}}
+@media(min-width:701px){.dayhead{gap:8px}.clr .cl{display:none}.clr .cs{display:inline}.dayhead .clr{height:36px;box-sizing:border-box}
+.hr input[type=search],.hr input[type=search]:focus{flex:1 1 120px;min-width:120px;max-width:220px;width:120px}}
 /* My list */
-.mbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+#minebar{display:inline-flex;gap:14px;align-items:center;margin-left:8px}#minebar .act{display:inline-flex;align-items:center;gap:7px;height:34px;box-sizing:border-box}#minebar svg{width:15px;height:15px}#minebar .linkbtn,.plc .linkbtn{font:600 13px var(--body);color:var(--soft)}
 .act.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.act:disabled{opacity:.45;cursor:default}
 .plan{appearance:none;-webkit-appearance:none;max-width:100%;height:32px;border:1px solid var(--ctlb);border-radius:0;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23151213'/%3E%3C/svg%3E") no-repeat right 10px center;padding:0 28px 0 10px;font:700 12.5px var(--body);color:var(--ink);text-overflow:ellipsis}
 .plans{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .ev .t.nt{font:800 11px/1.3 var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .ev .pickc{width:32px;height:32px;display:grid;place-items:center;cursor:pointer}.pickc input{width:20px;height:20px;accent-color:var(--ink);margin:0;cursor:pointer}
-.plc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.plc>span{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--ctlb);font:700 12.5px var(--body)}.plc a{padding:7px 4px 7px 10px;color:var(--ink);text-decoration:none}.plc a:hover{text-decoration:underline}.plc button{all:unset;cursor:pointer;padding:6px 10px 6px 6px;color:var(--soft)}.plc button:hover{color:var(--hred)}.plc button:focus-visible{outline:2px solid var(--hred)}
+.plc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}.plc .act{display:inline-flex;align-items:center;height:32px;box-sizing:border-box;text-decoration:none;color:var(--ink)}
+#view-mine .grp span{text-transform:none}
 .mmove{margin-top:26px;font:500 13px/1.5 var(--body);color:var(--mute)}.mmove summary{cursor:pointer;font-weight:700;color:var(--ink)}.mmove .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mmove input{flex:1 1 180px;height:32px;border:1px solid var(--ctlb);border-radius:0;padding:0 10px;font:500 14px var(--body)}
 #view-mine .seend{margin:26px 0 0}
 /* films: the bookmark sits beside the title */
 .zh{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:4px;align-items:start}.zh .ib{width:24px;height:22px;border:0;color:#827B73;opacity:1}.zh .ib svg{width:16px;height:16px}.zh .ib:hover{background:none;color:var(--ink)}.zh .ib.saved{color:var(--hred)}
 /* hours beside the day, only where a laptop has empty margin */
 #rail{display:none}
-@media(min-width:1180px){#rail.on{position:fixed;z-index:4;top:50%;transform:translateY(-50%);display:grid;justify-items:end;gap:1px;opacity:0;pointer-events:none;transition:opacity .2s}#rail.on.in{opacity:1;pointer-events:auto}
-#rail button{all:unset;cursor:pointer;font:600 12px/1 var(--body);font-variant-numeric:tabular-nums;color:#6b655d;padding:6px 10px 6px 14px;border-right:1.5px solid #ACA59B}#rail button:hover{color:var(--ink)}#rail button.on{color:var(--hred);font-weight:800;border-right-color:var(--hred)}#rail button:focus-visible{outline:2px solid var(--hred)}}
-/* only Queer on: the header gets a rainbow print gone wrong */
+@media(min-width:1180px){#rail.on{position:fixed;z-index:4;top:50%;transform:translateY(-50%);display:grid;justify-items:end;gap:0;opacity:0;pointer-events:none;transition:opacity .2s}#rail.on.in{opacity:1;pointer-events:auto}
+#rail button{all:unset;cursor:pointer;font:600 13px/1 var(--body);font-variant-numeric:tabular-nums;color:#6b655d;padding:clamp(5px,1.25vh,11px) 12px clamp(5px,1.25vh,11px) 18px;border-right:2px solid #BDB6AC}#rail button.gap{margin-top:clamp(8px,2vh,18px)}#rail button:hover{color:var(--ink);border-right-color:var(--ink)}#rail button.on{color:var(--hred);font-weight:800;border-right-color:var(--hred)}#rail button:focus-visible{outline:2px solid var(--hred)}}
+/* only Queer on: rainbow lines around the header */
 html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33.3%,#F2C230 0 50%,#3E9B57 0 66.6%,#3566B0 0 83.3%,#7D4A9E 0)}
-html.gay .flag h1 em{color:#fff;text-shadow:1.5px 1.5px 0 #E5383B,3px 3px 0 #F28C28,4.5px 4.5px 0 #F2C230,6px 6px 0 #3E9B57,7.5px 7.5px 0 #3566B0,9px 9px 0 #7D4A9E}
 /* welcome: two equal choices */
 #wel .wl{margin:18px 22px 20px;text-align:left;font-size:16px}#wel .wl b{display:block;font-weight:800;margin-bottom:6px}
 #wel .wb .go,#wel .wb .ok{background:var(--card);color:var(--ink);border-color:var(--ink)}#wel .wb button{padding:9px 6px;letter-spacing:.03em;white-space:nowrap}#wel .wb button:hover{background:var(--ink);color:#fff;box-shadow:none}
@@ -1367,10 +1364,11 @@ html.gay .flag h1 em{color:#fff;text-shadow:1.5px 1.5px 0 #E5383B,3px 3px 0 #F28
   .ev.xr{grid-template-columns:60px minmax(0,1fr) 32px}
   .ev .xacts,.ev.xr .xacts{flex-direction:column;gap:4px;align-self:start;justify-self:end}
   .ev.isseen .seenb{width:32px;padding:0;font-size:10.5px;white-space:normal;text-align:center;line-height:1.1}
-  .dayhead h2{flex:0 1 auto}.hr .n{order:1}.hr input[type=search],.hr input[type=search]:focus{order:2;flex:1 1 55%;width:0}.wkb{order:3;padding:9px 0 9px 4px}
+  .dayhead h2{flex:0 1 auto}.hr .n{order:1}.hr input[type=search],.hr input[type=search]:focus{order:2;flex:1 1 55%;width:0}
   #minelist .ev{grid-template-columns:60px minmax(0,1fr) 32px}.plan{height:38px;font-size:13px}
   .dayhead .viewsw{height:auto;border:0;border-top:2px solid var(--ink)}
-  #view-mine .hr{display:flex}
+  nav.tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.17fr) auto}nav.tabs button.ml{width:54px;justify-content:center;padding:0;gap:5px;border-left-width:2px}nav.tabs .ml .tl{display:none}nav.tabs .ml svg{width:18px;height:18px}nav.tabs .ml .wantcnt{font-size:10px;padding:2px 4px}
+  .days .e.wkc{flex-basis:66px}.plc .act{height:38px}#minebar{gap:12px;margin-left:2px}
 }
 </style>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -1394,13 +1392,14 @@ html.gay .flag h1 em{color:#fff;text-shadow:1.5px 1.5px 0 #E5383B,3px 3px 0 #F28
     <button role="tab" aria-controls="view-cin" id="tab-cin" aria-selected="false"><span class="tl">Cinema</span></button>
     <button role="tab" aria-controls="view-exh" id="tab-exh" aria-selected="false"><span class="tl">Exhibitions</span></button>
     <button role="tab" id="tab-ade" class="ade" aria-selected="false" hidden><span class="tl">ADE</span></button>
+    <button role="tab" aria-controls="view-mine" id="tab-mine" class="ml" aria-selected="false" aria-label="My list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="tl">My list</span><em class="wantcnt"></em></button>
   </nav>
 
   <div id="adefx" aria-hidden="true"><b data-t="ADE">ADE</b><em>30 YEARS</em><i></i></div>
   <section id="view-agenda" role="tabpanel" aria-labelledby="tab-agenda">
     <div class="upbar"><b>Next 4 weeks</b><button type="button" data-a="up.toggle" id="upbtn">Pick a day</button></div>
     <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
-    <div class="dayhead"><h2 id="agtitle"></h2><button type="button" class="linkbtn wkb" data-a="wk.go" id="agwk">This weekend</button><span class="hr"><span class="n" id="agcount" aria-live="polite"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><span class="vsw"></span><input type="search" id="q" placeholder="Search" aria-label="Search events"></span></div>
+    <div class="dayhead"><h2 id="agtitle"></h2><span class="hr"><span class="n" id="agcount" aria-live="polite"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><input type="search" id="q" placeholder="Search" aria-label="Search events"><span class="vsw"></span></span></div>
     <div class="fnote" id="agkept" hidden></div>
     <div id="agfilters"></div>
     <div id="aglist"><p class="boot" role="status">Loading the listings…</p></div>
@@ -1408,7 +1407,7 @@ html.gay .flag h1 em{color:#fff;text-shadow:1.5px 1.5px 0 #E5383B,3px 3px 0 #F28
 
   <section id="view-cin" role="tabpanel" aria-labelledby="tab-cin" hidden>
         <div class="daybar"><button class="arr" data-a="day.prev" data-for="cindays" aria-label="Earlier days">‹</button><div class="days" id="cindays" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="cindays" aria-label="Later days">›</button></div>
-    <div class="dayhead"><h2 id="cintitle">Cinema</h2><button type="button" class="linkbtn wkb" data-a="wk.go" id="cinwk">This weekend</button><span class="hr"><span class="n" id="cincount" aria-live="polite"></span><button type="button" class="clr" id="cinclr" data-a="clr.cin" hidden>Clear filters</button><span class="vsw"></span><input type="search" id="cinq" placeholder="Search" aria-label="Search films"></span></div>
+    <div class="dayhead"><h2 id="cintitle">Cinema</h2><span class="hr"><span class="n" id="cincount" aria-live="polite"></span><button type="button" class="clr" id="cinclr" data-a="clr.cin" hidden>Clear filters</button><input type="search" id="cinq" placeholder="Search" aria-label="Search films"></span></div>
     <div class="fnote" id="cinkept" hidden></div>
     <div id="cinfilters"></div>
     <div id="cinpicks"></div>
@@ -1416,14 +1415,14 @@ html.gay .flag h1 em{color:#fff;text-shadow:1.5px 1.5px 0 #E5383B,3px 3px 0 #F28
   </section>
 
   <section id="view-exh" role="tabpanel" aria-labelledby="tab-exh" hidden>
-    <div class="dayhead"><h2 id="extitle">On now</h2><span class="hr"><span class="n" id="excount" aria-live="polite"></span><button type="button" class="clr" id="exclr" data-a="clr.ex" hidden>Clear filters</button><span class="vsw"></span><input type="search" id="exq" placeholder="Search" aria-label="Search exhibitions"></span></div>
+    <div class="dayhead"><h2 id="extitle">On now</h2><span class="hr"><span class="n" id="excount" aria-live="polite"></span><button type="button" class="clr" id="exclr" data-a="clr.ex" hidden>Clear filters</button><input type="search" id="exq" placeholder="Search" aria-label="Search exhibitions"><span class="vsw"></span></span></div>
     <div class="fnote" id="exkept" hidden></div>
     <div id="exfilters"></div>
     <div id="exlist"></div>
   </section>
 
-  <section id="view-mine" hidden aria-label="My list">
-    <div class="dayhead"><h2>My list</h2><span class="hr"><span class="vsw"></span></span></div>
+  <section id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+    <div class="dayhead"><h2>My list</h2><span id="minebar"></span></div>
     <div id="minelist"></div>
   </section>
 
@@ -1599,10 +1598,13 @@ function setFilters(sel,html){
 }
 const toggleIn = (set,v) => { set.has(v)?set.delete(v):set.add(v); };
 
-function dayStripHtml(counts, current, act){
-  let lastM=-1, html="";
+function dayStripHtml(counts, current, act, wk){   // wk: the weekend is chosen; undefined: no weekend cell
+  let lastM=-1, html="", wkIn=wk!==undefined&&todayIso!==WK[2];
+  const wkCell=()=>{ wkIn=false; html+=`<button class="e wkc${wk?" on":""}" data-a="wk.go" data-v="weekend" role="option" aria-selected="${wk}" aria-label="${wkTitle()}"><span>Weekend</span><i>${parse(WK[0]).getDate()}–${parse(WK[2]).getDate()}</i></button>`; };
+  if(wk) current="";
   Object.keys(counts).sort().forEach(k=>{
     const d=parse(k);
+    if(wkIn&&k>=WK[0]&&k!==todayIso) wkCell();
     if(d.getMonth()!==lastM){ lastM=d.getMonth(); html+=`<button type="button" class="mon" data-a="day.jump" data-v="${k}" title="Jump to a date" aria-label="${MON[lastM]}: jump to a date"><span>${MON[lastM]}</span></button>`; }
     const cls="e"+([5,6,0].includes(d.getDay())?" we":"")+(k===current?" on":"");
     html+=`<button class="${cls}" data-a="${act}" data-v="${k}" role="option" aria-selected="${k===current}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
@@ -1653,7 +1655,8 @@ const state = {
 const span = e => e.ed && (parse(e.ed)-parse(e.d))/864e5 >= 2;
 const onDay = (e,d) => span(e) ? (e.d<=d && e.ed>=d) : e.d===d;
 const wantable = e => span(e) || e.c==="exhibition";
-let egg=false, eggFresh=false;   // easter egg: set only by tapping a type chip so Queer is the only one on, never from saved filters
+const nightH = e => !e.h ? "99" : e.h<"06" ? "3"+e.h : e.h;   // in the Late group, after midnight comes after 23:00
+let egg=false;   // easter egg (the header turns rainbow): set only by tapping a type chip so Queer is the only one on, never from saved filters
 function todOf(e){
   if(!e.h) return e.ad ? "allday" : "notime";
   const h=+e.h.slice(0,2);
@@ -1745,11 +1748,10 @@ function updateWantCount(){ document.querySelectorAll(".wantcnt").forEach(c=>{ c
 
 /* ---------- Tabs ---------- */
 const VIEWS = ["agenda","cin","exh","ade","src","mine"];
-let BACK="agenda";   // the tab My list was opened from
 let CUR="agenda", ROUTING=true;   // no address changes until the first applyHash has read the address
 function showTab(which){
-  const changed=which!==CUR; if(which==="mine"&&FTAB[CUR]&&!ROUTING) BACK=CUR; CUR=which; if(which!=="agenda"){ drawRail(false); document.documentElement.classList.remove("gay"); }
-  for(const k of VIEWS){ const t=$("#tab-"+k); if(t) t.setAttribute("aria-selected",(which==="mine"?BACK:which)===k); $("#view-"+k).hidden=which!==k; }
+  const changed=which!==CUR; CUR=which; if(which!=="agenda"){ drawRail(false); document.documentElement.classList.remove("gay"); }
+  for(const k of VIEWS){ const t=$("#tab-"+k); if(t) t.setAttribute("aria-selected",which===k); $("#view-"+k).hidden=which!==k; }
   const was=ROUTING; ROUTING=true;   // one address change per tab switch, so Back returns to the previous tab
   try{ ({agenda:render,ade:renderAde,cin:renderCin,exh:renderExh,mine:renderMine,src:()=>{}})[which](); drawSw(); } finally{ ROUTING=was; }
   positionThumbs(); route(changed);
@@ -1816,7 +1818,7 @@ function route(push){
 function applyHash(ev){
   const [path,f]=(location.hash||"").replace(/^#/,"").split(/\?(.*)/s), seg=path.split("/").filter(Boolean);
   if(seg[0]==="tour") return;
-  let tab=UNSLUG[seg[0]]||"agenda"; if(tab==="exh"&&seg[1]==="my-list"){ tab="mine"; BACK="exh"; }   // the address My list had before
+  let tab=UNSLUG[seg[0]]||"agenda"; if(tab==="exh"&&seg[1]==="my-list")tab="mine";   // the address My list had before
   ROUTING=true;
   try{
     if(FTAB[tab]&&(f||ev)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
@@ -1839,7 +1841,7 @@ function adeGlitch(){
   fx.classList.add("on"); v.classList.add("glitchin");
   adeTimer=setTimeout(()=>{fx.classList.remove("on"); v.classList.remove("glitchin")},1000);
 }
-VIEWS.slice(0,4).forEach(k=>$("#tab-"+k).onclick=()=>{ const was=$("#tab-"+k).getAttribute("aria-selected")==="true"; showTab(k); if(k==="ade"&&!was) adeGlitch(); });
+["agenda","cin","exh","ade","mine"].forEach(k=>$("#tab-"+k).onclick=()=>{ const was=$("#tab-"+k).getAttribute("aria-selected")==="true"; showTab(k); if(k==="ade"&&!was) adeGlitch(); });
 $("#srclink").onclick=ev=>{ ev.preventDefault(); showTab("src"); window.scrollTo({top:0}); };
 
 /* ---------- Calendar link (built only for the clicked event) ---------- */
@@ -2005,9 +2007,10 @@ EVENTS.forEach(e=>{
   if(!span(e)){ if(counts[e.d]!==undefined) counts[e.d]++; }
   else if(e.c!=="exhibition") for(const k of Object.keys(counts)) if(k>=e.d && k<=e.ed) counts[k]++;
 });
+const drawDays=()=>{ $("#days").innerHTML=dayStripHtml(counts,state.day,"ag.day",!!state.wk); };
 function setDay(k){
   if(k<first) k=first; if(k>last) k=last;
-  state.wk=false; state.day=k; $("#days").innerHTML=dayStripHtml(counts,k,"ag.day"); scrollDay("#days"); render();
+  state.wk=false; state.day=k; drawDays(); scrollDay("#days"); render();
 }
 const VIEW_ICONS = {
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -2075,13 +2078,11 @@ function panelCounts(field){
 const WK=(()=>{ const d=parse(todayIso), w=d.getDay(); d.setDate(d.getDate()+(w===0?-2:w===6?-1:5-w)); return [0,1,2].map(i=>{ const x=new Date(d); x.setDate(d.getDate()+i); return iso(x); }); })();
 const inWk = e => span(e) ? e.d<=WK[2]&&e.ed>=WK[0] : WK.includes(e.d)&&!(e.d===WK[0]&&e.h&&e.h<"17:00");
 const wkTitle = () => { const a=parse(WK[0]), b=parse(WK[2]); return `Weekend ${a.getDate()}${a.getMonth()===b.getMonth()?"":" "+MON[a.getMonth()]} to ${b.getDate()} ${MON[b.getMonth()]}`; };
-const markOn = (sel,days) => document.querySelectorAll(sel+" .e").forEach(b=>{ const on=days.includes(b.dataset.v); b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
-function wkBtn(id,on){ const b=$(id); b.textContent=on?"One day":"This weekend"; b.setAttribute("aria-pressed",on); }
-/* List, Map and My list, in the heading of every tab (phones: the bar at the bottom) */
+/* List or Map, at the right end of the heading (phones: the bar at the bottom) */
 function drawSw(){
-  const t=CUR==="mine"?BACK:CUR, box=document.querySelector(`#view-${CUR} .vsw`); if(!box) return;
-  const mode=CUR==="mine"?"mine":(t==="agenda"?state.view==="map":t==="exh"&&exState.map)?"map":"list";
-  const h=`<div class="viewsw" role="group" aria-label="View">${[["list","List"],...(t==="cin"?[]:[["map","Map"]]),["mine","My list"]].map(([v,l])=>`<button type="button" data-a="view.go" data-v="${v}" class="${mode===v?"on":""}" aria-pressed="${mode===v}">${VIEW_ICONS[v]}<span>${l}</span>${v==="mine"?`<em class="wantcnt">${WANT.length||""}</em>`:""}</button>`).join("")}</div>`;
+  const box=document.querySelector(`#view-${CUR} .vsw`); if(!box) return;
+  const map=CUR==="agenda"?state.view==="map":exState.map;
+  const h=`<div class="viewsw" role="group" aria-label="View">${[["list","List"],["map","Map"]].map(([v,l])=>{ const on=map===(v==="map"); return `<button type="button" data-a="view.go" data-v="${v}" class="${on?"on":""}" aria-pressed="${on}">${VIEW_ICONS[v]}<span>${l}</span></button>`; }).join("")}</div>`;
   if(box.__h!==h){ box.__h=h; box.innerHTML=h; }
 }
 let sliding=false;
@@ -2114,20 +2115,19 @@ function render(){
   sec.classList.toggle("up",up); sec.classList.toggle("pick",up&&state.pick);
   const wide=searching()?"All coming days":"Next 4 weeks";
   sec.querySelector(".upbar b").textContent=state.pick?"One day":wide; $("#upbtn").textContent=state.pick?wide:"Pick a day";
-  if(up && !state.pick){ $("#agwk").hidden=true; lastKc=null; renderList(); route(false); return; }
+  if(up && !state.pick){ lastKc=null; renderList(); route(false); return; }
   const d=parse(state.day), wk=!!state.wk&&!up, on=e=>wk?inWk(e)&&(e.ed||e.d)>=todayIso:onDay(e,state.day);
-  wkBtn("#agwk",wk); markOn("#days",wk?WK:[state.day]); $("#agwk").hidden=up;
+  if(!!document.querySelector("#days .wkc.on")!==wk) drawDays();
   lastKc={}; EVENTS.forEach(e=>{ if(on(e) && e.c!=="exhibition" && !gone(e)) keysOf(e).concat(alsoOf(e)).forEach(k=>{ lastKc[k]=(lastKc[k]||0)+1; }); });
   const todays=EVENTS.filter(e=>on(e)&&passes(e)&&!gone(e)), at=e=>e.d<WK[0]?WK[0]:e.d;
-  const single=todays.filter(e=>!span(e)||e.c!=="exhibition").sort((a,b)=>(wk?at(a).localeCompare(at(b)):0)||(a.h||"99").localeCompare(b.h||"99"));
+  const single=todays.filter(e=>!span(e)||e.c!=="exhibition").sort((a,b)=>(wk?at(a).localeCompare(at(b)):0)||nightH(a).localeCompare(nightH(b)));
   const tc={all:single.length,morning:0,afternoon:0,evening:0,late:0,allday:0,notime:0};
   single.forEach(e=>tc[todOf(e)]++);
   if(state.tod!=="all" && !tc[state.tod]) state.tod="all";
   lastTc=tc;
   const shown = state.tod==="all" ? single : single.filter(e=>todOf(e)===state.tod);
-  if(egg && state.cats.size===1 && state.cats.has("queer")){
-    $("#agtitle").innerHTML=`<span class="${eggFresh?"mp":"mps"}">The gay agenda</span> <small class="eggd">${DW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}</small>`; eggFresh=false;
-  } else { egg=false; $("#agtitle").textContent=wk?wkTitle():`${DWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; }
+  if(state.cats.size!==1||!state.cats.has("queer")) egg=false;
+  $("#agtitle").textContent=wk?wkTitle():`${DWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
   document.documentElement.classList.toggle("gay",egg);
   const every=clrCount("ag") ? EVENTS.filter(e=>on(e)&&!(span(e)&&e.c==="exhibition")&&!e.q&&!gone(e)).length : shown.length;
   setCount("#agcount",shown.length,every,"event");
@@ -2251,7 +2251,7 @@ function marksFrom(){
   MV.src.forEach(e=>{ if(!e.la||(MAPV.now&&!isNow(e))) return; const k=e.la+","+e.lo; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e); });
   MV.marks=[...groups.entries()].map(([k,evs],i)=>{
     const [la,lo]=k.split(",").map(Number);
-    evs.sort((a,b)=>(a.h||"99").localeCompare(b.h||"99"));
+    evs.sort((a,b)=>nightH(a).localeCompare(nightH(b)));
     const cnt={}; evs.forEach(e=>{const c=tagFor(e)[1]; cnt[c]=(cnt[c]||0)+1;});
     const col=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
     const ring=ex?evs.some(e=>e.d<=todayIso&&e.ed&&e.ed<=soonIso):evs.some(isNow);
@@ -2404,7 +2404,7 @@ function follow(){
     vis=MV.marks.filter(x=>x.la<=n&&x.la>=s&&x.lo>=wl&&x.lo<=el);
   }
   const rows=[]; vis.forEach(x=>x.evs.forEach(e=>rows.push({e,x})));
-  rows.sort((a,b)=>(a.e.h||"99").localeCompare(b.e.h||"99"));
+  rows.sort((a,b)=>nightH(a.e).localeCompare(nightH(b.e)));
   if(MAPV.me&&MAPV.near) rows.sort((a,b)=>kmTo(MAPV.me,[a.x.la,a.x.lo])-kmTo(MAPV.me,[b.x.la,b.x.lo]));
   const noun=ex?(rows.length===1?"exhibition":"exhibitions"):(rows.length===1?"event":"events"), ws=WS();
   const tm=e=>e.h||(span(e)?`<small>until</small>${fmt(e.ed)}`:"–");
@@ -2721,7 +2721,7 @@ function renderCin(){
   const hits=clrCount("cin") ? countsBy(CIN.filter(e=>cinOk(e))) : null;
   if(cinState.jump){ cinState.jump=false; if(hits&&!hits[cinState.day]) cinState.day=Object.keys(hits).sort()[0]||cinState.day; }   // coming from a search on another tab: open the first day it plays
   updateClr("cin");
-  const wkd=!!cinState.wk, onC=e=>wkd?inWk(e):e.d===cinState.day; wkBtn("#cinwk",wkd);
+  const wkd=!!cinState.wk, onC=e=>wkd?inWk(e):e.d===cinState.day;
   const genres=cinGenres();
   const gOn=cinState.gn||new Set(genres);
   const list=CIN.filter(e=>onC(e) && cinOk(e));
@@ -2735,7 +2735,7 @@ function renderCin(){
   const d0=parse(cinState.day);
   $("#cintitle").textContent=wkd?wkTitle():`${DWL[d0.getDay()]} ${d0.getDate()} ${MON[d0.getMonth()]}`;
   $("#cincount").textContent=`${arr.length} film${arr.length===1?"":"s"}${wkd?"":` · ${list.length} screening${list.length===1?"":"s"}`}`;
-  $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day"); if(wkd) markOn("#cindays",WK);
+  $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",wkd);
   const custom = cinState.tfrom && !CIN_STARTS.some(([m])=>m===cinState.tfrom);
   setFilters("#cinfilters",`<div class="fpanel">
     <div class="row"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label></div>
@@ -2813,7 +2813,7 @@ function renderExh(){
 }
 /* ---------- My list: everything you saved on the three tabs, by day. Films and exhibitions get a day once you choose one. ---------- */
 let PLACES = load("agenda-places", []).filter(p=>typeof p==="string");   // venues starred on their own page
-const mineUI = {sel:null, move:false};   // sel: the keys ticked for the calendar, null when not choosing
+const mineUI = {sel:null, move:false, pf:"", pn:8};   // sel: the keys ticked for the calendar, null when not choosing; pf: the one place shown, pn: how many rows
 const PLAN_DAYS=(()=>{ const out=[]; for(let i=0;i<21;i++){ const d=parse(todayIso); d.setDate(d.getDate()+i); out.push(iso(d)); } return out; })();
 const longDay = k => k===todayIso ? `Today, ${dayName(k)}` : dayName(k);
 function mineAll(){   // each saved thing with what the listings say about it now
@@ -2837,6 +2837,11 @@ const planH = o => {   // choose the day; for a film also the time and cinema on
   return `<div class="plans">${sel("my.day","Choose a day",days,o.day||"")}${o.sc&&o.day ? sel("my.time","Choose a time",o.sc.filter(e=>e.d===o.day).map(e=>[(e.h||"")+"|"+e.v,`${e.h||"No time"} ${shortV(e.v)}`]),o.tk||o.h?(o.h||"")+"|"+o.v:"") : ""}</div>`;
 };
 const ready = o => !!o.day&&!o.past&&!(o.sc&&!o.v);   // can go in a calendar: a film needs its time too
+function addToCal(L){
+  if(!L.length) return;
+  saveIcs(L.map(o=>calItem(o.x?{...(o.ev||{}),t:o.t,v:o.v,u:o.u,d:o.day,ed:o.day,h:""}:{...(o.ev||{}),t:o.t,v:o.v,u:o.tk||o.u,d:o.day,ed:undefined,h:o.h,eh:o.eh})));
+  try{ window.goatcounter?.count?.({path:"mylist-calendar",title:"mylist-calendar",event:true}); }catch(_){}
+}
 function mineRow(o){
   const w=o.w, e=o.ev||{t:o.t,v:o.v,u:o.u,d:w.d,ed:w.ed,c:o.x?"exhibition":"other",h:o.h,eh:o.eh}, i=VISIBLE.push(o.x?{...e,t:o.t}:{...e,t:o.t,...(o.day?{d:o.day,ed:undefined}:{})})-1;
   const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["! Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
@@ -2849,27 +2854,32 @@ function mineRow(o){
   const film=o.sc?`<a class="tt in" href="${esc(o.u)}">${esc(o.t)}</a>`:ttH({...e,t:o.t,u:o.u});
   return `<div class="ev st${o.x?" xr":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`;
 }
-function placesH(){   // starred venues, with the next things on there
+function placesH(){   // saved venues: what is on there next, all together or one at a time
   if(!PLACES.length) return "";
-  const lim=iso(new Date(parse(todayIso).getTime()+21*864e5)), at=e=>PLACES.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
-  const next=EVENTS.filter(e=>!span(e)&&e.d>=todayIso&&e.d<=lim&&!e.q&&!gone(e)&&at(e)&&!WS().has(wkey(e))).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99"))).slice(0,8);
-  const row=e=>{ const i=VISIBLE.push(e)-1, [tl,tc]=tagFor(e), d=parse(e.d); return `<div class="ev st" style="--tc:${tc}"><div class="t sp">${e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}`}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"",venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${bmH(false,i)}</span></div>`; };
-  return grpH("My places","",PLACES.length)+`<div class="plc">${PLACES.map(p=>`<span><a href="venue.html#${encodeURIComponent(p)}">${esc(p)}</a><button type="button" data-a="my.place" data-v="${esc(p)}" title="Remove" aria-label="Remove ${esc(p)}">&times;</button></span>`).join("")}</div>`+(next.length?`<div class="evl">${next.map(row).join("")}</div>`:"");
+  if(!PLACES.includes(mineUI.pf)) mineUI.pf="";
+  const one=mineUI.pf, L=one?[one]:PLACES, at=e=>L.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
+  const next=EVENTS.concat(CIN).filter((e,i,a)=>!span(e)&&e.d>=todayIso&&!e.q&&!gone(e,e.c==="film")&&at(e)&&a.indexOf(e)===i).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99")));
+  const row=e=>{ const film=e.c==="film", i=VISIBLE.push(e)-1, [tl,tc]=film?["Film","#46698F"]:tagFor(e), d=parse(e.d), day=e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}${d.getMonth()===parse(todayIso).getMonth()?"":" "+MON[d.getMonth()]}`;
+    return `<div class="ev st" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`; };
+  const pick=PLACES.length>1?`<select class="plan" data-a="my.pf" aria-label="Choose a place"><option value="">All my places (${PLACES.length})</option>${[...PLACES].sort((a,b)=>a.localeCompare(b)).map(p=>`<option value="${esc(p)}"${p===one?" selected":""}>${esc(p)}</option>`).join("")}</select>`:"", v=one||(PLACES.length===1?PLACES[0]:"");
+  return grpH("My places","")+`<div class="plc">${pick}${v?`<a class="act" href="venue.html#${encodeURIComponent(v)}">${pick?"Venue page":esc(v)}</a><button type="button" class="linkbtn" data-a="my.place" data-v="${esc(v)}" aria-label="Remove ${esc(v)} from my places">Remove</button>`:""}</div>`
+    +(next.length?`<div class="evl">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`);
 }
 function renderMine(){
-  VISIBLE=[]; mapOff(); drawSw();
+  VISIBLE=[]; mapOff();
   const all=mineAll(), open=all.filter(o=>!o.past), past=all.filter(o=>o.past), dated=open.filter(o=>o.day), todo=open.filter(o=>!o.day);
   if(mineUI.sel) mineUI.sel=new Set([...mineUI.sel].filter(k=>dated.some(o=>o.w.k===k&&ready(o))));
   const by={}; dated.sort((a,b)=>(a.day+(a.h||"99")).localeCompare(b.day+(b.h||"99"))).forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
   todo.sort((a,b)=>(a.x?a.ed:"9")<(b.x?b.ed:"9")?-1:1);
   const grp=(t,l)=>l.length?grpH(t,"",l.length)+`<div class="evl">${l.map(mineRow).join("")}</div>`:"", n=mineUI.sel?.size;
-  const bar=!open.length?"":mineUI.sel
-    ? `<div class="mbar"><button type="button" class="act pri" data-a="my.ics"${n?"":" disabled"}>Add ${n} to calendar</button><button type="button" class="act" data-a="my.pick">Cancel</button></div>`
-    : `<div class="mbar">${dated.length?`<button type="button" class="act" data-a="my.pick">Add to calendar</button>`:""}<button type="button" class="act" data-a="my.copy">Copy as text</button></div>`;
+  const can=open.filter(ready).length;
+  $("#minebar").innerHTML=!can?"":mineUI.sel
+    ? `<button type="button" class="act pri" data-a="my.ics"${n?"":" disabled"}>Add ${n} to calendar</button><button type="button" class="linkbtn" data-a="my.pick">Cancel</button>`
+    : `<button type="button" class="act" data-a="my.all">${CAL_ICON}<span>${can>1?"Add all to calendar":"Add to calendar"}</span></button>${can>1?`<button type="button" class="linkbtn" data-a="my.pick">Select</button>`:""}`;
+  const loose=[...new Set(todo.map(o=>o.sc?1:0))], looseT=loose.length>1?"Exhibitions & cinema":loose[0]?"Cinema":"Exhibitions";
   const seen=SEEN.map(w=>({...w,end:parse(w.ed)})).sort((a,b)=>a.t.localeCompare(b.t));
   const srow=w=>`<div class="ev st xr" style="--tc:#7A6A3F"><div class="xd"><small>until</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${esc(w.v||"")}</p></div><span class="xacts"><button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button></span></div>`;
-  $("#minelist").innerHTML = bar
-    + (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + (mineUI.sel?"":grp("No day chosen yet",todo))
+  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + (mineUI.sel?"":(todo.length?grpH(looseT,"no day chosen yet")+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
        : `<div class="empty">Nothing saved yet. Tap the bookmark on any event, film or exhibition.</div>`)
     + (mineUI.sel?"":placesH()
     + (past.length?`<details class="seend"><summary>Over (<span>${past.length}</span>)</summary><div class="evl">${past.map(mineRow).join("")}</div></details>`:"")
@@ -2882,17 +2892,23 @@ function renderMine(){
 /* the hours of the day beside the list: tap one to go there */
 const rail=document.createElement("nav"); rail.id="rail"; rail.setAttribute("aria-label","Hours"); document.body.append(rail);
 let railRows=[];
+let railHold="";   // the hour just tapped: it stays the red one until you scroll yourself
 function drawRail(on){
-  railRows=[]; if(on){ const seen=new Set(); document.querySelectorAll("#aglist .ev").forEach(r=>{ const h=(r.querySelector(".t")?.firstChild?.data||"").match(/^(\d\d):/)?.[1]; if(h&&!seen.has(h)){ seen.add(h); railRows.push([h,r]); } }); }
+  railRows=[]; railHold=""; if(on){ const seen=new Set(); document.querySelectorAll("#aglist .ev").forEach(r=>{ const h=(r.querySelector(".t")?.firstChild?.data||"").match(/^(\d\d):/)?.[1]; if(h&&!seen.has(h)){ seen.add(h); railRows.push([h,r]); } }); }
   rail.classList.toggle("on",railRows.length>=5); if(railRows.length<5){ rail.innerHTML=""; return; }
-  rail.innerHTML=railRows.map(([h])=>`<button type="button" data-h="${h}">${h}:00</button>`).join(""); railAt();
+  const part=h=>h<"06"||h>="22"?3:h>="17"?2:h>="12"?1:0;
+  rail.innerHTML=railRows.map(([h],i)=>`<button type="button" data-h="${h}"${i&&part(h)!==part(railRows[i-1][0])?' class="gap"':""}>${h}:00</button>`).join(""); railAt();
 }
-rail.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; const r=railRows.find(x=>x[0]===b.dataset.h)?.[1]; if(r) scrollTo({top:r.getBoundingClientRect().top+scrollY-110,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); });
+rail.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; const r=railRows.find(x=>x[0]===b.dataset.h)?.[1]; if(!r) return;
+  const nav=document.querySelector("nav.tabs").offsetHeight, top=r.previousElementSibling?r:(r.parentElement.previousElementSibling||r);
+  railHold=b.dataset.h; scrollTo({top:top.getBoundingClientRect().top+scrollY-nav-10,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); railAt(); });
+for(const t of ["wheel","touchmove","keydown","mousedown"]) addEventListener(t,ev=>{ if(railHold&&!ev.target.closest?.("#rail")){ railHold=""; } },{passive:true});
 function railAt(){
   if(!railRows.length||!rail.classList.contains("on")) return;
-  const L=$("#aglist").getBoundingClientRect(); rail.style.left=Math.max(4,document.querySelector(".wrap").getBoundingClientRect().left-rail.offsetWidth-10)+"px";
+  const L=$("#aglist").getBoundingClientRect(); rail.style.left=Math.max(4,document.querySelector(".wrap").getBoundingClientRect().left-rail.offsetWidth-14)+"px";
   rail.classList.toggle("in",L.top<innerHeight*.75&&L.bottom>innerHeight*.4);
-  let cur=railRows[0][0]; for(const [h,r] of railRows) if(r.getBoundingClientRect().top<=170) cur=h;
+  let cur=railRows[0][0]; for(const [h,r] of railRows) if(r.getBoundingClientRect().top<=130) cur=h;
+  if(railHold) cur=railHold;
   rail.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h===cur));
 }
 addEventListener("scroll",()=>{ if(railRows.length&&!railAt.t) railAt.t=requestAnimationFrame(()=>{ railAt.t=0; railAt(); }); },{passive:true}); addEventListener("resize",railAt);
@@ -2937,7 +2953,7 @@ function soloCat(v,before){
   const wasSolo=before.size===1 && before.has(v);
   state.pm=!wasSolo;
   state.cats = wasSolo ? new Set(CATS.map(c=>c[0])) : new Set([v]);
-  egg=eggFresh=state.cats.size===1 && state.cats.has("queer"); save(); render();
+  egg=state.cats.size===1 && state.cats.has("queer"); save(); render();
 }
 let lpTimer=null;
 document.addEventListener("pointerdown",ev=>{
@@ -2967,7 +2983,7 @@ const ACT = {
     const now=Date.now();
     if(lastTap && lastTap.v===v && now-lastTap.t<350){ soloCat(v,lastTap.before); lastTap=null; return; }   // double click or tap
     lastTap={v,t:now,before:new Set(state.cats)};
-    toggleIn(state.cats,v); if(!state.cats.size) state.pm=true; else if(allCats()) state.pm=false; egg=eggFresh=state.cats.size===1 && state.cats.has("queer"); save(); render();
+    toggleIn(state.cats,v); if(!state.cats.size) state.pm=true; else if(allCats()) state.pm=false; egg=state.cats.size===1 && state.cats.has("queer"); save(); render();
   },
   "ag.more":()=>{ state.more+=200; render(); },
   "q.go":v=>{ const q=$({agenda:"#q",cin:"#cinq",exh:"#exq"}[CUR]).value.trim(), [st,box]={agenda:[state,"#q"],cin:[cinState,"#cinq"],exh:[exState,"#exq"]}[v]; st.q=q; $(box).value=q; if(v==="cin") cinState.jump=true; showTab(v); scrollTo({top:0}); },
@@ -2985,9 +3001,8 @@ const ACT = {
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
   "ag.passinfo":(v,el)=>{ const box=document.getElementById("pinfo"); if(!box) return; const open=box.hidden; box.hidden=!open; if(el) el.setAttribute("aria-expanded",String(open)); box.innerHTML=PASSES.map(([k,l,info,url])=>`<span>${l}</span><span>${esc(info.replace(/\.$/,""))}</span><span>${url?`<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"")}</a>`:""}</span>`).join(""); },
-  "wk.go":()=>{ if(CUR==="cin"){ cinState.wk=!cinState.wk; renderCin(); } else { state.wk=!state.wk; state.wk?render():setDay(state.day); } scrollDay(CUR==="cin"?"#cindays":"#days"); },
-  "view.go":v=>{ if(v==="mine"){ if(CUR!=="mine"){ showTab("mine"); scrollTo({top:0}); } return; }
-    const t=CUR==="mine"?BACK:CUR; if(t==="agenda") state.view=v; if(t==="exh") exState.map=v==="map"; showTab(t); route(false); },
+  "wk.go":()=>{ if(CUR==="cin"){ cinState.wk=true; renderCin(); } else { state.wk=true; drawDays(); scrollDay("#days"); render(); } },
+  "view.go":v=>{ if(CUR==="agenda") state.view=v; else exState.map=v==="map"; showTab(CUR); route(false); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
   "ade.day":v=>{ adeState.day=v; renderAde(); route(false); },
@@ -3036,18 +3051,13 @@ const ACT = {
   "my.rm":v=>{ WANT=WANT.filter(w=>w.k!==v); saveWant(); renderMine(); },
   "my.day":(v,el)=>{ const w=WANT.find(x=>x.k===v); if(!w) return; if(el.value) w.pk={d:el.value}; else delete w.pk; saveWant(); renderMine(); },
   "my.time":(v,el)=>{ const w=WANT.find(x=>x.k===v); if(!w||!w.pk) return; const [h,...p]=el.value.split("|"); w.pk=el.value?{d:w.pk.d,h,v:p.join("|")}:{d:w.pk.d}; saveWant(); renderMine(); },
-  "my.place":v=>{ PLACES=PLACES.filter(p=>p!==v); put("agenda-places",PLACES); renderMine(); },
+  "my.place":v=>{ PLACES=PLACES.filter(p=>p!==v); mineUI.pf=""; put("agenda-places",PLACES); renderMine(); },
+  "my.pf":(v,el)=>{ mineUI.pf=el.value; mineUI.pn=8; renderMine(); },
+  "my.pmore":()=>{ mineUI.pn+=12; renderMine(); },
+  "my.all":()=>addToCal(mineAll().filter(ready)),
   "my.pick":()=>{ mineUI.sel=mineUI.sel?null:new Set(mineAll().filter(ready).map(o=>o.w.k)); renderMine(); },
   "my.tick":v=>{ toggleIn(mineUI.sel,v); renderMine(); },
-  "my.ics":()=>{ const L=mineAll().filter(o=>mineUI.sel?.has(o.w.k)&&o.day); if(!L.length) return; saveIcs(L.map(o=>calItem(o.x?{...(o.ev||{}),t:o.t,v:o.v,u:o.u,d:o.day,ed:o.day,h:""}:{...(o.ev||{}),t:o.t,v:o.v,u:o.tk||o.u,d:o.day,ed:undefined,h:o.h,eh:o.eh}))); mineUI.sel=null; renderMine(); try{ window.goatcounter?.count?.({path:"mylist-calendar",title:"mylist-calendar",event:true}); }catch(_){} },
-  "my.copy":async(v,el)=>{
-    const all=mineAll().filter(o=>!o.past), nl=window.LANG==="nl", tr=t=>window.nlTr?window.nlTr(t):t, url=u=>!u?"":/^https?:/.test(u)?u:new URL(u,location.href).href;
-    const line=o=>[o.h,o.t,o.v].filter(Boolean).join(", ").replace(/^(\d\d:\d\d), /,"$1 ")+(url(o.tk||o.u)?"\n"+url(o.tk||o.u):"");
-    const by={}; all.filter(o=>o.day).sort((a,b)=>(a.day+(a.h||"99")).localeCompare(b.day+(b.h||"99"))).forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
-    const rest=all.filter(o=>!o.day);
-    const txt=[...Object.keys(by).sort().map(k=>[tr(dayName(k)),...by[k].map(line)].join("\n")),...(rest.length?[[nl?"Nog geen dag":"No day yet",...rest.map(o=>line(o.x?{...o,t:`${o.t} (${nl?"tot":"until"} ${tr(fmt(o.ed))})`}:o))].join("\n")]:[])].join("\n\n");
-    try{ await navigator.clipboard.writeText(txt); el.textContent="Copied"; }catch(e){ el.textContent="Copying is blocked here"; } setTimeout(()=>{ if(el.isConnected) el.textContent="Copy as text"; },1800);
-  },
+  "my.ics":()=>{ const L=mineAll().filter(o=>mineUI.sel?.has(o.w.k)&&ready(o)); mineUI.sel=null; addToCal(L); renderMine(); },
   "ex.copy":async()=>{
     const code=btoa(unescape(encodeURIComponent(JSON.stringify([...WANT,...SEEN.map(w=>({...w,s:1})),...PLACES.map(p=>({p}))]))));
     try { await navigator.clipboard.writeText(code); $("#movemsg").textContent="Copied. Paste it into this box on your other device."; }
@@ -3129,7 +3139,7 @@ const up=document.createElement("button"); up.id="totop"; up.type="button"; up.s
 /* tap the open tab again to go back to the top; on the Agenda or Exhibitions map it goes back to the list first */
 document.querySelector("nav.tabs").addEventListener("click",ev=>{
   const b=ev.target.closest('button[role="tab"]');
-  if(CUR==="mine"||!b||b.getAttribute("aria-selected")!=="true") return;
+  if(!b||b.getAttribute("aria-selected")!=="true") return;
   if(b.id==="tab-agenda"&&state.view==="map"){ ev.stopPropagation(); ACT["ag.view"]("list"); if(scrollY>40) goTop(); return; }
   if(b.id==="tab-exh"&&exState.map){ ev.stopPropagation(); ACT["ex.mode"]("list"); if(scrollY>40) goTop(); return; }
   if(scrollY>40){ ev.stopPropagation(); goTop(); }
@@ -3141,7 +3151,7 @@ document.addEventListener("click",ev=>{
   const t=ev.target.closest('button[role="tab"],button[data-a="view.go"],button.want,button.bmf,a[target="_blank"]'); if(!t) return;
   if(t.matches('button[role="tab"]')){ if(t.getAttribute("aria-selected")!=="true") gc("tab-"+t.id.slice(4)); return; }
   if(t.matches("button.want,button.bmf")){ if(!t.classList.contains("saved")) gc("mylist-add"); return; }
-  if(t.matches("button[data-a]")){ const v=t.dataset.v; if(v==="map") gc("map-open-"+(CUR==="agenda"?"agenda":"exh")); else if(v==="mine") gc("mylist-open"); return; }
+  if(t.matches("button[data-a]")){ const v=t.dataset.v; if(v==="map") gc("map-open-"+(CUR==="agenda"?"agenda":"exh")); return; }
   if(/^https?:/.test(t.href)&&!t.href.includes(location.host)) gc("event-link-"+(CUR||"page"));
 },true);
 
@@ -3152,8 +3162,9 @@ function toast(t){ tt.textContent=t; tt.classList.add("on"); clearTimeout(tto); 
 /* stepping one day, shared by the slim bar and swiping */
 const viewOf=()=>CUR==="cin"?"cin":CUR==="agenda"?"agenda":null;
 function sib(dir){ const v=viewOf(); if(!v) return null; const cur=document.querySelector(`#view-${v} .days .e.on`); if(!cur) return null;
-  let n=dir>0?cur.nextElementSibling:cur.previousElementSibling; while(n&&!n.classList.contains("e")) n=dir>0?n.nextElementSibling:n.previousElementSibling; return n; }
-function dayLabel(){ const v=viewOf(); const k=v==="cin"?cinState.day:state.day; if(!k) return ""; if(v==="cin"?cinState.wk:state.wk) return wkTitle();
+  let n=dir>0?cur.nextElementSibling:cur.previousElementSibling; if(cur.classList.contains("wkc")&&dir>0) n=document.querySelector(`#view-${v} .days .e[data-v="${WK[2]}"]`)?.nextElementSibling||n;
+  while(n&&(!n.classList.contains("e")||n.classList.contains("wkc"))) n=dir>0?n.nextElementSibling:n.previousElementSibling; return n; }
+function dayLabel(){ const v=viewOf(); const k=v==="cin"?cinState.day:state.day; if(!k) return ""; if(v==="cin"?cinState.wk:state.wk) return `Weekend ${parse(WK[0]).getDate()}–${parse(WK[2]).getDate()}`;
   const d=parse(k); return (k===todayIso?"Today · ":"")+`${DW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; }
 function stepDay(dir,swipe){
   const n=sib(dir); if(!n){ toast(dir>0?"No later days":"No earlier days"); return; }
@@ -3295,7 +3306,7 @@ function calm(){
     // end time under the start: "to 18:30"
     document.querySelectorAll('.ev .t small').forEach(s=>{ if(/^[–-]\s/.test(s.textContent)) s.textContent=s.textContent.replace(/^[–-]\s*/,'to '); });
     document.querySelectorAll('.fpanel .row').forEach(row=>{const ch=[...row.querySelectorAll('.chip:not(.none)')]; if(ch.length>2) row.classList.toggle('allon',ch.every(c=>c.classList.contains('on')));});
-    foot(); xcal(); pendingPick();
+    foot(); xcal();
   }finally{ obs.observe(document.body,{childList:true,subtree:true}); }
 }
 let raf; const obs=new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(calm);});
@@ -3303,7 +3314,6 @@ obs.observe(document.body,{childList:true,subtree:true});
 
 
 function pickF(kind,name){ if(window.__pickNative) window.__pickNative(kind,name); }
-function pendingPick(){ try{const pv=sessionStorage.getItem('pickVenue'); if(pv){sessionStorage.removeItem('pickVenue'); setTimeout(()=>pickF('venue',pv),300);}}catch(e){} }
 
 function foot(){ const bs=$('.flag .bs'); if(bs&&!bs.querySelector('.abt')){const a=document.createElement('a');a.href='about.html';a.className='abt';a.textContent='About';const xs=bs.querySelector('.xs'); const w=document.createElement('span'); w.className='bsr'; xs.replaceWith(w); w.append(a,xs);} { const w=$('.flag .bsr'); if(w&&window.langLink&&!w.querySelector('.lgl')){ langLink(w); } } const fr=$('.foot .fr'); if(fr&&!fr.querySelector('.about')){const a=document.createElement('a');a.href='about.html';a.className='about';a.textContent='About';fr.prepend(a);} }
 
@@ -3317,7 +3327,7 @@ const STEPS=[
  {sel:()=>rowBy('type'),open:true,tab:'agenda',t:'Choose what you like',x:'Tap a type to hide it. Double tap one to see only that type. <b>Clear</b> next to the search box starts over.'},
  {sel:()=>rowBy('show'),open:true,tab:'agenda',t:'Where and how much',x:'Pick an area on a small map, one or more venues, or a top price. Have a CJP or Stadspas? Add it under Price and you see your price.'},
  {sel:'#aglist .evl .ev',tab:'agenda',t:'Every event',x:'The title opens the original listing. The <span class="vlink">venue</span> opens a page with everything on there. The bookmark saves it to My list, the other icon puts it in your calendar.'},
- {sel:'#view-agenda .viewsw',tab:'agenda',t:'Map and My list',x:'The map shows what is near you or on right now. My list keeps what you saved, from every tab.<a class="ga" href="about.html" onclick="try{localStorage.setItem(\'tour1\',\'1\')}catch(e){}">Who makes this, and how it works &rarr;</a>'}
+ {sel:'#tab-mine',tab:'agenda',t:'My list',x:'Everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.'+'<a class="ga" href="about.html" onclick="try{localStorage.setItem(\'tour1\',\'1\')}catch(e){}">Who makes this, and how it works &rarr;</a>'}
 ];
 let si=0, openedF=false;
 const rowBy=l=>[...document.querySelectorAll('#agfilters .fpanel .row')].find(r=>(r.querySelector('.lab')||{}).textContent?.trim().toLowerCase()===l);
