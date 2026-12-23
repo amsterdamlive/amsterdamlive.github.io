@@ -798,6 +798,11 @@ def main():
         if not os.path.isdir(sdir): continue
         if d == "fonts": shutil.copytree(sdir, os.path.join(out, "fonts"), dirs_exist_ok=True)
         else: shutil.copytree(sdir, out, dirs_exist_ok=True)
+    try:                                             # opening hours and websites from the same pages as the access facts (venueinfo.py)
+        import access, venueinfo
+        n_hours, n_text = venueinfo.publish(events, json.load(open(access.CACHE)), out)
+        print(f"  venue pages: {n_text} with a description, {n_hours} with opening hours from I amsterdam")
+    except Exception as ex: print(f"  !! venue hours skipped ({ex})")
     try:                                             # venue descriptions in Dutch get the same English translation as protests
         vi_path = os.path.join(out, "venues_info.json")
         vi = json.load(open(vi_path))

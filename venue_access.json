@@ -1,243 +1,527 @@
 {
 "'Skek": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/skek",
+"h": {
+"mon": "closed",
+"tue": "11:00-01:00",
+"wed": "11:00-01:00",
+"thu": "11:00-01:00",
+"fri": "11:00-03:00",
+"sat": "11:00-03:00",
+"sun": "11:00-01:00"
+},
+"site": "https://www.skekamsterdam.nl/"
 },
 "AFAS Live": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/afas-live",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.afaslive.nl/"
 },
 "Akhnaton": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/akhnaton",
+"site": "http://www.akhnaton.nl/"
 },
 "Allard Pierson": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/allard-pierson",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://allardpierson.nl/"
 },
 "Amstelkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/amstelkerk",
+"site": "http://www.stadsherstel.nl/cultuuragenda"
 },
 "Amsterdamse Poort": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/winkelen/winkels/amsterdamse-poort",
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
+"fri": "10:00-18:00",
+"sat": "10:00-18:00",
+"sun": "12:00-17:00"
+},
+"site": "https://www.amsterdamsepoort.nl/"
 },
 "Arcam, het Architectuurcentrum van Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/arcam-het-architectuurcentrum-van-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "13:00-17:00",
+"wed": "13:00-17:00",
+"thu": "13:00-17:00",
+"fri": "13:00-17:00",
+"sat": "13:00-17:00",
+"sun": "13:00-17:00"
+},
+"site": "http://www.arcam.nl/"
 },
 "Arti et Amicitiae": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/galeries/arti-et-amicitiae",
+"site": "http://www.arti.nl/"
 },
 "Badhuistheater": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/badhuistheater",
+"h": {
+"mon": "closed",
+"tue": "14:30-23:30",
+"wed": "14:30-23:30",
+"thu": "14:30-23:30",
+"fri": "14:30-23:30",
+"sat": "14:30-23:30",
+"sun": "14:30-23:30"
+},
+"site": "https://www.badhuistheater.nl/"
 },
 "Bar Bukowski": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/bar-bukowski",
+"h": {
+"mon": "20:00-01:00",
+"tue": "20:00-01:00",
+"wed": "20:00-01:00",
+"thu": "20:00-01:00",
+"fri": "20:00-03:00",
+"sat": "21:00-03:00",
+"sun": "21:00-01:00"
+},
+"site": "https://www.barbukowski.nl/nl/index.html"
 },
 "Bar Restaurant Van de Werf": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Beurs van Berlage": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/beurs-van-berlage",
+"h": {
+"mon": "08:30-17:30",
+"tue": "08:30-17:30",
+"wed": "08:30-17:30",
+"thu": "08:30-17:30",
+"fri": "08:30-17:30",
+"sat": "closed",
+"sun": "closed"
+},
+"site": "https://beursvanberlage.com/nl/bezoek/plan-je-bezoek/"
 },
 "Bijlmer Parktheater": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Bimhuis": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/bimhuis",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "18:30-01:00",
+"tue": "21:00-01:00",
+"wed": "18:30-01:00",
+"thu": "18:30-01:00",
+"fri": "18:30-01:00",
+"sat": "18:30-01:00",
+"sun": "18:30-01:00"
+},
+"site": "http://bimhuis.nl/"
 },
 "Bitterzoet": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/bitterzoet",
 "f": [
 "wheelchair entrance",
 "lift"
-]
+],
+"site": "https://www.bitterzoet.com/"
 },
 "Brouwerij Troost (De Pijp)": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/brouwerij-troost-de-pijp",
+"h": {
+"mon": "16:00-01:00",
+"tue": "16:00-01:00",
+"wed": "16:00-01:00",
+"thu": "16:00-01:00",
+"fri": "16:00-02:00",
+"sat": "14:00-02:00",
+"sun": "14:00-23:00"
+},
+"site": "https://brouwerijtroost.nl/depijp-amsterdam/"
 },
 "Brouwerij Troost Westergas": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Buurtcentrum De Havelaar": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Buurthuis Lydia": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Buurtwerkplaats Noorderhof": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/buurtwerkplaats-noorderhof",
 "f": [
 "wheelchair entrance"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "10:00-15:00",
+"thu": "closed",
+"fri": "closed",
+"sat": "10:00-15:00",
+"sun": "closed"
+},
+"site": "https://buurtwerkplaatsnoorderhof.nl/"
 },
 "CC Amstel": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/cc-amstel",
+"site": "https://ccamstel.nl/"
 },
 "CLUB RAUM": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/club-raum",
+"site": "https://www.clubraum.nl/"
 },
 "Cafe Het Molenpad": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/het-molenpad",
+"site": "http://cafehetmolenpad.nl/"
 },
 "Café Restaurant Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/cafe-restaurant-amsterdam",
+"h": {
+"mon": "10:00-00:00",
+"tue": "10:00-00:00",
+"wed": "10:00-00:00",
+"thu": "10:00-00:00",
+"fri": "10:00-01:00",
+"sat": "10:00-01:00",
+"sun": "10:00-00:00"
+},
+"site": "https://cradam.nl/"
 },
 "Café de Engelbewaarder": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/de-engelbewaarder",
+"h": {
+"mon": "12:00-00:00",
+"tue": "12:00-01:00",
+"wed": "12:00-01:00",
+"thu": "12:00-01:00",
+"fri": "12:00-02:00",
+"sat": "12:00-02:00",
+"sun": "12:00-00:00"
+},
+"site": "https://cafedeengelbewaarder.nl/"
 },
 "Cinecenter": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/cinecenter",
+"site": "http://www.cinecenter.nl/"
 },
 "Cinema Amstelveen": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/cinema-amstelveen",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://schouwburgamstelveen.nl/nl/cinema/"
 },
 "Cinema De Vlugt": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/cinema-de-vlugt",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://www.cinemadevlugt.nl/"
 },
 "Cinema The Pulse": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/cinema-the-pulse",
 "f": [
 "wheelchair entrance",
 "lift"
-]
+],
+"h": {
+"mon": "13:00-00:00",
+"tue": "13:00-00:00",
+"wed": "13:00-00:00",
+"thu": "13:00-00:00",
+"fri": "13:00-00:00",
+"sat": "13:00-00:00",
+"sun": "13:00-00:00"
+},
+"site": "https://www.cinemathepulse.com/"
 },
 "Club NYX": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/club-nyx",
+"site": "http://clubnyx.nl/"
 },
 "De Balie": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-balie",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.debalie.nl/"
 },
 "De Balie, Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-balie",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.debalie.nl/"
 },
 "De Boshalte": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/vervoer/verhuur/de-boshalte",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "10:00-16:00",
+"thu": "10:00-16:00",
+"fri": "10:00-16:00",
+"sat": "10:00-16:00",
+"sun": "10:00-16:00"
+},
+"site": "https://www.deboshalte.com/"
 },
 "De Duif": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/de-duif",
+"site": "https://www.stadsherstel.nl/cultuuragenda"
 },
 "De Hallen": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/de-hallen-amsterdam",
+"h": {
+"mon": "07:00-01:00",
+"tue": "07:00-01:00",
+"wed": "07:00-01:00",
+"thu": "07:00-01:00",
+"fri": "07:00-01:00",
+"sat": "07:00-01:00",
+"sun": "07:00-01:00"
+},
+"site": "https://dehallen-amsterdam.nl/"
 },
 "De Hallen Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/de-hallen-amsterdam",
+"h": {
+"mon": "07:00-01:00",
+"tue": "07:00-01:00",
+"wed": "07:00-01:00",
+"thu": "07:00-01:00",
+"fri": "07:00-01:00",
+"sat": "07:00-01:00",
+"sun": "07:00-01:00"
+},
+"site": "https://dehallen-amsterdam.nl/"
 },
 "De KHL": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/de-khl",
+"site": "http://www.khl.nl"
 },
 "De Kleine Komedie": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-kleine-komedie",
 "f": [
 "lift",
 "hearing loop"
-]
+],
+"site": "http://www.dekleinekomedie.nl/"
 },
 "De Nieuwe Anita": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/de-nieuwe-anita",
+"site": "http://www.denieuweanita.nl/"
 },
 "De Nieuwe Kerk Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "De Roode Bioscoop": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-roode-bioscoop",
 "f": [
 "wheelchair entrance"
-]
+],
+"site": "http://www.roodebioscoop.nl"
 },
 "De Sering": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/winkelen/winkels/de-sering",
+"h": {
+"mon": "09:00-23:00",
+"tue": "09:00-23:00",
+"wed": "09:00-23:00",
+"thu": "09:00-23:00",
+"fri": "09:00-23:00",
+"sat": "16:00-23:00",
+"sun": "closed"
+}
 },
 "De Sloot - Theaterbroedplaats": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-sloot-theaterbroedplaats",
+"site": "https://desloot.nl/"
 },
 "De Thomas": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "De Uitkijk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-uitkijk",
+"site": "http://www.uitkijk.nl/"
 },
 "De VerbroederIJ": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/de-verbroederij",
+"h": {
+"mon": "closed",
+"tue": "12:00-20:00",
+"wed": "12:00-20:00",
+"thu": "11:00-22:00",
+"fri": "11:00-00:00",
+"sat": "09:30-00:00",
+"sun": "09:30-22:00"
+},
+"site": "https://www.deverbroederij.nl/"
 },
 "De Waalse Kerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/de-waalse-kerk",
+"site": "http://www.dewaalsekerk.nl/"
 },
 "DeLaMar": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/delamar",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "http://delamar.nl/"
 },
 "Dominicuskerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/dominicuskerk",
+"site": "http://www.dominicusamsterdam.nl"
 },
 "DoubleTree by Hilton Amsterdam Centraal Station": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/doubletree-by-hilton-amsterdam-centraal-station",
+"site": "https://www.hilton.com/nl/brands/doubletree-by-hilton/"
 },
 "Dufay Café": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Eye Filmmuseum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/eye-filmmuseum",
 "f": [
 "wheelchair entrance",
@@ -245,357 +529,741 @@
 "lift",
 "hearing loop",
 "sign language"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "10:00-19:00",
+"wed": "10:00-19:00",
+"thu": "10:00-19:00",
+"fri": "10:00-19:00",
+"sat": "10:00-19:00",
+"sun": "10:00-19:00"
+},
+"site": "http://www.eyefilm.nl"
 },
 "FC Hyena": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/fc-hyena",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "17:00-01:00",
+"tue": "17:00-01:00",
+"wed": "14:30-01:00",
+"thu": "17:00-01:00",
+"fri": "17:00-01:00",
+"sat": "14:30-01:00",
+"sun": "14:30-01:00"
+},
+"site": "https://fchyena.nl"
 },
 "Fabrique des Lumières": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/fabrique-des-lumieres",
 "f": [
 "accessible toilet"
-]
+],
+"h": {
+"mon": "09:30-17:00",
+"tue": "09:30-17:00",
+"wed": "09:30-17:00",
+"thu": "09:30-17:00",
+"fri": "09:30-17:00",
+"sat": "09:30-17:00",
+"sun": "09:30-17:00"
+},
+"site": "https://www.fabrique-lumieres.com/nl"
 },
 "Felix Meritis": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/felix-meritis",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "sign language"
-]
+],
+"site": "https://www.amerpodia.nl/onze-evenementenlocaties/felix-meritis/"
 },
 "Filmhallen": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-filmhallen",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.filmhallen.nl"
 },
 "Filmhuis Cavia": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/filmhuis-cavia",
+"site": "http://www.filmhuiscavia.nl"
 },
 "Foam Fotografiemuseum Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/foam-fotografiemuseum-amsterdam",
 "f": [
 "accessible toilet",
 "lift",
 "sign language"
-]
+],
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-21:00",
+"fri": "10:00-21:00",
+"sat": "10:00-18:00",
+"sun": "10:00-18:00"
+},
+"site": "https://www.foam.org/nl"
 },
 "Framer Framed": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Framer Framed Noord": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Frascati": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/frascati",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"site": "https://www.frascatitheater.nl/"
 },
 "GASHOUDER": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/gashouder",
+"site": "https://gashouder.nl/"
 },
 "Garage Noord": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Gashouder": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/gashouder",
+"site": "https://gashouder.nl/"
 },
 "Geelvinck Pianola Museum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/geelvinck-pianola-museum",
 "f": [
 "wheelchair entrance"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "closed",
+"fri": "13:00-17:00",
+"sat": "13:00-17:00",
+"sun": "13:00-16:00"
+},
+"site": "https://geelvinck.nl/"
 },
 "Grachtenmuseum Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/grachtenmuseum-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "12:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://grachten.museum/"
 },
 "Griffioen": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "H'ART Museum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/hart-museum",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "10:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "http://www.hartmuseum.nl/"
 },
 "Het Documentaire Paviljoen": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/het-documentaire-paviljoen",
+"h": {
+"mon": "09:00-17:00",
+"tue": "09:00-17:00",
+"wed": "09:00-17:00",
+"thu": "09:00-17:00",
+"fri": "09:00-17:00",
+"sat": "closed",
+"sun": "closed"
+},
+"site": "https://www.idfa.nl/vondelpark/"
 },
 "Het Ketelhuis": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/het-ketelhuis",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"site": "http://www.ketelhuis.nl/"
 },
 "Het Koninklijk Concertgebouw Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/het-koninklijk-concertgebouw-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"site": "http://www.concertgebouw.nl/"
 },
 "Het Scheepvaartmuseum Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/het-scheepvaartmuseum-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "10:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://www.hetscheepvaartmuseum.nl/"
 },
 "Het Sieraad": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/het-sieraad",
 "f": [
 "accessible toilet"
-]
+],
+"site": "http://het-sieraad.nl/"
 },
 "Het Skatecafé": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/het-skatecafe",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "15:00-01:00",
+"fri": "15:00-03:00",
+"sat": "15:00-03:00",
+"sun": "closed"
+},
+"site": "http://www.skatecafe.nl"
 },
 "Hotel Casa": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/hotel-casa-amsterdam",
+"h": {
+"mon": "07:00-01:00",
+"tue": "07:00-01:00",
+"wed": "07:00-01:00",
+"thu": "07:00-01:00",
+"fri": "07:00-01:00",
+"sat": "07:00-01:00",
+"sun": "07:00-01:00"
+},
+"site": "https://hotelcasa.nl/"
 },
 "Huis Marseille, Museum voor Fotografie": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/huis-marseille-museum-voor-fotografie",
 "f": [
 "lift"
-]
+],
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-21:00",
+"fri": "10:00-18:00",
+"sat": "10:00-18:00",
+"sun": "10:00-18:00"
+},
+"site": "https://huismarseille.nl/"
 },
 "Huis de Pinto": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/huis-de-pinto",
+"h": {
+"mon": "10:30-17:30",
+"tue": "10:30-17:30",
+"wed": "10:30-17:30",
+"thu": "10:30-17:30",
+"fri": "10:30-17:30",
+"sat": "13:00-17:00",
+"sun": "closed"
+},
+"site": "https://huisdepinto.nl/"
 },
 "IJver": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Ijland": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Jimmy Woo": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/jimmy-woo",
+"site": "http://www.jimmywoo.com"
 },
 "Johan Cruijff ArenA": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/johan-cruijff-arena",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "09:30-16:30",
+"tue": "09:30-16:30",
+"wed": "09:30-16:30",
+"thu": "09:30-16:30",
+"fri": "09:30-16:30",
+"sat": "09:30-16:30",
+"sun": "09:30-16:30"
+},
+"site": "http://www.johancruijffarena.nl/"
 },
 "John Doe": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/club-john-doe",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "23:00-04:00",
+"thu": "23:00-04:00",
+"fri": "23:00-07:00",
+"sat": "23:00-07:00",
+"sun": "23:00-04:00"
+},
+"site": "https://www.clubjohndoe.nl/"
 },
 "Joods Museum + junior": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/joods-museum-junior",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "sign language"
-]
+],
+"h": {
+"mon": "11:00-17:00",
+"tue": "11:00-17:00",
+"wed": "11:00-17:00",
+"thu": "11:00-17:00",
+"fri": "11:00-17:00",
+"sat": "11:00-17:00",
+"sun": "11:00-17:00"
+},
+"site": "https://jck.nl/"
 },
 "Kaap Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/kaap-amsterdam",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "10:00-10:00",
+"thu": "10:00-10:00",
+"fri": "10:00-10:00",
+"sat": "10:00-10:00",
+"sun": "10:00-10:00"
+},
+"site": "https://www.kaapamsterdam.nl/"
 },
 "Kazerne Amsterdam Dirk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/kazerne-amsterdam-dirk",
+"site": "https://www.brandweer.nl/kazerne/amsterdam-dirk/"
 },
 "Kazerne Reigersbos": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/kazerne-reigersbos",
+"site": "https://www.kazernereigersbos.org/"
 },
 "Keizersgrachtkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/keizersgrachtkerk",
+"site": "http://www.keizersgrachtkerk.nl"
 },
 "Koninklijk Theater Carré": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/koninklijk-theater-carre",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"site": "https://carre.nl/"
 },
 "Kriterion": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/kriterion",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.kriterion.nl/"
 },
 "LAB111": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/lab111",
+"site": "http://www.lab111.nl/"
 },
 "Landmarkt": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/winkelen/winkels/landmarkt",
+"h": {
+"mon": "09:00-20:00",
+"tue": "09:00-20:00",
+"wed": "09:00-20:00",
+"thu": "09:00-20:00",
+"fri": "09:00-20:00",
+"sat": "09:00-20:00",
+"sun": "11:00-19:00"
+},
+"site": "https://www.landmarkt.nl/"
 },
 "Levenslang Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/levenslang-amsterdam",
 "f": [
 "wheelchair entrance"
-]
+],
+"site": "https://www.levenslang.amsterdam/"
 },
 "Lofi": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/tours/lofi-amsterdam",
 "f": [
 "wheelchair entrance"
 ]
 },
 "Lola Lieven": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Madam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Marineterrein": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/marineterrein",
+"site": "http://marineterrein.nl/"
 },
 "Mediamatic": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/mediamatic",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "09:00-22:00",
+"tue": "09:00-22:00",
+"wed": "09:00-22:00",
+"thu": "09:00-00:00",
+"fri": "09:00-00:00",
+"sat": "11:00-00:00",
+"sun": "11:00-22:00"
+},
+"site": "https://www.mediamatic.net/nl/"
 },
 "Meervaart": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/meervaart",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "09:00-16:30",
+"tue": "09:00-16:30",
+"wed": "09:00-16:30",
+"thu": "09:00-16:30",
+"fri": "09:00-16:30",
+"sat": "12:00-16:30",
+"sun": "closed"
+},
+"site": "http://www.meervaart.nl/"
 },
 "Melkweg": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/melkweg",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.melkweg.nl/"
 },
 "Moco Museum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/moco-museum",
 "f": [
 "sign language"
-]
+],
+"h": {
+"mon": "09:00-19:00",
+"tue": "09:00-19:00",
+"wed": "09:00-19:00",
+"thu": "09:00-19:00",
+"fri": "09:00-20:00",
+"sat": "09:00-20:00",
+"sun": "09:00-19:00"
+},
+"site": "https://mocomuseum.com/nl/over-moco"
 },
 "Museum Ons' Lieve Heer op Solder": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/museum-ons-lieve-heer-op-solder",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
+"fri": "10:00-18:00",
+"sat": "10:00-18:00",
+"sun": "13:00-18:00"
+},
+"site": "https://www.opsolder.nl"
 },
 "Museum Rembrandthuis": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/museum-rembrandthuis",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "10:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://www.rembrandthuis.nl/nl/"
 },
 "Museum Tot Zover": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/museum-tot-zover",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "11:00-17:00",
+"wed": "11:00-17:00",
+"thu": "11:00-17:00",
+"fri": "11:00-17:00",
+"sat": "11:00-17:00",
+"sun": "11:00-17:00"
+},
+"site": "https://www.totzover.nl"
 },
 "Muziekgebouw aan 't IJ": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/muziekgebouw-aan-t-ij",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"h": {
+"mon": "15:00-17:00",
+"tue": "15:00-17:00",
+"wed": "15:00-17:00",
+"thu": "15:00-20:00",
+"fri": "15:00-20:00",
+"sat": "15:00-20:00",
+"sun": "15:00-17:00"
+},
+"site": "http://www.muziekgebouw.nl"
 },
 "Muziekgebouw aan t' IJ": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/muziekgebouw-aan-t-ij",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"h": {
+"mon": "15:00-17:00",
+"tue": "15:00-17:00",
+"wed": "15:00-17:00",
+"thu": "15:00-20:00",
+"fri": "15:00-20:00",
+"sat": "15:00-20:00",
+"sun": "15:00-17:00"
+},
+"site": "http://www.muziekgebouw.nl"
 },
 "NDSM Fuse": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/galeries/ndsm-fuse",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "12:00-18:00",
+"fri": "12:00-18:00",
+"sat": "12:00-18:00",
+"sun": "12:00-18:00"
+},
+"site": "https://www.ndsm-fuse.eu/"
 },
 "NDSM Loods": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/tours/ndsm-loods",
+"site": "https://www.ndsmloods.nl"
 },
 "NDSM-werf": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/ndsm-werf",
+"site": "http://www.ndsm.nl"
 },
 "NEMO Science Museum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/nemo-science-museum",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "10:00-17:30",
+"wed": "10:00-17:30",
+"thu": "10:00-17:30",
+"fri": "10:00-17:30",
+"sat": "10:00-17:30",
+"sun": "10:00-17:30"
+},
+"site": "http://www.nemosciencemuseum.nl/"
 },
 "NH Collection Barbizon Palace": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/nh-collection-barbizon-palace",
+"site": "https://www.nh-hotels.nl/hotel/nh-collection-amsterdam-barbizon-palace"
 },
 "Nassaukerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/nassaukerk",
+"site": "http://www.nassaukerk.nl/"
 },
 "Nationaal Holocaustmuseum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/nationaal-holocaustmuseum",
 "f": [
 "wheelchair entrance",
@@ -603,255 +1271,460 @@
 "lift",
 "hearing loop",
 "sign language"
-]
+],
+"h": {
+"mon": "10:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "http://www.jck.nl/nl/locatie/nationaal-holocaust-museum"
 },
 "Noorderlicht Café": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/noorderlicht-cafe",
+"site": "https://noorderlichtndsm.nl/"
 },
 "OBA Javaplein": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/oba-javaplein",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"h": {
+"mon": "14:00-17:30",
+"tue": "09:30-17:30",
+"wed": "09:30-17:30",
+"thu": "09:30-20:00",
+"fri": "09:30-17:30",
+"sat": "11:00-17:00",
+"sun": "13:00-16:30"
+},
+"site": "http://www.oba.nl/"
 },
 "OBA Mercatorplein": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/oba-mercatorplein",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "09:30-17:30",
+"wed": "09:30-17:30",
+"thu": "09:30-17:30",
+"fri": "09:30-17:30",
+"sat": "11:00-17:00",
+"sun": "closed"
+},
+"site": "http://www.oba.nl/"
 },
 "OBA Osdorp": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/oba-osdorp",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"h": {
+"mon": "14:00-17:30",
+"tue": "09:30-17:30",
+"wed": "09:30-17:30",
+"thu": "09:30-20:00",
+"fri": "09:30-17:30",
+"sat": "11:00-17:00",
+"sun": "closed"
+},
+"site": "http://www.oba.nl/"
 },
 "OBA Postjesweg": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/oba-postjesweg",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "09:30-17:30",
+"wed": "09:30-17:30",
+"thu": "09:30-17:30",
+"fri": "09:30-17:30",
+"sat": "09:30-17:30",
+"sun": "closed"
+},
+"site": "https://www.oba.nl/openingstijden/detail.1442060.html/oba-postjesweg"
 },
 "OBA Roelof Hartplein": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/oba-roelof-hartplein",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "14:00-17:30",
+"tue": "09:30-17:30",
+"wed": "09:30-17:30",
+"thu": "09:30-20:00",
+"fri": "09:30-17:30",
+"sat": "11:00-17:00",
+"sun": "13:00-16:30"
+},
+"site": "https://www.oba.nl/openingstijden/detail.199284.html/oba-roelof-hartplein/"
 },
 "OBA Staatsliedenbuurt": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Odessa Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/odessa",
+"site": "http://www.odessa.amsterdam/"
 },
 "Olympisch Stadion Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/attracties/olympisch-stadion-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"site": "https://www.olympischstadion.nl/"
 },
 "Oosterkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/oosterkerk",
+"site": "https://stadsherstel.nl/eventlocatie/oosterkerk/"
 },
 "Orgelpark": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/orgelpark",
 "f": [
 "wheelchair entrance",
 "hearing loop"
-]
+],
+"site": "https://www.orgelpark.nl/"
 },
 "Oude Kerk Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/oude-kerk-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
+"fri": "10:00-18:00",
+"sat": "10:00-18:00",
+"sun": "13:00-17:30"
+},
+"site": "https://oudekerk.nl/"
 },
 "Pakhuis de Zwijger, Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pakhuis-de-zwijger",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "09:00-23:45",
+"tue": "09:00-23:45",
+"wed": "09:00-23:45",
+"thu": "09:00-23:45",
+"fri": "09:00-23:45",
+"sat": "closed",
+"sun": "closed"
+},
+"site": "https://dezwijger.nl/"
 },
 "Panama": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/panama",
+"site": "https://panama.nl/"
 },
 "Paradiso": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/paradiso",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.paradiso.nl"
 },
 "Parallel": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/parallel",
+"site": "https://parallel.am/"
 },
 "Pathé Amsterdam Noord": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pathe-amsterdam-noord",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"site": "https://www.pathe.nl/bioscoop/amsterdamnoord"
 },
 "Pathé Arena": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pathe-arena",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.pathe.nl"
 },
 "Pathé City": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pathe-city",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.pathe.nl/city"
 },
 "Pathé Tuschinski": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pathe-tuschinski",
+"site": "https://www.pathe.nl/tuschinskitheater"
 },
 "Pathé de Munt": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pathe-de-munt",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.pathe.nl"
 },
 "Perdu": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/perdu",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "hearing loop"
-]
+],
+"site": "http://www.perdu.nl"
 },
 "Plein Theater": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/plein-theater",
+"site": "https://plein-theater.nl/"
 },
 "Pllek": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/pllek",
+"h": {
+"mon": "09:30-01:00",
+"tue": "09:30-01:00",
+"wed": "09:30-01:00",
+"thu": "09:30-01:00",
+"fri": "09:30-03:00",
+"sat": "09:30-03:00",
+"sun": "09:30-01:00"
+},
+"site": "https://pllek.nl/"
 },
 "Podium Buiksloterkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/podium-buiksloterkerk",
+"site": "http://www.buiksloterkerk.nl"
 },
 "Podium Mozaïek": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/podium-mozaiek",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "11:00-17:00",
+"tue": "11:00-17:00",
+"wed": "11:00-23:00",
+"thu": "11:00-23:00",
+"fri": "11:00-00:00",
+"sat": "11:00-00:00",
+"sun": "closed"
+},
+"site": "https://www.podiummozaiek.nl/"
 },
 "Polanentheater": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/polanentheater",
+"site": "http://www.polanentheater.nl"
 },
 "Pompstation": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Poppentheater Koos Kneus": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/poppentheater-koos-kneus",
 "f": [
 "wheelchair entrance"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "closed",
+"fri": "closed",
+"sat": "closed",
+"sun": "11:00-12:15"
+},
+"site": "http://www.kooskneus.nl"
 },
 "Posthoornkerk": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/posthoornkerk",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"site": "https://stadsherstel.nl/monumenten/de-posthoornkerk/"
 },
 "Q Factory": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/q-factory",
 "f": [
 "wheelchair entrance",
 "lift"
-]
+],
+"site": "http://www.q-factory-amsterdam.nl"
 },
 "Q-Factory": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/q-factory",
 "f": [
 "wheelchair entrance",
 "lift"
-]
+],
+"site": "http://www.q-factory-amsterdam.nl"
 },
 "RADION": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/radion",
+"site": "https://radion.amsterdam/"
 },
 "RAI Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/rai-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://www.rai.nl/theater-bezoeken"
 },
 "Radio Radio": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/radio-radio",
 "f": [
 "wheelchair entrance"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "22:00-02:00",
+"fri": "23:00-04:30",
+"sat": "23:00-04:30",
+"sun": "closed"
+},
+"site": "https://radioradio.radio/"
 },
 "Restaurant Elixer": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/restaurant-elixer",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "12:00-00:00",
+"thu": "12:00-01:00",
+"fri": "12:00-01:00",
+"sat": "12:00-01:00",
+"sun": "12:00-23:00"
+},
+"site": "https://restaurantelixer.com"
 },
 "Rialto De Pijp": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/rialto-de-pijp",
 "f": [
 "wheelchair entrance",
 "lift"
-]
+],
+"site": "http://www.rialtofilm.nl/"
 },
 "Rialto VU Griffioen": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/rialto-vu-griffioen",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://rialtofilm.nl/rialto-vu"
 },
 "Rijksmuseum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/rijksmuseum",
 "f": [
 "wheelchair entrance",
@@ -860,94 +1733,194 @@
 "hearing loop",
 "sign language",
 "quiet hours"
-]
+],
+"h": {
+"mon": "09:00-17:00",
+"tue": "09:00-17:00",
+"wed": "09:00-17:00",
+"thu": "09:00-17:00",
+"fri": "09:00-17:00",
+"sat": "09:00-17:00",
+"sun": "09:00-17:00"
+},
+"site": "https://www.rijksmuseum.nl/nl"
 },
 "Ruigoord": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/ruigoord",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"site": "http://www.ruigoord.nl"
 },
 "SISSI'S Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/sissis",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "closed",
+"fri": "17:00-04:00",
+"sat": "17:00-04:00",
+"sun": "closed"
+},
+"site": "https://www.sissisamsterdam.nl"
 },
 "STRAAT Museum – Street art en graffiti in Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/straat-museum-street-art-en-graffiti-in-amsterdam",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "12:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-21:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://straatmuseum.com/nl"
 },
 "Salonboot Prins van Oranje": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/rondvaarten/salonboot-prins-van-oranje",
+"site": "https://www.cruisewithus.nl/schepen/prins-van-oranje"
 },
 "Shelter Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/shelter",
 "f": [
 "lift"
-]
+],
+"site": "https://shelteramsterdam.nl/"
 },
 "Skatecafe": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/het-skatecafe",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "15:00-01:00",
+"fri": "15:00-03:00",
+"sat": "15:00-03:00",
+"sun": "closed"
+},
+"site": "http://www.skatecafe.nl"
 },
 "Sociëteit Ramses Shaffy Huis": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/societeit-ramses-shaffy-huis",
+"site": "https://kunstenaarshuizen.amsterdam/ramses-shaffy-huis/"
 },
 "Sociëteit de Kring": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/societeit-de-kring",
+"h": {
+"mon": "17:00-01:00",
+"tue": "15:30-01:00",
+"wed": "16:30-01:00",
+"thu": "16:30-01:00",
+"fri": "16:30-03:00",
+"sat": "closed",
+"sun": "closed"
+},
+"site": "https://kring.nl"
 },
 "Spirit Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Splendor": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/splendor-amsterdam",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.splendoramsterdam.com"
 },
 "Splendor Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/splendor-amsterdam",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.splendoramsterdam.com"
 },
 "Stadsarchief Amsterdam - De Bazel": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/stadsarchief-amsterdam-de-bazel",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "12:00-17:00",
+"sun": "12:00-17:00"
+},
+"site": "https://www.amsterdam.nl/stadsarchief/"
 },
 "Stadsmuseum Weesp": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/stadsmuseum-weesp",
 "f": [
 "wheelchair entrance"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "11:00-17:00",
+"wed": "11:00-17:00",
+"thu": "11:00-17:00",
+"fri": "11:00-17:00",
+"sat": "13:00-16:00",
+"sun": "13:00-16:00"
+},
+"site": "https://www.museumweesp.nl/"
 },
 "Stadsschouwburg Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/stadsschouwburg-amsterdam",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://ita.nl"
 },
 "Stayokay Amsterdam Oost": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/stayokay-amsterdam-oost",
+"site": "https://stayokay.com/nl/hostel/amsterdam-oost"
 },
 "Stedelijk Museum - Modern and Contemporary Art and Design": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/stedelijk-museum-modern-and-contemporary-art-and-design",
 "f": [
 "wheelchair entrance",
@@ -955,106 +1928,224 @@
 "lift",
 "sign language",
 "quiet hours"
-]
+],
+"h": {
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
+"fri": "10:00-18:00",
+"sat": "10:00-18:00",
+"sun": "10:00-18:00"
+},
+"site": "https://www.stedelijk.nl/nl"
 },
 "Steiger 14 (Pier 14)": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/rondvaarten/steiger-14-pier-14",
+"site": "https://www.rederijhetij.nl/en/boarding-location-pier14/"
 },
 "Stichting WG Kunst": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Stoom": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/stoom",
+"h": {
+"mon": "10:00-21:45",
+"tue": "10:00-20:00",
+"wed": "10:00-20:15",
+"thu": "10:00-18:30",
+"fri": "10:00-21:45",
+"sat": "11:00-18:30",
+"sun": "11:00-20:30"
+},
+"site": "https://stoom.amsterdam/nl"
 },
 "Studio/K": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/studio-k",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "11:00-01:00",
+"tue": "11:00-01:00",
+"wed": "11:00-01:00",
+"thu": "11:00-01:00",
+"fri": "11:00-02:00",
+"sat": "11:00-02:00",
+"sun": "11:00-01:00"
+},
+"site": "http://www.studio-k.nu/"
 },
 "THE OTHER SIDE": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/the-other-side",
+"h": {
+"mon": "closed",
+"tue": "closed",
+"wed": "closed",
+"thu": "closed",
+"fri": "22:00-05:00",
+"sat": "22:00-05:00",
+"sun": "10:30-13:30"
+},
+"site": "https://the-other-side.nl/"
 },
 "Teatro Munganga": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/teatro-munganga",
+"site": "http://www.munganga.nl"
 },
 "The Loft Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "The Movies": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/the-movies",
+"site": "https://themovies.nl/"
 },
 "The Open Space Contemporary Art Museum": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/the-open-space-contemporary-art-museum",
+"h": {
+"mon": "closed",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
+"fri": "10:00-18:00",
+"sat": "10:00-17:00",
+"sun": "closed"
+},
+"site": "https://www.oscam.nl/"
 },
 "The Queen's Head": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/cafes-en-bars/queens-head",
+"site": "http://www.queenshead.nl/"
 },
 "The Social Hub Amsterdam City": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/the-social-hub-amsterdam-city",
+"site": "https://www.thesocialhub.co/amsterdam-city/"
 },
 "Theater Bellevue": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-bellevue",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "https://www.theaterbellevue.nl/"
 },
 "Theater De Krakeling": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-krakeling",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "https://krakeling.nl/"
 },
 "Theater De Richel": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-richel",
+"site": "http://www.theaterderichel.nl/"
 },
 "Theater Mascini": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-mascini",
+"h": {
+"mon": "14:00-01:00",
+"tue": "14:00-01:00",
+"wed": "14:00-01:00",
+"thu": "14:00-01:00",
+"fri": "14:00-03:00",
+"sat": "14:00-03:00",
+"sun": "14:00-01:00"
+},
+"site": "https://www.theatermascini.nl/theater"
 },
 "Theater de Griffioen": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Theater de Roode Bioscoop": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-roode-bioscoop",
 "f": [
 "wheelchair entrance"
-]
+],
+"site": "http://www.roodebioscoop.nl"
 },
 "Thuishaven": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Toekomstmuziek": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/toekomstmuziek",
+"h": {
+"mon": "17:00-23:00",
+"tue": "17:00-23:00",
+"wed": "17:00-23:00",
+"thu": "17:00-23:00",
+"fri": "17:00-23:00",
+"sat": "17:00-23:00",
+"sun": "17:00-23:00"
+},
+"site": "https://www.toekomstmuziek.com/"
 },
 "Tolhuistuin": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/tolhuistuin",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"site": "https://tolhuistuin.nl/"
 },
 "Treehouse NDSM": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/galeries/treehouse-ndsm",
+"site": "https://www.treehousendsm.com/"
 },
 "Uilenburger Sjoel": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/uilenburger-sjoel",
+"site": "http://www.uilenburgersjoel.nl/"
 },
 "Van Gogh Museum": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/van-gogh-museum",
 "f": [
 "wheelchair entrance",
@@ -1062,54 +2153,114 @@
 "lift",
 "hearing loop",
 "sign language"
-]
+],
+"h": {
+"mon": "09:00-17:00",
+"tue": "09:00-17:00",
+"wed": "09:00-17:00",
+"thu": "09:00-17:00",
+"fri": "09:00-21:00",
+"sat": "09:00-17:00",
+"sun": "09:00-17:00"
+},
+"site": "http://www.vangoghmuseum.nl/"
 },
 "Van Houtenkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/van-houtenkerk",
+"site": "https://www.stadsherstel.nl/130/locatieverhuur/cultuuragenda/"
 },
 "Van Puffelen": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/van-puffelen",
+"h": {
+"mon": "16:00-01:00",
+"tue": "16:00-01:00",
+"wed": "16:00-01:00",
+"thu": "16:00-01:00",
+"fri": "12:00-03:00",
+"sat": "12:00-03:00",
+"sun": "12:00-01:00"
+},
+"site": "http://www.restaurantvanpuffelen.com/"
 },
 "Verzetsmuseum Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/verzetsmuseum-amsterdam",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "hearing loop",
 "sign language"
-]
+],
+"h": {
+"mon": "10:00-17:00",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "http://www.verzetsmuseum.org"
 },
 "Vlaams Cultuurhuis de Brakke Grond": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/vlaams-cultuurhuis-de-brakke-grond",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "quiet hours"
-]
+],
+"site": "http://www.brakkegrond.nl/"
 },
 "Volkshotel": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/volkshotel",
+"site": "https://www.volkshotel.nl/"
 },
 "Vondelpark Openluchttheater": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/vondelpark-openluchttheater",
 "f": [
 "wheelchair entrance"
-]
+],
+"site": "https://www.openluchttheater.nl/"
 },
 "Vue Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Waag Futurelab": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/tours/waag-futurelab",
+"site": "https://waag.org/nl/"
 },
 "Waterkant": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/waterkant",
+"h": {
+"mon": "11:00-01:00",
+"tue": "11:00-01:00",
+"wed": "11:00-01:00",
+"thu": "11:00-01:00",
+"fri": "11:00-03:00",
+"sat": "11:00-03:00",
+"sun": "11:00-01:00"
+},
+"site": "https://www.waterkantamsterdam.nl/"
 },
 "Wereldmuseum Amsterdam": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/musea-en-galeries/musea/wereldmuseum-amsterdam",
 "f": [
 "wheelchair entrance",
@@ -1117,85 +2268,145 @@
 "lift",
 "hearing loop",
 "sign language"
-]
+],
+"h": {
+"mon": "closed",
+"tue": "10:00-17:00",
+"wed": "10:00-17:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"site": "https://amsterdam.wereldmuseum.nl/"
 },
 "Westerkerk Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/westerkerk-amsterdam",
+"h": {
+"mon": "10:00-15:00",
+"tue": "10:00-15:00",
+"wed": "10:00-15:00",
+"thu": "10:00-15:00",
+"fri": "10:00-15:00",
+"sat": "10:00-15:00",
+"sun": "closed"
+},
+"site": "http://www.westerkerk.nl"
 },
 "Yellow House": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/yellow-house",
+"site": "https://www.yellowhouse.amsterdam/"
 },
 "ZOJazz Stage": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Ziggo Dome": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/ziggo-dome",
 "f": [
 "accessible toilet",
 "lift"
-]
+],
+"site": "http://www.ziggodome.nl/"
 },
 "Zojazz Stage": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2
 },
 "Zoku Amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/zoku-amsterdam",
+"site": "https://livezoku.com/amsterdam/nl/"
 },
 "Zonnehuis": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/het-zonnehuis",
 "f": [
 "wheelchair entrance",
 "accessible toilet"
-]
+],
+"site": "http://www.stadsherstel.nl/zonnehuis"
 },
 "Zuiderkerk": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/attracties-en-bezienswaardigheden/bezienswaardigheden/zuiderkerk",
+"site": "https://zuiderkerkamsterdam.nl/"
 },
 "art’otel amsterdam": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/overnachten/accommodaties/artotel-amsterdam",
+"site": "https://www.artotels.com/amsterdam-hotel-nl-1012-tm/nldaams"
 },
 "het Rijk van de Keizer": {
-"d": "2026-12-23"
+"d": "2026-12-23",
+"n": 2,
+"u": "https://www.iamsterdam.com/uit/agenda/eten-en-drinken/restaurants/het-rijk-van-de-keizer",
+"site": "https://hetrijkvandekeizer.nl/"
 },
 "pakhuis de zwijger": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/pakhuis-de-zwijger",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift"
-]
+],
+"h": {
+"mon": "09:00-23:45",
+"tue": "09:00-23:45",
+"wed": "09:00-23:45",
+"thu": "09:00-23:45",
+"fri": "09:00-23:45",
+"sat": "closed",
+"sun": "closed"
+},
+"site": "https://dezwijger.nl/"
 },
 "theater De Krakeling": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-krakeling",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "https://krakeling.nl/"
 },
 "theater de Krakeling": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-krakeling",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "https://krakeling.nl/"
 },
 "theater de krakeling": {
 "d": "2026-12-23",
+"n": 2,
 "u": "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/theater-de-krakeling",
 "f": [
 "wheelchair entrance",
 "accessible toilet",
 "lift",
 "quiet hours"
-]
+],
+"site": "https://krakeling.nl/"
 }
 }

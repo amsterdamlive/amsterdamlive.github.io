@@ -2,7 +2,8 @@
 
 From the venue's page on I amsterdam, which lists what is there and what is not (filled in with Stichting Accessibility).
 A venue is matched on its name and its place on the map; no match or no list means the site says nothing. Kept in
-venue_access.json and checked again every RECHECK days, at most MAX pages per refresh.
+venue_access.json and checked again every RECHECK days, at most MAX pages per refresh. The same page gives the opening
+hours and the venue's own website, used by venueinfo.py.
 """
 import concurrent.futures as cf, datetime, html, json, math, os, re, time, unicodedata
 
@@ -11,6 +12,7 @@ CACHE = os.path.join(HERE, "venue_access.json")
 SITEMAP = "https://www.iamsterdam.com/sitemap/locations.xml"
 MAX = int(os.environ.get("ACCESS_MAX", os.environ.get("BLURBS_MAX", "400"))) // 10
 RECHECK, FAR = 60, 400          # days, metres
+READS = 2                       # raise this when read() learns something new: every page is then read once more
 
 # what I amsterdam calls it: our word (the order on the page)
 WORDS = {"Rolstoeltoegankelijke entree": "wheelchair entrance", "Aangepast toilet": "accessible toilet", "Lift": "lift",
@@ -66,7 +68,7 @@ def near(a, b):
 
 def update(events, today, path=CACHE, fetcher=None):
     """Refresh the file. Returns (venues with something to show, pages read)."""
-    import blurbs
+    import blurbs, venueinfo
     get = fetcher or blurbs.get
     try: known = json.load(open(path))
     except Exception: known = {}
@@ -77,7 +79,8 @@ def update(events, today, path=CACHE, fetcher=None):
     old = (today - datetime.timedelta(days=RECHECK)).isoformat()
     sitemap = (get(SITEMAP) or "") if MAX > 0 else ""
     pages = index(sitemap)
-    todo = sorted(((known.get(v, {}).get("d", ""), v, find(v, pages)) for v in places if known.get(v, {}).get("d", "") < old), key=lambda x: x[0])
+    last = lambda v: known.get(v, {}).get("d", "") if known.get(v, {}).get("n") == READS else ""
+    todo = sorted(((last(v), v, find(v, pages)) for v in places if last(v) < old), key=lambda x: x[0])
     todo = [x for x in todo if x[2]][:MAX]
 
     def one(x):
@@ -89,7 +92,8 @@ def update(events, today, path=CACHE, fetcher=None):
             if not page: continue
             have, at = read(page)
             ok = at and near(at, places[v])
-            known[v] = {"d": today.isoformat(), **({"u": u, "f": have} if ok and have else {})}
+            facts = {"u": u, "f": have, "h": venueinfo.hours(page), "site": venueinfo.website(page)} if ok else {}
+            known[v] = {"d": today.isoformat(), "n": READS, **({k: x for k, x in facts.items() if x} if have or facts.get("h") or facts.get("site") else {})}
     json.dump(dict(sorted(known.items())), open(path, "w"), ensure_ascii=False, indent=0)
     return sum(1 for x in known.values() if x.get("f")), len(todo)
 

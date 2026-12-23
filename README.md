@@ -31,6 +31,8 @@ pages per run, one per second. Events whose page has no time stay as "Time to be
 - **Add a source:** add its URL to `PAGES` in `fetch.py`, write `parsers/<key>.py` with `parse(text, today) -> list[event]`, and add it to `MD_KEYS` and `SOURCES` in `build.py`.
 - **A venue is in the wrong place on the map:** add it under `venues` in `fixes.json` (lat, lon, area). That file always wins. Unknown venues are looked up automatically with Photon (OpenStreetMap data).
 - **A film got the facts of a namesake:** add it under `films` in `fixes.json`.
+- **A venue description:** `static/venues_info.json`, one or two plain English sentences with facts only. The build log names busy venues without one. One entry covers every spelling of a name (`venueinfo.key`).
+- **Museum opening hours:** `static/venue_hours.json` for the ones checked by hand, which always win. Other museums, galleries and libraries get theirs from I amsterdam by themselves; the build log says where the two differ.
 - **Contact address on the site:** set a repository variable `CONTACT_EMAIL` (Settings → Secrets and variables → Actions → Variables).
 - **Manual refresh:** Actions → Refresh agenda → Run workflow.
 
@@ -43,6 +45,14 @@ replaced on every refresh) and the ones before that on `data-previous`. Entries 
 - Working on your own machine or on a branch: run `python3 saved.py load` once to get them.
 - A new cache file needs no setup: any `.json` file in the main folder that a refresh makes or changes is saved.
 - A file that is unreadable or suddenly half empty is not saved; the last good copy stays.
+
+## Tests
+
+`python3 -m unittest discover tests` runs everything, and GitHub does the same on every push. `tests/samples` holds a few saved
+pages per source with the events our reader found in them, so a change that breaks a reader fails the test.
+
+- New or changed source: run the workflow "Dump source data" on your branch with `samples` = `now` and `samples_for` = the source. It makes the sample and commits it.
+- The reader finds something else on purpose: `python3 tests/samples.py accept <source>`.
 
 ## Health
 
