@@ -33,8 +33,8 @@ HOST_MAX_FAILS = 3           # a site that fails this many times in a row is ski
 HTTP_WORKERS = 6
 RENDER = {"radar", "desering"}           # sources whose pages need a real browser to show the price (all others: plain HTTP, much faster)
 LOOKAHEAD_DAYS = 120
-LOOKAHEAD = {"westergas": 400}            # few pages, sold far ahead
-RAW = re.compile(r"/Show/Details/|//stadsherstel\.nl/|//(?:www\.)?gashouder\.nl/")   # readers that need the page itself: Active Tickets' JSON, a table row, a button
+LOOKAHEAD = {"westergas": 400, "ziggodome": 500, "orgelpark": 400}     # few pages, sold far ahead
+RAW = re.compile(r"/Show/Details/|//stadsherstel\.nl/|//(?:www\.)?gashouder\.nl/|ziggodome\.nl/api/")   # readers that need the page itself: JSON, a table row, a button
 
 
 def _m(pattern, text, flags=re.M | re.I):
@@ -53,7 +53,27 @@ def read_iamsterdam(t):
     return clean(m.group(1) + "+") if m else None
 
 
+MEZRAB_ROW = re.compile(r"^\|\s*([^|\n]*ticket[^|\n]*?)\s*\|\s*€\s*(\d+(?:[.,]\d{1,2})?)\s*\|", re.M | re.I)
+
+
+def discounts_mezrab(t):
+    """Student price from Mezrab's ticket table: {"student": "€7,50"}."""
+    for name, price in MEZRAB_ROW.findall(t):
+        if PASSES["student"].search(name):
+            p = clean("€" + price)
+            return {"student": p} if p else {}
+    return {}
+
+
 def read_mezrab(t):
+    """The ticket table ('| Standard Ticket | € 14,50 |', service costs included) or the 'Entrance:' line. The standard
+    or regular ticket counts; a student or early bird ticket does not."""
+    rows = [(n, p) for n, p in MEZRAB_ROW.findall(t) if not DISCOUNT.search(n) and not re.search(r"early", n, re.I)]
+    main = [p for n, p in rows if re.search(r"standard|regular|normal", n, re.I)] or [p for n, p in rows]
+    if main:
+        lo = _lowest([_num(p) for p in main])
+        if lo:
+            return lo
     m = _m(r"^Price\s*\*\*\s*€\s*([\d.,]+)\s*\*\*", t)
     if m:
         return clean("€" + m.group(1))
@@ -65,9 +85,66 @@ def read_mezrab(t):
         if _donation(v):
             return "Donation"
         return clean(v) if "€" in v else None
-    if _m(r"^Entrance is whatever you think", t):
+    if _m(r"^Entrance is whatever you think", t) or _m(r"^Entrance donation based", t):
         return "Donation"
     return "Free" if _m(r"^Free admission\b", t) else None
+
+
+def read_dehallen(t):
+    """De Hallen gives a price only when it is free: '· Access: Free', 'Toegang: Gratis', 'deelname is helemaal gratis',
+    'Admission to both exhibitions is free'. The cards under 'Also interesting' are about other events."""
+    own = re.split(r"^#+\s*(?:Also interesting|Ook interessant)", t, maxsplit=1, flags=re.M | re.I)[0]
+    if _m(r"^\W*(?:access|admission|entrance|entry|toegang|entree)\s*:\s*\**\s*(?:free|gratis)\b", own) \
+            or _m(r"\b(?:deelname|toegang|entree) is (?:helemaal )?gratis\b", own) \
+            or _m(r"\b(?:admission|entrance|entry|participation)(?: to [\w ]{1,30})? is (?:completely )?free\b", own):
+        return "Free"
+    return None
+
+
+def open_ziggodome(url):
+    """The show page loads its details from the site's own feed; 'Tickets vanaf' on the page is minTicketPrice there."""
+    return "https://www.ziggodome.nl/api/agenda/events/" + url.rstrip("/").rsplit("/", 1)[-1] + "/"
+
+
+def read_ziggodome(t):
+    """'vanaf €50,40', service costs included (the page says so). A sold-out show gets no price."""
+    d = json.loads(t).get("data")
+    d = (d[0] if d else {}) if isinstance(d, list) else (d or {})
+    if re.search(r"sold_?out", d.get("showState") or "", re.I):
+        return None
+    lo = float(d.get("minTicketPrice") or 0)
+    return clean(f"€{lo:.2f}+") if lo > 0 else None
+
+
+def _ticketunie_rows(t):
+    return [(n, _num(p)) for n, p in re.findall(r"^\|\s*([^|\n]+?)\s*\|[^|\n]*\|\s*x\s*\|\s*€\s*(\d+(?:[.,]\d{1,2})?)\s*\|", t, re.M)]
+
+
+def read_ticketunie(t):
+    """Orgelpark's shop (secure.ticketunie.com): '| Normaal | ... | x | € 20,00 |', then the discounts. 'Gastvriend' is the
+    venue's own membership. The booking costs are a separate row; when they are not zero they are added."""
+    regular = [p for n, p in _ticketunie_rows(t) if not DISCOUNT.search(n)]
+    if not regular:
+        return None
+    if max(regular) == 0:
+        return "Free"
+    m = re.search(r"Bespreekkosten:\s*\d+\s*x\s*€\s*(\d+(?:[.,]\d{1,2})?)", t)
+    fee = _num(m.group(1)) if m else 0
+    return _lowest([p + fee for p in regular if p > 0])
+
+
+def discounts_ticketunie(t):
+    out = {}
+    for n, p in _ticketunie_rows(t):
+        for k, rx in PASSES.items():
+            if rx.search(n) and k not in out:
+                out[k] = "Free" if p == 0 else clean(f"€{p:.2f}")
+    return {k: v for k, v in out.items() if v}
+
+
+def link_orgelpark(t, url):
+    m = re.search(r"https://secure\.ticketunie\.com/widgets/[^\s)\]\"'<>]+", t, re.I)
+    return m.group(0) if m else None
 
 
 def read_tolhuistuin(t):
@@ -353,11 +430,14 @@ def link_activetickets(t, url):
 
 PLATFORMS = [(re.compile(r"(^|\.)tickets\.paradiso\.nl$"), read_paylogic), (re.compile(r"\.weticket\.io$"), read_weticket_shop),
              (re.compile(r"\.stager\.co$"), read_stager_event),
-             (re.compile(r"^(tickets\.(debalie|ccamstel)\.nl|activetickets\.[\w-]+\.nl)$"), read_activetickets)]
+             (re.compile(r"^(tickets\.(debalie|ccamstel)\.nl|activetickets\.[\w-]+\.nl)$"), read_activetickets),
+             (re.compile(r"^secure\.ticketunie\.com$"), read_ticketunie)]
 FOLLOW = {"tolhuistuin": link_paradiso, "garagenoord": link_weticket, "desering": link_weticket,
           "skatecafe": link_weticket, "volkshotel": link_weticket, "cinetol": link_stager, "radion": link_stager,
-          "debalie": link_activetickets, "ccamstel": link_activetickets, "splendor": link_stager}
-RENDER_HOSTS = {"splendor.stager.co", "garagenoord.weticket.io", "skatecafe.weticket.io", "tickets.paradiso.nl", "cinetol.stager.co", "radionamsterdam.stager.co"}    # ticket shop hosts that need a real browser (all others: plain HTTP)
+          "debalie": link_activetickets, "ccamstel": link_activetickets, "splendor": link_stager,
+          "orgelpark": link_orgelpark, "weticket": link_weticket}
+RENDER_HOSTS = {"splendor.stager.co", "garagenoord.weticket.io", "skatecafe.weticket.io", "tickets.paradiso.nl", "cinetol.stager.co", "radionamsterdam.stager.co", "contra.weticket.io",
+                "zojazz-stage.weticket.io", "secure.ticketunie.com"}    # ticket shop hosts that need a real browser (all others: plain HTTP)
 
 
 def read_ticket_page(ticket_url, text, title=None, date=None):
@@ -487,8 +567,19 @@ READERS = {
     "verbroederij": read_verbroederij, "xr": read_xr, "iisg": read_iisg, "marineterrein": read_marineterrein,
     "offbeat": read_offbeat, "odessa": read_odessa, "dezwijger": read_dezwijger,
     "radion": _nothing, "garagenoord": _nothing, "debalie": _nothing, "ccamstel": _nothing, "vrankrijk": read_vrankrijk, "splendor": _nothing, "westergas": read_westergas, "desering": _nothing, "skatecafe": _nothing, "volkshotel": _nothing,
-    "stadsherstel": read_stadsherstel,
+    "stadsherstel": read_stadsherstel, "dehallen": read_dehallen, "ziggodome": read_ziggodome, "orgelpark": _nothing,
+    "weticket": _nothing,
 }
+OPEN = {"ziggodome": open_ziggodome}      # sources whose price is read from another address than the event page itself
+DISCOUNTS = {"stadsherstel": discounts_stadsherstel, "mezrab": discounts_mezrab}     # pass prices on the event page
+FRAME_HOSTS = {"secure.ticketunie.com"}   # shops that show their ticket table inside a frame
+
+
+def source_of(e):
+    """The reader for an event. An agenda (Jazz in Amsterdam) that links straight to a venue's WeTicket shop has no price
+    itself, the shop has."""
+    s = e.get("s")
+    return "weticket" if s not in READERS and urlparse(e.get("u") or "").netloc.endswith(".weticket.io") else s
 
 
 def read(source, text):
@@ -575,7 +666,14 @@ async def _fetch_all(urls, budget=None):
                         pass
                     await page.wait_for_timeout(2500)
                     ok = bool(resp and resp.status < 400)
-                    out[url] = to_md(await page.content()) if ok else None
+                    body = await page.content() if ok else ""
+                    if ok and host in FRAME_HOSTS:
+                        for fr in page.frames[1:]:
+                            try:
+                                body += await fr.content()
+                            except Exception:
+                                pass
+                    out[url] = to_md(body) if ok else None
                     fails[host] = 0 if ok else fails.get(host, 0) + 1
                 except Exception:
                     out[url] = None
@@ -644,17 +742,18 @@ def fill(events, today, max_fetch=None):
     titles = {}
     need_times = set()
     for e in events:
-        if e.get("c") == "film" or e.get("s") not in READERS or not (e.get("u") or "").startswith("http"):
+        src = source_of(e)
+        if e.get("c") == "film" or src not in READERS or not (e.get("u") or "").startswith("http"):
             continue
         want_t = e.get("s") in SHOP_TIMES and not e.get("eh") and "tm" not in cache.get(e["u"], {})
         if e.get("p") and not want_t:
             continue
-        if e["d"] > horizon and e["d"] > (today + datetime.timedelta(days=LOOKAHEAD.get(e["s"], 0))).isoformat():
+        if e["d"] > horizon and e["d"] > (today + datetime.timedelta(days=LOOKAHEAD.get(src, 0))).isoformat():
             continue
         if want_t: need_times.add(e["u"])
         cur = wanted.get(e["u"])
         if not cur or e["d"] < cur[0]:
-            wanted[e["u"]] = (e["d"], e["s"])
+            wanted[e["u"]] = (e["d"], src)
             titles[e["u"]] = e.get("t") or ""
     todo = sorted((u for u in wanted if u in need_times or not (u in cache and _fresh(cache[u], today))), key=lambda u: wanted[u][0])[:max_fetch]
     stats = {"wanted": len(wanted), "fetched": 0, "unreadable": 0, "found": 0, "by_source": {}}
@@ -662,7 +761,9 @@ def fill(events, today, max_fetch=None):
         t0 = time.monotonic()
         end = t0 + BUDGET_SECONDS
         # first hop: the event pages. Venues that only link to a ticket shop get a second hop afterwards.
-        pages = _get_pages(todo, lambda u: wanted[u][1] in RENDER, t0 + 0.7 * BUDGET_SECONDS, end)
+        opened = {OPEN[wanted[u][1]](u) if wanted[u][1] in OPEN else u: u for u in todo}
+        got = _get_pages(list(opened), lambda a: wanted[opened[a]][1] in RENDER, t0 + 0.7 * BUDGET_SECONDS, end)
+        pages = {opened[a]: text for a, text in got.items()}
         stats["not_reached"] = 0
         follow = {}   # event url -> ticket shop url
         for u in todo:
@@ -686,7 +787,7 @@ def fill(events, today, max_fetch=None):
                 follow[u] = tk
                 continue
             cache[u] = {"p": p, "t": today.isoformat()}
-            pd = discounts_stadsherstel(text) if p and src == "stadsherstel" else None
+            pd = DISCOUNTS[src](text) if p and src in DISCOUNTS else None
             if pd: cache[u]["pd"] = pd
             stats["fetched"] += 1; st["read"] += 1
             if p:
@@ -706,8 +807,8 @@ def fill(events, today, max_fetch=None):
                 p = read_ticket_page(tk, text, titles.get(u), wanted[u][0])
                 cache[u] = {"p": p, "t": today.isoformat(), "tk": tk}
                 if src in SHOP_TIMES: cache[u]["tm"] = shop_times(text)
-                if "/Show/Details/" in tk:
-                    pd = discounts_activetickets(text)
+                if p and ("/Show/Details/" in tk or "ticketunie.com" in tk):
+                    pd = discounts_activetickets(text) if "/Show/Details/" in tk else discounts_ticketunie(text)
                     if pd: cache[u]["pd"] = pd
                 stats["fetched"] += 1; st["read"] += 1; st["shop"] += 1
                 if p:
@@ -719,7 +820,7 @@ def fill(events, today, max_fetch=None):
         if tm.get("h") and not e.get("h"): e["h"] = tm["h"]
         if tm.get("eh") and not e.get("eh") and e.get("h") == tm.get("h"): e["eh"] = tm["eh"]
     for e in events:
-        if e.get("p") or e.get("c") == "film" or e.get("s") not in READERS:
+        if e.get("p") or e.get("c") == "film" or source_of(e) not in READERS:
             continue
         c = cache.get(e.get("u"))
         if c and c.get("p"):

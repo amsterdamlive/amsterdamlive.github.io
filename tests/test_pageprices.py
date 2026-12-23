@@ -234,3 +234,53 @@ class Gashouder(unittest.TestCase):
         self.assertEqual(pp.read("westergas", self.PAGE % ("", btn % "€15 - €60")), "€15-60")
         self.assertEqual(pp.read("westergas", self.PAGE % (',"price":"40.39"', "")), "€40,39")
         self.assertIsNone(pp.read("westergas", self.PAGE % ("", "")))
+
+
+class VenueShops(unittest.TestCase):
+    def test_mezrab_ticket_table(self):
+        page = ("Tickets: 14.00 (+0.50 bank surcharge)\n\n| Ticket Type | Price | Spaces |\n| --- | --- | --- |\n"
+                "| Standard Ticket | € 14,50 | 0 1 2 3 |\n| Student Ticket | € 7,50 | 0 1 2 3 |\n")
+        self.assertEqual(pp.read("mezrab", page), "€14,50")
+        self.assertEqual(pp.discounts_mezrab(page), {"student": "€7,50"})
+        early = "| regular tickets | € 22,50 | 0 1 |\n| early bird tickets | € 18,50 | 0 1 |\n"
+        self.assertEqual(pp.read("mezrab", early), "€22,50")
+        self.assertEqual(pp.read("mezrab", "Doors open: 19:00  \nEntrance donation based\n"), "Donation")
+
+    def test_dehallen_only_its_own_text(self):
+        for own in ("· Access: Free", "· Admission: Free", "· Toegang: Gratis", "En het mooiste: deelname is helemaal gratis!",
+                    "Admission to both exhibitions is free."):
+            self.assertEqual(pp.read("dehallen", f"# Market\n\n{own}\n\n## Also interesting\n"), "Free", own)
+        self.assertIsNone(pp.read("dehallen", "# Music for Babies\n\n## Also interesting\n\n### Workshops\n\ndeelname is helemaal gratis!"))
+        self.assertIsNone(pp.read("dehallen", "Aan tafel, onder het genot van een gratis lichte maaltijd"))
+
+    def test_ziggodome_feed(self):
+        feed = '{"data":[{"minTicketPrice":%s,"maxTicketPrice":%s,"showState":"%s"}]}'
+        self.assertEqual(pp.read("ziggodome", feed % ('"50.40"', '"50.40"', "OnSale")), "from €50,40")
+        self.assertIsNone(pp.read("ziggodome", feed % ('"44.50"', '"44.50"', "SoldOut")))
+        self.assertIsNone(pp.read("ziggodome", feed % ("null", "null", "OnSale")))
+        self.assertIsNone(pp.read("ziggodome", "<html>error</html>"))
+        self.assertEqual(pp.open_ziggodome("https://www.ziggodome.nl/events/eabea2f5"), "https://www.ziggodome.nl/api/agenda/events/eabea2f5/")
+
+    def test_orgelpark_shop(self):
+        row = "| %s | 01234 | x | € %s | € 0,00 |\n"
+        page = "".join(row % r for r in (("Normaal", "20,00"), ("CJP", "12,50"), ("Stadspas", "12,50"), ("Student", "12,50"),
+                                         ("65+", "12,50"), ("Gastvriend", "0,00")))
+        shop = "https://secure.ticketunie.com/widgets/408/87/OrderActvity/300851"
+        self.assertEqual(pp.read_ticket_page(shop, page + "| Bespreekkosten: 0 x €  0,00 | | | | € 0,00 |"), "€20")
+        self.assertEqual(pp.read_ticket_page(shop, page + "| Bespreekkosten: 0 x €  1,50 | | | | € 0,00 |"), "€21,50")
+        self.assertEqual(pp.discounts_ticketunie(page), {"cjp": "€12,50", "stadspas": "€12,50", "student": "€12,50"})
+        self.assertIsNone(pp.read_ticket_page(shop, row % ("Gastvriend", "0,00")))
+        self.assertEqual(pp.link_orgelpark(f"[Tickets]({shop})", ""), shop)
+
+    def test_agenda_event_that_links_to_a_weticket_shop(self):
+        e = {"s": "jazzin", "u": "https://contra.weticket.io/jong-joc-at-contra"}
+        self.assertEqual(pp.source_of(e), "weticket")
+        self.assertEqual(pp.FOLLOW["weticket"]("", e["u"]), e["u"] + "/shop")
+        self.assertEqual(pp.source_of({"s": "skatecafe", "u": "https://skatecafe.weticket.io/x"}), "skatecafe")
+        self.assertEqual(pp.source_of({"s": "jazzin", "u": "https://example.org/x"}), "jazzin")
+
+    def test_orgelpark_link_with_a_hash(self):
+        import datetime, orgelpark
+        art = ('<article class="listitem"><a href="https://www.orgelpark.nl/en/agenda/echonance-festival-#5-concert-1"></a>'
+               '<time datetime="2027-02-05T20:15"></time><h2 class="listitem-title">Echonance</h2></article>')
+        self.assertEqual(orgelpark.parse(art, datetime.date(2026, 12, 23))[0]["u"], "https://www.orgelpark.nl/en/agenda/echonance-festival-%235-concert-1")
