@@ -569,6 +569,7 @@
     [/^Remove (.+) from my places$/, function (m) { return m[1] + ' uit mijn plekken halen'; }],
     [/^All my places \((\d+)\)$/, function (m) { return 'Al mijn plekken (' + m[1] + ')'; }],
     [/^Remove (\d+)$/, function (m) { return 'Verwijder ' + m[1]; }],
+    [/^(\d+) chosen$/, function (m) { return m[1] + ' gekozen'; }],
     [/^Weekend, (.+)$/, function (m) { return 'Weekend, ' + (tr(m[1]) || m[1]).toLowerCase(); }],
     [/^Price: up to (€\d+)$/, function (m) { return 'Prijs: tot ' + m[1]; }],
     [/^Add (\d+)$/, function (m) { return 'Voeg ' + m[1] + ' toe'; }],
