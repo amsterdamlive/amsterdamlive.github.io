@@ -332,6 +332,20 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"murmurmur.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "nowhere.nl": {
 "rules": [
 [
@@ -733,6 +747,20 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.concertgemaal.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"*?lightbox="
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.conservatoriumvanamsterdam.nl": {
 "rules": [
 [
@@ -918,6 +946,11 @@ false,
 "chk": "2026-12-23"
 },
 "www.mulligans.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.ndsm.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
@@ -1369,6 +1402,20 @@ false,
 },
 "www.sissisamsterdam.nl": {
 "rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.straatmuseum.com": {
+"rules": [
+[
+true,
+"/"
+],
+[
+true,
+"/en/"
+]
+],
 "delay": 0,
 "chk": "2026-12-23"
 },

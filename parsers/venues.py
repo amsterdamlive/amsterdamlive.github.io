@@ -116,6 +116,13 @@ VENUES = {
     "ijland": V("Ijland", "https://ijland.nl/", "club", "tt. Vasumweg 171", link=r"/agenda/.", look=True, guess=False, skip=r"private event", cats=[(r"\bconcert\b", "live"), (r"festival|brunch", "community")]),
     "clubraum": V("CLUB RAUM", "https://www.clubraum.nl/program", "club", None, link=r"/events/.", guess=False),
     "othersideclub": V("THE OTHER SIDE", "https://the-other-side.nl/", "club", "Rigakade 10", guess=False),
+    "murmur": V("murmur", "https://murmurmur.nl/", "club", None, item="tr.card", title=".artist", stamp="data-start", guess=False,
+                cats=[(r"exhibition", "exhibition"), (r"draw|drawing", "workshop"), (r"listening|concert|live set", "live")]),
+    "ndsm": V("NDSM", "https://www.ndsm.nl/", "community", "NDSM-Plein 85", link=r"/(?:kunst|agenda|tentoonstellingen|events)/.", museum=True, guess=False, cats=[(r"\btalk\b", "talk")], skip=r"^theaterlessen|legacy courts", strip=r"^BINNENKORT:\s*",
+              at={r"\bSTRAAT\b": "STRAAT Museum", r"\bFuse\b": "NDSM Fuse"}),
+    "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False,
+             skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
+    "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),
     "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Breitnerstraat 2", link=r"/shows/", guess=False, cats=[]),
     "theateramsterdam": V("Theater Amsterdam", "https://www.theateramsterdam.nl/agenda", "theatre", "Danzigerkade 5", link=r"/agenda/."),
     "tobacco": V("TOBACCO Theater", "https://tobacco.nl/programma/", "theatre", "Nes 75", link=r"/evenementen/."),
@@ -431,7 +438,7 @@ def _geelvinck(cfg, text, today):
 
 def _page(cfg, pages, today):
     """The common case: whatever _auto finds, in the site's own field names."""
-    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur", "short", "months", "tpl")}
+    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur", "short", "months", "tpl", "stamp")}
     for url, html in pages:
         for x in _auto.read(html, url, today, **opt):
             yield _shape(cfg, x, today)

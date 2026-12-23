@@ -34,7 +34,7 @@ KNOWN = {
 }
 NOT_READ = {"weekly"}                     # typed in by hand
 # Sources that share one download report under one name in fetch_status.json
-FETCH_NAME = {"bellevue": "eventcard", "kleinekomedie": "eventcard", "comedycafe": "tribe", "maloemelo": "tribe", "plantagedok": "tribe",
+FETCH_NAME = {"bellevue": "eventcard", "kleinekomedie": "eventcard", "comedycafe": "tribe", "maloemelo": "tribe", "plantagedok": "tribe", "hetgroeneveld": "tribe",
               "cavia": "cavia_0"}
 
 

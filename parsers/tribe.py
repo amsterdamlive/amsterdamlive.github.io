@@ -21,6 +21,8 @@ SITES = {
     # one-off concerts, workshops and festivals. Its halls (Dokhuis, Dokzaal) are shown as Plantage Dok.
     # de Brug: the neighbourhood paper for Oost. Its agenda also lists a few Muiden events, which are left out.
     "debrug": {"base": "https://debrugkrant.nl", "c": "community", "v": "Amsterdam Oost", "name": "de Brug", "skip_city": r"muiden"},
+    # Het Groene Veld: the former ADM community in Noord; weekly pizza and people's kitchen, jams, lying-down concerts.
+    "hetgroeneveld": {"base": "https://hetgroeneveld.amsterdam", "c": "community", "v": "Het Groene Veld", "name": "Het Groene Veld", "own": r"adm|machinegebouw|sociaal centrum|groene veld"},
     "plantagedok": {"base": "https://plantagedok.nl", "c": "community", "v": "Plantage Dok", "name": "Plantage Dok", "own": r"dok|plantage"},
 }
 MAX_PAGES = 4
@@ -65,7 +67,7 @@ def _cat(k, title, cats):
     if base == "community":
         if re.search(r"workshop|cursus|\bclass\b", s): return "class"
         if re.search(r"concert|live music|livemuziek|\bjazz\b|\bband\b|improvis", s): return "live"
-        if re.search(r"dinner|diner|\beten\b|kitchen|keuken|soup|soep", s): return "food"
+        if re.search(r"dinner|diner|eetcaf|\beten\b|kitchen|keuken|soup|soep", s): return "food"
     return base
 
 

@@ -19,6 +19,7 @@ Options (all optional; most venues need none):
     skip   regex on the title: not an event            scope  CSS selector of the part of the page that is the agenda
     recur  True: "every first Saturday" gives the coming dates; heads  True: an item without a time also belongs to the date heading above it
     tpl    True: the page keeps its content inside <template> tags (sites built with Vue)
+    stamp  attribute of the item that holds its date (data-start="20261224")
     nold   True: ignore schema.org data in the page    dayfirst  False: 01/09 means January 9
 """
 import json, re
@@ -568,6 +569,10 @@ def read(html, url, today, **opt):
         months = _under_months(scope, today, blocks) if opt.get("months") else {}
         for b in blocks:
             if id(b) in months: opt = dict(opt, when=months[id(b)])
+            if opt.get("stamp"):                              # data-start="20261224": the date in an attribute of the item
+                m = re.match(r"(\d{4})-?(\d\d)-?(\d\d)", str(b.get(opt["stamp"]) or ""))
+                if not m or not 1 <= int(m.group(2)) <= 12: continue
+                opt = dict(opt, when=f"{int(m.group(3))}-{int(m.group(2))}-{m.group(1)}")
             a = b if b.name == "a" and b.get("href") else next((x for x, _ in _links(b, url, opt)), None) or b.find_parent("a", href=True)
             found += _events_from(b, urljoin(url, a["href"]) if a is not None else url, opt, today, heads.get(id(b)))
         return _dedupe(found)

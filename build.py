@@ -84,6 +84,7 @@ SOURCES = {
     "comedycafe": ("Comedy Café Amsterdam", "https://www.comedycafe.nl/agenda/"),
     "maloemelo": ("Maloe Melo", "https://www.maloemelo.com/"),
     "plantagedok": ("Plantage Dok", "https://plantagedok.nl/events/"),
+    "hetgroeneveld": ("Het Groene Veld", "https://hetgroeneveld.amsterdam/agenda/"),
     "debrug": ("de Brug (Oost)", "https://debrugkrant.nl/agenda/"),
     "stadsherstel": ("Stadsherstel cultuuragenda", "https://stadsherstel.nl/culturele-activiteiten/cultuuragenda/"),
     "jazzin": ("Jazzin' Amsterdam", "https://jazzin.amsterdam/"),
