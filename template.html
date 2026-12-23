@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amsterdam Live</title>
-<script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}.flag h1{font-size:8.8vw!important}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'Switch to English':'Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
+<script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'Switch to English':'Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
 <script>/* the listings, loaded once and shared by everything on the page */window.EVJ=fetch("events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});EVJ.catch(function(){})</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -171,7 +171,6 @@ a{color:inherit}
 .sold{display:inline-block;margin-left:8px;font:800 10px var(--body);text-transform:uppercase;letter-spacing:.06em;border:var(--bw) solid var(--ink);padding:0 5px;vertical-align:middle}
 .fest{all:unset;display:inline-flex;gap:4px;align-items:center;margin-left:8px;font:700 12px var(--body);color:var(--fc);cursor:pointer;border-bottom:1.5px dotted var(--fc)}.fest i{width:8px;height:8px;background:var(--fc);display:inline-block}.fest:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
 .fnow{margin:0 0 10px;font-size:13.5px;background:#fff;border:1.5px solid #151213;border-left:6px solid var(--fc);padding:8px 11px}.fnow b{color:var(--fc)}.fnowx{all:unset;cursor:pointer;text-decoration:underline;font-weight:700}
-.fnote[hidden]{display:none}
 .nl{font:700 10px var(--body);border:1px solid #888;padding:0 4px;color:#666;margin-left:6px}
 .rep{font-weight:600;color:#B55550}
 .lastd{color:var(--hred);white-space:nowrap}
@@ -430,9 +429,6 @@ body.shared #sharednote{display:flex}
 .spd{font-weight:800;color:var(--ink);font-size:12px;border-bottom:1px solid var(--ink);text-decoration:none}
 .pinfo{margin-top:8px;padding:8px 10px;border:2px solid var(--ink);background:#FFF8D6;font:500 13px/1.35 var(--body)}
 .pinfo a{color:var(--ink);font-weight:800;white-space:nowrap}
-.fnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:var(--bw,2px) solid var(--ink,#111);background:#F2D06B;padding:8px 10px;margin:8px 0 10px;font:600 13px var(--body,Archivo,sans-serif)}
-.fnote button{font:800 12px var(--body,Archivo,sans-serif);text-transform:uppercase;letter-spacing:.05em;border:var(--bw,2px) solid var(--ink,#111);background:#fff;padding:4px 8px;cursor:pointer}
-.fnote .x{margin-left:auto;border:0;background:transparent;font-size:18px;padding:0 4px}
 .vlink{text-decoration:none;cursor:pointer}
 .vlink:hover{text-decoration:underline}
 .clr:not([hidden]){animation:pop .9s ease 1}
@@ -484,8 +480,8 @@ body{background:#CEC9C2}
 .wrap{background:var(--paper)}
 
 /* tabs: three big blocks under the header, always visible (they stick to the top while you scroll) */
-nav.tabs{position:sticky;top:0;z-index:60;margin-top:-12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:0;overflow:visible;background:var(--ink);border:1.5px solid var(--ink);border-top:0}
-nav.tabs:has(#tab-ade:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+nav.tabs{position:sticky;top:0;z-index:60;margin-top:-12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible;background:var(--ink);border:1.5px solid var(--ink);border-top:0}
+nav.tabs:has(#tab-ade:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
 nav.tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:11px 18px 10px;background:var(--card);color:var(--ink);border-left:1.5px solid var(--ink);min-width:0}
 nav.tabs button:first-child{border-left:0}
 nav.tabs button .tl{font:400 26px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1311,11 +1307,9 @@ button.mon:focus-visible{outline:3px solid var(--hred);outline-offset:-3px}
 .ev p.tl2{color:var(--soft);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the heading row: search, then List | Map, always in the same place at the right */
 .vsw{display:contents}.dayhead .viewsw{height:36px;align-items:stretch;background:var(--card);border:1px solid var(--ctlb)}.dayhead .viewsw button{height:auto;border-color:var(--ctlb)}
-/* My list: a tab of its own, a bit apart from the three listings */
-nav.tabs button.ml{width:172px;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;padding-left:20px;padding-right:20px;border-left:6px solid #151213}
-nav.tabs .ml svg{width:19px;height:19px;flex:none}nav.tabs .ml .tl{overflow:visible}
-/* the weekend as a cell in the day strip */
-.e.wkc i{letter-spacing:-.01em}
+/* My list: a bookmark in the black header */
+.flag .mlh{display:flex;align-items:center;gap:5px;color:#cfc9c1;text-decoration:none}.flag .mlh svg{width:20px;height:20px}.flag .mlh:hover,.flag .mlh.on{color:#fff}.flag .mlh.on path{fill:currentColor}
+.flag .mlh .wantcnt{background:none;padding:0;color:inherit;font:700 13px/1 var(--body);display:inline-block;min-width:1ch}
 .clr .cs{display:none}
 @media(min-width:701px){.dayhead{gap:8px}.clr .cl{display:none}.clr .cs{display:inline}.dayhead .clr{height:36px;box-sizing:border-box}
 .hr input[type=search],.hr input[type=search]:focus{flex:1 1 120px;min-width:120px;max-width:220px;width:120px}}
@@ -1367,9 +1361,11 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .dayhead h2{flex:0 1 auto}.hr .n{order:1}.hr input[type=search],.hr input[type=search]:focus{order:2;flex:1 1 55%;width:0}
   #minelist .ev{grid-template-columns:60px minmax(0,1fr) 32px}.plan{height:38px;font-size:13px}
   .dayhead .viewsw{height:auto;border:0;border-top:2px solid var(--ink)}
-  nav.tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.17fr) auto}nav.tabs button.ml{width:54px;justify-content:center;padding:0;gap:5px;border-left-width:2px}nav.tabs .ml .tl{display:none}nav.tabs .ml svg{width:18px;height:18px}nav.tabs .ml .wantcnt{font-size:10px;padding:2px 4px}
-  .days .e.wkc{flex-basis:66px}.plc .act{height:38px}#minebar{gap:12px;margin-left:2px}
+  .flag .bsr{gap:12px}.flag .mlh{padding:12px 6px;margin:-12px -6px;gap:4px}.flag .mlh svg{width:18px;height:18px}.flag .mlh .wantcnt{font-size:11.5px}
+  .plc .act{height:38px}#minebar{gap:12px;margin-left:2px}
 }
+@media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}.flag .mlh em,.flag .mlh .wantcnt{display:none}}
+@media(max-width:350px){.flag h1{font-size:7vw!important}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 </style>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -1392,7 +1388,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
     <button role="tab" aria-controls="view-cin" id="tab-cin" aria-selected="false"><span class="tl">Cinema</span></button>
     <button role="tab" aria-controls="view-exh" id="tab-exh" aria-selected="false"><span class="tl">Exhibitions</span></button>
     <button role="tab" id="tab-ade" class="ade" aria-selected="false" hidden><span class="tl">ADE</span></button>
-    <button role="tab" aria-controls="view-mine" id="tab-mine" class="ml" aria-selected="false" aria-label="My list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="tl">My list</span><em class="wantcnt"></em></button>
   </nav>
 
   <div id="adefx" aria-hidden="true"><b data-t="ADE">ADE</b><em>30 YEARS</em><i></i></div>
@@ -1400,7 +1395,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
     <div class="upbar"><b>Next 4 weeks</b><button type="button" data-a="up.toggle" id="upbtn">Pick a day</button></div>
     <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="agtitle"></h2><span class="hr"><span class="n" id="agcount" aria-live="polite"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><input type="search" id="q" placeholder="Search" aria-label="Search events"><span class="vsw"></span></span></div>
-    <div class="fnote" id="agkept" hidden></div>
     <div id="agfilters"></div>
     <div id="aglist"><p class="boot" role="status">Loading the listings…</p></div>
   </section>
@@ -1408,7 +1402,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   <section id="view-cin" role="tabpanel" aria-labelledby="tab-cin" hidden>
         <div class="daybar"><button class="arr" data-a="day.prev" data-for="cindays" aria-label="Earlier days">‹</button><div class="days" id="cindays" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="cindays" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="cintitle">Cinema</h2><span class="hr"><span class="n" id="cincount" aria-live="polite"></span><button type="button" class="clr" id="cinclr" data-a="clr.cin" hidden>Clear filters</button><input type="search" id="cinq" placeholder="Search" aria-label="Search films"></span></div>
-    <div class="fnote" id="cinkept" hidden></div>
     <div id="cinfilters"></div>
     <div id="cinpicks"></div>
     <div id="cinlist"></div>
@@ -1416,12 +1409,11 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 
   <section id="view-exh" role="tabpanel" aria-labelledby="tab-exh" hidden>
     <div class="dayhead"><h2 id="extitle">On now</h2><span class="hr"><span class="n" id="excount" aria-live="polite"></span><button type="button" class="clr" id="exclr" data-a="clr.ex" hidden>Clear filters</button><input type="search" id="exq" placeholder="Search" aria-label="Search exhibitions"><span class="vsw"></span></span></div>
-    <div class="fnote" id="exkept" hidden></div>
     <div id="exfilters"></div>
     <div id="exlist"></div>
   </section>
 
-  <section id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+  <section id="view-mine" aria-label="My list" hidden>
     <div class="dayhead"><h2>My list</h2><span id="minebar"></span></div>
     <div id="minelist"></div>
   </section>
@@ -1598,16 +1590,14 @@ function setFilters(sel,html){
 }
 const toggleIn = (set,v) => { set.has(v)?set.delete(v):set.add(v); };
 
-function dayStripHtml(counts, current, act, wk){   // wk: the weekend is chosen; undefined: no weekend cell
-  let lastM=-1, html="", wkIn=wk!==undefined&&todayIso!==WK[2];
-  const wkCell=()=>{ wkIn=false; html+=`<button class="e wkc${wk?" on":""}" data-a="wk.go" data-v="weekend" role="option" aria-selected="${wk}" aria-label="${wkTitle()}"><span>Weekend</span><i>${parse(WK[0]).getDate()}–${parse(WK[2]).getDate()}</i></button>`; };
-  if(wk) current="";
+function dayStripHtml(counts, current, act, wk){   // wk: the whole weekend is chosen
+  let lastM=-1, html="";
+  const on = k => wk ? WK.includes(k) : k===current;
   Object.keys(counts).sort().forEach(k=>{
     const d=parse(k);
-    if(wkIn&&k>=WK[0]&&k!==todayIso) wkCell();
     if(d.getMonth()!==lastM){ lastM=d.getMonth(); html+=`<button type="button" class="mon" data-a="day.jump" data-v="${k}" title="Jump to a date" aria-label="${MON[lastM]}: jump to a date"><span>${MON[lastM]}</span></button>`; }
-    const cls="e"+([5,6,0].includes(d.getDay())?" we":"")+(k===current?" on":"");
-    html+=`<button class="${cls}" data-a="${act}" data-v="${k}" role="option" aria-selected="${k===current}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
+    const cls="e"+([5,6,0].includes(d.getDay())?" we":"")+(on(k)?" on":"");
+    html+=`<button class="${cls}" data-a="${act}" data-v="${k}" role="option" aria-selected="${on(k)}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
   });
   return html;
 }
@@ -1750,8 +1740,9 @@ function updateWantCount(){ document.querySelectorAll(".wantcnt").forEach(c=>{ c
 const VIEWS = ["agenda","cin","exh","ade","src","mine"];
 let CUR="agenda", ROUTING=true;   // no address changes until the first applyHash has read the address
 function showTab(which){
-  const changed=which!==CUR; CUR=which; if(which!=="agenda"){ drawRail(false); document.documentElement.classList.remove("gay"); }
+  const changed=which!==CUR; if(changed) mineUI.sel=mineUI.gone=null; CUR=which; if(which!=="agenda"){ drawRail(false); document.documentElement.classList.remove("gay"); }
   for(const k of VIEWS){ const t=$("#tab-"+k); if(t) t.setAttribute("aria-selected",which===k); $("#view-"+k).hidden=which!==k; }
+  document.querySelector(".mlh")?.classList.toggle("on",which==="mine");
   const was=ROUTING; ROUTING=true;   // one address change per tab switch, so Back returns to the previous tab
   try{ ({agenda:render,ade:renderAde,cin:renderCin,exh:renderExh,mine:renderMine,src:()=>{}})[which](); drawSw(); } finally{ ROUTING=was; }
   positionThumbs(); route(changed);
@@ -1806,9 +1797,9 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
   }
 }
 /* Your own filters from last time are still on: one line says so, until you change a filter. Not for shared links (Gil: no banner). */
-const KEPT={};   // per tab: the filters on arrival
-const keptNow = tab => filtersNow(tab).replace(/(^|&)pass=[^&]*/,"");   // a pass you have is not a filter to be reminded of
-const keptH = tab => !KEPT[tab]||keptNow(tab)!==KEPT[tab] ? "" : `<span>Filters from your last visit are still on.</span><button type="button" data-a="clr.${FTAB[tab]}">Show everything</button><button type="button" class="x" data-a="kept.x" data-v="${tab}" aria-label="Dismiss">&times;</button>`;
+
+
+
 function route(push){
   if(ROUTING) return;
   const h=hashNow(), url=location.pathname+location.search+h;
@@ -1822,7 +1813,7 @@ function applyHash(ev){
   ROUTING=true;
   try{
     if(FTAB[tab]&&(f||ev)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
-    if(!ev){ const nav=performance.getEntriesByType("navigation")[0], again=nav&&nav.type==="reload"; for(const t of Object.keys(FTAB)) if(!(t===tab&&f)||again) KEPT[t]=keptNow(t); }
+
     const day=seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x));
     if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso); state.wk=seg.includes("weekend"); }
     if(tab==="cin"){ cinState.day=day||""; cinState.wk=seg.includes("weekend"); }
@@ -1841,7 +1832,7 @@ function adeGlitch(){
   fx.classList.add("on"); v.classList.add("glitchin");
   adeTimer=setTimeout(()=>{fx.classList.remove("on"); v.classList.remove("glitchin")},1000);
 }
-["agenda","cin","exh","ade","mine"].forEach(k=>$("#tab-"+k).onclick=()=>{ const was=$("#tab-"+k).getAttribute("aria-selected")==="true"; showTab(k); if(k==="ade"&&!was) adeGlitch(); });
+["agenda","cin","exh","ade"].forEach(k=>$("#tab-"+k).onclick=()=>{ const was=$("#tab-"+k).getAttribute("aria-selected")==="true"; showTab(k); if(k==="ade"&&!was) adeGlitch(); });
 $("#srclink").onclick=ev=>{ ev.preventDefault(); showTab("src"); window.scrollTo({top:0}); };
 
 /* ---------- Calendar link (built only for the clicked event) ---------- */
@@ -2008,6 +1999,7 @@ EVENTS.forEach(e=>{
   else if(e.c!=="exhibition") for(const k of Object.keys(counts)) if(k>=e.d && k<=e.ed) counts[k]++;
 });
 const drawDays=()=>{ $("#days").innerHTML=dayStripHtml(counts,state.day,"ag.day",!!state.wk); };
+const wkMore = (day,wk) => wk||!WK.includes(day)||todayIso===WK[2] ? "" : `<button type="button" class="act morea" data-a="wk.go">See the whole weekend</button>`;   // under the list of a Friday, Saturday or Sunday
 function setDay(k){
   if(k<first) k=first; if(k>last) k=last;
   state.wk=false; state.day=k; drawDays(); scrollDay("#days"); render();
@@ -2117,7 +2109,7 @@ function render(){
   sec.querySelector(".upbar b").textContent=state.pick?"One day":wide; $("#upbtn").textContent=state.pick?wide:"Pick a day";
   if(up && !state.pick){ lastKc=null; renderList(); route(false); return; }
   const d=parse(state.day), wk=!!state.wk&&!up, on=e=>wk?inWk(e)&&(e.ed||e.d)>=todayIso:onDay(e,state.day);
-  if(!!document.querySelector("#days .wkc.on")!==wk) drawDays();
+  if((document.querySelectorAll("#days .e.on").length>1)!==wk) drawDays();
   lastKc={}; EVENTS.forEach(e=>{ if(on(e) && e.c!=="exhibition" && !gone(e)) keysOf(e).concat(alsoOf(e)).forEach(k=>{ lastKc[k]=(lastKc[k]||0)+1; }); });
   const todays=EVENTS.filter(e=>on(e)&&passes(e)&&!gone(e)), at=e=>e.d<WK[0]?WK[0]:e.d;
   const single=todays.filter(e=>!span(e)||e.c!=="exhibition").sort((a,b)=>(wk?at(a).localeCompare(at(b)):0)||nightH(a).localeCompare(nightH(b)));
@@ -2141,7 +2133,7 @@ function render(){
   if(wk) for(const k of WK) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl">${rowsH(by[k])}</div>`;
   if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length)+`<div class="evl">${rowsH(list)}</div>`; }
   if(!shown.length) html=`<div class="empty">${wk?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hitDays(),wk?WK[2]:state.day,"ag.day")}${clrS("ag")}</div>`;
-  $("#aglist").innerHTML=fbar+html; drawRail(!wk&&shown.length>=12);
+  $("#aglist").innerHTML=fbar+html+wkMore(state.day,wk); drawRail(!wk&&shown.length>=12);
   route(false);
 }
 let qTimer; $("#q").addEventListener("input",e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{state.q=e.target.value.trim();state.more=100;render();},150);});
@@ -2750,7 +2742,7 @@ function renderCin(){
   $("#cinpicks").innerHTML=picksH(picks);
   const wk=CHAIN_LAST && !wkd && cinState.day>CHAIN_LAST ? `<div class="cnote"><b>Why so few?</b> Most cinemas publish their programme one week at a time, usually on Monday or Tuesday. After ${fmt(CHAIN_LAST)} you only see screenings planned early, like specials and festivals. This day fills up as cinemas publish.</div>` : "";
   $("#cinlist").className=(PIC?"pic-"+PIC:"")+" look-"+LOOK;
-  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${zineH(arr)||`<div class="empty">${wkd?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hits,wkd?WK[2]:cinState.day,"cin.day")}${clrS("cin")}</div>`}</div>`;
+  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${zineH(arr)||`<div class="empty">${wkd?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hits,wkd?WK[2]:cinState.day,"cin.day")}${clrS("cin")}</div>`}</div>`+wkMore(cinState.day,wkd);
   scrollDay("#cindays"); positionThumbs(); route(false); zPlace();
 }
 let cinTimer; $("#cinq").addEventListener("input",e=>{ clearTimeout(cinTimer); cinTimer=setTimeout(()=>{ cinState.q=e.target.value.trim(); renderCin(); },200); });
@@ -2813,7 +2805,7 @@ function renderExh(){
 }
 /* ---------- My list: everything you saved on the three tabs, by day. Films and exhibitions get a day once you choose one. ---------- */
 let PLACES = load("agenda-places", []).filter(p=>typeof p==="string");   // venues starred on their own page
-const mineUI = {sel:null, move:false, pf:"", pn:8};   // sel: the keys ticked for the calendar, null when not choosing; pf: the one place shown, pn: how many rows
+const mineUI = {sel:null, move:false, pf:"", pn:8, gone:null};   // sel: the keys ticked, null when not choosing; pf: the one place shown, pn: how many rows; gone: the list before the last removal, for Undo
 const PLAN_DAYS=(()=>{ const out=[]; for(let i=0;i<21;i++){ const d=parse(todayIso); d.setDate(d.getDate()+i); out.push(iso(d)); } return out; })();
 const longDay = k => k===todayIso ? `Today, ${dayName(k)}` : dayName(k);
 function mineAll(){   // each saved thing with what the listings say about it now
@@ -2847,7 +2839,7 @@ function mineRow(o){
   const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["! Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
   const time = o.past ? `<div class="t nt">over</div>` : o.h ? `<div class="t">${o.h}${o.eh?`<small>to ${o.eh}</small>`:""}</div>` : o.day ? `<div class="t nt">${o.x?"any time":o.sc?"time?":"No time"}</div>` : o.x ? `<div class="xd"><small>until</small>${fmt(o.ed)}</div>` : `<div class="t nt">${o.sc.length} ${o.sc.length===1?"time":"times"}</div>`;
   const bits=[tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
-  const pickable=ready(o), acts = mineUI.sel ? (pickable?`<label class="pickc"><input type="checkbox" data-a="my.tick" data-v="${esc(w.k)}" aria-label="${esc(o.t)}"${mineUI.sel.has(w.k)?" checked":""}></label>`:"")
+  const acts = mineUI.sel ? `<label class="pickc"><input type="checkbox" data-a="my.tick" data-v="${esc(w.k)}" aria-label="${esc(o.t)}"${mineUI.sel.has(w.k)?" checked":""}></label>`
     : `<button type="button" class="ib saved" data-a="my.rm" data-v="${esc(w.k)}" title="Remove from my list" aria-label="Remove from my list">${VIEW_ICONS.mine}</button>`
       +(o.past?"":o.x?`<button type="button" class="ib cal xcal" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</button>`:ready(o)?`<a class="ib cal" href="#" data-i="${i}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</a>`:"")
       +(o.x?`<button type="button" class="ib" data-a="ex.seen" data-v="${esc(w.k)}" title="Seen it" aria-label="Seen it">${EYE_ICON}</button>`:"");
@@ -2868,27 +2860,28 @@ function placesH(){   // saved venues: what is on there next, all together or on
 function renderMine(){
   VISIBLE=[]; mapOff();
   const all=mineAll(), open=all.filter(o=>!o.past), past=all.filter(o=>o.past), dated=open.filter(o=>o.day), todo=open.filter(o=>!o.day);
-  if(mineUI.sel) mineUI.sel=new Set([...mineUI.sel].filter(k=>dated.some(o=>o.w.k===k&&ready(o))));
+  if(mineUI.sel) mineUI.sel=new Set([...mineUI.sel].filter(k=>all.some(o=>o.w.k===k)));
   const by={}; dated.sort((a,b)=>(a.day+(a.h||"99")).localeCompare(b.day+(b.h||"99"))).forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
   todo.sort((a,b)=>(a.x?a.ed:"9")<(b.x?b.ed:"9")?-1:1);
   const grp=(t,l)=>l.length?grpH(t,"",l.length)+`<div class="evl">${l.map(mineRow).join("")}</div>`:"", n=mineUI.sel?.size;
-  const can=open.filter(ready).length;
-  $("#minebar").innerHTML=!can?"":mineUI.sel
-    ? `<button type="button" class="act pri" data-a="my.ics"${n?"":" disabled"}>Add ${n} to calendar</button><button type="button" class="linkbtn" data-a="my.pick">Cancel</button>`
-    : `<button type="button" class="act" data-a="my.all">${CAL_ICON}<span>${can>1?"Add all to calendar":"Add to calendar"}</span></button>${can>1?`<button type="button" class="linkbtn" data-a="my.pick">Select</button>`:""}`;
+  const can=open.filter(ready).length, add=mineUI.sel?open.filter(o=>mineUI.sel.has(o.w.k)&&ready(o)).length:0, lk=(a,t)=>`<button type="button" class="linkbtn" data-a="${a}">${t}</button>`;
+  $("#minebar").innerHTML=mineUI.sel
+    ? (n?(add?`<button type="button" class="act pri" data-a="my.ics" title="Add to calendar">${CAL_ICON}<span>Add ${add}</span></button>`:"")+lk("my.del",`Remove ${n}`):lk("my.pall","Select all"))+lk("my.pick","Cancel")
+    : (can?`<button type="button" class="act" data-a="my.all">${CAL_ICON}<span>${can>1?"Add all to calendar":"Add to calendar"}</span></button>`:"")+(all.length>1?lk("my.pick","Select"):"")+(mineUI.gone?lk("my.undo","Undo remove"):"");
   const loose=[...new Set(todo.map(o=>o.sc?1:0))], looseT=loose.length>1?"Exhibitions & cinema":loose[0]?"Cinema":"Exhibitions";
   const seen=SEEN.map(w=>({...w,end:parse(w.ed)})).sort((a,b)=>a.t.localeCompare(b.t));
   const srow=w=>`<div class="ev st xr" style="--tc:#7A6A3F"><div class="xd"><small>until</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${esc(w.v||"")}</p></div><span class="xacts"><button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button></span></div>`;
-  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + (mineUI.sel?"":(todo.length?grpH(looseT,"no day chosen yet")+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
+  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet")+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
        : `<div class="empty">Nothing saved yet. Tap the bookmark on any event, film or exhibition.</div>`)
+    + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary><div class="evl">${past.map(mineRow).join("")}</div></details>`:"")
     + (mineUI.sel?"":placesH()
-    + (past.length?`<details class="seend"><summary>Over (<span>${past.length}</span>)</summary><div class="evl">${past.map(mineRow).join("")}</div></details>`:"")
     + (seen.length?`<details class="seend"${mineUI.seen?" open":""}><summary>Seen (<span>${seen.length}</span>)</summary><div class="evl">${seen.map(srow).join("")}</div></details>`:"")
     + `<details class="mmove"${mineUI.move?" open":""}><summary>Use this list on another phone or laptop</summary>Your list is saved in this browser only. Copy the code here and paste it on the other device.
       <div class="row"><button type="button" class="act" data-a="ex.copy">Copy list code</button><input type="text" id="pastecode" placeholder="Paste a list code here" aria-label="Paste list code"><button type="button" class="act" data-a="ex.load">Add to my list</button></div>
       <div id="movemsg" class="hint" style="margin-top:6px" role="status"></div></details>`);
   document.querySelectorAll("#minelist .seend").forEach(d=>d.addEventListener("toggle",()=>{ if(d.querySelector('[data-a="ex.seen"]')) mineUI.seen=d.open; }));
 }
+window.__mine=()=>{ if(CUR!=="mine") showTab("mine"); scrollTo({top:0}); };
 /* the hours of the day beside the list: tap one to go there */
 const rail=document.createElement("nav"); rail.id="rail"; rail.setAttribute("aria-label","Hours"); document.body.append(rail);
 let railRows=[];
@@ -2934,7 +2927,6 @@ function clrCount(tab){
 }
 function clrS(tab){ return clrCount(tab) ? `<button type="button" class="clrs" data-a="clr.${tab}">Clear search and filters</button>` : ""; }
 function updateClr(tab){
-  const k=$("#"+tab+"kept"); if(k){ const h=keptH({ag:"agenda",cin:"cin",ex:"exh"}[tab]); k.hidden=!h; k.innerHTML=h; }
   const b=$("#"+tab+"clr"); if(!b) return;
   const n=clrCount(tab); b.hidden=!n; b.innerHTML=n?`<span class="cl">Clear filters</span><span class="cs">Clear</span> <b>${n}</b>`:"Clear filters"; b.setAttribute("aria-label","Clear filters");
 }
@@ -2964,7 +2956,7 @@ document.addEventListener("pointerdown",ev=>{
 ["pointerup","pointercancel","pointermove","scroll"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTimer),true));
 document.addEventListener("contextmenu",ev=>{ if(ev.target.closest&&ev.target.closest(".chip")) ev.preventDefault(); });
 const ACT = {
-  "noop":()=>{}, "kept.x":(v,el)=>{ KEPT[v]=""; el.closest(".fnote").hidden=true; },
+  "noop":()=>{},
   "clr.ag":()=>CLR.ag(), "clr.cin":()=>CLR.cin(), "clr.ex":()=>CLR.ex(), "clr.ade":()=>CLR.ade(),
   "day.prev":(v,el)=>{ const b=$("#"+el.dataset.for); b.scrollBy({left:-b.clientWidth*.7,behavior:"smooth"}); },
   "day.next":(v,el)=>{ const b=$("#"+el.dataset.for); b.scrollBy({left:b.clientWidth*.7,behavior:"smooth"}); },
@@ -3001,7 +2993,7 @@ const ACT = {
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
   "ag.passinfo":(v,el)=>{ const box=document.getElementById("pinfo"); if(!box) return; const open=box.hidden; box.hidden=!open; if(el) el.setAttribute("aria-expanded",String(open)); box.innerHTML=PASSES.map(([k,l,info,url])=>`<span>${l}</span><span>${esc(info.replace(/\.$/,""))}</span><span>${url?`<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"")}</a>`:""}</span>`).join(""); },
-  "wk.go":()=>{ if(CUR==="cin"){ cinState.wk=true; renderCin(); } else { state.wk=true; drawDays(); scrollDay("#days"); render(); } },
+  "wk.go":()=>{ if(CUR==="cin"){ cinState.wk=true; renderCin(); } else { state.wk=true; render(); } scrollTo({top:0}); },
   "view.go":v=>{ if(CUR==="agenda") state.view=v; else exState.map=v==="map"; showTab(CUR); route(false); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
@@ -3048,14 +3040,17 @@ const ACT = {
   "ex.suball":()=>{ exState.sub=exState.sub?null:new Set(); renderExh(); route(false); },
   "ex.seen":v=>{ const w=WANT.find(x=>x.k===v)||SEEN.find(x=>x.k===v); if(w){ toggleSeen(w); renderMine(); } },
   "my.film":(v,el)=>{ toggleFilm(v,el.dataset.t); setBm(el,WS().has("film|"+v)); },
-  "my.rm":v=>{ WANT=WANT.filter(w=>w.k!==v); saveWant(); renderMine(); },
+  "my.rm":v=>{ mineUI.gone=WANT; WANT=WANT.filter(w=>w.k!==v); saveWant(); renderMine(); },
   "my.day":(v,el)=>{ const w=WANT.find(x=>x.k===v); if(!w) return; if(el.value) w.pk={d:el.value}; else delete w.pk; saveWant(); renderMine(); },
   "my.time":(v,el)=>{ const w=WANT.find(x=>x.k===v); if(!w||!w.pk) return; const [h,...p]=el.value.split("|"); w.pk=el.value?{d:w.pk.d,h,v:p.join("|")}:{d:w.pk.d}; saveWant(); renderMine(); },
   "my.place":v=>{ PLACES=PLACES.filter(p=>p!==v); mineUI.pf=""; put("agenda-places",PLACES); renderMine(); },
   "my.pf":(v,el)=>{ mineUI.pf=el.value; mineUI.pn=8; renderMine(); },
   "my.pmore":()=>{ mineUI.pn+=12; renderMine(); },
   "my.all":()=>addToCal(mineAll().filter(ready)),
-  "my.pick":()=>{ mineUI.sel=mineUI.sel?null:new Set(mineAll().filter(ready).map(o=>o.w.k)); renderMine(); },
+  "my.pick":()=>{ mineUI.sel=mineUI.sel?null:new Set(); mineUI.gone=null; renderMine(); },
+  "my.pall":()=>{ mineUI.sel=new Set(WANT.map(w=>w.k)); renderMine(); },
+  "my.del":()=>{ mineUI.gone=WANT; WANT=WANT.filter(w=>!mineUI.sel.has(w.k)); mineUI.sel=null; saveWant(); renderMine(); },
+  "my.undo":()=>{ WANT=mineUI.gone.concat(WANT.filter(w=>!mineUI.gone.some(g=>g.k===w.k))); mineUI.gone=null; saveWant(); renderMine(); },
   "my.tick":v=>{ toggleIn(mineUI.sel,v); renderMine(); },
   "my.ics":()=>{ const L=mineAll().filter(o=>mineUI.sel?.has(o.w.k)&&ready(o)); mineUI.sel=null; addToCal(L); renderMine(); },
   "ex.copy":async()=>{
@@ -3150,20 +3145,20 @@ function gc(n){ try{ window.goatcounter?.count?.({path:n,title:n,event:true}); }
 document.addEventListener("click",ev=>{
   const t=ev.target.closest('button[role="tab"],button[data-a="view.go"],button.want,button.bmf,a[target="_blank"]'); if(!t) return;
   if(t.matches('button[role="tab"]')){ if(t.getAttribute("aria-selected")!=="true") gc("tab-"+t.id.slice(4)); return; }
-  if(t.matches("button.want,button.bmf")){ if(!t.classList.contains("saved")) gc("mylist-add"); return; }
+  if(t.matches("button.want,button.bmf")){ if(!t.classList.contains("saved")){ gc("mylist-add"); if(!WANT.length&&!SEEN.length) toast("Saved. Your list is the bookmark at the top.",2600); } return; }
   if(t.matches("button[data-a]")){ const v=t.dataset.v; if(v==="map") gc("map-open-"+(CUR==="agenda"?"agenda":"exh")); return; }
   if(/^https?:/.test(t.href)&&!t.href.includes(location.host)) gc("event-link-"+(CUR||"page"));
 },true);
 
 /* a short label in the middle of the screen when the day changes */
 const tt=document.createElement("div"); tt.id="daytoast"; tt.setAttribute("aria-live","polite"); document.body.appendChild(tt); let tto;
-function toast(t){ tt.textContent=t; tt.classList.add("on"); clearTimeout(tto); tto=setTimeout(()=>tt.classList.remove("on"),900); }
+function toast(t,ms=900){ tt.textContent=t; tt.classList.add("on"); clearTimeout(tto); tto=setTimeout(()=>tt.classList.remove("on"),ms); }
 
 /* stepping one day, shared by the slim bar and swiping */
 const viewOf=()=>CUR==="cin"?"cin":CUR==="agenda"?"agenda":null;
 function sib(dir){ const v=viewOf(); if(!v) return null; const cur=document.querySelector(`#view-${v} .days .e.on`); if(!cur) return null;
-  let n=dir>0?cur.nextElementSibling:cur.previousElementSibling; if(cur.classList.contains("wkc")&&dir>0) n=document.querySelector(`#view-${v} .days .e[data-v="${WK[2]}"]`)?.nextElementSibling||n;
-  while(n&&(!n.classList.contains("e")||n.classList.contains("wkc"))) n=dir>0?n.nextElementSibling:n.previousElementSibling; return n; }
+  let n=dir>0?cur.nextElementSibling:cur.previousElementSibling; if(dir>0) n=[...document.querySelectorAll(`#view-${v} .days .e.on`)].at(-1).nextElementSibling;
+  while(n&&!n.classList.contains("e")) n=dir>0?n.nextElementSibling:n.previousElementSibling; return n; }
 function dayLabel(){ const v=viewOf(); const k=v==="cin"?cinState.day:state.day; if(!k) return ""; if(v==="cin"?cinState.wk:state.wk) return `Weekend ${parse(WK[0]).getDate()}–${parse(WK[2]).getDate()}`;
   const d=parse(k); return (k===todayIso?"Today · ":"")+`${DW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; }
 function stepDay(dir,swipe){
@@ -3315,7 +3310,7 @@ obs.observe(document.body,{childList:true,subtree:true});
 
 function pickF(kind,name){ if(window.__pickNative) window.__pickNative(kind,name); }
 
-function foot(){ const bs=$('.flag .bs'); if(bs&&!bs.querySelector('.abt')){const a=document.createElement('a');a.href='about.html';a.className='abt';a.textContent='About';const xs=bs.querySelector('.xs'); const w=document.createElement('span'); w.className='bsr'; xs.replaceWith(w); w.append(a,xs);} { const w=$('.flag .bsr'); if(w&&window.langLink&&!w.querySelector('.lgl')){ langLink(w); } } const fr=$('.foot .fr'); if(fr&&!fr.querySelector('.about')){const a=document.createElement('a');a.href='about.html';a.className='about';a.textContent='About';fr.prepend(a);} }
+function foot(){ const bs=$('.flag .bs'); if(bs&&!bs.querySelector('.abt')){const a=document.createElement('a');a.href='about.html';a.className='abt';a.textContent='About';const xs=bs.querySelector('.xs'); const w=document.createElement('span'); w.className='bsr'; xs.replaceWith(w); const m=document.createElement('a'); m.href='#my-list'; m.className='mlh'; m.title='My list'; m.setAttribute('aria-label','My list'); m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><em class="wantcnt"></em>'; m.onclick=ev=>{ if(ev.metaKey||ev.ctrlKey) return; ev.preventDefault(); window.__mine(); }; w.append(a,m,xs);} { const w=$('.flag .bsr'); if(w&&window.langLink&&!w.querySelector('.lgl')){ langLink(w); } } const fr=$('.foot .fr'); if(fr&&!fr.querySelector('.about')){const a=document.createElement('a');a.href='about.html';a.className='about';a.textContent='About';fr.prepend(a);} }
 
 // ---------- welcome card and tour (V2) ----------
 const ring=document.createElement('div'); ring.id='ring'; document.body.appendChild(ring);
@@ -3327,7 +3322,7 @@ const STEPS=[
  {sel:()=>rowBy('type'),open:true,tab:'agenda',t:'Choose what you like',x:'Tap a type to hide it. Double tap one to see only that type. <b>Clear</b> next to the search box starts over.'},
  {sel:()=>rowBy('show'),open:true,tab:'agenda',t:'Where and how much',x:'Pick an area on a small map, one or more venues, or a top price. Have a CJP or Stadspas? Add it under Price and you see your price.'},
  {sel:'#aglist .evl .ev',tab:'agenda',t:'Every event',x:'The title opens the original listing. The <span class="vlink">venue</span> opens a page with everything on there. The bookmark saves it to My list, the other icon puts it in your calendar.'},
- {sel:'#tab-mine',tab:'agenda',t:'My list',x:'Everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.'+'<a class="ga" href="about.html" onclick="try{localStorage.setItem(\'tour1\',\'1\')}catch(e){}">Who makes this, and how it works &rarr;</a>'}
+ {sel:'.flag .mlh',tab:'agenda',t:'My list',x:'The bookmark at the top opens everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.'+'<a class="ga" href="about.html" onclick="try{localStorage.setItem(\'tour1\',\'1\')}catch(e){}">Who makes this, and how it works &rarr;</a>'}
 ];
 let si=0, openedF=false;
 const rowBy=l=>[...document.querySelectorAll('#agfilters .fpanel .row')].find(r=>(r.querySelector('.lab')||{}).textContent?.trim().toLowerCase()===l);

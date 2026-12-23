@@ -22,7 +22,11 @@
   var T = {
     'more': 'meer', 'less': 'minder',
  "About": "Over",
- "Weekend": "Weekend",
+ "See the whole weekend": "Bekijk het hele weekend",
+ "Select all": "Kies alles",
+ "Undo remove": "Zet terug",
+ "Saved. Your list is the bookmark at the top.": "Bewaard. Je lijst zit achter de bladwijzer bovenaan.",
+ "The bookmark at the top opens everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.": "De bladwijzer bovenaan opent alles wat je hebt bewaard, op dag gesorteerd en klaar voor je agenda. Agenda en Exposities hebben ook een kaart: wissel van Lijst naar Kaart naast het zoekvak.",
  "Go to My list": "Naar Mijn lijst",
  "More on": "Meer op",
  "no day chosen yet": "nog geen dag gekozen",
@@ -31,7 +35,6 @@
  "Select": "Kies",
  "Choose a place": "Kies een plek",
  "Nothing coming up here right now.": "Hier staat nu niets gepland.",
- "Everything you saved, sorted by day and ready for your calendar. Agenda and Exhibitions also have a map: switch from List to Map next to the search.": "Alles wat je hebt bewaard, op dag gesorteerd en klaar voor je agenda. Agenda en Exposities hebben ook een kaart: wissel van Lijst naar Kaart naast het zoekvak.",
  "The bookmark saves events, films and exhibitions in one list. Pick a day for a film or exhibition there, and add it all to your calendar at once.": "De bladwijzer bewaart evenementen, films en exposities in één lijst. Kies daar een dag voor een film of expositie en zet alles in één keer in je agenda.",
  "Start browsing": "Begin met kijken",
  "Nothing matches this weekend.": "Niets gevonden dit weekend.",
@@ -131,7 +134,6 @@
  "Clear": "Wissen",
  "Clear filters": "Filters wissen",
  "Clear search and filters": "Zoekopdracht en filters wissen",
- "Filters from your last visit are still on.": "De filters van je vorige bezoek staan nog aan.",
  "Show events": "Toon evenementen",
  "Show everything": "Toon alles",
  "Showing only": "Alleen",
@@ -560,7 +562,9 @@
     [/^Today, (.+)$/, function (m) { var a = tr(m[1]); return a == null ? null : 'Vandaag, ' + a.charAt(0).toLowerCase() + a.slice(1); }],
     [/^Remove (.+) from my places$/, function (m) { return m[1] + ' uit mijn plekken halen'; }],
     [/^All my places \((\d+)\)$/, function (m) { return 'Al mijn plekken (' + m[1] + ')'; }],
-    [/^Add (\d+) to calendar$/, function (m) { return 'Zet ' + m[1] + ' in je agenda'; }],
+    [/^Remove (\d+)$/, function (m) { return 'Verwijder ' + m[1]; }],
+    [/^Add (\d+)$/, function (m) { return 'Voeg ' + m[1] + ' toe'; }],
+    [new RegExp('^' + WA + ' (\\d\\d:\\d\\d)$'), function (m) { return DA[m[1]] + ' ' + m[2]; }],
     [/^Added (\d+) to your list\.$/, function (m) { return m[1] + ' toegevoegd aan je lijst.'; }],
     [/^(\d+) saved$/, function (m) { return m[1] + ' bewaard'; }],
     [/^A film by (.+)$/, function (m) { return 'Een film van ' + m[1]; }],
@@ -620,7 +624,7 @@
   var miss = {}, check = /[?&]nlcheck\b/.test(location.search);
   function textNode(n) {
     var v = n.nodeValue; if (!v || !/[A-Za-z]/.test(v)) return;
-    var p = n.parentElement; if (!p || p.closest(SKIP)) return;
+    var p = n.parentElement; if (!p || p.closest(SKIP) && !p.matches('.tpt a>b')) return;
     var t = v.trim(), r = tr(t);
     if (r == null) { if (check) miss[t] = (p.className || p.tagName); return; }
     if (r !== t) n.nodeValue = v.replace(t, r);
