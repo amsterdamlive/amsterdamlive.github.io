@@ -141,6 +141,9 @@ SOURCES = {
     "socialisme": ("socialisme.nu agenda", "https://socialisme.nu/agenda/"),
 }
 SOURCES.update(importlib.import_module("venues").sources())
+AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
+SOURCES.update(AGENDAS.sources())
+AGG |= set(AGENDAS.AGENDAS)
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
          "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
@@ -152,6 +155,7 @@ NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until
          "aktieagenda": "national grassroots action agenda, Amsterdam entries only, translated to English",
          "paradiso": "only the next few days are on their page; later dates come from I amsterdam", "amsterdamcal": "city sessions and meetings: council and district meetings show always, neighbourhood sessions only under Community or in search"}
 
+NOTES.update(AGENDAS.notes())
 NL = set("de het een en van voor met over wat hoe waarom jouw je jij niet ook naar uit bij als wordt worden zijn onze ons wij we leer leren samen avond middag lezing gesprek voorstelling kinderen jeugd verhaal nieuwe zonder tegen door dan kan maar deze dit welkom spreekuur buurt".split())
 EN = set("the and of for with about what how why your you not to from at is are our we learn together evening night talk english".split())
 PROTEST = re.compile(r"\b(protest\w*|demonstratie\w*|demonstration\w*|vigil|betoging\w*|vlaggen voor)\b", re.I)
@@ -233,6 +237,9 @@ def collect(today):
     for _k, f in _vf.items():
         per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    for _k in AGENDAS.READERS:
+        f = os.path.join(DATA, f"agenda_{_k}.json")
+        per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
@@ -442,7 +449,7 @@ def merge_protests(out):
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
 # long runs with no time that are still things you go to (not list items): they stay on the Agenda
 NOT_A_LIST = re.compile(r"(?i)high tea|pop-?up|winteravond|kerst bij|rouwen|dansmiddag|(?<!light )festival")
-RANK = {"ra": 1, "iamsterdam": 3, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -451,7 +458,8 @@ VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-SAME_HOUSE = {"clubannie": "melkweg"}       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+SAME_HOUSE = {"clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
 def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
@@ -720,7 +728,7 @@ def main():
             kept.append(k)
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
-                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré")):
+                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("concertgebouw", "Het Koninklijk Concertgebouw")):
         own = per.get(src) or []
         if not own: continue
         last = max(e["d"] for e in own)
@@ -748,6 +756,7 @@ def main():
                             hits[0]["h"] = e["h"]
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
+    AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
     events = merge(per)
     try:
         import translate

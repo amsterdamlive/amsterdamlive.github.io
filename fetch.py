@@ -396,6 +396,17 @@ def extra_jobs(status, today, want):
         return run
     for key in venues.VENUES:
         add(key, venue_job(key))
+    import agendas
+    def agenda_job(key):                 # agendas that list many venues (see parsers/agendas.py)
+        def run():
+            out = os.path.join(DATA, f"agenda_{key}.json")
+            if os.path.exists(out): os.remove(out)        # no file: build.py keeps the previous events
+            try: status[key] = f"ok ({__import__(key).fetch(out, today)} events)"
+            except venues._net.Refused as ex: status[key] = f"blocked ({ex})"
+            except Exception as ex: status[key] = f"error {str(ex)[:60]}"
+        return run
+    for key in agendas.READERS:
+        add(key, agenda_job(key))
     def socialisme_job():
         import socialisme
         out = os.path.join(DATA, "socialisme.html")

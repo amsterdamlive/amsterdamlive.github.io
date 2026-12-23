@@ -1,0 +1,97 @@
+"""Agendas that list many venues, and how they live next to the venues' own readers.
+
+Each has its own parser file with fetch(file) and parse(text, today); a new one only needs a line in AGENDAS.
+They fill gaps and are the backup: settle() runs before the merge in build.py and takes out what a better source already
+lists, so a venue's own listing always wins, and notes the agenda under "a" (also listed by).
+"""
+import re
+
+AGENDAS = {     # key: (name, page, note for the Sources tab or None)
+    "wearepublic": ("We Are Public", "https://www.wearepublic.nl/alles", "programme its members get into for free, Amsterdam only"),
+    "queerkalender": ("Queer Kalender", "https://queer-kalender.nl/en/", None),
+    "qmeet": ("qMeet", "https://www.qmeet.nl/events/amsterdam", None),
+    "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, on view now and coming up"),
+    "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
+    "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
+}
+VENUES = {      # one venue, read from its own agenda with its own parser: ranks as the venue itself
+    "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
+}
+READERS = {**AGENDAS, **VENUES}
+LAST = {"jamr"}                                # only used where no other source has the show
+MANY = 12                                      # a venue whose own reader lists this many events ahead is taken as complete
+NEAR = 45                                      # minutes between two start times that can still be the same show
+
+NOISE = set("the a an de het een en of and van von in op at bij met with w x by for to voor tentoonstelling exhibition expositie solo group show "
+            "amsterdam concert live presents presenteert feat ft tour".split())
+
+
+def sources(): return {k: v[:2] for k, v in READERS.items()}
+def notes(): return {k: v[2] for k, v in READERS.items() if v[2]}
+
+
+def _words(t): return {w for w in re.findall(r"[^\W_]{2,}", t.lower()) if w not in NOISE}
+
+
+def alike(a, b):
+    """Titles of one event in the words of two sources: most of the shorter one is in the other."""
+    a, b = _words(a), _words(b)
+    if not a or not b: return False
+    return len(a & b) >= 0.6 * min(len(a), len(b)) and (len(a & b) > 1 or len(next(iter(a & b))) >= 4)
+
+
+def _mins(h):
+    m = int(h[:2]) * 60 + int(h[3:5])
+    return m + 1440 if m < 360 else m
+
+
+def _near(a, b):
+    """None when one of them has no time."""
+    if not a.get("h") or not b.get("h"): return None
+    return abs(_mins(a["h"]) - _mins(b["h"])) <= NEAR
+
+
+def _pass_on(keep, copy, fill_gaps):
+    fill_gaps(keep, copy)
+    for p in copy.get("pa") or []:
+        if p not in keep.setdefault("pa", []): keep["pa"].append(p)
+    if copy.get("q"): keep["q"] = 1
+
+
+def settle(per, stale, rank, same_venue, fill_gaps):
+    """Take out of the agendas what another source has. per: {source: events}; stale: sources showing kept events this run.
+    Three reasons to take an event out: the same show is listed at the venue; the venue's slot at that time is taken by
+    another source (two titles for one night); or the venue's own complete programme does not have it."""
+    taken = {}
+    for key in sorted(AGENDAS, key=lambda k: (k in LAST, list(AGENDAS).index(k))):
+        mine = per.get(key) or []
+        if not mine: continue
+        if key in LAST: others = [e for k, evs in per.items() if k != key for e in evs]
+        else: others = [e for k, evs in per.items() if k != key and (k in taken or k not in AGENDAS) and rank(k) < 3 for e in evs] + [e for k in ("iamsterdam",) for e in per.get(k) or [] if e.get("c") == "exhibition"]
+        by_venue, match = {}, {}
+        for e in others:
+            if e.get("v"): by_venue.setdefault(e["v"], []).append(e)
+        def at(v):
+            if v not in match: match[v] = [e for w, evs in by_venue.items() if same_venue({"v": v}, {"v": w}) for e in evs]
+            return match[v]
+        left, out = [], 0
+        for e in mine:
+            here = at(e.get("v") or "")
+            if e.get("c") == "exhibition" or e.get("ed"):
+                hit = next((x for x in here if x.get("ed") and x["d"] <= e.get("ed", e["d"]) and x["ed"] >= e["d"] and alike(x["t"], e["t"])), None)
+                if hit: _pass_on(hit, {**e, "ed": None, "h": None}, fill_gaps); out += 1
+                else: left.append(e)
+                continue
+            day = [x for x in here if x["d"] == e["d"] and not x.get("ed")]
+            hit = [x for x in day if alike(x["t"], e["t"]) and _near(x, e) is not False]
+            if not hit and e.get("pa"): hit = [x for x in day if _near(x, e) and x.get("c") != "film"][:1] if len([x for x in day if _near(x, e)]) == 1 else []
+            if hit: _pass_on(min(hit, key=lambda x: abs(_mins(x["h"]) - _mins(e["h"])) if x.get("h") and e.get("h") else 0), e, fill_gaps); out += 1; continue
+            own = [x for x in here if rank(x["s"]) == 0 and x["s"] not in stale and x.get("c") != "film"]
+            full = len(own) >= MANY and e["d"] <= max(x["d"] for x in own)
+            slot = key in LAST and any(_near(x, e) is not False for x in day)
+            if full or slot: out += 1; continue
+            left.append(e)
+        taken[key] = (len(mine), out)
+        per[key] = left
+    for key, (n, out) in taken.items(): print(f"  {key}: {n} events, {out} already listed by a venue or another source, {n - out} added")
+    return per
