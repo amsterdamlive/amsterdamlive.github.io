@@ -1437,7 +1437,7 @@ const FILM_DUP = e => {
   const t=normT(e.t); if(t.length>2 && FILM_TITLES.some(x=>x.includes(t))) return true;
   return FILMS.filter(f=>venueKey(f.v)===venueKey(e.v) && f.d>=e.d && f.d<=(e.ed||e.d)).length>=3;
 };
-const EVENTS = EVENTS0.filter(e=>!HIDDEN.has(e) && !(isRun(e) && e.c!=="exhibition" && runLen(e)>4) && !(e.c==="film" && FILM_DUP(e)));
+const EVENTS = EVENTS0.filter(e=>!HIDDEN.has(e) && !(isRun(e) && e.c!=="exhibition" && runLen(e)>10) && !(e.c==="film" && FILM_DUP(e)));
 const PRES = new Set(EVENTS.flatMap(keysOf));
 
 /* ---------- small UI pieces ---------- */

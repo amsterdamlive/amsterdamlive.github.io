@@ -158,6 +158,7 @@ jobs:
           [ -f filmmeta.json ] && git add filmmeta.json || true
           [ -f translations.json ] && git add translations.json || true
           [ -f blurbs.json ] && git add blurbs.json || true
+          [ -f langs.json ] && git add langs.json || true
           [ -f health.json ] && git add health.json HEALTH.md || true
           if ! git diff --cached --quiet; then
             git config user.name "agenda-bot"

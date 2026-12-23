@@ -180,11 +180,6 @@ def classify_other(e):
     for c, rx in WORD_CAT:
         if re.search(rx, txt, re.I): return c
     return "other"
-LANGCATS = {"talk", "theatre", "comedy", "workshop", "community", "kids", "other"}
-DUTCH_VENUES = {"dezwijger", "schooloflife", "nieuweanita", "ccamstel", "verzetsmuseum"}
-# Venues whose shows are in Dutch unless the listing says otherwise (DeLaMar plays even "Cats" and "The Bodyguard" in Dutch)
-DUTCH_ALWAYS = {"delamar"}
-
 def clean(e):
     e["t"] = re.sub(r"\]?\s*\((?:/|https?://)[^)]*\)", "", e.get("t", "")).strip().rstrip("]").lstrip("[").strip()
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
@@ -443,8 +438,6 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-# long runs with no time that are still things you go to (not list items): they stay on the Agenda
-NOT_A_LIST = re.compile(r"(?i)high tea|pop-?up|winteravond|kerst bij|rouwen|dansmiddag|(?<!light )festival")
 RANK = {"ra": 1, "iamsterdam": 3, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
@@ -565,39 +558,6 @@ def tag_festivals(events):
     return n
 
 
-BOTH = re.compile(r"\b(?:nl\s*[/&+]\s*en|en\s*[/&+]\s*nl|dutch (?:and|&) english|english (?:and|&) dutch|nederlands (?:en|&) engels|"
-                  r"engels (?:en|&) nederlands|bilingual|tweetalig|english subtitles|engelse ondertiteling|english surtitles|engelse boventitels|"
-                  r"surtitled in english)\b", re.I)
-EN_MARK = re.compile(r"\b(?:in english|english[- ]spoken|english[- ]friendly|language:? english|\(en\)|\(eng\)|engelstalig|voertaal engels|"
-                     r"spoken in english|english only|no dutch needed|language no problem)\b", re.I)
-
-
-NONVERBAL = re.compile(r"\b(?:dansvoorstelling|dance performance|circus|mime|acrobat\w*|silent disco|dj|beats|rave|jam session)\b", re.I)   # shows without words (classes have a spoken language, so they stay out)
-EN_MORE = set("year eve party family drinks expat night day show live with tour guide edition special presents meets "
-              "christmas new open free kids walk dinner market festival club session series week weekend".split())
-NL_MORE = set("mijn jouw zijn haar hun nog kleuren gelooft avond middag ochtend kerst nieuwjaar familie vrouwen mannen "
-              "gesprek lezing voorstelling buurtkamer huiskamer ontmoeting koffie ochtend cursus inloop voor iedereen".split())
-
-
-def lang_of(e):
-    """Spoken language of an event, for the talk, stage and community types: en, nl, both, x (no words needed), or ? when unclear.
-    Music, club nights, film, exhibitions and protests get none: language does not matter there (films have subtitles)."""
-    if e.get("c") not in LANGCATS: return None
-    txt = (e.get("t") or "") + " " + (e.get("b") or "")
-    if BOTH.search(txt): return "both"
-    if e.get("nl"): return "nl"
-    if e.get("en") or EN_MARK.search(txt): return "en"
-    if NONVERBAL.search(txt): return "x"           # no words needed: dance, circus, yoga, open mic...
-    words = re.findall(r"[a-zà-ÿ']+", txt.lower())
-    n = sum(w in NL or w in NL_MORE for w in words); en = sum(w in EN or w in EN_MORE for w in words)
-    if en >= 1 and n == 0 and len(words) >= 2: return "en"
-    if n >= 1 and en == 0: return "nl"
-    if re.search(r"\bcabaret\b|\btry-?out\b", txt, re.I) and e.get("c") == "comedy": return "nl"   # Dutch cabaret
-    if en >= 2 and en >= 2 * n: return "en"
-    if n >= 2 and n >= 2 * en: return "nl"
-    return "?"
-
-
 VAGUE_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende) (?:locations?|venues|locaties)|online|location|locatie|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
 
 def same_place(a, b):
@@ -653,23 +613,17 @@ def merge(per):
         if not e.get("p") and (e.get("c") == "protest" or e.get("s") == "amsterdamcal"): e["p"] = "Free"   # public meetings and demonstrations cost nothing
         # Things that run for weeks with no set time (markets, light festivals, long programmes) are list items, not
         # calendar items: they go to the Exhibitions tab under "Ongoing".
-        if e.get("ed") and not e.get("h") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk") and not NOT_A_LIST.search(e["t"]):
+        if e.get("ed") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk"):
             try:
                 if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days > 10:
                     e["oc"], e["c"], e["og"] = e["c"], "exhibition", 1
             except ValueError: pass
+    import labels
+    out, n_food, n_sport = labels.apply(out)         # dinners get the Food label, sport events the type Sport
+    print(f"  types: {n_food} dinners to Food, {n_sport} events to Sport")
     out = merge_protests(out)
     tag_festivals(out)
     tag_film_extras(out)
-    for e in out:
-        if e.get("nl") or e.get("en") or e.get("c") not in LANGCATS: continue
-        words = re.findall(r"[a-zà-ÿ']+", (e["t"] + " " + e.get("b", "")).lower())
-        n = sum(w in NL for w in words); en = sum(w in EN for w in words)
-        if e["s"] in DUTCH_ALWAYS and not re.search(r"english|engels|\(en\)|surtitle|boventitel", e["t"] + " " + e.get("b", ""), re.I): e["nl"] = 1; continue
-        if (e["s"] in DUTCH_VENUES and en == 0 and n >= 1) or (n >= 2 and n > en): e["nl"] = 1
-    for e in out:
-        sl = lang_of(e); e.pop("en", None)
-        if sl: e["sl"] = sl          # spoken language (lg is the film-language field from filmmeta)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
 
@@ -703,6 +657,13 @@ def main():
     os.makedirs(out, exist_ok=True)
     today = datetime.date.today()
     per = collect(today)
+    try:                                             # long runs in I amsterdam's listing: their real dates (runs.py)
+        import runs
+        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
+        if n_runs: print(f"  long runs: {n_runs} now show their own dates")
+    except Exception as ex: print(f"  !! long runs skipped ({ex})")
+    try: lang_tags = importlib.import_module("spoken").collect(per)
+    except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
     previous = load_previous(prev) if prev else []
@@ -811,6 +772,12 @@ def main():
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
     except Exception as ex: print(f"  !! descriptions skipped ({ex})")
+    try:                                             # spoken language per event (spoken.py)
+        import spoken
+        st = spoken.fill(events, lang_tags, today)
+        print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
+    except Exception as ex: print(f"  !! spoken language skipped ({ex})")
+    for e in events: e.pop("en", None)
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
