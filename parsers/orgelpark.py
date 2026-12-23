@@ -29,7 +29,8 @@ def parse(html, today):
         title = txt(t.group(1))
         if re.search(r"geannuleerd|cancel+ed|afgelast", title, re.I): continue
         h = tm.group(2)
-        e = {"t": title, "d": tm.group(1), "v": "Orgelpark", "u": a.group(1), "c": "classical", "s": "orgelpark"}
+        e = {"t": title, "d": tm.group(1), "v": "Orgelpark", "u": a.group(1).replace("#", "%23"),   # "festival-#5" is part of the address; a bare # gives a 404
+             "c": "classical", "s": "orgelpark"}
         if h != "13:13": e["h"] = h      # 13:13 is a placeholder the site uses when the time is not set yet
         k = (title, e["d"], h)
         if k in seen: continue
