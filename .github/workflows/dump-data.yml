@@ -90,7 +90,7 @@ jobs:
             git config user.name "agenda-bot"
             git config user.email "agenda-bot@users.noreply.github.com"
             git commit -q -m "Reader samples from today's source pages"
-            git pull -q --rebase origin "$GITHUB_REF_NAME"
+            git pull -q --rebase --autostash origin "$GITHUB_REF_NAME"     # the fetch itself also changes files
             git push -q origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
 
@@ -130,6 +130,11 @@ jobs:
           python backups.py
           cp public/events.json backups.json _data/
           echo SOURCELIST $(python tests/venue_counts.py public/events.json)     # read back from the log for the private source list
+
+      # Workspaces cannot download the artifact, only read the log: python3 tests/from_log.py job.log <folder> turns this back into files.
+      - name: Print the built events
+        if: ${{ inputs.test_build }}
+        run: for f in events films; do gzip -9c public/$f.json | base64 -w 4000 | sed "s/^/BUILT $f /"; done
 
       - name: Live check of the price readers
         if: ${{ inputs.only_probes && !inputs.check_tools }}
