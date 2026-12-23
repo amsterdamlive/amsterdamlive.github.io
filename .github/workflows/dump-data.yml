@@ -15,6 +15,10 @@ on:
         description: "Visit no source: install the pinned tools, translate a sentence, build from the live events and open the page"
         type: boolean
         default: false
+      test_build:
+        description: "After the full download, also build the site from it (nothing is published) and print the counts and the backups per venue"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,6 +75,22 @@ jobs:
           python -u build.py --out public --previous https://amsterdamlive.github.io/events.json 2>&1 | tee _data/build.log
           MACHINE_REGION=$(curl -sf -m 3 -H "Metadata: true" "http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text" || echo "not Azure") python health.py
           python -u smoke.py public
+
+      - name: Test build from the downloaded pages
+        if: ${{ inputs.test_build }}
+        env:
+          TZ: Europe/Amsterdam
+          FILMMETA_MAX: "0"
+          PAGE_PRICES_MAX: "0"
+          BLURBS_MAX: "0"
+          NO_PAGE_TIMES: "1"
+        run: |
+          set -o pipefail
+          cat _data/fetch_status.json || true
+          python -u build.py --out public --previous https://amsterdamlive.github.io/events.json 2>&1 | tee _data/build.log
+          python -u smoke.py public
+          python backups.py
+          cp public/events.json backups.json _data/
 
       - name: Live check of the price readers
         if: ${{ inputs.only_probes && !inputs.check_tools }}

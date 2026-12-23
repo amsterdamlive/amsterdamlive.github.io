@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.g.outputs.run }}
+      prelaunch: ${{ steps.g.outputs.prelaunch }}
     steps:
       - id: g
         env:
@@ -59,6 +60,7 @@ jobs:
             echo "main clock, last run: ${last:-none in 14 hours}"
             if [ "$last" = "success" ] || [ "$last" = "running" ]; then run=false; fi
           fi
+          echo "prelaunch=$PRELAUNCH" >> "$GITHUB_OUTPUT"
           echo "run=$run" >> "$GITHUB_OUTPUT"; echo "Pre-launch: $PRELAUNCH; quick: $quick; run: $run"
 
   build:
@@ -138,8 +140,9 @@ jobs:
           python -u build.py --out public --previous "${SITE}/events.json" 2>&1 | tee "$RUNNER_TEMP/log/build.log"
 
       # Which sources broke, went quiet or stopped changing: HEALTH.md and the summary of this run. Never stops a refresh.
+      # Off until launch: it switches on together with PRELAUNCH "false" (job "gate").
       - name: Health report
-        if: steps.mode.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
+        if: needs.gate.outputs.prelaunch == 'false' && steps.mode.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
         continue-on-error: true
         env:
           TZ: Europe/Amsterdam
@@ -162,6 +165,7 @@ jobs:
           [ -f pages.json ] && git add pages.json || true
           [ -f net_state.json ] && git add net_state.json || true
           [ -f wearepublic.json ] && git add wearepublic.json || true
+          [ -f backups.json ] && git add backups.json || true
           if ! git diff --cached --quiet; then
             git config user.name "agenda-bot"
             git config user.email "agenda-bot@users.noreply.github.com"

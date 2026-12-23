@@ -276,9 +276,20 @@ def _grow(a, members, limit):
     node = a
     while node.parent is not None and node.parent is not limit and node.parent.name not in ("body", "main", "html", "[document]"):
         inside = {u for x in node.parent.find_all("a", href=True) for u in (members.get(id(x)),) if u}
-        if len(inside) > 1: break
+        if len(inside) > 1 or _repeats(node, members): break
         node = node.parent
     return node
+
+
+WHENISH = re.compile(rf"\b\d{{1,2}}\s*(?:{_M})\b|\b\d{{1,2}}[:.][0-5]\d\b|\b\d{{1,2}}[-/.]\d{{1,2}}[-/.]\d{{2,4}}\b", re.I)
+
+
+def _repeats(node, members):
+    """A show listed on every day it plays: twins next to each other, each with the same link and its own date or time."""
+    if not node.get("class") or not WHENISH.search(text_of(node)): return False
+    return any(c is not node and getattr(c, "name", None) == node.name and c.get("class") == node.get("class")
+               and any(id(x) in members for x in ([c] if c.name == "a" else []) + c.find_all("a", href=True)) and WHENISH.search(text_of(c))
+               for c in node.parent.children if getattr(c, "name", None))
 
 
 def _title(block, opt, today):
@@ -325,10 +336,15 @@ def _strip_when(t, today):
     return t
 
 
+SHORT = re.compile(r"(?<![\d.:€])(\d{1,2})\.(0?[1-9]|1[0-2])(?![\d:]|[.,]\d)")
+MNAME = ["", "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+
+
 def _when_text(block, opt):
-    if opt.get("date"):
-        return " ".join(text_of(x) for x in block.select(opt["date"]))
-    return text_of(block)
+    if opt.get("when"): return opt["when"] + " " + text_of(block)
+    txt = " ".join(text_of(x) for x in block.select(opt["date"])) if opt.get("date") else text_of(block)
+    if opt.get("short"): txt = SHORT.sub(lambda m: f"{m.group(1)} {MNAME[int(m.group(2))]}", txt)       # a site that writes 23.12 for 23 December
+    return txt
 
 
 NTH = {"eerste": 0, "first": 0, "1e": 0, "tweede": 1, "second": 1, "2e": 1, "derde": 2, "third": 2, "3e": 2, "vierde": 3, "fourth": 3, "4e": 3, "laatste": -1, "last": -1}
@@ -385,6 +401,26 @@ def _day_headings(scope, today, blocks):
                     ds = dates_in(near, today)
                     if len(ds) == 1 and len(re.sub(r"\W", "", near)) < 34: cur = ds[0][2]
     walk(scope)
+    return out
+
+
+MONTH_HEAD = re.compile(rf"^\W*({_M})\W{{0,3}}(\d{{4}})?\W*$", re.I)
+
+
+def _under_months(scope, today, blocks):
+    """"Februari, 2027" as a heading and only day numbers in the list below it: {id of a block: "10 februari 2027 - 11 februari 2027"}."""
+    ours, cur, out = {id(b) for b in blocks}, None, {}
+    for x in scope.find_all(True):
+        if id(x) in ours and cur:
+            days = [t for t in (squash(str(n)) for n in x.find_all(string=True)) if t][:3]
+            nums = []
+            for t in days:
+                if not re.fullmatch(r"\d{1,2}", t) or not 1 <= int(t) <= 31: break
+                nums.append(int(t))
+            if nums: out[id(x)] = " - ".join(f"{n} {cur[0]} {cur[1]}" for n in nums[:2])
+        elif not x.find(True) or x.name in ("h1", "h2", "h3", "h4"):
+            m = MONTH_HEAD.match(text_of(x)) if len(x.get_text()) < 60 else None
+            if m: cur = (m.group(1).lower(), m.group(2) or (today.year if MON[m.group(1).lower()] >= today.month else today.year + 1))
     return out
 
 
@@ -489,16 +525,32 @@ def read(html, url, today, **opt):
             return _dedupe(evs)
     for t in soup(["script", "style", "noscript", "svg", "iframe", "template", "form", "nav"]): t.decompose()
     for t in soup.find_all(["header", "footer"]):
-        if not t.find_parent(["article", "li"]) and len(t.find_all("a")) != 1: t.decompose()
+        if t.attrs is not None and not t.find_parent(["article", "li"]) and len(t.find_all("a")) > 1: t.decompose()
     scope = (soup.select_one(opt["scope"]) if opt.get("scope") else None) or soup.body or soup
     if opt.get("item"):
         found, blocks = [], scope.select(opt["item"])
         heads = _day_headings(scope, today, blocks)
+        months = _under_months(scope, today, blocks) if opt.get("months") else {}
         for b in blocks:
+            if id(b) in months: opt = dict(opt, when=months[id(b)])
             a = b if b.name == "a" and b.get("href") else next((x for x, _ in _links(b, url, opt)), None) or b.find_parent("a", href=True)
             found += _events_from(b, urljoin(url, a["href"]) if a is not None else url, opt, today, heads.get(id(b)))
         return _dedupe(found)
     links = _links(scope, url, opt)
+    best = _dedupe(_from_links(scope, links, opt, today))
+    if not opt.get("link"):                                   # a ticket link next to the event link splits its block: try the site's own links alone, then each family of them
+        home = _family(url)[0]
+        own = [(a, u) for a, u in links if _family(u)[0] == home]
+        size = Counter(_family(u) for u in {u for _, u in own})
+        tries = [own] + [[(a, u) for a, u in own if _family(u) == f] for f, n in size.most_common(3) if n >= 3]
+        for some in tries:
+            if not some or len(some) == len(links): continue
+            evs = _dedupe(_from_links(scope, some, opt, today))
+            if len({(e["t"], e["d"]) for e in evs}) > 1.2 * len({(e["t"], e["d"]) for e in best}): best = evs
+    return best
+
+
+def _from_links(scope, links, opt, today):
     by_url = {}
     for a, u in links: by_url.setdefault(_norm(u), []).append((a, u))
     members = {id(a): _norm(u) for a, u in links}
@@ -519,7 +571,7 @@ def read(html, url, today, **opt):
         for fam, evs in good: size[fam] += 1
         top = max(size.values()) if size else 0
         good = [(f, e) for f, e in good if size[f] >= max(1, min(3, top // 4))]
-    return _dedupe([e for _, evs in good for e in evs])
+    return [e for _, evs in good for e in evs]
 
 
 def _dedupe(evs):
@@ -561,6 +613,26 @@ def page_days(html, today, a, b):
     return sorted(found, key=lambda x: (x[0], x[1] or ""))
 
 
+DOOR = re.compile(r"€\s*(\d{1,3}(?:[.,]\d{2})?)\s*(?:,-)?\s*\(?(?:pre-?sale|voorverkoop|vvk|online)\)?[\s|/,;·+-]*€\s*(\d{1,3}(?:[.,]\d{2})?)\s*(?:,-)?\s*\(?(?:at the |aan de )?(?:door|deur|dvk)\b", re.I)
+LEAD = re.compile(r"(?:tickets?|entree|entrance|toegang|prijs|prijzen|price|kaarten|admission|rang)[^€]{0,40}$", re.I)
+
+
+def _price_table(txt):
+    """What a page with more than one price says: "10 (door 12)", "33+" (from 33) or "11.5-46" (cheapest to dearest seat)."""
+    num = lambda x: float(x.replace(",", "."))
+    m = DOOR.search(txt)
+    if m and 2 <= num(m.group(1)) <= num(m.group(2)) <= 150: return f"{num(m.group(1)):g} (door {num(m.group(2)):g})"
+    m = re.search(r"(?:tickets?|kaarten|prijs|price|toegang)\W{0,3}(?:vanaf|from)\s*€\s*(\d{1,3}(?:[.,]\d{2})?)", txt, re.I)
+    if m and num(m.group(1)) >= 2: return f"{num(m.group(1)):g}+"
+    ms = list(EURO.finditer(txt))
+    if len(ms) < 3 or not LEAD.search(txt[max(0, ms[0].start() - 60):ms[0].start()]): return None
+    row = [num(ms[0].group(1))]
+    for a, b in zip(ms, ms[1:]):                             # one table: prices right behind each other
+        if b.start() - a.end() > 30: break
+        if not NOT_ENTRY.search(txt[a.end():b.start()]): row.append(num(b.group(1)))
+    return f"{min(row):g}-{max(row):g}" if len(row) >= 3 and 2 <= min(row) < max(row) <= 300 else None
+
+
 def page_facts(html, url, today, day=None):
     """What an event's own page says that the agenda left out: {"h", "eh", "p", "so"}. Only what is stated plainly."""
     soup = soup_of(html)
@@ -595,7 +667,9 @@ def page_facts(html, url, today, day=None):
     if out.get("h") and not out.get("eh"):
         m = re.search(r"(?:einde?(?:\s*(?:show|voorstelling|concert|programma))?|eindtijd|ends?(?:\s*(?:show|time))?|afgelopen|sluit)\s*:?\s*(?:ca\.?\s*|om\s*|at\s*)?((?:[01]?\d|2[0-3])[:.][0-5]\d)(?!\d)", txt, re.I)
         if m and times_in(m.group(1))[0] != out["h"]: out["eh"] = times_in(m.group(1))[0]
-    if "p" not in out:
+    table = _price_table(txt)
+    if table: out["p"] = table
+    elif "p" not in out:
         found = []
         for m in EURO.finditer(txt):
             if not NOT_ENTRY.search(txt[max(0, m.start() - 28):m.start()] + " " + txt[m.end():m.end() + 14]):

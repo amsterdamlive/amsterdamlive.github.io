@@ -35,7 +35,7 @@ pages per run, one per second. Events whose page has no time stay as "Time to be
 
 ## Health
 
-- **`HEALTH.md`** is rewritten by every full refresh (`health.py`): which sources need a fix, which went quiet or stopped
+- **`HEALTH.md`** (off until launch, see `PRELAUNCH` in `refresh.yml`) is rewritten by every full refresh (`health.py`): which sources need a fix, which went quiet or stopped
   changing, and whether the site as a whole looks normal. The history is in `health.json`. The same text is on the run's
   page under Actions. Nothing is sent to anyone.
 - One bad day is not a broken source: GitHub's machines come from Azure or Amazon and some sites refuse one of the two.

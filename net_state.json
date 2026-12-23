@@ -45,6 +45,11 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"dezwijger.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "escape.nl": {
 "rules": [
 [
@@ -111,6 +116,36 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"ita.nl": {
+"rules": [
+[
+false,
+"/views/"
+],
+[
+false,
+"/mvc/"
+],
+[
+false,
+"/stats/"
+],
+[
+false,
+"/cgi-bin/"
+],
+[
+false,
+"/test/"
+],
+[
+false,
+"/controls/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "jantjesverjaardag.nl": {
 "rules": [
 [
@@ -121,8 +156,61 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"krakeling.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"likeminds.nl": {
+"rules": [
+[
+false,
+"/cms/"
+],
+[
+false,
+"/content/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "nowhere.nl": {
 "rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"occii.org": {
+"rules": [
+[
+false,
+"/wp-content/uploads/wc-logs/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_transient_files/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_uploads/"
+],
+[
+false,
+"/*?add-to-cart="
+],
+[
+false,
+"/*?*add-to-cart="
+],
 [
 false,
 "/wp-admin/"
@@ -154,11 +242,17 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"skatecafe.weticket.io": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "theatervrijburcht.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
 },
+"tickets.voordemensen.nl": {},
 "tobacco.nl": {
 "rules": [],
 "delay": 0,
@@ -469,6 +563,26 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.nieuwekerk.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.odessa.amsterdam": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.olympischstadion.nl": {
 "rules": [
 [
@@ -478,6 +592,340 @@ false,
 [
 true,
 "/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.operaballet.nl": {
+"rules": [
+[
+true,
+"/core/*.css$"
+],
+[
+true,
+"/core/*.css?"
+],
+[
+true,
+"/core/*.js$"
+],
+[
+true,
+"/core/*.js?"
+],
+[
+true,
+"/core/*.gif"
+],
+[
+true,
+"/core/*.jpg"
+],
+[
+true,
+"/core/*.jpeg"
+],
+[
+true,
+"/core/*.png"
+],
+[
+true,
+"/core/*.svg"
+],
+[
+true,
+"/profiles/*.css$"
+],
+[
+true,
+"/profiles/*.css?"
+],
+[
+true,
+"/profiles/*.js$"
+],
+[
+true,
+"/profiles/*.js?"
+],
+[
+true,
+"/profiles/*.gif"
+],
+[
+true,
+"/profiles/*.jpg"
+],
+[
+true,
+"/profiles/*.jpeg"
+],
+[
+true,
+"/profiles/*.png"
+],
+[
+true,
+"/profiles/*.svg"
+],
+[
+false,
+"/core/"
+],
+[
+false,
+"/profiles/"
+],
+[
+false,
+"/README.txt"
+],
+[
+false,
+"/web.config"
+],
+[
+false,
+"/admin/"
+],
+[
+false,
+"/comment/reply/"
+],
+[
+false,
+"/filter/tips"
+],
+[
+false,
+"/node/add/"
+],
+[
+false,
+"/search/"
+],
+[
+false,
+"/user/register/"
+],
+[
+false,
+"/user/password/"
+],
+[
+false,
+"/user/login/"
+],
+[
+false,
+"/user/logout/"
+],
+[
+false,
+"/form/"
+],
+[
+false,
+"/ruilservice/"
+],
+[
+false,
+"/index.php/admin/"
+],
+[
+false,
+"/index.php/comment/reply/"
+],
+[
+false,
+"/index.php/filter/tips"
+],
+[
+false,
+"/index.php/node/add/"
+],
+[
+false,
+"/index.php/search/"
+],
+[
+false,
+"/index.php/user/password/"
+],
+[
+false,
+"/index.php/user/register/"
+],
+[
+false,
+"/index.php/user/login/"
+],
+[
+false,
+"/index.php/user/logout/"
+],
+[
+false,
+"/programma/0"
+],
+[
+false,
+"/programma/1"
+],
+[
+false,
+"/programma/2"
+],
+[
+false,
+"/programma/3"
+],
+[
+false,
+"/programma/4"
+],
+[
+false,
+"/programma/5"
+],
+[
+false,
+"/programma/6"
+],
+[
+false,
+"/programma/7"
+],
+[
+false,
+"/programma/8"
+],
+[
+false,
+"/programma/9"
+],
+[
+false,
+"/en/program/0"
+],
+[
+false,
+"/en/program/1"
+],
+[
+false,
+"/en/program/2"
+],
+[
+false,
+"/en/program/3"
+],
+[
+false,
+"/en/program/4"
+],
+[
+false,
+"/en/program/5"
+],
+[
+false,
+"/en/program/6"
+],
+[
+false,
+"/en/program/7"
+],
+[
+false,
+"/en/program/8"
+],
+[
+false,
+"/en/program/9"
+],
+[
+false,
+"/online/0"
+],
+[
+false,
+"/online/1"
+],
+[
+false,
+"/online/2"
+],
+[
+false,
+"/online/3"
+],
+[
+false,
+"/online/4"
+],
+[
+false,
+"/online/5"
+],
+[
+false,
+"/online/6"
+],
+[
+false,
+"/online/7"
+],
+[
+false,
+"/online/8"
+],
+[
+false,
+"/online/9"
+],
+[
+false,
+"/en/online/0"
+],
+[
+false,
+"/en/online/1"
+],
+[
+false,
+"/en/online/2"
+],
+[
+false,
+"/en/online/3"
+],
+[
+false,
+"/en/online/4"
+],
+[
+false,
+"/en/online/5"
+],
+[
+false,
+"/en/online/6"
+],
+[
+false,
+"/en/online/7"
+],
+[
+false,
+"/en/online/8"
+],
+[
+false,
+"/en/online/9"
 ]
 ],
 "delay": 0,

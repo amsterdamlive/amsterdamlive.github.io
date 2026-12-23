@@ -11,7 +11,10 @@ Options for V(...), only when the plain line does not give a clean list:
     kind    "ics"    iCal feed
             "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
-    more    list of extra pages of the same agenda
+    more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01), for this month and the next months=N
+    paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
+    look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
+    museum  True: a run longer than ten days is an exhibition
     facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
     only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
     show    True: a run of days is a stage run; its separate nights are read from the event page
@@ -20,7 +23,9 @@ Options for V(...), only when the plain line does not give a clean list:
 Each venue is its own source: when its site fails, the events of the last good refresh stay (see build.py).
 """
 import datetime, json, os, re, sys
+from collections import Counter
 from html import unescape
+from urllib.parse import urljoin
 
 try:
     import _auto, _net
@@ -44,6 +49,24 @@ def V(name, url, c, addr=None, **opt):
 
 
 VENUES = {
+    # big houses and long-standing venues
+    "dezwijger": V("Pakhuis de Zwijger", "https://dezwijger.nl/agenda", "talk", "Piet Heinkade 179", link=r"/programma/.", guess=False, en=r"\benglish\b",
+                   at={r"Grote Zaal PDZ": "Pakhuis de Zwijger · Grote Zaal", r"Studio PDZ": "Pakhuis de Zwijger · Studio", r"IJzaal PDZ": "Pakhuis de Zwijger · IJzaal"},
+                   cats=[(r"\bworkshop\b", "workshop"), (r"filmvertoning|screening|pakhuis kino", "community"), (r"theatervoorstelling", "theatre")], look=True),
+    "skatecafe": V("Skatecafe Karin & Yvonne", "https://skatecafe.weticket.io/", "club", "Gedempt Hamerkanaal 42", guess=False,
+                   cats=[(r"kids|skateles", "kids"), (r"brainwash|curious minds", "talk")]),
+    "odessa": V("Odessa Amsterdam", "https://www.odessa.amsterdam/agenda", "dance", "Veemkade 259", link=r"/agenda/.", guess=False),
+    "likeminds": V("Likeminds", "https://likeminds.nl/agenda/", "theatre", "Gedempt Hamerkanaal 203", item=".agenda-row", title=".agenda-title", months=True, guess=False, show=True),
+    "occii": V("OCCII", "https://occii.org/events/", "live", "Amstelveenseweg 134", link=r"/events/.", cats=[(r"\bkids\b|kinder", "kids")], guess=False),
+    "krakeling": V("Theater De Krakeling", "https://krakeling.nl/programma", "kids", "Nieuwe Passeerdersstraat 1", link=r"/programma/.", guess=False,
+                   at={r"speelt bij Buurtcultuurhuis De Rietwijker": "De Rietwijker"}),
+    "ita": V("Stadsschouwburg Amsterdam", "https://ita.nl/nl/agenda-stadsschouwburg", "theatre", "Leidseplein 26", item=".OverviewListItem", title="h3",
+             date=".info .heading-3, .info .heading-4", short=True, paged="?page={n}", look=True, guess=False,
+             cats=[(r"rondleiding", "community"), (r"\bDans\b", "dance"), (r"jeugd en familie", "kids"), (r"\bPerspectief\b|contextprogramma|nagesprek", "talk"), (r"\bMuziek\b", "music")]),
+    "operaballet": V("Nationale Opera & Ballet", "https://www.operaballet.nl/programma/kalender?month={ym}", "music", "Amstel 3", item=".calendar__event", title="h4",
+                     page="https://www.operaballet.nl/programma/kalender", span=5, look=True, guess=False,
+                     cats=[(r"rondleiding|workshop|open dag", "community"), (r"^.{0,80}\bballet\b", "dance")]),
+    "nieuwekerk": V("De Nieuwe Kerk", "https://www.nieuwekerk.nl/", "talk", "Dam", museum=True, cats=[(r"^the importance of being", "theatre")]),
     # stages
     "polanentheater": V("Polanentheater", "https://polanentheater.nl/agenda/", "theatre", "Polanenstraat 174"),
     "brakkegrond": V("Vlaams Cultuurhuis de Brakke Grond", "https://brakkegrond.nl/agenda", "theatre", "Nes 45", link=r"/agenda/\d+", show=True, skip=r"^residentie"),
@@ -116,7 +139,7 @@ def fetch(path, key, today=None):
     elif kind == "posts":
         out["pages"].append([cfg["url"], _posts(cfg, today, cache, out["facts"])])
     else:
-        for url in [cfg["url"], *cfg.get("more", [])]:
+        for url in _urls(cfg, today):
             try: text, final = _net.get(url, http1=bool(cfg.get("http1")))
             except _net.Refused: raise
             except RuntimeError:
@@ -124,6 +147,7 @@ def fetch(path, key, today=None):
                 raise
             if kind == "ics" and "BEGIN:VCALENDAR" not in text[:300]: raise RuntimeError("not a calendar")
             out["pages"].append([final, text])
+        if cfg.get("paged"): _read_on(cfg, out["pages"], today)
     evs = parse(key, json.dumps(out), today, facts=False)
     if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
     if cfg.get("facts", True) and kind is None:
@@ -144,6 +168,32 @@ def fetch(path, key, today=None):
             out["facts"][u] = dict(_facts(page, u, today, e), chk=today.isoformat())
     with open(path, "w") as f: json.dump(out, f)
     return len(evs)
+
+
+def _urls(cfg, today):
+    """The agenda's pages. {ym} stands for a month: this one and the next few."""
+    out = []
+    for u in [cfg["url"], *cfg.get("more", [])]:
+        if "{ym}" not in u: out.append(u); continue
+        for i in range(cfg.get("span", 4)):
+            y, m = divmod(today.year * 12 + today.month - 1 + i, 12)
+            out.append(u.replace("{ym}", f"{y}-{m + 1:02d}"))
+    return out
+
+
+def _read_on(cfg, pages, today):
+    """Page 2, 3, ... of a long agenda, until one brings nothing new or passes the dates we show."""
+    key = lambda e: (e["t"], e["d"], e.get("h"))
+    seen = {key(e) for e in _page(cfg, pages, today)}
+    last = (today + datetime.timedelta(days=DAYS)).isoformat()
+    for n in range(2, 13):
+        try: text, final = _net.get(urljoin(cfg["url"], cfg["paged"].replace("{n}", str(n))), http1=bool(cfg.get("http1")))
+        except _net.Refused: raise
+        except RuntimeError: break
+        new = [e for e in _page(cfg, [[final, text]], today) if key(e) not in seen]
+        if not new: break
+        pages.append([final, text]); seen |= {key(e) for e in new}
+        if min(e["d"] for e in new) > last: break
 
 
 def _facts(page, url, today, e):
@@ -209,9 +259,9 @@ CATS = [
 CATS = [(c, re.compile(rx, re.I)) for c, rx in CATS]
 
 
-def _cat(cfg, title):
+def _cat(cfg, title, txt=""):
     for rx, c in cfg.get("cats", []):
-        if re.search(rx, title, re.I): return c
+        if re.search(rx, title + (" " + txt if cfg.get("look") else ""), re.I): return c
     if cfg.get("guess", True):
         for c, rx in CATS:
             if c not in ("dance",) and rx.search(title): return "community" if c == "film" else c
@@ -319,10 +369,23 @@ def _geelvinck(cfg, text, today):
 
 def _page(cfg, pages, today):
     """The common case: whatever _auto finds, in the site's own field names."""
-    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur")}
+    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur", "short", "months")}
     for url, html in pages:
         for x in _auto.read(html, url, today, **opt):
             yield _shape(cfg, x, today)
+
+
+KEEP_CAPS = re.compile(r"DJS?|MCS?|VJ|B[23]B|F2F|UK|USA?|EU|NL|BE|DE|FR|IT|ES|HU|SE|NO|DK|PL|CH|JP|AU|CA|EP|LP|TV|LGBTQ\w*|ADE|NYE|XL|AI|VR|II|III|IV|VI|VII|VIII|IX|OCCII|TBA|TBC|BMW|AAN", re.I)
+
+
+def _calm(title):
+    """A title that shouts (all capitals) in normal writing: 'FRIDAY NIGHT WITH DJ X' -> 'Friday Night With DJ X'."""
+    if not title.isupper() or len(title) <= 12: return title
+    def word(m):
+        w = m.group(0)
+        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3: return w
+        return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN") else w.capitalize()
+    return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
 
 
 def _shape(cfg, x, today):
@@ -331,20 +394,20 @@ def _shape(cfg, x, today):
     title = re.sub(cfg["strip"], "", title).strip() or title if cfg.get("strip") else title
     title = re.sub(r'^"\s*(.+?)\s*"$', r"\1", title)
     title = re.sub(r"\s*〇\s*", " · ", re.sub(r'"\s*([^"]+?)\s*"', r'"\1"', title))
-    if title.isupper() and len(title) > 12: title = re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", lambda m: m.group(0).capitalize() if len(m.group(0)) > 3 or m.start() == 0 else m.group(0), title)
-    e = {"t": title, "u": x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title), "_txt": txt}
+    title = _calm(title)
+    e = {"t": title, "u": x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title, txt), "_txt": txt}
     if x.get("exh"): e["c"] = "exhibition"
     for k in ("h", "eh"):
         if x.get(k): e[k] = x[k]
     if x.get("ed") and x["ed"].isoformat() > e["d"]:
         e["ed"] = x["ed"].isoformat()
-        if not cfg.get("show") and cfg["c"] in ("exhibition",): e["c"] = "exhibition"
+        if not cfg.get("show") and (cfg["c"] == "exhibition" or cfg.get("museum") and (x["ed"] - datetime.date.fromisoformat(e["d"])).days > 10): e["c"] = "exhibition"
     for rx, place in (cfg.get("at") or {}).items():
         if re.search(rx, txt, re.I): e["v"] = place; break
     if x.get("so"): e["so"] = 1
     price = clean_price(x["price"]) if x.get("price") else _door_price(txt) if cfg.get("door") else price_from_text(txt)
     if price: e["p"] = price
-    if re.search(r"\bin english\b|in het engels|voertaal:? engels|language:? english|english spoken|\bENG\b", x["t"] + " " + txt, re.I): e["en"] = 1
+    if re.search(r"\bin english\b|in het engels|voertaal:? engels|language:? english|english spoken|\bENG\b" + ("|" + cfg["en"] if cfg.get("en") else ""), x["t"] + " " + txt, re.I): e["en"] = 1
     elif re.search(r"nederlandstalig|voertaal:? nederlands|language:? dutch", txt, re.I): e["nl"] = 1
     return e
 
@@ -363,12 +426,15 @@ def _one(fn):
 KINDS = {None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
 
 
-def _add_facts(e, fact):
+def _add_facts(e, fact, alone=True):
+    """alone: the page is about this one night. A page shared by several nights only lends its price and text."""
     if not fact or e.get("c") == "exhibition": return
+    if not alone: fact = {k: v for k, v in fact.items() if k in ("p", "x")}
     if fact.get("h") and not e.get("h") and not e.get("ed"): e["h"] = fact["h"]
     if fact.get("eh") and e.get("h") == fact.get("h") and not e.get("eh") and fact["eh"] != e["h"]: e["eh"] = fact["eh"]
     if fact.get("p") is not None and not e.get("p"):
-        p = clean_price(fact["p"])
+        m = re.fullmatch(r"([\d.]+) \(door ([\d.]+)\)", fact["p"])
+        p = f"{clean_price(m.group(1))} (door {clean_price(m.group(2))})" if m else clean_price(fact["p"])
         if p: e["p"] = p
     if fact.get("so"): e["so"] = 1
     if fact.get("x") and not e.get("b"): e["x"] = fact["x"]
@@ -377,7 +443,9 @@ def _add_facts(e, fact):
 def parse(key, text, today, facts=True):
     cfg, data, out, seen = VENUES[key], json.loads(text), [], set()
     known = data.get("facts") or {}
-    for e in KINDS[cfg.get("kind")](cfg, data["pages"], today):
+    found = list(KINDS[cfg.get("kind")](cfg, data["pages"], today))
+    nights = Counter(e["u"] for e in found)
+    for e in found:
         txt = e.pop("_txt", "")
         if cfg.get("only") and not re.search(cfg["only"], e["t"] + " " + txt, re.I): continue
         e.setdefault("v", cfg["name"])
@@ -387,7 +455,7 @@ def parse(key, text, today, facts=True):
         if k in seen or not _window(e, today): continue
         seen.add(k)
         fact = known.get(e["u"]) if facts else None
-        _add_facts(e, fact)
+        _add_facts(e, fact, nights[e["u"]] == 1)
         if fact and fact.get("days") and e.get("ed"):          # a run becomes its separate nights
             for d, h in fact["days"]:
                 n = {k_: v for k_, v in e.items() if k_ not in ("ed", "h", "eh")}

@@ -16,11 +16,11 @@ CINEMA_KEYS = ["eye", "rialto", "uitkijk", "themovies", "studiok", "ketelhuis", 
                "melkwegcinema", "amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios", "filmladder"]
 AGG = {"radar", "offbeat", "amsterdamalternative", "iamsterdam", "luma", "amsterdamcal", "activismeagenda", "aktieagenda", "jazzin"}
 # Page keys whose markdown feeds a parser of the same name
-MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "likeminds",
-           "garagenoord", "skatecafe", "deceuvel", "nieuweanita", "verzetsmuseum", "wereldmuseum", "odessa",
-           "ot301", "ccamstel", "volkshotel", "lab111", "tolhuistuin", "dezwijger", "schooloflife",
-           "verbroederij", "radion", "parallel", "opsolder", "grachten", "dehallen", "waterkant", "brecht", "iisg",
-           "frascati", "amsterdammuseum", "marineterrein", "tanker", "prik", "supermercator", "supermercator6040"]
+MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "garagenoord", "deceuvel",
+           "nieuweanita", "verzetsmuseum", "wereldmuseum", "ot301", "ccamstel", "volkshotel", "lab111",
+           "tolhuistuin", "schooloflife", "verbroederij", "radion", "parallel", "opsolder", "grachten",
+           "dehallen", "waterkant", "brecht", "iisg", "frascati", "amsterdammuseum", "marineterrein",
+           "tanker", "prik", "supermercator", "supermercator6040"]
 
 SOURCES = {
     "supermercator": ("Supermercator", "https://www.supermercator.nl/"),
@@ -31,9 +31,7 @@ SOURCES = {
     "amsterdamalternative": ("Amsterdam Alternative", "https://www.amsterdamalternative.nl/agenda"),
     "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/"),
     "vondelbunker": ("Vondelbunker", "https://www.hiddenagenda.nl/venues/vondelbunker"),
-    "likeminds": ("Likeminds", "https://likeminds.nl/agenda/"),
     "garagenoord": ("Garage Noord", "https://www.garagenoord.com/club/9-lives-of-garage-noord"),
-    "skatecafe": ("Skatecafe Karin & Yvonne", "https://skatecafe.weticket.io/"),
     "deceuvel": ("De Ceuvel", "https://deceuvel.nl/en/events/"),
     "radar": ("radar.squat.net", "https://radar.squat.net/en/events/city/Amsterdam"),
     "delamar": ("DeLaMar", "https://delamar.nl/en/"),
@@ -44,14 +42,12 @@ SOURCES = {
     "nieuweanita": ("De Nieuwe Anita", "https://denieuweanita.nl/agenda/"),
     "verzetsmuseum": ("Verzetsmuseum", "https://www.verzetsmuseum.org/"),
     "wereldmuseum": ("Wereldmuseum", "https://amsterdam.wereldmuseum.nl/"),
-    "odessa": ("Odessa", "https://www.odessa.amsterdam/"),
     "ot301": ("OT301", "https://ot301.nl/agenda"),
     "cavia": ("Filmhuis Cavia", "https://www.filmhuiscavia.nl/"),
     "cinetol": ("Cinetol", "https://www.cinetol.nl/programma"),
     "ccamstel": ("CC Amstel", "https://ccamstel.nl/programma"),
     "volkshotel": ("Volkshotel", "https://www.volkshotel.nl/en/agenda/"),
     "wethepeople": ("We The People", "https://www.wethepeopleamsterdam.nl/"),
-    "dezwijger": ("Pakhuis de Zwijger", "https://dezwijger.nl/agenda"),
     "lab111": ("LAB111", "https://www.lab111.nl/programma/"),
     "eye": ("Eye Filmmuseum", "https://www.eyefilm.nl/en/whats-on"),
     "rialto": ("Rialto", "https://depijp.rialtofilm.nl/nl/agenda"),
@@ -726,6 +722,12 @@ def main():
             for e in per[k]:
                 for f in ("la", "lo", "ar", "a"): e.pop(f, None)
             kept.append(k)
+    try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
+        import backups
+        readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
+                    and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
+        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today)
+    except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
                        ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("concertgebouw", "Het Koninklijk Concertgebouw")):
@@ -867,7 +869,7 @@ def main():
     if warn: print("Check these sources:", ", ".join(warn))
     # For health.py (the health report)
     status = {k: {"n": len(v), "kept": k in kept, "empty": k in EMPTY, "final": final.get(k, 0),
-                  "last": max((e.get("ed") or e["d"] for e in v), default="")} for k, v in per.items()}
+                  "last": max((e.get("ed") or e["d"] for e in v), default=""), **({"spare": spare[k]} if k in spare else {})} for k, v in per.items()}
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
