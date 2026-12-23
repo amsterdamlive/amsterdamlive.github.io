@@ -140,6 +140,7 @@ SOURCES.update(importlib.import_module("venues").sources())
 AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
 SOURCES.update(AGENDAS.sources())
 AGG |= set(AGENDAS.AGENDAS)
+SOURCES.update(importlib.import_module("festivals").sources())
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
          "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
@@ -231,6 +232,10 @@ def collect(today):
     for _k in AGENDAS.READERS:
         f = os.path.join(DATA, f"agenda_{_k}.json")
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    fs = importlib.import_module("festivals")             # festivals with a programme of their own: most list nothing for much of the year
+    for _k in fs.FESTIVALS:
+        f = os.path.join(DATA, f"venue_{_k}.json")
+        per[_k] = run(_k, fs.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
@@ -486,6 +491,7 @@ def night_match(a, b):
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
         sa, sb = _span(a), _span(b)
+        if a.get("u") != b.get("u") and a.get("p") != b.get("p") and abs(sa[0] - sb[0]) >= 120: return 0     # dinner plus party, and the party alone
         return 5 if len(wa & wb) / len(wa | wb) >= 0.6 and sa[0] < sb[1] and sb[0] < sa[1] else 0
     both = a.get("h") and b.get("h")
     if both:
@@ -527,9 +533,18 @@ def merge_same_night(events):
 FESTIVALS = [("Humans of Film Festival", r"humans of film"), ("Anarchist Film Festival", r"anarchist film festival|\bAFF 20\d\d\b"),
              ("RIGHTABOUTNOW Festival", r"rightaboutnow"), ("Amsterdam Light Festival", r"amsterdam light festival"),
              ("Kaboom Animation Festival", r"kaboom"), ("Sprouts Film Festival", r"sprouts film festival"),
-             ("Winterfestival", r"\bwinterfestival\b"), ("Imagine Film Festival", r"imagine film festival"), ("IDFA", r"\bidfa\b"),
-             ("Cinedans", r"\bcinedans\b"), ("Amsterdam Museum Festival", r"amsterdam museum festival"), ("Oorzaken Festival", r"oorzaken festival")]
+             ("Winterfestival", r"\bwinterfestival\b"), ("Imagine Film Festival", r"imagine (?:film|fantastic|amsterdam)[\w ]{0,20}festival|\bclub imagine\b"), ("IDFA", r"\bidfa\b"),
+             ("Cinedans", r"\bcinedans\b"), ("Amsterdam Museum Festival", r"amsterdam museum festival"), ("Oorzaken Festival", r"oorzaken festival"),
+             ("Pluk de Nacht", r"\bpluk de nacht\b"), ("Afrovibes", r"\bafrovibes\b"), ("Flamenco Biënnale", r"flamenco bi[eë]nn?ale"), ("FIBER Festival", r"\bfiber (?:festival|x)\b"),
+             ("Over het IJ Festival", r"over het ij[- ]festival"), ("What Design Can Do", r"what design can do|\bWDCD\b"), ("Jazzfest Amsterdam", r"\bjazzfest (?:amsterdam|minifest)\b"),
+             ("Strijkkwartet Biennale", r"strijkkwartet bi[eë]nn?ale|string quartet bi[eë]nn?ale"), ("Nederlands Theater Festival", r"nederlands theater ?festival"),
+             ("Amsterdams Kleinkunst Festival", r"amsterdams kleinkunst ?festival|\bAKF\b")]
+# Names that artists also put in their biography ("played at the Holland Festival"): in the text only during the festival's own
+# months, in the title always. Holland Festival and Cello Biennale refuse automatic readers, so this label is all we have of them.
+FEST_MONTHS = [("Holland Festival", r"\bholland festival\b", (6,)), ("Cello Biënnale", r"\bcello ?bi[eë]nn?ale\b", (10, 11)), ("Julidans", r"\bjulidans\b", (6, 7)),
+               ("Grachtenfestival", r"\bgrachtenfestival\b", (8,)), ("Cinekid", r"\bcinekid\b", (10,)), ("Sonic Acts", r"\bsonic acts\b", (2, 3))]
 FEST_RX = [(n, re.compile(r, re.I)) for n, r in FESTIVALS]
+FEST_MONTH_RX = [(n, re.compile(r, re.I), m) for n, r, m in FEST_MONTHS]
 FEST_PREFIX = re.compile(r"^\W*((?:[A-Z0-9][\w'&.-]*\s){0,4}[\w'&.-]*\s?Festival)\s*(?:20\d\d\s*)?(?::|\u2013|-|\bx\b|presents)", re.I)
 
 
@@ -552,13 +567,29 @@ def tag_festivals(events):
     for e in events:
         if e.get("fest") or e.get("c") == "exhibition": continue
         txt = (e.get("t") or "") + " " + (e.get("b") or "")
-        name = next((fn for fn, rx in FEST_RX if rx.search(txt)), None)
+        name = next((fn for fn, rx in FEST_RX if rx.search(txt)), None) or \
+               next((fn for fn, rx, ms in FEST_MONTH_RX if rx.search(txt if int(e["d"][5:7]) in ms else e.get("t") or "")), None)
         if not name:
             m = FEST_PREFIX.match(e.get("t") or "")
             if m and len(m.group(1)) > 9: name = re.sub(r"\s+", " ", m.group(1)).strip()
         if name and name.lower() != (e.get("t") or "").strip().lower():   # an event that is only the festival itself is not "part of" it
             e["fest"] = name; n += 1
     return n
+
+
+def merge_umbrellas(events):
+    """A hall that lists the evening only as "<Festival>", while the festival itself says what plays there: keep the festival's line."""
+    named = {n.lower() for n, *_ in FESTIVALS + FEST_MONTHS}
+    bare = [e for e in events if e["t"].strip().lower() in named and not e.get("ed")]
+    gone = set()
+    for e in bare:
+        for x in events:
+            if x["d"] == e["d"] and (x.get("fest") or "").lower() == e["t"].strip().lower() and x["s"] != e["s"] and same_venue(x, e) \
+               and (not x.get("h") or not e.get("h") or abs(_mins(x["h"]) - _mins(e["h"])) <= 60):
+                fill_gaps(x, e); gone.add(id(e))
+                if e.get("u") and x.get("u") == SOURCES.get(x["s"], ("", ""))[1]: x["u"] = e["u"]      # the hall's ticket page beats the festival's list
+                break
+    return [e for e in events if id(e) not in gone]
 
 
 VAGUE_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende) (?:locations?|venues|locaties)|online|location|locatie|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
@@ -626,6 +657,7 @@ def merge(per):
     print(f"  types: {n_food} dinners to Food, {n_sport} events to Sport")
     out = merge_protests(out)
     tag_festivals(out)
+    out = merge_umbrellas(out)
     tag_film_extras(out)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
@@ -674,6 +706,12 @@ def main():
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
     kept, spare = [], {}
+    fs = importlib.import_module("festivals")
+    for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
+        f = os.path.join(DATA, f"venue_{k}.json")
+        try:
+            if not per.get(k) and os.path.exists(f) and fs.nothing_yet(k, open(f, errors="ignore").read(), today, k in old): EMPTY.add(k)
+        except Exception as ex: print(f"  !! {k}: {ex}")
     import _spare
     for k, evs in per.items():
         if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader

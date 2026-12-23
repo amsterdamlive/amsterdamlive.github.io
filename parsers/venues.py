@@ -97,6 +97,8 @@ VENUES = {
     "vaneesteren": V("Van Eesteren Museum", "https://www.vaneesterenmuseum.nl/agenda", "talk", "Noordzijde 31", link=r"/events/", skip=r"^vaste tentoonstelling", recur=True),
     "imagineic": V("Imagine IC", "https://imagineic.nl/agenda/", "community", "Bijlmerplein 393", link=r"/agenda/."),
     "ihlia": V("IHLIA LGBTI Heritage", "https://ihlia.nl/wp-json/wp/v2/ajde_events", "community", "Oosterdokskade 143", kind="posts", page="https://ihlia.nl/programma/"),
+    "studiokevents": V("Studio/K", "https://studio-k.nu/events/", "community", "Timorplein 62", link=r"/studiok-events/.", item=".events-lijst li", title=".title",
+                       cats=[(r"feest|party|dj set", "club"), (r"jazz|concert|live muziek|live music", "live"), (r"debat|gesprek|lezing|talk", "talk"), (r"comedy", "comedy"), (r"quiz|bingo", "community")], look=True),   # films: studiok.py
     "geelvinck": V("Geelvinck Pianola Museum", "https://geelvinck.nl/wp-json/wp/v2/concerten-en-events", "classical", None, kind="geelvinck", page="https://geelvinck.nl/concerten-en-events/"),
     "cloud": V("Cloud", "https://www.cloudamsterdam.com/events-cge1I", "community", "Prinsengracht 276"),
     # art spaces and galleries
@@ -383,8 +385,8 @@ def _calm(title):
     if not title.isupper() or len(title) <= 12: return title
     def word(m):
         w = m.group(0)
-        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3: return w
-        return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN") else w.capitalize()
+        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and w not in ("DE", "DIE", "THE", "HET", "WAT", "AND"): return w
+        return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
     return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
 
 

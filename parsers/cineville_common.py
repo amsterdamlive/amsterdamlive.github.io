@@ -5,7 +5,7 @@ with a venueId filter. Used by amstelveen.py, devlugt.py, thepulse.py, omval.py,
 Input to parse(): the JSON saved by fetch_venue() below, or any events/search response
 ({"_embedded": {"events": [...]}}) or a plain list of events. Times are UTC, converted to
 Europe/Amsterdam. Cineville only lists screenings roughly 1-2 weeks ahead (De Omval further)."""
-import datetime, json, subprocess, time
+import datetime, json, re, subprocess, time
 from zoneinfo import ZoneInfo
 
 AMS = ZoneInfo("Europe/Amsterdam")
@@ -26,8 +26,7 @@ def fetch_venue(key, today, out_path, days=120, ua="Mozilla/5.0"):
     end = today + datetime.timedelta(days=days + 1)
     events, after = [], None
     while True:
-        body = {"productionId": {"isNull": False},
-                "startDate": {"gte": today.isoformat() + "T00:00:00.000Z", "lt": end.isoformat() + "T00:00:00.000Z"},
+        body = {"startDate": {"gte": today.isoformat() + "T00:00:00.000Z", "lt": end.isoformat() + "T00:00:00.000Z"},   # no filter on productionId: specials have none
                 "venueId": {"eq": VENUE_IDS[key]}, "page": {"limit": 100}, "isHidden": {"eq": False},
                 "embed": {"production": True}, "sort": {"startDate": "asc"}}
         if after: body["page"]["after"] = after
@@ -52,7 +51,7 @@ def parse_venue(text, today, venue, key):
         if e.get("isHidden"): continue
         p = (e.get("_embedded") or {}).get("production") or {}
         title = (p.get("title") or (e.get("productionHint") or {}).get("title") or "").strip()
-        if not title: continue
+        if not title or re.match(r"test\b", title, re.I): continue      # "test omval"
         try: dt = datetime.datetime.fromisoformat(e["startDate"].replace("Z", "+00:00")).astimezone(AMS)
         except Exception: continue
         if not (today <= dt.date() <= end): continue
@@ -62,7 +61,7 @@ def parse_venue(text, today, venue, key):
         slug = p.get("slug")
         url = e.get("ticketingUrl") or (f"https://www.cineville.nl/nl-NL/films/{slug}" if slug else "https://www.cineville.nl/nl-NL/filmagenda")
         ev = {"t": title, "d": dt.date().isoformat(), "h": dt.strftime("%H:%M"), "v": venue,
-              "u": url, "c": "film", "s": key}
+              "u": url, "c": "talk" if re.search(r"^film(?:college|lezing|cursus)\b", title, re.I) else "film", "s": key}
         spoken = [str(x).lower() for x in ((p.get("attributes") or {}).get("spokenLanguages") or [])]
         subs = [str(x).lower() for x in ((e.get("attributes") or {}).get("subtitles") or [])]
         if any(x.startswith("en") for x in spoken + subs): ev["ef"] = 1     # English spoken or English subtitles

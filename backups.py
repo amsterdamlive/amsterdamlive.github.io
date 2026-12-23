@@ -38,6 +38,7 @@ def update(per, agendas, readable=(), today=None, path=FILE):
     seen = {}
     for own in (True, False):                             # venues with their own site first: their names lead
         for s, evs in per.items():
+            if s.startswith("fest_"): continue           # a festival is in a hall for a few days: no backup for that hall
             agenda = s in agendas or s.startswith("ia_")
             if agenda == own: continue
             for e in evs:
