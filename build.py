@@ -16,11 +16,11 @@ CINEMA_KEYS = ["eye", "rialto", "uitkijk", "themovies", "studiok", "ketelhuis", 
                "melkwegcinema", "amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios", "filmladder"]
 AGG = {"radar", "offbeat", "amsterdamalternative", "iamsterdam", "luma", "amsterdamcal", "activismeagenda", "aktieagenda", "jazzin"}
 # Page keys whose markdown feeds a parser of the same name
-MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "likeminds",
-           "garagenoord", "skatecafe", "deceuvel", "nieuweanita", "verzetsmuseum", "wereldmuseum", "odessa",
-           "ot301", "ccamstel", "volkshotel", "lab111", "tolhuistuin", "dezwijger", "schooloflife",
-           "verbroederij", "radion", "parallel", "opsolder", "grachten", "dehallen", "waterkant", "brecht", "iisg",
-           "frascati", "amsterdammuseum", "marineterrein", "tanker", "prik", "supermercator", "supermercator6040"]
+MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "garagenoord", "deceuvel",
+           "nieuweanita", "verzetsmuseum", "wereldmuseum", "ot301", "ccamstel", "volkshotel", "lab111",
+           "tolhuistuin", "schooloflife", "verbroederij", "radion", "parallel", "opsolder", "grachten",
+           "dehallen", "waterkant", "brecht", "iisg", "frascati", "amsterdammuseum", "marineterrein",
+           "tanker", "prik", "supermercator", "supermercator6040"]
 
 SOURCES = {
     "supermercator": ("Supermercator", "https://www.supermercator.nl/"),
@@ -31,9 +31,7 @@ SOURCES = {
     "amsterdamalternative": ("Amsterdam Alternative", "https://www.amsterdamalternative.nl/agenda"),
     "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/"),
     "vondelbunker": ("Vondelbunker", "https://www.hiddenagenda.nl/venues/vondelbunker"),
-    "likeminds": ("Likeminds", "https://likeminds.nl/agenda/"),
     "garagenoord": ("Garage Noord", "https://www.garagenoord.com/club/9-lives-of-garage-noord"),
-    "skatecafe": ("Skatecafe Karin & Yvonne", "https://skatecafe.weticket.io/"),
     "deceuvel": ("De Ceuvel", "https://deceuvel.nl/en/events/"),
     "radar": ("radar.squat.net", "https://radar.squat.net/en/events/city/Amsterdam"),
     "delamar": ("DeLaMar", "https://delamar.nl/en/"),
@@ -44,14 +42,12 @@ SOURCES = {
     "nieuweanita": ("De Nieuwe Anita", "https://denieuweanita.nl/agenda/"),
     "verzetsmuseum": ("Verzetsmuseum", "https://www.verzetsmuseum.org/"),
     "wereldmuseum": ("Wereldmuseum", "https://amsterdam.wereldmuseum.nl/"),
-    "odessa": ("Odessa", "https://www.odessa.amsterdam/"),
     "ot301": ("OT301", "https://ot301.nl/agenda"),
     "cavia": ("Filmhuis Cavia", "https://www.filmhuiscavia.nl/"),
     "cinetol": ("Cinetol", "https://www.cinetol.nl/programma"),
     "ccamstel": ("CC Amstel", "https://ccamstel.nl/programma"),
     "volkshotel": ("Volkshotel", "https://www.volkshotel.nl/en/agenda/"),
     "wethepeople": ("We The People", "https://www.wethepeopleamsterdam.nl/"),
-    "dezwijger": ("Pakhuis de Zwijger", "https://dezwijger.nl/agenda"),
     "lab111": ("LAB111", "https://www.lab111.nl/programma/"),
     "eye": ("Eye Filmmuseum", "https://www.eyefilm.nl/en/whats-on"),
     "rialto": ("Rialto", "https://depijp.rialtofilm.nl/nl/agenda"),
@@ -115,11 +111,6 @@ SOURCES = {
     "ra": ("Resident Advisor", "https://ra.co/events/nl/amsterdam"),
     "verbroederij": ("De VerbroederIJ", "https://deverbroederij.nl/"),
     "ruigoord": ("Ruigoord", "https://ruigoord.nl/programma/"),
-    "w139": ("W139", "https://w139.nl/en/events/"),
-    "jantjes": ("Jantjes Verjaardag", "https://jantjesverjaardag.nl/nl/agenda/"),
-    "unknownart": ("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on"),
-    "heeren": ("De Heeren van Aemstel", "https://deheerenvanaemstel.nl/agenda/"),
-    "geelvinck": ("Museum Geelvinck", "https://geelvinck.nl/concerten-en-events/"),
     "radion": ("RADION", "https://radion.amsterdam/program"),
     "parallel": ("Parallel", "https://parallel.am/"),
     "opsolder": ("Museum Ons' Lieve Heer op Solder", "https://opsolder.nl/agenda/"),
@@ -145,6 +136,10 @@ SOURCES = {
     "xr": ("Extinction Rebellion NL", "https://extinctionrebellion.nl/events/"),
     "socialisme": ("socialisme.nu agenda", "https://socialisme.nu/agenda/"),
 }
+SOURCES.update(importlib.import_module("venues").sources())
+AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
+SOURCES.update(AGENDAS.sources())
+AGG |= set(AGENDAS.AGENDAS)
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
          "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
@@ -156,6 +151,7 @@ NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until
          "aktieagenda": "national grassroots action agenda, Amsterdam entries only, translated to English",
          "paradiso": "only the next few days are on their page; later dates come from I amsterdam", "amsterdamcal": "city sessions and meetings: council and district meetings show always, neighbourhood sessions only under Community or in search"}
 
+NOTES.update(AGENDAS.notes())
 NL = set("de het een en van voor met over wat hoe waarom jouw je jij niet ook naar uit bij als wordt worden zijn onze ons wij we leer leren samen avond middag lezing gesprek voorstelling kinderen jeugd verhaal nieuwe zonder tegen door dan kan maar deze dit welkom spreekuur buurt".split())
 EN = set("the and of for with about what how why your you not to from at is are our we learn together evening night talk english".split())
 PROTEST = re.compile(r"\b(protest\w*|demonstratie\w*|demonstration\w*|vigil|betoging\w*|vlaggen voor)\b", re.I)
@@ -227,10 +223,14 @@ def collect(today):
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
-    vf = importlib.import_module("venuefeeds")
-    for _k in vf.SITES:
-        f = os.path.join(DATA, f"feed_{_k}.txt")
-        per[_k] = run(_k, vf.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    vn = importlib.import_module("venues")                # the table of venues read by the shared reader
+    _vf = {k: os.path.join(DATA, f"venue_{k}.json") for k in vn.VENUES}
+    for _k, f in _vf.items():
+        per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    for _k in AGENDAS.READERS:
+        f = os.path.join(DATA, f"agenda_{_k}.json")
+        per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
@@ -380,7 +380,7 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest"):
+    for f in ("nl", "ef", "fest", "qr"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
     pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
     if pa: keep["pa"] = pa
@@ -440,7 +440,7 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -449,7 +449,8 @@ VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-SAME_HOUSE = {"clubannie": "melkweg"}       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+SAME_HOUSE = {"clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
 def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
@@ -672,16 +673,27 @@ def main():
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept = []
+    kept, spare = [], {}
+    import _spare
     for k, evs in per.items():
+        if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
+            found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
+            if sees: spare[k] = {"sees": sees, "used": len(found)}
+            if found: per[k] = [clean(e) for e in found]; continue
         if not evs and old.get(k) and k not in EMPTY:
             per[k] = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
             for e in per[k]:
                 for f in ("la", "lo", "ar", "a"): e.pop(f, None)
             kept.append(k)
+    try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
+        import backups
+        readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
+                    and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
+        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today)
+    except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
-                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré")):
+                       ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("concertgebouw", "Het Koninklijk Concertgebouw")):
         own = per.get(src) or []
         if not own: continue
         last = max(e["d"] for e in own)
@@ -709,6 +721,7 @@ def main():
                             hits[0]["h"] = e["h"]
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
+    AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
     events = merge(per)
     try:
         import translate
@@ -820,6 +833,7 @@ def main():
     for k in sorted(per):
         n, o = len(per[k]), old.get(k)
         flag = "  <-- kept previous data" if k in kept else ""
+        if k in spare: flag += f"  <-- own reader finds nothing, the spare reader sees {spare[k]['sees']} events" + (" and stands in" if spare[k]["used"] else "")
         if k in EMPTY: print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}  (venue lists nothing now)"); continue
         if not flag and n == 0: flag = "  <-- nothing parsed"
         elif not flag and o and n < o * 0.4: flag = "  <-- big drop"
@@ -830,7 +844,7 @@ def main():
     if warn: print("Check these sources:", ", ".join(warn))
     # For health.py (the health report)
     status = {k: {"n": len(v), "kept": k in kept, "empty": k in EMPTY, "final": final.get(k, 0),
-                  "last": max((e.get("ed") or e["d"] for e in v), default="")} for k, v in per.items()}
+                  "last": max((e.get("ed") or e["d"] for e in v), default=""), **({"spare": spare[k]} if k in spare else {})} for k, v in per.items()}
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):

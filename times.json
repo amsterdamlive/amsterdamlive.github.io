@@ -11,11 +11,6 @@
 "none": true,
 "chk": "2026-12-20"
 },
-"https://hipsy.nl/event/255381-cacao-ecstatic-dance-yarun-dee": {
-"h": "18:00",
-"eh": "23:00",
-"chk": "2026-10-23"
-},
 "https://hipsy.nl/event/255382-ecstatic-journey-inphiknight": {
 "h": "18:00",
 "eh": "23:00",
@@ -346,7 +341,7 @@
 },
 "https://parallel.am/programme/twofaced": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://parallel.am/programme/ziongate-x-moonshine": {
 "none": true,
@@ -451,6 +446,11 @@
 "h": "23:00",
 "eh": "07:00",
 "chk": "2026-11-15"
+},
+"https://radion.amsterdam/program/raw/": {
+"h": "23:00",
+"eh": "07:00",
+"chk": "2026-12-23"
 },
 "https://radion.amsterdam/program/vault-sessions-12yrs-weekender/": {
 "h": "23:00",
@@ -658,31 +658,31 @@
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2": {
 "none": true,
-"chk": "2026-12-16"
+"chk": "2026-12-23"
 },
 "https://tolhuistuin.nl/en/events/de-publieke-tribune-2-2-2-2-2-2-2-2-2-2-2-2-2-2-2?x-craft-preview=dcdf9298ee604684e504738816aa46a4794260fd872340dae81f3cc5613f3aabwmplfhqzjw": {
 "none": true,
@@ -2947,11 +2947,6 @@
 "eh": "16:00",
 "chk": "2026-11-19"
 },
-"https://www.dehallen-amsterdam.nl/en/agenda/speel-deel-ruil-en-recycle-festival-2": {
-"h": "11:00",
-"eh": "15:00",
-"chk": "2026-10-23"
-},
 "https://www.dehallen-amsterdam.nl/en/agenda/stad-in-bloei": {
 "none": true,
 "chk": "2026-11-29"
@@ -3149,7 +3144,7 @@
 "eh": "16:35"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/concertgebouworkest-kinderconcert-kleine-sheku-en-het-dierenorkest-4": {
 "dates": {
@@ -3375,7 +3370,7 @@
 "eh": "16:35"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/lovng-room-livemuziekavond-in-cafe-de-muurbloem": {
 "dates": {
@@ -3426,7 +3421,7 @@
 "eh": "17:00"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/michael-prins": {
 "dates": {
@@ -3581,7 +3576,7 @@
 "eh": "16:35"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/concerten-en-muziek/concerten/soundshape": {
 "dates": {
@@ -3728,7 +3723,7 @@
 "eh": "18:00"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/festivals/events/idfa-in-carre-2026": {
 "dates": {
@@ -3880,6 +3875,15 @@
 }
 },
 "chk": "2026-12-18"
+},
+"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/anansi-de-spin-en-de-gulzige-tijger-3": {
+"dates": {
+"2027-02-27": {
+"h": "11:00",
+"eh": "11:45"
+}
+},
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/andrea-voets-resonate-productions-nothing-bigger-than-humanity": {
 "dates": {
@@ -4046,15 +4050,6 @@
 },
 "chk": "2026-11-12"
 },
-"https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/dadodans-gaia-gonnelli-licht-2": {
-"dates": {
-"2026-12-13": {
-"h": "14:00",
-"eh": "14:45"
-}
-},
-"chk": "2026-10-23"
-},
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/daphne-gakes-binnenstebuiten": {
 "dates": {
 "2026-11-07": {
@@ -4185,13 +4180,19 @@
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/dolf-jansen-schaamteloos-oudejaars-2026": {
 "dates": {
 "2026-12-26": {
-"h": "20:15"
+"h": "20:15",
+"eh": "21:55"
 },
-"2026-12-27": {
-"h": "15:00"
+"2026-12-28": {
+"h": "20:15",
+"eh": "21:50"
+},
+"2026-12-29": {
+"h": "15:24",
+"eh": "20:15"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/efteling-vertelt-baron-1898": {
 "dates": {
@@ -5058,7 +5059,7 @@
 "eh": "23:05"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/we-zijn-toch-familie": {
 "dates": {
@@ -5201,20 +5202,12 @@
 },
 "https://www.iamsterdam.com/uit/agenda/winkelen/markten/the-maker-market-xl-kerstmarkt-in-de-centrale-markthal": {
 "dates": {
-"2026-12-19": {
-"h": "11:00",
-"eh": "20:00"
-},
-"2026-12-20": {
-"h": "11:00",
-"eh": "17:00"
-},
-"2026-12-21": {
+"2026-12-23": {
 "h": "11:00",
 "eh": "17:00"
 }
 },
-"chk": "2026-12-11"
+"chk": "2026-12-23"
 },
 "https://www.iamsterdam.com/uit/agenda/winkelen/markten/winter-sale-retort-ateliers": {
 "dates": {

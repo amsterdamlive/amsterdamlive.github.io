@@ -1373,7 +1373,7 @@ const QUEER_RX = /queer|lgbt|lhbt|hbtq|\bgay\b|lesbi|\bpride\b|\bdrag\b|\broze\b
 const QUEER_VENUES = /prik|queen.s head|de trut|club nyx|^exit\b/i;
 const XM_RX=/christmas|kerst|xmas|sinterklaas|\bsint\b(?![- ]?(jan|pieter|anna|maarten|olof|agnes|nicolaas|antonie))|pakjesboot|\bpieten\b|intocht|nutcracker|notenkraker|carol|advent|santa|oud en nieuw|oudejaar|new year|winter ?market|wintermarkt|light festival|lichtfestival|ice skat|schaatsen/i;
 const isXmas = e => XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
-const isQueer = e => QUEER_RX.test((e.t||"")+" "+(e.b||"")) || QUEER_VENUES.test(e.v||"");
+const isQueer = e => !!e.qr || QUEER_RX.test((e.t||"")+" "+(e.b||"")) || QUEER_VENUES.test(e.v||"");
 function typeOf(e){
   const v=e.v||"";
   if(TYPES.some(t=>t[0]===e.c)) return e.c;   // newer readers give the type itself (live, classical, stage, class)

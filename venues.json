@@ -1076,8 +1076,10 @@
 "q": "not found"
 },
 "Borisov Amsterdam": {
-"skip": true,
-"q": "not found (text)"
+"lat": 52.39563,
+"lon": 4.87538,
+"q": "addr",
+"area": "West"
 },
 "Bottleshop": {
 "lat": 52.35462,
@@ -5864,8 +5866,10 @@
 "area": "West"
 },
 "Piet Heinkade 99": {
-"skip": true,
-"q": "not found (text)"
+"lat": 52.37719,
+"lon": 4.91825,
+"q": "text",
+"area": "Oost"
 },
 "Pinksterkerk": {
 "lat": 52.32507,
