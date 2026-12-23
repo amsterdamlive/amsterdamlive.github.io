@@ -4,8 +4,10 @@
     agendas        other agendas that list the venue too, with the day we last saw that: these also help when the site is down
 Run `python3 backups.py` for the totals and the venues that have no other agenda."""
 import datetime, json, os, re, sys, unicodedata
+from collections import Counter
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backups.json")
+HOUSE = 0.15       # a source is a venue's own site when at least this share of its events is there
 REMEMBER = 90      # days an agenda counts as a backup after it last listed the venue
 AGENDAS = {"ra", "ade"}                                  # agendas next to build.py's AGG list
 NO_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende)\b.*|online|locati(?:on|e)|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
@@ -40,9 +42,11 @@ def update(per, agendas, readable=(), today=None, path=FILE):
         for s, evs in per.items():
             agenda = s in agendas or s.startswith("ia_")
             if agenda == own: continue
+            share = Counter((e.get("v") or "").split(" · ")[0].strip() for e in evs)
             for e in evs:
                 v = (e.get("v") or "").strip()
                 if not v or NO_VENUE.fullmatch(v) or e.get("c") in ("film", "protest"): continue
+                if own and share[v.split(" · ")[0]] < max(2, HOUSE * len(evs)) and len(evs) > 4: continue      # a night elsewhere: that is not the venue's own site
                 x = line(v)
                 if x is None: continue
                 if own:

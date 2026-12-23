@@ -1,4 +1,9 @@
 {
+"arcam.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "boomchicago.nl": {
 "rules": [
 [
@@ -31,8 +36,57 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"contra-amsterdam.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"contra.weticket.io": {},
 "deheerenvanaemstel.nl": {
 "rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"dethomas.nl": {
+"rules": [
+[
+false,
+"/wp-content/uploads/wc-logs/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_transient_files/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_uploads/"
+],
+[
+false,
+"/*?add-to-cart="
+],
+[
+false,
+"/*?*add-to-cart="
+],
 [
 false,
 "/wp-admin/"
@@ -60,6 +114,11 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"gashouder.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "geelvinck.nl": {
 "rules": [
 [
@@ -69,6 +128,26 @@ false,
 [
 false,
 "/tickets/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"happyfeelings.nl": {},
+"huisdepinto.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"huismarseille.nl": {
+"rules": [
+[
+false,
+"/wp/wp-admin/"
+],
+[
+true,
+"/wp/wp-admin/admin-ajax.php"
 ]
 ],
 "delay": 0,
@@ -175,6 +254,84 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"luthermuseum.nl": {
+"rules": [
+[
+false,
+"/cms/"
+],
+[
+false,
+"/login"
+],
+[
+false,
+"/register"
+],
+[
+false,
+"/laravel-filemanager"
+],
+[
+false,
+"/livewire/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"meervaart.nl": {
+"rules": [
+[
+false,
+"/fonts/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"munganga.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"/wp-content/uploads/wc-logs/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_transient_files/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_uploads/"
+],
+[
+false,
+"/*?add-to-cart="
+],
+[
+false,
+"/*?*add-to-cart="
+],
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+],
+[
+false,
+"/wp-content/uploads/wpo/wpo-plugins-tables-list.json"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "nowhere.nl": {
 "rules": [
 [
@@ -184,6 +341,16 @@ false,
 [
 true,
 "/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"nxtmuseum.com": {
+"rules": [
+[
+false,
+"/?s="
 ]
 ],
 "delay": 0,
@@ -242,7 +409,39 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"ra.co": {},
+"rupare.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"sales.ticketing.cm.com": {},
+"shelteramsterdam.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"sissisamsterdam.weticket.io": {},
 "skatecafe.weticket.io": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"the-other-side.nl": {
+"rules": [],
+"delay": 5.0,
+"chk": "2026-12-23"
+},
+"theaterderichel.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
@@ -278,6 +477,7 @@ true,
 "chk": "2026-12-23"
 },
 "witte-kerkje.nl": {},
+"www.closerpresents.com": {},
 "www.cloudamsterdam.com": {
 "rules": [
 [
@@ -514,6 +714,11 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.clubraum.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.comedytrain.nl": {
 "rules": [
 [
@@ -528,6 +733,44 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.conservatoriumvanamsterdam.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"/typo3/"
+],
+[
+false,
+"/*?id=*"
+],
+[
+false,
+"/*&type=98"
+],
+[
+false,
+"/*&type=9810"
+],
+[
+false,
+"/*?tx_news_pi1*currentPage*"
+],
+[
+false,
+"/myahk/"
+],
+[
+false,
+"/*?tx_solr*"
+]
+],
+"delay": 10.0,
+"chk": "2026-12-23"
+},
 "www.deappel.nl": {
 "rules": [
 [
@@ -538,16 +781,127 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.dehortus.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.embassyofthefreemind.com": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.fourvenues.com": {},
 "www.galerieonrust.nl": {
 "rules": [
 [
 false,
 "/cpresources/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.hartmuseum.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.hetschip.nl": {
+"rules": [
+[
+false,
+"/administrator/"
+],
+[
+false,
+"/bin/"
+],
+[
+false,
+"/cache/"
+],
+[
+false,
+"/cli/"
+],
+[
+false,
+"/components/"
+],
+[
+false,
+"/includes/"
+],
+[
+false,
+"/installation/"
+],
+[
+false,
+"/language/"
+],
+[
+false,
+"/layouts/"
+],
+[
+false,
+"/libraries/"
+],
+[
+false,
+"/logs/"
+],
+[
+false,
+"/modules/"
+],
+[
+false,
+"/plugins/"
+],
+[
+false,
+"/tmp/"
+],
+[
+true,
+"/plugins/editors/jce/"
+],
+[
+true,
+"/plugins/system/jce/css/"
+],
+[
+true,
+"/components/com_jnews/images/"
+],
+[
+true,
+"/plugins/system/jch_optimize/assets2/"
+],
+[
+true,
+"/plugins/system/jch_optimize/assets/"
+],
+[
+true,
+"/templates/shaper_helixultimate/fonts/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.ijzerstaven.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"*?lightbox="
 ]
 ],
 "delay": 0,
@@ -559,6 +913,11 @@ false,
 "chk": "2026-12-23"
 },
 "www.marionettentheater.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.mulligans.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
@@ -931,7 +1290,84 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.oudekerk.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.pacificamsterdam.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.rembrandthuis.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.rijksmuseum.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"/nl/rijksstudio/mijn/nieuwsbrieven/*"
+],
+[
+false,
+"/en/rijksstudio/my/newsletters/*"
+],
+[
+false,
+"/nl/collectie/zoeken?*"
+],
+[
+false,
+"/en/collection/search?*"
+],
+[
+false,
+"/nl/inloggen"
+],
+[
+false,
+"/en/login"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.roodebioscoop.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.scala-amsterdam.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"*?lightbox="
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.sissisamsterdam.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
@@ -943,6 +1379,12 @@ true,
 "/"
 ]
 ],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.thejungleweekender.com": {},
+"www.treehousendsm.com": {
+"rules": [],
 "delay": 0,
 "chk": "2026-12-23"
 },
@@ -991,6 +1433,16 @@ false,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.vangoghmuseum.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "www.westweelde.nl": {
 "rules": [
 [
@@ -1001,9 +1453,67 @@ true,
 "delay": 0,
 "chk": "2026-12-23"
 },
+"www.zojazzstage.com": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+],
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.zuidafrikahuis.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
 "zeppos.nl": {
 "rules": [],
 "delay": 0,
 "chk": "2026-12-23"
-}
+},
+"zidtheater.nl": {
+"rules": [
+[
+false,
+"/wp-content/uploads/wc-logs/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_transient_files/"
+],
+[
+false,
+"/wp-content/uploads/woocommerce_uploads/"
+],
+[
+false,
+"/*?add-to-cart="
+],
+[
+false,
+"/*?*add-to-cart="
+],
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"zojazz-stage.weticket.io": {}
 }

@@ -15,10 +15,13 @@ Options for V(...), only when the plain line does not give a clean list:
     paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
     look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
     museum  True: a run longer than ten days is an exhibition
+    open    how many event pages per run, for a big house whose agenda has no hours (default 15)
     facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
     only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
     show    True: a run of days is a stage run; its separate nights are read from the event page
     at      {regex: place} when the list says in which hall it is     strip  regex to take out of titles
+    evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
+    place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
 Each venue is its own source: when its site fails, the events of the last good refresh stay (see build.py).
 """
@@ -67,6 +70,18 @@ VENUES = {
                      page="https://www.operaballet.nl/programma/kalender", span=5, look=True, guess=False,
                      cats=[(r"rondleiding|workshop|open dag", "community"), (r"^.{0,80}\bballet\b", "dance")]),
     "nieuwekerk": V("De Nieuwe Kerk", "https://www.nieuwekerk.nl/", "talk", "Dam", museum=True, cats=[(r"^the importance of being", "theatre")]),
+    "meervaart": V("Meervaart", "https://meervaart.nl/agenda?month={ym}", "theatre", "Meer en Vaart 300", link=r"/agenda/.", page="https://meervaart.nl/agenda", span=8, open=40, look=True, guess=False, show=True, http1=False,
+                   cats=[(r"\bcabaret\b|stand-?up", "comedy"), (r"\bfamilie\b|\bjeugd\b", "kids"), (r"\bdans\b", "dance"), (r"\bmuziek\b|concert", "music"), (r"\blezing|\btalk\b|college", "talk")]),
+    "scala": V("Scala", "https://www.scala-amsterdam.nl/voorstellingen", "theatre", "Van Hallstraat 286", link=r"/voorstelling/.", guess=False, facts=False,
+               evening=dict(t="Short shows at Scala", h="18:00", sun="15:00", p="from €12,50")),
+    "mascini": V("Theater Mascini", "https://www.theatermascini.nl/theater", "theatre", "Zeedijk 24A", link=r"datum=", look=True, guess=False,
+                 cats=[(r"comedy|cabaret|stand-?up", "comedy"), (r"sing along|jam\b|trio|quartet|kwartet|band\b|jazz|albumpresentatie|concert", "live")]),
+    "rai": V("RAI Amsterdam", "https://www.rai.nl/agenda", "theatre", "Europaplein 24", skip=r"horecava|vakbeurs|congres|trade fair|integrated systems", guess=False, show=True,
+             cats=[(r"concert|\bloboda\b", "music"), (r"ballet|notenkraker", "dance"), (r"winterparadijs|hillsong|jumping|huishoudbeurs|beurs", "community")]),
+    "gashouder": V("Gashouder", "https://gashouder.nl/", "live", "Klönneplein 1", link=r"/programma/.", look=True, guess=False, museum=True, show=True,
+                   cats=[(r"\bdance\b.{0,40}|\bclub\b", "club"), (r"performance|\bshow\b", "theatre"), (r"\bart\b", "exhibition"), (r"\btalk", "talk")]),
+    "conservatorium": V("Conservatorium van Amsterdam", "https://www.conservatoriumvanamsterdam.nl/agenda/", "classical", "Oosterdokskade 151", link=r"/agenda/20", only=r"amsterdam", facts=False,
+                        place=True, strip=r"^(?:Klassiek|Jazz|Pop|Oude muziek|Algemeen)\s*\|\s*", look=True, guess=False, cats=[(r"\bjazz\b|\bpop\b", "live"), (r"open dag|masterclass|workshop", "workshop")]),
     # stages
     "polanentheater": V("Polanentheater", "https://polanentheater.nl/agenda/", "theatre", "Polanenstraat 174"),
     "brakkegrond": V("Vlaams Cultuurhuis de Brakke Grond", "https://brakkegrond.nl/agenda", "theatre", "Nes 45", link=r"/agenda/\d+", show=True, skip=r"^residentie"),
@@ -78,6 +93,29 @@ VENUES = {
     "nowhere": V("Nowhere", "https://nowhere.nl/", "workshop", "Madurastraat 90", skip=r"closed", strip=r"^COMMUNITY[\W〇]+", guess=False),
     "nedpho": V("Nederlands Philharmonisch", "https://orkest.nl/concerten/", "classical", None, link=r"/concerten/\d+", only=r"concertgebouw|nedpho-koepel|opera & ballet", guess=False,
                 at={r"opera & ballet": "Nationale Opera & Ballet", r"nedpho-koepel": "NedPhO-Koepel", r"concertgebouw": "Het Koninklijk Concertgebouw Amsterdam"}),
+    "buiksloterkerk": V("Podium Buiksloterkerk", "https://buiksloterkerk.nl/agenda/", "live", "Buiksloterkerkpad 10", link=r"/agenda/."),
+    "zojazz": V("ZOJazz Stage", "https://www.zojazzstage.com/agenda/", "live", "Bijlmerplein 888", guess=False),
+    "badhuis": V("Badhuistheater", "https://www.badhuistheater.nl/agenda/", "theatre", "Boerhaaveplein 28", link=r"/events/."),
+    "desloot": V("De Sloot", "https://desloot.nl/agenda/", "theatre", "Rhôneweg 6", link=r"/events/."),
+    "huisdepinto": V("Huis de Pinto", "https://huisdepinto.nl/programma/", "talk", "Sint Antoniesbreestraat 69", link=r"/programma/.", look=True, guess=False,
+                     cats=[(r"\bconcert\b|\bmuziek\b|componisten|jong talent|\bsolo\b.*\bduo\b|\bsalon lunaire\b", "live"), (r"\bfilm\b|\bcinema\b|trefpunt|\bcafe\b", "community"), (r"\bcursus|\bworkshop", "workshop")]),
+    "munganga": V("Teatro Munganga", "https://munganga.nl/", "live", "Schinkelhavenstraat 27", link=r"/programma/."),
+    "roodebioscoop": V("De Roode Bioscoop", "https://www.roodebioscoop.nl/programma", "live", "Haarlemmerplein 7"),
+    "zid": V("ZID Theater", "https://zidtheater.nl/agenda/", "theatre", "De Roos van Dekamaweg 1", link=r"/event/.", strip=r"\s+[–-]\s+ZID Theater$"),
+    "richel": V("Theater De Richel", "https://theaterderichel.nl/", "theatre", "Nieuwezijds Voorburgwal 282", link=r"/evenementen/.", guess=False, show=True, cats=[(r"\bvpro boeken\b", "talk")]),
+    "ijzerstaven": V("Salon de IJzerstaven", "https://www.ijzerstaven.nl/agenda", "classical", "Bickersgracht 10", link=r"/event-details/."),
+    "dethomas": V("De Thomas", "https://dethomas.nl/programma/", "live", "Prinses Irenestraat 36", link=r"/activiteiten/."),
+    "rupare": V("Ru Paré", "https://rupare.nl/agenda/", "community", "Chris Lebeaustraat 4", link=r"/event/."),
+    "zuidafrikahuis": V("Zuid-Afrikahuis", "https://www.zuidafrikahuis.nl/evenementen/", "talk", "Keizersgracht 141C", cats=[(r"cursus", "workshop")], guess=False),
+    "treehouse": V("Treehouse NDSM", "https://www.treehousendsm.com/pages/agenda-tiles", "community", "tt. Neveritaweg 55", link=r"/agenda/.",
+                   cats=[(r"live at our place|soundscape|jazz|concert", "live"), (r"painting|clay|for beginners|laboratory|makeup club|workshop", "workshop"), (r"improvised theatre", "theatre")]),
+    "contra": V("Contra", "https://contra-amsterdam.nl/program/", "live", "Oudezijds Achterburgwal 235", guess=False),
+    "mulligans": V("Mulligans", "https://www.mulligans.nl/event-calender/", "live", "Amstel 100", guess=False, cats=[(r"dance", "class")]),
+    "shelter": V("Shelter Amsterdam", "https://shelteramsterdam.nl/", "club", "Overhoeksplein 3", guess=False),
+    "sissis": V("SISSI'S Amsterdam", "https://www.sissisamsterdam.nl/agenda", "club", None, guess=False),
+    "ijland": V("Ijland", "https://ijland.nl/", "club", "tt. Vasumweg 171", link=r"/agenda/.", look=True, guess=False, skip=r"private event", cats=[(r"\bconcert\b", "live"), (r"festival|brunch", "community")]),
+    "clubraum": V("CLUB RAUM", "https://www.clubraum.nl/program", "club", None, link=r"/events/.", guess=False),
+    "othersideclub": V("THE OTHER SIDE", "https://the-other-side.nl/", "club", "Rigakade 10", guess=False),
     "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Breitnerstraat 2", link=r"/shows/", guess=False, cats=[]),
     "theateramsterdam": V("Theater Amsterdam", "https://www.theateramsterdam.nl/agenda", "theatre", "Danzigerkade 5", link=r"/agenda/."),
     "tobacco": V("TOBACCO Theater", "https://tobacco.nl/programma/", "theatre", "Nes 75", link=r"/evenementen/."),
@@ -100,6 +138,23 @@ VENUES = {
     "geelvinck": V("Geelvinck Pianola Museum", "https://geelvinck.nl/wp-json/wp/v2/concerten-en-events", "classical", None, kind="geelvinck", page="https://geelvinck.nl/concerten-en-events/"),
     "cloud": V("Cloud", "https://www.cloudamsterdam.com/events-cge1I", "community", "Prinsengracht 276"),
     # art spaces and galleries
+    "stedelijk": V("Stedelijk Museum Amsterdam", "https://www.stedelijk.nl/nl/nu-te-zien", "exhibition", "Museumplein 10", link=r"/tentoonstellingen/."),
+    "rijksmuseum": V("Rijksmuseum", "https://www.rijksmuseum.nl/nl/zien-en-doen", "exhibition", "Museumstraat 1", item="a.block-link", skip=r"vakantie"),
+    "vangogh": V("Van Gogh Museum", "https://www.vangoghmuseum.nl/nl/bezoek/tentoonstellingen", "exhibition", "Museumplein 6", link=r"/tentoonstellingen/.", tpl=True),
+    "rembrandthuis": V("Museum Het Rembrandthuis", "https://www.rembrandthuis.nl/nl/te-doen/tentoonstellingen-en-activiteiten/", "exhibition", "Jodenbreestraat 4", item=".ecs-post-loop",
+                       strip=r"^(?:Tentoonstelling|Activiteit)\s+"),
+    "hart": V("H'ART Museum", "https://www.hartmuseum.nl/tentoonstellingen/", "exhibition", "Amstel 51", item=".tentoonstellingen-card", title="h3"),
+    "huismarseille": V("Huis Marseille", "https://huismarseille.nl/tentoonstellingen/", "exhibition", "Keizersgracht 401", link=r"/tentoonstellingen/."),
+    "vanloon": V("Museum Van Loon", "https://museumvanloon.nl/tentoonstellingen", "exhibition", "Keizersgracht 672"),
+    "luthermuseum": V("Luther Museum", "https://luthermuseum.nl/nl/agenda", "talk", "Nieuwe Keizersgracht 570", link=r"/agenda/.", museum=True),
+    "hetschip": V("Museum Het Schip", "https://www.hetschip.nl/activiteiten", "community", "Oostzaanstraat 45", museum=True),
+    "totzover": V("Museum Tot Zover", "https://www.totzover.nl/ontdek-de-dood/exposities_en_events/", "exhibition", "Kruislaan 124", link=r"/exposities_en_events/."),
+    "nxt": V("Nxt Museum", "https://nxtmuseum.com/events", "community", "Asterweg 22", link=r"/event/."),
+    "oudekerk": V("Oude Kerk Amsterdam", "https://www.oudekerk.nl/publieksprogramma", "community", "Oudekerksplein 23", link=r"/evenementen/.", museum=True, skip=r"^ook te zien", cats=[(r"^silence", "live")]),
+    "scheepvaart": V("Het Scheepvaartmuseum", "https://www.hetscheepvaartmuseum.nl/doen/agenda", "kids", "Kattenburgerplein 1", link=r"/agenda/.", museum=True),
+    "hortus": V("De Hortus", "https://www.dehortus.nl/activiteiten/", "community", "Plantage Middenlaan 2A", link=r"/activiteiten/.", museum=True, skip=r"routes?\b|seizoensbingo"),
+    "arcam": V("Arcam", "https://arcam.nl/bezoek/agenda/", "community", "Prins Hendrikkade 600", link=r"/events/.", museum=True),
+    "arti": V("Arti et Amicitiae", "https://arti.nl/agenda", "community", "Rokin 112", link=r"/agenda/\d", museum=True, only=r"^(?!.*exclusief voor leden)"),
     "w139": V("W139", "https://w139.nl/en/events/?ical=1", "community", "Warmoesstraat 139", kind="ics", page="https://w139.nl/en/events/"),
     "deappel": V("de Appel", "https://www.deappel.nl/nl/events/", "community", "Tolstraat 160", link=r"/events/\d+-"),
     "unknownart": V("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on", "exhibition", "Meeuwenlaan 126"),
@@ -153,19 +208,20 @@ def fetch(path, key, today=None):
     if cfg.get("facts", True) and kind is None:
         soon = (today + datetime.timedelta(days=FACTS_AHEAD)).isoformat()
         listing = {u.rstrip("/") for u, _ in out["pages"]}
-        asked = 0
+        asked, nights = 0, {}
+        for e in evs: nights.setdefault(e["u"], []).append(e["d"])
         for e in sorted(evs, key=lambda e: e["d"]):
             u = e["u"]
             if u.rstrip("/") in listing or u in out["facts"] or e.get("c") == "exhibition": continue
             old = cache.get(u)
             if old is not None and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)):
                 out["facts"][u] = old; continue
-            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= FACTS_MAX: continue
+            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= cfg.get("open", FACTS_MAX): continue
             asked += 1
             try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))
             except _net.Refused: break
             except RuntimeError: continue
-            out["facts"][u] = dict(_facts(page, u, today, e), chk=today.isoformat())
+            out["facts"][u] = dict(_facts(page, u, today, e, max(nights[u])), chk=today.isoformat())
     with open(path, "w") as f: json.dump(out, f)
     return len(evs)
 
@@ -196,11 +252,12 @@ def _read_on(cfg, pages, today):
         if min(e["d"] for e in new) > last: break
 
 
-def _facts(page, url, today, e):
+def _facts(page, url, today, e, last=None):
     day = datetime.date.fromisoformat
     got = _auto.page_facts(page, url, today, day(e["d"]))
-    if e.get("ed"):
-        days = _auto.page_days(page, today, day(e["d"]), day(e["ed"]))
+    last = e.get("ed") or last or e["d"]
+    if last > e["d"]:
+        days = _auto.page_days(page, today, day(e["d"]), day(last))
         if days: got["days"] = [[d.isoformat(), h] for d, h in days[:60]]
     try:
         sys.path.insert(0, ROOT)
@@ -280,6 +337,11 @@ def _short(s):
 def _window(e, today):
     last = e.get("ed") or e["d"]
     return last >= today.isoformat() and e["d"] <= (today + datetime.timedelta(days=DAYS)).isoformat()
+
+
+def _permanent(e, today):
+    """On view for years: part of the museum, not something that is on."""
+    return bool(e.get("ed")) and (datetime.date.fromisoformat(e["ed"]) - today).days > 550
 
 
 def _ics(cfg, text, today):
@@ -369,7 +431,7 @@ def _geelvinck(cfg, text, today):
 
 def _page(cfg, pages, today):
     """The common case: whatever _auto finds, in the site's own field names."""
-    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur", "short", "months")}
+    opt = {k: v for k, v in cfg.items() if k in ("link", "item", "title", "date", "skip", "scope", "nold", "dayfirst", "heads", "utc", "dates", "recur", "short", "months", "tpl")}
     for url, html in pages:
         for x in _auto.read(html, url, today, **opt):
             yield _shape(cfg, x, today)
@@ -388,6 +450,13 @@ def _calm(title):
     return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
 
 
+def _price(raw):
+    """One clean price. A wide range (€19,50-250) is a normal ticket plus something else: 'from'."""
+    p = clean_price(raw)
+    m = re.fullmatch(r"€(\d+)(,\d\d)?-(\d+)(?:,\d\d)?", p or "")
+    return clean_price(m.group(1) + (m.group(2) or "") + "+") if m and int(m.group(3)) > 5 * max(1, int(m.group(1))) else p
+
+
 def _shape(cfg, x, today):
     txt = x.get("txt") or ""
     title = re.sub(rf"\s*(?:[·|–@-]|\bat\b|\bin\b)\s*{re.escape(cfg['name'])}\s*$", "", x["t"], flags=re.I) or x["t"]
@@ -401,11 +470,15 @@ def _shape(cfg, x, today):
         if x.get(k): e[k] = x[k]
     if x.get("ed") and x["ed"].isoformat() > e["d"]:
         e["ed"] = x["ed"].isoformat()
-        if not cfg.get("show") and (cfg["c"] == "exhibition" or cfg.get("museum") and (x["ed"] - datetime.date.fromisoformat(e["d"])).days > 10): e["c"] = "exhibition"
+        if not cfg.get("show") and e["c"] not in ("workshop", "kids") and (cfg["c"] == "exhibition" or cfg.get("museum") and (x["ed"] - datetime.date.fromisoformat(e["d"])).days > 10): e["c"] = "exhibition"
+    elif cfg["c"] == "exhibition" and e["c"] == "exhibition" and x["d"]: e["c"] = "community"          # one day at a museum: an opening, a talk
     for rx, place in (cfg.get("at") or {}).items():
         if re.search(rx, txt, re.I): e["v"] = place; break
+    if cfg.get("place") and x["t"] in txt:
+        place = txt.rsplit(x["t"], 1)[1].strip(" ,·|-")
+        if 3 < len(place) < 70 and cfg["name"].lower() not in place.lower(): e["v"] = place
     if x.get("so"): e["so"] = 1
-    price = clean_price(x["price"]) if x.get("price") else _door_price(txt) if cfg.get("door") else price_from_text(txt)
+    price = _price(x["price"]) if x.get("price") else _door_price(txt) if cfg.get("door") else price_from_text(txt)
     if price: e["p"] = price
     if re.search(r"\bin english\b|in het engels|voertaal:? engels|language:? english|english spoken|\bENG\b" + ("|" + cfg["en"] if cfg.get("en") else ""), x["t"] + " " + txt, re.I): e["en"] = 1
     elif re.search(r"nederlandstalig|voertaal:? nederlands|language:? dutch", txt, re.I): e["nl"] = 1
@@ -434,10 +507,34 @@ def _add_facts(e, fact, alone=True):
     if fact.get("eh") and e.get("h") == fact.get("h") and not e.get("eh") and fact["eh"] != e["h"]: e["eh"] = fact["eh"]
     if fact.get("p") is not None and not e.get("p"):
         m = re.fullmatch(r"([\d.]+) \(door ([\d.]+)\)", fact["p"])
-        p = f"{clean_price(m.group(1))} (door {clean_price(m.group(2))})" if m else clean_price(fact["p"])
+        p = f"{clean_price(m.group(1))} (door {clean_price(m.group(2))})" if m else _price(fact["p"])
         if p: e["p"] = p
     if fact.get("so"): e["so"] = 1
     if fact.get("x") and not e.get("b"): e["x"] = fact["x"]
+
+
+def _evenings(cfg, evs):
+    """A house with a dozen twenty-minute shows a night: one line per evening that names them."""
+    o, days = cfg["evening"], {}
+    for e in evs: days.setdefault(e["d"], []).append(e)
+    for d, some in sorted(days.items()):
+        names = list(dict.fromkeys(e["t"] for e in some))
+        sunday = datetime.date.fromisoformat(d).weekday() == 6
+        yield {**{k: some[0][k] for k in ("d", "v", "s", "addr") if k in some[0]}, "t": o["t"] if len(names) > 1 else names[0], "h": o["sun"] if sunday else o["h"],
+               **({"p": o["p"]} if len(names) > 1 else {}), "c": cfg["c"], "u": cfg["url"] if len(names) > 1 else some[0]["u"], "b": _short("With " + ", ".join(names))}
+
+
+def _slots(evs):
+    """A show or tour that starts five or more times a day (small groups, every quarter of an hour): one line, first to last start."""
+    starts = {}
+    for e in evs: starts.setdefault((e["t"], e["d"], e["v"]), []).append(e)
+    out = []
+    for some in starts.values():
+        hours = sorted({e["h"] for e in some if e.get("h")})
+        if len(hours) < 5: out += some; continue
+        first = next(e for e in some if e.get("h") == hours[0])
+        out.append(dict(first, eh=hours[-1], b=f"{len(hours)} starting times, from {hours[0]} to {hours[-1]}."))
+    return out
 
 
 def parse(key, text, today, facts=True):
@@ -452,16 +549,21 @@ def parse(key, text, today, facts=True):
         if cfg.get("addr") and e["v"] == cfg["name"]: e["addr"] = cfg["addr"]
         e["s"] = key
         k = (e["t"], e["d"], e.get("h"))
-        if k in seen or not _window(e, today): continue
+        if k in seen or not _window(e, today) or _permanent(e, today): continue
         seen.add(k)
         fact = known.get(e["u"]) if facts else None
         _add_facts(e, fact, nights[e["u"]] == 1)
+        hours = [h for d, h in (fact or {}).get("days", []) if d == e["d"] and h]
+        if hours and not e.get("h") and not e.get("ed"):       # one page for all nights of a show: each night its own hour
+            out += [dict(e, h=h) for h in hours]; continue
         if fact and fact.get("days") and e.get("ed"):          # a run becomes its separate nights
             for d, h in fact["days"]:
                 n = {k_: v for k_, v in e.items() if k_ not in ("ed", "h", "eh")}
                 n.update({"d": d, **({"h": h} if h else {})})
                 if _window(n, today): out.append(n)
         else: out.append(e)
+    if cfg.get("evening"): out = list(_evenings(cfg, out))
+    else: out = _slots(out)
     texts = {}
     for e in out:
         if e.get("x"): texts.setdefault(e["x"], set()).add(e["t"])

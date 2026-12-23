@@ -18,6 +18,7 @@ Options (all optional; most venues need none):
     title  CSS selector of the title inside a block    date   CSS selector of the date inside a block
     skip   regex on the title: not an event            scope  CSS selector of the part of the page that is the agenda
     recur  True: "every first Saturday" gives the coming dates; heads  True: an item without a time also belongs to the date heading above it
+    tpl    True: the page keeps its content inside <template> tags (sites built with Vue)
     nold   True: ignore schema.org data in the page    dayfirst  False: 01/09 means January 9
 """
 import json, re
@@ -50,7 +51,8 @@ UNTIL = re.compile(r"(?:\bt/m|\btot en met|\btot|\buntil|\btill|\bon view until|
 _AP = r"\s*(?P<ap{0}>[ap])\.?m\b\.?"
 TIME = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d|2[0-4])\s?(?:[:.]|u|h)(?P<mi>[0-5]\d)(?![\d%]|[.,/-]\d)(?:\s*(?P<ap>[ap])\.?m\b)?", re.I)
 TIME12 = re.compile(r"(?<![\d.,:€/-])(?P<h>1[0-2]|0?[1-9])(?P<mi>)\s?(?P<ap>[ap])\.?m\b", re.I)
-HOURS = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d|2[0-4])(?P<mi>)\s?(?:uur|u)\b(?P<ap>)", re.I)
+HOURS = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d(?=\s?u)|2[0-4](?=\s?u)|(?:0?[89]|1\d|2[0-3])(?=\s?h))(?P<mi>)\s?(?:uur|u|h)\b(?P<ap>)", re.I)
+UNTIL = re.compile(r"(?<!\d)(?<!\d )(?:until|till|tot)\s*(?:ca\.?\s*|about\s*)?$", re.I)
 DOORS = re.compile(r"(?:doors?(?:\s*open)?|deur(?:en)?(?:\s*open)?|zaal\s*open|inloop|open|walk-?in)\s*:?\s*(?:vanaf|from|at|om)?\s*$", re.I)
 DASH = re.compile(r"^\s*(?:uur|u|h|hrs|hours)?\.?\s*(?:-|–|—|→|tot|until|till|to|t/m)\s*(?:ca\.?\s*)?$", re.I)
 CLOSED = re.compile(r"\bgeen (?:film|voorstelling|concert)\b|\b(?:zijn|is|are) (?:wij |we )?(?:gesloten|closed)\b|^\W*(?:gesloten|closed)\b", re.I)
@@ -59,7 +61,7 @@ FAR = 150                                                     # days
 OFF = re.compile(r"\b(?:geannuleerd|afgelast|cancell?ed|postponed|verplaatst)\b", re.I)
 NOT_TITLE = re.compile(rf"^(?:\W*(?:(?:{_W}|{_M}|tickets?|ticketshop|google agenda|facebook|instagram|privacy policy|zaalverhuur|wachtlijst|waitlist|lees verder|lees (?:meer|verder)|read more|more info(?:rmation)?|meer info(?:rmatie)?|meer|more|info|reserve(?:er|ren|ring)?|"
                        r"bestel(?:len)?|koop|buy|book(?: now)?|tickets? (?:kopen|bestellen)|buy tickets?|koop tickets?|bekijk|view|details?|agenda|programma|program|events?|uitverkocht|sold out|vandaag|today|"
-                       r"morgen|tomorrow|gratis|free|uur|hrs?|nieuw|new|van|tot|from|until|to|and|en|om|at|aanvang|start|deur(?:en)? open|doors?|online|try-?out|extra|deel|share|ical|google calendar|prijs|price|aanmelden|sign up|rsvp)\b|[\d\W_]+)\W*)+$", re.I)
+                       r"morgen|tomorrow|gratis|free|uur|hrs?|nieuw|new|van|tot|from|until|to|and|en|om|at|aanvang|start|deur(?:en)? open|doors?|online|try-?out|upcoming|future|past|current|coming up|nu te zien|now on(?: view)?|verwacht|binnenkort|extra|deel|share|ical|google calendar|prijs|price|aanmelden|sign up|rsvp)\b|[\d\W_]+)\W*)+$", re.I)
 SKIP_LINK = re.compile(r"^(?:mailto|tel|javascript|whatsapp|data):|\.(?:pdf|jpe?g|png|webp|gif|svg|mp4|ics|zip)(?:\?|$)|/(?:wp-content|wp-json|feed|tag|category|categorie|author|page|cart|login|account|privacy\S*|cookie\S*|contact|over-ons|about(?:-us)?)(?:/|$)"
                        r"|(?:facebook|instagram|twitter|x|linkedin|youtube|spotify|tiktok|google|whatsapp|pinterest|vimeo|soundcloud|apple|mailchimp)\.com|youtu\.be|wa\.me|maps\.app|outlook\.(?:live|office)|google\.com/calendar|format=ical|ical=1|outlook-ical", re.I)
 
@@ -125,11 +127,15 @@ def dates_in(txt, today, dayfirst=True):
             y = b[2].year if (a[2].month, a[2].day) <= (b[2].month, b[2].day) else b[2].year - 1
             try: a[2] = a[2].replace(year=y); sure[a[0]] = 2
             except ValueError: pass
+        elif not sure[a[0]] and not sure[b[0]] and b[2] < a[2] and TO.match(txt[a[1]:b[0]]):      # "1 januari - 31 december", read in December
+            try: a[2] = a[2].replace(year=a[2].year - 1)
+            except ValueError: pass
     # no year and no weekday to check it by: only believed for the coming months, an old page must not turn into next year's programme
     hits = [x for i, x in enumerate(hits) if sure[x[0]] or x[2] <= today + timedelta(days=FAR) or (i and TO.match(txt[hits[i - 1][1]:x[0]]))]
     for i, h in enumerate(hits):
         between = txt[hits[i - 1][1]:h[0]] if i else ""
         if i and TO.match(between) and h[2] > hits[i - 1][2]: h[3] = True
+        elif i and not between.strip() and sure[h[0]] == sure[hits[i - 1][0]] == 2 and h[2] > hits[i - 1][2]: h[3] = True      # "17.09.2026 21.03.2027"
         elif UNTIL.search(txt[max(0, h[0] - 30):h[0]]): h[3] = True
     extra = []
     for h in hits:                                           # "22, 23 & 24 oktober" and "9 - 12 januari"
@@ -165,12 +171,13 @@ def times_in(txt, dates=()):
         for m in rx.finditer(txt):
             if any(a < m.end() and m.start() < b for a, b in spans): continue
             if any(a < m.end() and m.start() < b for a, b, *_ in hits): continue
-            hits.append((m.start(), m.end(), _hm(m), bool(DOORS.search(txt[max(0, m.start() - 24):m.start()]))))
+            hits.append((m.start(), m.end(), _hm(m), bool(DOORS.search(txt[max(0, m.start() - 24):m.start()])), bool(UNTIL.search(txt[max(0, m.start() - 14):m.start()]))))
     hits.sort()
     if not hits: return None, None
-    start = next((i for i, x in enumerate(hits) if not x[3]), 0)
+    start = next((i for i, x in enumerate(hits) if not x[3] and not x[4]), next((i for i, x in enumerate(hits) if not x[4]), None))
+    if start is None: return None, None                       # only "until 22:00"
     h, eh = hits[start][2], None
-    if start + 1 < len(hits) and DASH.match(txt[hits[start][1]:hits[start + 1][0]]): eh = hits[start + 1][2]
+    if start + 1 < len(hits) and (hits[start + 1][4] or DASH.match(txt[hits[start][1]:hits[start + 1][0]])): eh = hits[start + 1][2]
     else:                                                     # "20 - 23 uur" and "8 - 11 pm" write the unit once
         m = re.search(r"(?<![\d.,:€/-])(\d{1,2})\s*(?:-|–|tot|to)\s*$", txt[:hits[start][0]])
         if m and int(m.group(1)) < 24:
@@ -234,7 +241,7 @@ def _from_ld(x, url, utc):
             if "SoldOut" in str(o.get("availability")): e["so"] = 1
             p = o.get("lowPrice") or o.get("price")
             if p not in (None, ""): e.setdefault("price", str(p))
-    if x.get("isAccessibleForFree") in (True, "true", "True"): e["price"] = "0"
+    if x.get("isAccessibleForFree") in (True, "true", "True"): e["price"] = "0"; e["free"] = 1
     if "Cancelled" in str(x.get("eventStatus")) or "Postponed" in str(x.get("eventStatus")): e["off"] = 1
     if "Exhibition" in str(x.get("@type")): e["exh"] = 1
     loc = x.get("location")
@@ -326,6 +333,7 @@ def _strip_when(t, today):
     ds = dates_in(t, today)
     if ds:
         for a, b, *_ in sorted(ds, reverse=True): t = t[:a] + " \u0001 " + t[b:]
+        t = re.sub(r"(?:(?<!\S)\d{1,2}(?:st|nd|rd|th)?\s*(?:-|–|—|t/m|&|,|\+|en|and)\s*)+\u0001", "\u0001", t)      # "23 - 27 december"
         t = re.sub(r"\u0001\s*(?:-|–|t/m|tot|until|to)\s*\u0001", "\u0001", t)
         t = TIME.sub(" ", t) if re.search(TIME, t) else t
         t = re.sub(r"\b(?:uur|hrs)\b", " ", t)
@@ -508,6 +516,29 @@ def _dated(block, link, opt, today, heading):
     return out
 
 
+def _clock(evs, txt):
+    """Sites get the hour wrong in their hidden data (13:30 there, 12:30 on the page). The page people read is right: when hardly any
+    hidden time is on it and nearly all of them are one or two hours off, move them."""
+    shown = {f"{int(h):02d}:{m}" for h, m in re.findall(r"(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)", txt)}
+    hours = {e["h"] for e in evs if e.get("h")}
+    if not hours or len(hours & shown) > 0.3 * len(hours): return
+    def move(h, by): return "%02d:%02d" % divmod((int(h[:2]) * 60 + int(h[3:]) + by) % 1440, 60)
+    summer = lambda d: date(d.year, 3, 31 - (date(d.year, 3, 31).weekday() + 1) % 7) <= d < date(d.year, 10, 31 - (date(d.year, 10, 31).weekday() + 1) % 7)
+    zone = lambda e: 120 if summer(e["d"]) else 60
+    for by in (lambda e: -zone(e), zone, lambda e: -60, lambda e: 60):      # taken for GMT and converted once too often, or once too little
+        if len({move(e["h"], by(e)) for e in evs if e.get("h")} & shown) >= 0.8 * len(hours):
+            for e in evs:
+                for f in ("h", "eh"):
+                    if e.get(f): e[f] = move(e[f], by(e))
+            return
+
+
+def _free(evs, txt=None):
+    """Many sites leave the price in their hidden data at 0. Free only counts when words say so too."""
+    for e in evs:
+        if e.get("price") and re.fullmatch(r"0+(?:[.,]0+)?", e["price"]) and not e.pop("free", None) and not SAYS_FREE.search(txt if txt is not None else e["t"] + " " + e.get("txt", "")): del e["price"]
+
+
 def soup_of(html):
     s = BeautifulSoup(html, "html.parser")
     for t in s.find_all(class_=lambda c: bool(c) and c in ("w-condition-invisible", "w-dyn-bind-empty", "hide")): t.decompose()   # template parts nobody sees
@@ -515,6 +546,7 @@ def soup_of(html):
 
 
 def read(html, url, today, **opt):
+    if opt.get("tpl") and isinstance(html, str): html = re.sub(r"<(/?)template\b", r"<\1div", html)
     soup = html if isinstance(html, BeautifulSoup) else soup_of(html)
     if not opt.get("nold"):
         lds = ld_events(soup)
@@ -522,6 +554,9 @@ def read(html, url, today, **opt):
         evs = [e for e in (_from_ld(x, url, utc) for x in lds) if e and not e.get("off") and not CLOSED.search(e["t"])
                and not (opt.get("skip") and re.search(opt["skip"], e["t"], re.I))]
         if len({(e["t"], e["d"]) for e in evs if (e.get("ed") or e["d"]) >= today}) >= 2:
+            _free(evs)
+            for t in soup(["script", "style", "noscript", "svg", "template"]): t.decompose()
+            _clock(evs, text_of(soup))
             return _dedupe(evs)
     for t in soup(["script", "style", "noscript", "svg", "iframe", "template", "form", "nav"]): t.decompose()
     for t in soup.find_all(["header", "footer"]):
@@ -613,8 +648,9 @@ def page_days(html, today, a, b):
     return sorted(found, key=lambda x: (x[0], x[1] or ""))
 
 
+SAYS_FREE = re.compile(FREE.pattern + r"|\bgratis\b|\bfree (?:event|concert|show|tickets?|entry)\b|\bvrije inloop\b|\bkosteloos\b", re.I)
 DOOR = re.compile(r"€\s*(\d{1,3}(?:[.,]\d{2})?)\s*(?:,-)?\s*\(?(?:pre-?sale|voorverkoop|vvk|online)\)?[\s|/,;·+-]*€\s*(\d{1,3}(?:[.,]\d{2})?)\s*(?:,-)?\s*\(?(?:at the |aan de )?(?:door|deur|dvk)\b", re.I)
-LEAD = re.compile(r"(?:tickets?|entree|entrance|toegang|prijs|prijzen|price|kaarten|admission|rang)[^€]{0,40}$", re.I)
+PRICE_LEAD = re.compile(r"(?:tickets?|entree|entrance|toegang|prijs|prijzen|price|kaarten|admission|rang)[^€]{0,40}$", re.I)
 
 
 def _price_table(txt):
@@ -625,7 +661,7 @@ def _price_table(txt):
     m = re.search(r"(?:tickets?|kaarten|prijs|price|toegang)\W{0,3}(?:vanaf|from)\s*€\s*(\d{1,3}(?:[.,]\d{2})?)", txt, re.I)
     if m and num(m.group(1)) >= 2: return f"{num(m.group(1)):g}+"
     ms = list(EURO.finditer(txt))
-    if len(ms) < 3 or not LEAD.search(txt[max(0, ms[0].start() - 60):ms[0].start()]): return None
+    if len(ms) < 3 or not PRICE_LEAD.search(txt[max(0, ms[0].start() - 60):ms[0].start()]): return None
     row = [num(ms[0].group(1))]
     for a, b in zip(ms, ms[1:]):                             # one table: prices right behind each other
         if b.start() - a.end() > 30: break
@@ -639,14 +675,15 @@ def page_facts(html, url, today, day=None):
     out = {}
     lds = [e for e in (_from_ld(x, url, True) for x in ld_events(soup)) if e]
     pick = next((e for e in lds if day and e["d"] == day), lds[0] if len(lds) == 1 and (not day or lds[0]["d"] <= day) else None)
-    if pick:
-        for f in ("h", "eh", "so"):
-            if pick.get(f): out[f] = pick[f]
-        if pick.get("price"): out["p"] = pick["price"]
     for t in soup(["script", "style", "noscript", "svg", "iframe", "template", "nav", "header", "footer"]): t.decompose()
     for t in soup("aside"):                                   # "you may also like" goes, a box with this event's hours and price stays
         if len(t.find_all("a")) > 2: t.decompose()
     txt = text_of(soup.body or soup)[:6000]
+    if pick:
+        _clock([pick], txt); _free([pick], txt)
+        for f in ("h", "eh", "so"):
+            if pick.get(f): out[f] = pick[f]
+        if pick.get("price"): out["p"] = pick["price"]
     if not out.get("h"):
         ds = dates_in(txt, today)
         spots = [x for x in ds if day and x[2] == day]

@@ -18,11 +18,27 @@ class Dates(unittest.TestCase):
     def test_wrong_weekday_is_not_believed(self): self.assertEqual(self.days("ma 9 januari"), [])
     def test_far_date_without_year_or_weekday(self): self.assertEqual(self.days("16 juni"), [])
     def test_far_date_with_year(self): self.assertEqual(self.days("16 juni 2027"), [D(2027, 6, 16)])
+    def test_two_dates_side_by_side_are_a_run(self):
+        got = [e for e in _auto.read(page([item("a", "Vestiges", "17.09.2026 21.03.2027"), item("b", "Kijkdoos", "3 t/m 12 januari 2027")]), "https://x.nl/agenda", T)]
+        self.assertEqual([(e["d"], e.get("ed")) for e in got if e["t"] == "Vestiges"], [(D(2026, 9, 17), D(2027, 3, 21))])
 
 
 class Times(unittest.TestCase):
     def test_tight_hyphen(self): self.assertEqual(_auto.times_in("20:30-22:30 Kai Young"), ("20:30", "22:30"))
     def test_phone_number(self): self.assertEqual(_auto.times_in("020-1234567"), (None, None))
+    def test_until_is_an_end(self):
+        self.assertEqual(_auto.times_in("Doors open 16:00 · until 22:00"), ("16:00", "22:00"))
+        self.assertEqual(_auto.times_in("tot 17:00"), (None, None))
+        self.assertEqual(_auto.times_in("inloop tot 20:00, start 20:30")[0], "20:30")
+    def test_h_as_unit(self):
+        self.assertEqual(_auto.times_in("TIME: 20H - 22H30 (Doors open 19H45)"), ("20:00", "22:30"))
+        self.assertEqual(_auto.times_in("duur 2h"), (None, None))
+    def test_hidden_hour_that_is_off(self):
+        evs = [{"t": "A", "d": D(2027, 1, 9), "h": "13:30"}, {"t": "B", "d": D(2027, 1, 10), "h": "21:15"}]
+        _auto._clock(evs, "za 9 januari 12:30 A zo 10 januari 20:15 B"); self.assertEqual([e["h"] for e in evs], ["12:30", "20:15"])
+    def test_hidden_price_of_zero(self):
+        evs = [{"t": "A", "price": "0"}, {"t": "B", "price": "0.00", "txt": "Gratis toegang"}]
+        _auto._free(evs); self.assertEqual([e.get("price") for e in evs], [None, "0.00"])
     def test_doors_come_second(self): self.assertEqual(_auto.times_in("Deuren open 19:00, aanvang 20:00")[0], "20:00")
 
 
@@ -54,6 +70,10 @@ class Spare(unittest.TestCase):
 
 
 class Venues(unittest.TestCase):
+    def test_many_starts_a_day_are_one_line(self):
+        evs = [{"t": "Tour", "d": "2027-01-09", "v": "X", "h": f"{h}:00"} for h in range(10, 16)] + [{"t": "Play", "d": "2027-01-09", "v": "X", "h": "20:00"}]
+        self.assertEqual([(e["t"], e["h"], e.get("eh")) for e in venues._slots(evs)], [("Tour", "10:00", "15:00"), ("Play", "20:00", None)])
+    def test_wide_price(self): self.assertEqual([venues._price(x) for x in ("19.50-250", "10-20")], ["from €19,50", "€10-20"])
     def test_table(self):
         for k, c in venues.VENUES.items():
             self.assertTrue(c["name"] and c["url"].startswith("https://") and c["c"], k)
