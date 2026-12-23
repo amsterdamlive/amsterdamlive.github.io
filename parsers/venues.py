@@ -120,7 +120,7 @@ VENUES = {
                 cats=[(r"exhibition", "exhibition"), (r"draw|drawing", "workshop"), (r"listening|concert|live set", "live")]),
     "ndsm": V("NDSM", "https://www.ndsm.nl/", "community", "NDSM-Plein 85", link=r"/(?:kunst|agenda|tentoonstellingen|events)/.", museum=True, guess=False, cats=[(r"\btalk\b", "talk")], skip=r"^theaterlessen|legacy courts", strip=r"^BINNENKORT:\s*",
               at={r"\bSTRAAT\b": "STRAAT Museum", r"\bFuse\b": "NDSM Fuse"}),
-    "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False,
+    "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,
              skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
     "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),
     "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Breitnerstraat 2", link=r"/shows/", guess=False, cats=[]),

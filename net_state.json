@@ -491,6 +491,44 @@ true,
 "chk": "2026-12-23"
 },
 "witte-kerkje.nl": {},
+"www.ahk.nl": {
+"rules": [
+[
+true,
+"/"
+],
+[
+false,
+"/typo3/"
+],
+[
+false,
+"/*?id=*"
+],
+[
+false,
+"/*&type=98"
+],
+[
+false,
+"/*&type=9810"
+],
+[
+false,
+"/*?tx_news_pi1*currentPage*"
+],
+[
+false,
+"/myahk/"
+],
+[
+false,
+"/*?tx_solr*"
+]
+],
+"delay": 10.0,
+"chk": "2026-12-23"
+},
 "www.closerpresents.com": {},
 "www.cloudamsterdam.com": {
 "rules": [
