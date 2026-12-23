@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Get the saved data of the last refresh
+        run: python -u saved.py load
+
       - name: Install tools
         run: pip install -r requirements.txt
 

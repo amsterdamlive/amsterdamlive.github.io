@@ -8,7 +8,7 @@ text simply stays and nothing else breaks.
 
 The original title is kept in "to" whenever it was translated.
 """
-import json, os, urllib.request
+import datetime, json, os, re, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "translations.json")
@@ -17,11 +17,29 @@ BATCH = 40
 UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
 
 
+FORGET_DAYS = 30        # a text that has not been on the agenda for this long is forgotten
+# the local model does not know these characters and answers with rows of dots
+PLAIN = str.maketrans({"‘": "'", "’": "'", "`": "'", "“": '"', "”": '"', "„": '"', "–": "-", "—": "-", "…": "...", "•": "-", "\u00a0": " "})
+
+
+def plain(text):
+    """The text in characters the local model knows."""
+    t = re.sub(r"\s+[|·]\s+", ", ", text.translate(PLAIN))
+    t = re.sub(r"[\U0001F000-\U0001FAFF\u2190-\u2BFF\u200d\ufe0f]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def broken(text):
+    """A row of loose dots: the model got stuck."""
+    return bool(re.search(r"(?:\s\.){2,}", text))
+
+
 def _load():
     try:
-        return json.load(open(CACHE))
+        c = json.load(open(CACHE))
     except Exception:
-        return {}
+        c = {}
+    return {k: v for k, v in c.items() if k == "_used" or not broken(v)}
 
 
 def _save(cache):
@@ -52,7 +70,7 @@ def _call_local(key, texts):
     tok, model = _MODEL
     out = []
     for i in range(0, len(texts), 8):
-        batch = tok(texts[i:i + 8], return_tensors="pt", padding=True, truncation=True, max_length=400)
+        batch = tok([plain(t) for t in texts[i:i + 8]], return_tensors="pt", padding=True, truncation=True, max_length=400)
         gen = model.generate(**batch, max_new_tokens=400, num_beams=2)
         out += tok.batch_decode(gen, skip_special_tokens=True)
     return out
@@ -97,11 +115,14 @@ def enrich(events, call=_call):
                 print("  !! translation returned an unexpected result; skipped")
                 break
             for s, t in zip(batch, out):
-                cache[s] = t
+                if not broken(t): cache[s] = t
             budget -= used
             done += len(batch)
-        if done:
-            _save(cache)
+    now, old = datetime.date.today().isoformat(), (datetime.date.today() - datetime.timedelta(days=FORGET_DAYS)).isoformat()
+    used, texts = cache.pop("_used", {}), {e.get(f) for e in flagged for f in ("t", "b")}
+    used = {s: now if s in texts else used.get(s, now) for s in cache}
+    cache = {s: t for s, t in cache.items() if used[s] >= old}
+    _save({**cache, "_used": {s: d for s, d in used.items() if s in cache}})
     for e in flagged:
         for f in ("t", "b"):
             s = e.get(f)

@@ -8,6 +8,7 @@ Only an exact title match is accepted, so a wrong film is never attached.
 Politeness: one request at a time, a pause between requests, at most MAX_LOOKUPS titles per run.
 """
 import datetime, json, os, re, subprocess, time, urllib.parse
+import saved
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "filmmeta.json")
@@ -215,6 +216,7 @@ def enrich(events, today):
     """Cache entry per normalized title: {yr, du, dr, lg, gn, tried, tmdb, v}. v=4 means fully looked up (tm5: TMDB checked, incl. rating and synopsis)."""
     try: cache = json.load(open(CACHE))
     except Exception: cache = {}
+    cache.update(saved.fixes("films"))     # a namesake had been matched: corrected by hand in fixes.json
     key = os.environ.get("TMDB_API_KEY", "").strip()
     now = today.isoformat()
     todo, seen, nregen, nextra, n8, n9 = [], set(), 0, 0, 0, 0
@@ -283,6 +285,8 @@ def enrich(events, today):
         if not c or k.startswith("_"): continue
         for f in FIELDS:
             if c.get(f) and not e.get(f): e[f] = c[f]
+    shown = {norm(e["t"]) for e in events if e.get("c") == "film"}
+    cache = saved.forget(cache, shown, today)
     json.dump(cache, open(CACHE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     films = [e for e in events if e.get("c") == "film"]
     print(f"film info: {sum(1 for e in films if e.get('yr'))} of {len(films)} screenings have year and length, "

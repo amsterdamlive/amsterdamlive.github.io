@@ -15,6 +15,7 @@ screening (ef: English spoken or English subtitles). Otherwise the Dutch text st
 Each page is fetched once and kept in filmmeta.json under "_pages" (empty results are tried again after 14 days).
 """
 import datetime, html as _html, re, subprocess, time
+import saved
 
 UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
 FL = "https://www.filmladder.nl/film/"
@@ -109,13 +110,14 @@ def enrich(events, cache, today, fetch=True, max_fetch=150, translate=None):
     def get(url, reader):
         nonlocal fetched
         c = pages.get(url)
+        if c: c["used"] = now
         if c and (c.get("d") or c.get("ps") or c.get("st") or (today - datetime.date.fromisoformat(c["tried"])).days < RETRY_DAYS):
             return c
         if not fetch or fetched >= max_fetch: return c or {}
         fetched += 1
         r = _fetch(url)
         time.sleep(0.4)
-        c = {**(reader(r) if r else {}), "tried": now}
+        c = {**(reader(r) if r else {}), "tried": now, "used": now}
         pages[url] = c
         return c
 
@@ -147,6 +149,8 @@ def enrich(events, cache, today, fetch=True, max_fetch=150, translate=None):
             c = get(u, read_filmladder if s == "fl" else read_page)
             nd, npic, ntr = need[k]
             if (not nd or c.get("d")) and (not npic or c.get("ps") or c.get("st")) and (not ntr or c.get("y")): break
+
+    pages = cache["_pages"] = saved.forget(pages, (), today)     # films gone from the cinemas for 30 days
 
     # the same text or picture on two different pages of one site is the site's blurb: drop it
     host = lambda u: re.sub(r"^https?://([^/]+).*", r"\1", u)

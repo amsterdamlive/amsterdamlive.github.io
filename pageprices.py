@@ -643,7 +643,7 @@ def fill(events, today, max_fetch=None):
             e["p"] = c["p"]; n += 1
             if c.get("pd"): e["pd"] = c["pd"]
     stats["applied"] = n
-    keep = {u: c for u, c in cache.items() if u in wanted or (c.get("t") or "") >= (today - datetime.timedelta(days=60)).isoformat()}
+    keep = {u: c for u, c in cache.items() if u in wanted or (c.get("t") or "") >= (today - datetime.timedelta(days=30)).isoformat()}
     json.dump(keep, open(CACHE, "w"), indent=0, sort_keys=True, ensure_ascii=False)
     return stats
 

@@ -96,6 +96,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Get the saved data of the last refresh
+        run: python -u saved.py load
+
       - name: Install tools
         run: pip install -r requirements.txt
 
@@ -152,23 +155,15 @@ jobs:
           MACHINE_REGION=$(curl -sf -m 3 -H "Metadata: true" "http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text" || echo "not Azure")
           MACHINE_REGION="$MACHINE_REGION" python health.py
 
-      - name: Save new venue locations and start times
+      # Page texts, prices, pins and so on for the next refresh: only the latest copies, on the branch "data" (see saved.py).
+      # When this fails the site is still published; the next refresh then reads those pages again.
+      - name: Save what the next refresh needs
+        env:
+          ALLOW_DROP: ${{ vars.ALLOW_DROP }}
         run: |
-          git add venues.json
-          [ -f times.json ] && git add times.json || true
-          [ -f prices.json ] && git add prices.json || true
-          [ -f paradiso_cache.json ] && git add paradiso_cache.json || true
-          [ -f filmmeta.json ] && git add filmmeta.json || true
-          [ -f translations.json ] && git add translations.json || true
-          [ -f blurbs.json ] && git add blurbs.json || true
-          [ -f health.json ] && git add health.json HEALTH.md || true
-          if ! git diff --cached --quiet; then
-            git config user.name "agenda-bot"
-            git config user.email "agenda-bot@users.noreply.github.com"
-            git commit -m "Update venue locations, start times and prices [skip ci]"
-            git pull --rebase origin main
-            git push
-          fi
+          git config user.name "agenda-bot"
+          git config user.email "agenda-bot@users.noreply.github.com"
+          python -u saved.py save || { sleep 20; python -u saved.py save; } || echo "::warning::Saved data was not stored this time"
 
       # Opens the page in Chrome (already on the machine). When it does not work, nothing is published and the old site stays.
       - name: Check that the page works
