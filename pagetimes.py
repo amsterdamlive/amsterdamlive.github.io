@@ -315,10 +315,10 @@ def enrich(per, today):
             ent = cache.get(e["u"])
             if ent and "none" not in ent and _apply(e, ent):
                 applied += 1
-    # forget pages that no current event points to (after 60 days), so the file stays small
+    # forget pages that no current event points to (after 30 days), so the file stays small
     live = {e["u"] for key in SOURCES for e in per.get(key, []) if e.get("u")}
     def _recent(v):
-        try: return (today - datetime.date.fromisoformat(v["chk"])).days <= 60
+        try: return (today - datetime.date.fromisoformat(v["chk"])).days <= 30
         except Exception: return False
     cache = {u: v for u, v in cache.items() if u in live or _recent(v)}
     json.dump(dict(sorted(cache.items())), open(CACHE, "w"), ensure_ascii=False, indent=0)

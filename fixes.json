@@ -1,0 +1,246 @@
+{
+ "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. films: the title in small letters without punctuation, as in filmmeta.json.",
+ "venues": {
+  "ARTIS Amsterdam Royal Zoo": {
+   "lat": 52.36696,
+   "lon": 4.91258,
+   "area": "Centrum",
+   "q": "manual: Plantage Kerklaan 38, 1018CZ Amsterdam"
+  },
+  "Arti et Amicitiae": {
+   "lat": 52.36888,
+   "lon": 4.8918,
+   "area": "Centrum",
+   "q": "manual: Rokin 112, 1012LB Amsterdam"
+  },
+  "Bar Restaurant Van de Werf": {
+   "lat": 52.40132,
+   "lon": 4.89192,
+   "q": "hand",
+   "area": "Noord"
+  },
+  "Bijlmer Parktheater": {
+   "lat": 52.31616,
+   "lon": 4.95791,
+   "q": "hand",
+   "area": "Zuidoost"
+  },
+  "Brouwerij Troost Westergas": {
+   "lat": 52.38586,
+   "lon": 4.87356,
+   "q": "hand",
+   "area": "West"
+  },
+  "Buurtcentrum De Havelaar": {
+   "lat": 52.36917,
+   "lon": 4.86541,
+   "q": "hand",
+   "area": "West"
+  },
+  "Buurthuis Lydia": {
+   "lat": 52.35284,
+   "lon": 4.88173,
+   "q": "hand",
+   "area": "Zuid"
+  },
+  "De Nieuwe Kerk Amsterdam": {
+   "lat": 52.37372,
+   "lon": 4.89187,
+   "q": "hand",
+   "area": "Centrum"
+  },
+  "De Thomas": {
+   "lat": 52.34201,
+   "lon": 4.87493,
+   "q": "hand",
+   "area": "Zuid"
+  },
+  "Dufay Café": {
+   "lat": 52.35301,
+   "lon": 4.86849,
+   "q": "hand",
+   "area": "Zuid"
+  },
+  "Framer Framed Noord": {
+   "lat": 52.42215,
+   "lon": 4.89153,
+   "q": "hand",
+   "area": "Noord"
+  },
+  "Grachtenmuseum Amsterdam": {
+   "lat": 52.36789,
+   "lon": 4.88627,
+   "area": "Centrum",
+   "q": "manual: Herengracht 386, 1016CJ Amsterdam"
+  },
+  "Het Documentaire Paviljoen": {
+   "lat": 52.3613,
+   "lon": 4.877,
+   "q": "manual (address checked by hand)",
+   "area": "Zuid"
+  },
+  "Het Skatecafé": {
+   "lat": 52.38412,
+   "lon": 4.92073,
+   "area": "Noord",
+   "q": "manual: Gedempt Hamerkanaal 96, 1021KR Amsterdam"
+  },
+  "Lola Lieven": {
+   "lat": 52.34783,
+   "lon": 4.83844,
+   "q": "hand",
+   "area": "Nieuw-West"
+  },
+  "MKZ": {
+   "lat": 52.35434,
+   "lon": 4.85534,
+   "q": "addr (Binnenpret, Amstelveenseweg 134, by hand)",
+   "area": "Zuid"
+  },
+  "MKZ (Binnenpret)": {
+   "lat": 52.35434,
+   "lon": 4.85534,
+   "q": "addr (Binnenpret, Amstelveenseweg 134, by hand)",
+   "area": "Zuid"
+  },
+  "Madam": {
+   "lat": 52.38442,
+   "lon": 4.90245,
+   "q": "hand",
+   "area": "Noord"
+  },
+  "STRAAT Museum – Street art en graffiti in Amsterdam": {
+   "lat": 52.4001,
+   "lon": 4.89373,
+   "area": "Noord",
+   "q": "manual: NDSM-plein, Amsterdam"
+  },
+  "Skatecafe Karin & Yvonne": {
+   "lat": 52.38412,
+   "lon": 4.92073,
+   "area": "Noord",
+   "q": "manual: Gedempt Hamerkanaal 96, 1021KR Amsterdam"
+  },
+  "Southend Comedy Club": {
+   "lat": 52.34047,
+   "lon": 4.8507,
+   "q": "addr (IJsbaanpad 45, by hand)",
+   "area": "Zuid"
+  },
+  "Stedelijk Museum - Modern and Contemporary Art and Design": {
+   "lat": 52.35791,
+   "lon": 4.87985,
+   "area": "Zuid",
+   "q": "manual: Museumplein 10, 1071DJ Amsterdam"
+  },
+  "Stichting Kunst- en Cultuurhuis Cinetol": {
+   "lat": 52.35283,
+   "lon": 4.90657,
+   "area": "Zuid",
+   "q": "manual: Tolstraat 182, 1074VM Amsterdam"
+  },
+  "SugarFactory": {
+   "lat": 52.36481,
+   "lon": 4.88183,
+   "area": "Centrum",
+   "q": "manual: Lijnbaansgracht 238, 1017PH Amsterdam"
+  },
+  "The Loft": {
+   "lat": 52.38386,
+   "lon": 4.90155,
+   "q": "hand",
+   "area": "Noord"
+  },
+  "The Loft Amsterdam": {
+   "lat": 52.38386,
+   "lon": 4.90155,
+   "q": "hand",
+   "area": "Noord"
+  },
+  "Theater Amsterdam": {
+   "lat": 52.39703,
+   "lon": 4.87775,
+   "area": "West",
+   "q": "manual: Danzigerkade 5, 1013AP Amsterdam"
+  },
+  "Theater Bellevue": {
+   "lat": 52.36405,
+   "lon": 4.88049,
+   "area": "Centrum",
+   "q": "manual: Leidsekade 90-1, 1017PN Amsterdam"
+  },
+  "Theater de Roode Bioscoop": {
+   "lat": 52.38408,
+   "lon": 4.88398,
+   "area": "Centrum",
+   "q": "manual: Haarlemmerplein 7-H, 1013HP Amsterdam"
+  },
+  "Vue Amsterdam": {
+   "lat": 52.39322,
+   "lon": 4.88818,
+   "q": "manual (address checked by hand)",
+   "area": "West"
+  },
+  "ZOJazz Stage": {
+   "lat": 52.31357,
+   "lon": 4.95217,
+   "q": "hand",
+   "area": "Zuidoost"
+  },
+  "Zojazz Stage": {
+   "lat": 52.31357,
+   "lon": 4.95217,
+   "q": "hand",
+   "area": "Zuidoost"
+  }
+ },
+ "films": {
+  "buddy": {
+   "fix": 1,
+   "gn": [
+    "Horror",
+    "Comedy",
+    "Fantasy"
+   ],
+   "sy": "A magical, singing orange unicorn holds his cast hostage in a surreal TV-show dimension, as he becomes more and more demented.",
+   "tm5": true,
+   "tm6": true,
+   "tm7": true,
+   "tm8": true,
+   "tm9": true,
+   "tmdb": true,
+   "tried": "2026-12-08",
+   "v": 4
+  },
+  "hope": {
+   "fix": 1,
+   "gn": [
+    "Science Fiction",
+    "Mystery",
+    "Action"
+   ],
+   "rt": 7.3,
+   "sy": "In the remote South Korean village of Hope Harbor, police chief Bum-seok and officer Sung-ae are called to investigate a mysterious creature wreaking havoc on the community. But all is not as it seems, and…",
+   "tm4": true,
+   "tm5": true,
+   "tm6": true,
+   "tm7": true,
+   "tm8": true,
+   "tm9": true,
+   "tmdb": true,
+   "tried": "2026-12-08",
+   "v": 4
+  },
+  "nature": {
+   "fix": 1,
+   "tm5": true,
+   "tm6": true,
+   "tm7": true,
+   "tm8": true,
+   "tm9": true,
+   "tmdb": true,
+   "tried": "2026-12-08",
+   "v": 4
+  }
+ }
+}

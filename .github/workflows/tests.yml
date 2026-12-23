@@ -1,0 +1,30 @@
+name: Tests
+
+# On every push to a branch: does each reader still read its saved sample page, and do the other tests pass?
+# Visits no site and publishes nothing. main has the same tests inside "Refresh agenda", before anything is published.
+on:
+  push:
+    branches-ignore: [main, data, data-previous]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Amsterdam
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests

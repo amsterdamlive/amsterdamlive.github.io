@@ -3,10 +3,12 @@
 venues.json is the cache: {venue name: {"lat":..,"lon":..,"area":..,"q":"how it was found"}}
 or {"skip": true} for names that can't be placed (e.g. "Various locations").
 New names are looked up with Photon (photon.komoot.io, OpenStreetMap data), at most
-MAX_LOOKUPS per run and one request per second. You can fix a wrong entry by editing
-venues.json by hand; the script never overwrites an existing entry.
+MAX_LOOKUPS per run and one request per second. A found place is never looked up again; to
+correct one by hand, add it under "venues" in fixes.json. A name that could not be placed and
+has not been on the agenda for 30 days is forgotten.
 """
-import json, os, re, subprocess, time, urllib.parse
+import datetime, json, os, re, subprocess, time, urllib.parse
+import saved
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VENUES = os.path.join(HERE, "venues.json")
@@ -90,8 +92,9 @@ def lookup(name, addr=None, text_only=False):
     return None
 
 def load():
-    try: return json.load(open(VENUES))
-    except Exception: return {}
+    try: v = json.load(open(VENUES))
+    except Exception: v = {}
+    return {**v, **saved.fixes("venues")}
 
 def save(v):
     json.dump(dict(sorted(v.items())), open(VENUES, "w"), ensure_ascii=False, indent=0)
@@ -115,6 +118,12 @@ def enrich(events):
             hit["area"] = area_of(hit["lat"], hit["lon"]); venues[n] = hit
         else:
             venues[n] = {"skip": True, "q": "not found (address)" if addr_hint.get(n) else ("not found (text)" if retry_text else "not found")}
+    now = datetime.date.today()
+    old = (now - datetime.timedelta(days=30)).isoformat()
+    for n, v in list(venues.items()):
+        if v.get("skip"):
+            if n in names: v["used"] = now.isoformat()
+            elif v.setdefault("used", now.isoformat()) < old: del venues[n]
     save(venues)
     for e in events:
         info = venues.get(base_name(e.get("v", "")), {})

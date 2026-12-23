@@ -19,9 +19,18 @@ on:
         description: "After the full download, also build the site from it (nothing is published) and print the counts and the backups per venue"
         type: boolean
         default: false
+      samples:
+        description: "Make reader samples (tests/samples.py) and commit them to this branch: 'now' downloads the pages first, the number of an earlier run uses the pages of that run"
+        type: string
+        default: ""
+      samples_for:
+        description: "Only these sources, separated by spaces (also replaces their old sample); empty = every source without a sample"
+        type: string
+        default: ""
 
 permissions:
-  contents: read
+  actions: read
+  contents: write        # only used to commit reader samples to the branch this runs on, never to main
 
 jobs:
   dump:
@@ -34,19 +43,22 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Get the saved data of the last refresh
+        run: python -u saved.py load
+
       - name: Install tools
         run: pip install -r requirements.txt
 
       - name: Install browser
-        if: ${{ !inputs.check_tools }}
+        if: ${{ !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         run: python -m playwright install --with-deps chromium
 
       - name: Fetch listings
-        if: ${{ !inputs.only_probes && !inputs.check_tools }}
+        if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         run: python fetch.py
 
       - name: Probe Resident Advisor for a price field
-        if: ${{ !inputs.only_probes && !inputs.check_tools }}
+        if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         continue-on-error: true
         run: |
           mkdir -p _data/probe
@@ -55,6 +67,32 @@ jobs:
           EOF
           curl -sS -m 60 -X POST https://ra.co/graphql -H "Content-Type: application/json" -H "Referer: https://ra.co/events/nl/amsterdam" -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36" --data @_data/probe/ra_query.json -o _data/probe/ra_cost.json -w "%{http_code}\n" | tee _data/probe/ra_cost.status
           head -c 1500 _data/probe/ra_cost.json || true
+
+      - name: Get the pages of an earlier run
+        if: ${{ inputs.samples != '' && inputs.samples != 'now' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: source-data
+          path: _data
+          run-id: ${{ inputs.samples }}
+          github-token: ${{ github.token }}
+
+      - name: Make reader samples
+        if: ${{ inputs.samples != '' && github.ref_name != 'main' }}
+        env:
+          TZ: Europe/Amsterdam
+          ONLY: ${{ inputs.samples_for }}
+        run: |
+          python -u tests/samples.py make _data $ONLY
+          python -u tests/samples.py list
+          git add tests/samples
+          if ! git diff --cached --quiet; then
+            git config user.name "agenda-bot"
+            git config user.email "agenda-bot@users.noreply.github.com"
+            git commit -q -m "Reader samples from today's source pages"
+            git pull -q --rebase origin "$GITHUB_REF_NAME"
+            git push -q origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          fi
 
       - name: Run unit tests
         run: python -m unittest discover -s tests
@@ -69,7 +107,7 @@ jobs:
           NO_PAGE_TIMES: "1"
         run: |
           pip install -r requirements-translate.txt
-          python -c "import translate; out = translate._call_local('', ['Demonstratie voor betaalbare woningen op de Dam']); print(out); assert 'emonstration' in out[0] or 'rotest' in out[0]"
+          python -c "import translate; out = translate._call_local('', ['Demonstratie voor betaalbare woningen op de Dam', '16u – Schoenenherdenkingsprotest – Plant een Olijfboom', 'Schrijf voor Palestina | Plein ‘40/’45', 'Stop zeecruises | Stop cruise ships', 'Monument ‘de Fenix’ Kamperfoelieweg', '13.45u — Wake van Vrouwen in het Zwart']); print(*out, sep='\n'); assert 'emonstration' in out[0] or 'rotest' in out[0]; assert not any(map(translate.broken, out))"
           mkdir -p _data
           set -o pipefail
           python -u build.py --out public --previous https://amsterdamlive.github.io/events.json 2>&1 | tee _data/build.log
@@ -114,6 +152,7 @@ jobs:
         run: python -u perf_check.py
 
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.samples == '' || inputs.samples == 'now' }}
         with:
           name: source-data
           path: _data
