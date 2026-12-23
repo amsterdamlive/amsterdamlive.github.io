@@ -454,7 +454,7 @@ def _calm(title):
     if not title.isupper() or len(title) <= 12: return title
     def word(m):
         w = m.group(0)
-        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and w not in ("DE", "DIE", "THE", "HET", "WAT", "AND"): return w
+        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and (w not in ("DE", "DIE", "THE", "HET", "WAT", "AND") or title[m.end():m.end() + 1] in (")", "/")): return w
         return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
     return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
 

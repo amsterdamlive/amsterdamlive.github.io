@@ -53,7 +53,7 @@ _AP = r"\s*(?P<ap{0}>[ap])\.?m\b\.?"
 TIME = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d|2[0-4])\s?(?:[:.]|u|h)(?P<mi>[0-5]\d)(?![\d%]|[.,/-]\d)(?:\s*(?P<ap>[ap])\.?m\b)?", re.I)
 TIME12 = re.compile(r"(?<![\d.,:€/-])(?P<h>1[0-2]|0?[1-9])(?P<mi>)\s?(?P<ap>[ap])\.?m\b", re.I)
 HOURS = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d(?=\s?u)|2[0-4](?=\s?u)|(?:0?[89]|1\d|2[0-3])(?=\s?h))(?P<mi>)\s?(?:uur|u|h)\b(?P<ap>)", re.I)
-UNTIL = re.compile(r"(?<!\d)(?<!\d )(?:until|till|tot)\s*(?:ca\.?\s*|about\s*)?$", re.I)
+UNTIL_H = re.compile(r"(?<!\d)(?<!\d )(?:until|till|tot)\s*(?:ca\.?\s*|about\s*)?$", re.I)
 DOORS = re.compile(r"(?:doors?(?:\s*open)?|deur(?:en)?(?:\s*open)?|zaal\s*open|inloop|open|walk-?in)\s*:?\s*(?:vanaf|from|at|om)?\s*$", re.I)
 DASH = re.compile(r"^\s*(?:uur|u|h|hrs|hours)?\.?\s*(?:-|–|—|→|tot|until|till|to|t/m)\s*(?:ca\.?\s*)?$", re.I)
 CLOSED = re.compile(r"\bgeen (?:film|voorstelling|concert)\b|\b(?:zijn|is|are) (?:wij |we )?(?:gesloten|closed)\b|^\W*(?:gesloten|closed)\b", re.I)
@@ -172,7 +172,7 @@ def times_in(txt, dates=()):
         for m in rx.finditer(txt):
             if any(a < m.end() and m.start() < b for a, b in spans): continue
             if any(a < m.end() and m.start() < b for a, b, *_ in hits): continue
-            hits.append((m.start(), m.end(), _hm(m), bool(DOORS.search(txt[max(0, m.start() - 24):m.start()])), bool(UNTIL.search(txt[max(0, m.start() - 14):m.start()]))))
+            hits.append((m.start(), m.end(), _hm(m), bool(DOORS.search(txt[max(0, m.start() - 24):m.start()])), bool(UNTIL_H.search(txt[max(0, m.start() - 14):m.start()]))))
     hits.sort()
     if not hits: return None, None
     start = next((i for i, x in enumerate(hits) if not x[3] and not x[4]), next((i for i, x in enumerate(hits) if not x[4]), None))

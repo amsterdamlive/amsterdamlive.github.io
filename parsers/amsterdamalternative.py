@@ -6,7 +6,7 @@ BASE_URL = "https://www.amsterdamalternative.nl"
 
 DAY_HEADER_RE = re.compile(
     r'^\w+ (\d{1,2}) (January|February|March|April|May|June|July|August|'
-    r'September|October|November|December)(?:\s*\((\d{4})\))?\s*$'
+    r'September|October|November|December)(?:\s*\(?(\d{4})\)?)?\s*$'
 )
 
 MONTH_MAP = {

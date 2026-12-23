@@ -18,6 +18,16 @@ def merge(*events):
 
 
 class Merge(unittest.TestCase):
+    def test_club_night_gets_the_line_up(self):
+        out = merge(ev("shelter", "Club Night", "Shelter Amsterdam", "23:00", c="club"), ev("ra", "Kyra Khaldi, Sam Girling", "Shelter", "23:00", c="club"))
+        self.assertEqual([(e["s"], e["t"]) for e in out], [("shelter", "Kyra Khaldi, Sam Girling")])
+
+    def test_exhibition_told_by_museum_and_agenda(self):
+        ex = lambda s, t, d, ed, v="Van Gogh Museum": ev(s, t, v, c="exhibition", d=d, ed=ed)
+        out = build.merge_exhibitions([ex("iamsterdam", "Tentoonstelling Whistler in het Van Gogh Museum", "2026-10-16", "2027-01-10"), ex("vangogh", "Whistler. Dandy en dwarsdenker", "2026-12-23", "2027-01-10"),
+                                       ex("iamsterdam", "Yoshitoshi", "2026-10-01", "2027-01-04"), ex("iamsterdam", "Whistler", "2026-10-16", "2027-01-10", "Rijksmuseum")])
+        self.assertEqual(sorted((e["s"], e["t"][:9], e["d"]) for e in out), [("iamsterdam", "Whistler", "2026-10-16"), ("iamsterdam", "Yoshitosh", "2026-10-01"), ("vangogh", "Whistler.", "2026-10-16")])
+
     def test_same_title_other_venue_stays(self):
         out = merge(ev("cinetol", "Jam Session", "Cinetol", "20:00"), ev("ra", "Jam Session", "Skatecafe", "20:00"),
                     ev("iamsterdam", "Jam Session", "Bimhuis", "21:00"))

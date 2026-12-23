@@ -23,6 +23,29 @@ class Dates(unittest.TestCase):
         self.assertEqual([(e["d"], e.get("ed")) for e in got if e["t"] == "Vestiges"], [(D(2026, 9, 17), D(2027, 3, 21))])
 
 
+class Names(unittest.TestCase):
+    def test_no_name_is_used_twice(self):
+        """A second UNTIL or LEAD further down a file silently replaces the first: this happened twice."""
+        import ast, glob
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        for f in glob.glob(os.path.join(root, "*.py")) + glob.glob(os.path.join(root, "parsers", "*.py")):
+            seen = set()
+            for n in ast.parse(open(f, encoding="utf-8").read()).body:
+                names = [n.name] if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else [t.id for t in n.targets if isinstance(t, ast.Name)] if isinstance(n, ast.Assign) else []
+                uses = {x.id for x in ast.walk(n.value) if isinstance(x, ast.Name)} if isinstance(n, ast.Assign) else set()
+                for name in names:
+                    self.assertFalse(name in seen and name not in uses, f"{os.path.basename(f)}: {name} is defined twice")
+                    seen.add(name)
+
+
+class Agenda(unittest.TestCase):
+    def test_amsterdam_alternative_after_new_year(self):
+        import amsterdamalternative
+        md = lambda day, n: f"{day}\n\n[**OCCII** // 20:00 // € 10\n\n## Night {n}](/agenda/{n}/night-{n})\n\n"
+        got = amsterdamalternative.parse(md("Thursday 31 December", 1) + md("Thursday 07 January 2027", 2) + md("Friday 08 January (2027)", 3), T)
+        self.assertEqual([e["d"] for e in got], ["2026-12-31", "2027-01-07", "2027-01-08"])
+
+
 class Times(unittest.TestCase):
     def test_tight_hyphen(self): self.assertEqual(_auto.times_in("20:30-22:30 Kai Young"), ("20:30", "22:30"))
     def test_phone_number(self): self.assertEqual(_auto.times_in("020-1234567"), (None, None))
@@ -73,6 +96,11 @@ class Venues(unittest.TestCase):
     def test_many_starts_a_day_are_one_line(self):
         evs = [{"t": "Tour", "d": "2027-01-09", "v": "X", "h": f"{h}:00"} for h in range(10, 16)] + [{"t": "Play", "d": "2027-01-09", "v": "X", "h": "20:00"}]
         self.assertEqual([(e["t"], e["h"], e.get("eh")) for e in venues._slots(evs)], [("Tour", "10:00", "15:00"), ("Play", "20:00", None)])
+    def test_country_codes_keep_their_capitals(self):
+        self.assertEqual(venues._calm("WRONG MAN (BE) + FEAR OF SIN (DE) + THE EXHALE"), "Wrong Man (BE) + Fear of Sin (DE) + the Exhale")
+    def test_until_a_date_is_a_run(self):
+        got = _auto.read(page([item("a", "De Kooning", "t/m 17 januari 2027"), item("b", "Prenten", "t/m 31 mei 2027")]), "https://x.nl/agenda", T)
+        self.assertEqual([(e["d"], e["ed"]) for e in got], [(None, D(2027, 1, 17)), (None, D(2027, 5, 31))])
     def test_wide_price(self): self.assertEqual([venues._price(x) for x in ("19.50-250", "10-20")], ["from €19,50", "€10-20"])
     def test_table(self):
         for k, c in venues.VENUES.items():

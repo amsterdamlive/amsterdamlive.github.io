@@ -7,6 +7,7 @@ compared with the previous page; those parsers probably need a small fix because
 venue changed its website.
 """
 import datetime, glob, importlib, json, os, re, sys, unicodedata
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -503,7 +504,8 @@ def night_match(a, b):
     if ta == tb: return 8
     wa, wb = _night_words(a["t"]), _night_words(b["t"])
     common = wa & wb
-    if not common: return 0
+    if not common:                                               # the club says 'Club Night', RA names the DJs: one night in one club
+        return 1 if both and gap <= 30 and sv == 2 and a.get("c") == b.get("c") == "club" and {source_rank(a["s"]), source_rank(b["s"])} == {0, 1} else 0
     small = wa if len(wa) <= len(wb) else wb
     if small <= common or len(common) >= 2 or len(common) / len(wa | wb) >= 0.5: return 6 - gap / 600
     return 3 if both and gap <= 30 and sv == 2 else 0             # one shared word: only same venue name and (nearly) the same start
@@ -525,8 +527,31 @@ def merge_same_night(events):
             by_day.setdefault(e["d"], []).append(e); continue
         gone.add(i); n += 1
         fill_gaps(best, e)
+        if e.get("c") == "club" and not _night_words(best["t"]) and _night_words(e["t"]): best["t"] = e["t"]       # who plays says more than 'Club Night'
     if n: print(f"  merged {n} events listed twice (same day and venue, overlapping times, the same title)")
     return [e for i, e in enumerate(events) if i not in gone]
+
+
+def merge_exhibitions(events):
+    """A museum's own list and an agenda name the same exhibition differently ('Whistler. Dandy en dwarsdenker', 'Whistler in het Van Gogh
+    Museum'). Same venue, runs that overlap, and most of the shorter title in the other: one exhibition, told by the best source."""
+    house = lambda e: set(re.findall(r"[a-z0-9]+", _plain(e["v"])))
+    words = lambda e: {w for w in _night_words(e["t"]) if _plain(w) not in house(e) and w not in EXHIBITION_NOISE}
+    order = sorted((i for i, e in enumerate(events) if e.get("c") == "exhibition" and e.get("ed") and e.get("v")), key=lambda i: (source_rank(events[i]["s"]), i))
+    kept, gone = [], set()
+    for i in order:
+        e = events[i]; w = words(e)
+        for x, xw in kept:
+            both = w & xw
+            if x["s"] == e["s"] or x["d"] > e["ed"] or e["d"] > x["ed"] or not both or len(both) < 0.6 * min(len(w), len(xw)) or len(both) == 1 and len(next(iter(both))) < 4: continue
+            if same_venue(x, e) != 2: continue
+            fill_gaps(x, e); x["d"] = min(x["d"], e["d"])                       # a page that only says 'until' has no first day
+            gone.add(i); break
+        else: kept.append((e, w))
+    if gone: print(f"  merged {len(gone)} exhibitions listed twice")
+    return [e for i, e in enumerate(events) if i not in gone]
+
+EXHIBITION_NOISE = set("tentoonstelling expositie exhibition expo het een van aan voor met door the and from with een museum art kunst solo work works werk".split())
 
 
 # Festivals spread over several venues: each event stays on its own day and gets a small festival label ("fest").
@@ -821,6 +846,7 @@ def main():
     import geo
     looked = geo.enrich(events)
     events = merge_same_night(events)
+    events = merge_exhibitions(events)
     try:                                             # a short description from each event's own page, read once (blurbs.json)
         import blurbs
         st = blurbs.fill(events, today)
@@ -876,6 +902,8 @@ def main():
         if k in EMPTY: print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}  (venue lists nothing now)"); continue
         if not flag and n == 0: flag = "  <-- nothing parsed"
         elif not flag and o and n < o * 0.4: flag = "  <-- big drop"
+        lump = Counter(e["d"] for e in per[k] if not e.get("ed")).most_common(1)
+        if not flag and n >= 20 and lump and lump[0][1] >= 0.8 * n: flag = f"  <-- {lump[0][1]} events on {lump[0][0]}: are the dates read right?"
         if flag: warn.append(k)
         print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}{flag}")
     placed = sum(1 for e in events if e.get("la")); areas = sum(1 for e in events if e.get("ar"))

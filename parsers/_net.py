@@ -123,7 +123,8 @@ def get(url, timeout=45, tries=2, http1=False, data=None, headers=()):
             time.sleep(max(0, s.last + s.gap - time.time()))
             code, body, final, err = _curl(url, timeout, [*extra, *send])
             s.last = time.time()
-            if code in (401, 403, 406, 429, 451) or CHECK.search(body[:6000]):
+            # 202 = "accepted", without the page: a bot check in front of it
+            if code in (202, 401, 403, 406, 429, 451) or CHECK.search(body[:6000]):
                 s.off = f"refused ({code})"
                 raise Refused(s.off)
             if code == 200: return body, final
