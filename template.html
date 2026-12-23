@@ -413,12 +413,6 @@ body.shared #sharednote{display:flex}
   body.mapopen #view-agenda .viewsw{display:none}
 }
 
-.pass{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
-.pass .pl{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#555;margin-right:2px}
-.pass .pw{display:inline-flex}
-.pass .pc{font:800 12px var(--body);border:var(--bw,2px) solid var(--ink);background:#fff;color:var(--ink);padding:4px 9px;cursor:pointer;border-radius:0}
-.pass .pc.on{background:var(--ink);color:#fff}
-.pass .pi{font:800 11px var(--body);border:var(--bw,2px) solid var(--ink);border-left:0;background:#fff;width:22px;cursor:pointer;padding:0;color:#555}
 .pi.cvi{font:800 11px var(--body);border:2px solid var(--ink);background:#fff;width:22px;height:22px;cursor:pointer;padding:0;color:#555;margin-left:4px}
 .spd{font-weight:800;color:var(--ink);font-size:12px;border-bottom:1px solid var(--ink);text-decoration:none}
 .pinfo{margin-top:8px;padding:8px 10px;border:2px solid var(--ink);background:#FFF8D6;font:500 13px/1.35 var(--body)}
@@ -563,16 +557,11 @@ nav.tabs button[hidden]{display:none}
 .pqk button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .prt{font:700 10.5px var(--body);color:var(--soft)}
 .prr::-webkit-slider-thumb{transform:none;width:20px;height:20px;margin-top:-8px}
-.pass{margin:0;padding:10px 0 0;border-top:1px solid var(--line);gap:6px}
-.pass .pl{font:800 11px var(--body);letter-spacing:.09em;color:var(--soft)}
-.pass .pw{display:inline-flex;align-items:center;gap:4px}
-.pass .pc{height:30px;padding:0 10px;font:700 12.5px var(--body);border:1.5px solid var(--ctl)}
-.pass .pc.on{background:var(--ink);border-color:var(--ink)}
 
 /* the small "what is this?" button: a quiet circle instead of a box */
-.qi,.pass .pi,.pi.cvi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.3px solid #9a948c;color:var(--soft);font:800 10px/1 var(--body);margin-left:2px;flex:none}
-.qi:hover,.pass .pi:hover,.pi.cvi:hover,.qi[aria-expanded="true"]{border-color:var(--ink);color:#fff;background:var(--ink)}
-.qi:focus-visible,.pass .pi:focus-visible,.pi.cvi:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.qi,.pi.cvi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.3px solid #9a948c;color:var(--soft);font:800 10px/1 var(--body);margin-left:2px;flex:none}
+.qi:hover,.pi.cvi:hover,.qi[aria-expanded="true"]{border-color:var(--ink);color:#fff;background:var(--ink)}
+.qi:focus-visible,.pi.cvi:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 .pinfo,#cvinfo{border:0;border-left:3px solid var(--ink);background:var(--card2);padding:8px 12px;font:500 13px/1.45 var(--body)}
 
 /* list | map switch */
@@ -768,7 +757,7 @@ nav.tabs button[hidden]{display:none}
 
 /* V2 calm pass: quiet chips with a colour square, lighter controls, more air */
 :root{--ctlb:#BDB6AC}
-.seg,.kind,.ddb,.viewsw,.pqk button,.pass .pc,.act,.act.want,.morec{border-width:1px;border-color:var(--ctlb)}
+.seg,.kind,.ddb,.viewsw,.pqk button,.act,.act.want,.morec{border-width:1px;border-color:var(--ctlb)}
 .seg button{border-left-color:#E2DCD3}
 .ddb.on,.ddb.has{border-color:var(--ink)}
 .sw .trk{border-width:1px;border-color:var(--ctlb)}
@@ -841,9 +830,6 @@ nav.tabs button.ade[aria-selected="true"]{background:#151213;color:var(--yel)}
 @media(max-width:700px){nav.tabs button{padding:10px 8px 9px}nav.tabs button .tl{font-size:18px}}
 
 /* "What are these?": a quiet text link instead of a ? box */
-.qlink{all:unset;cursor:pointer;font:600 12px var(--body);color:var(--soft);text-decoration:underline;text-decoration-color:#CFC8BD;text-underline-offset:3px;margin-left:6px}
-.qlink:hover,.qlink[aria-expanded="true"]{color:var(--ink);text-decoration-color:var(--ink)}
-.qlink:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 .pinfo p{margin:0 0 4px}.pinfo p:last-child{margin:0}
 
 /* area panel, round 2 */
@@ -898,11 +884,6 @@ nav.tabs button.ade[aria-selected="true"]{background:#151213;color:var(--yel)}
 .opt input:checked{background-size:10px}
 .opt:hover{background:none;color:var(--hred)}
 /* passes explanation: three quiet lines */
-#pinfo{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;background:none;border:0;border-top:1px solid var(--line);padding:8px 0 0;font:500 12px/1.4 var(--body);color:var(--soft)}
-#pinfo[hidden]{display:none}
-#pinfo span:nth-child(3n+1){font-weight:700;color:var(--ink)}
-#pinfo a{color:var(--soft);font-weight:600;text-decoration:underline;text-decoration-color:#CFC8BD;text-underline-offset:2px}
-#pinfo a:hover{color:var(--ink)}
 #cvinfo{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:8px 0 0;font:500 12px/1.4 var(--body);color:var(--soft);text-align:left}
 #cvinfo[hidden]{display:none}#cvinfo span:first-child{font-weight:700;color:var(--ink)}#cvinfo a{color:var(--soft);text-decoration:underline;text-decoration-color:#CFC8BD}
 /* header: About in the tab font, the three crosses smaller and red, one group */
@@ -923,7 +904,7 @@ nav.tabs button.ade[aria-selected="true"]{background:#151213;color:var(--yel)}
 .amap .lb.on text.n{fill:#fff;paint-order:stroke;stroke:var(--hred);stroke-width:4px}
 /* round 4: every filter control speaks the same language as the type chips: 30px high, 1.5px frame, bold capitals */
 .seg,.kind,.viewsw{border:1.5px solid #6b6760;background:transparent}
-.seg button,.kind button,.ddb,.viewsw button,.pqk button,.pass .pc{height:30px;font:800 12px var(--body);letter-spacing:.05em;text-transform:uppercase}
+.seg button,.kind button,.ddb,.viewsw button,.pqk button{height:30px;font:800 12px var(--body);letter-spacing:.05em;text-transform:uppercase}
 .seg button{border-left:1.5px solid #6b6760;color:#3b3835;background:transparent}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"],.kind button.on{color:#fff}
@@ -1155,7 +1136,7 @@ body.mapopen #totop{display:none}
 .zd .zst span::before{content:"";border-left:13px solid var(--hred);border-top:8px solid transparent;border-bottom:8px solid transparent}
 .zd .zst:hover span{background:var(--hred);color:#fff}.zd .zst:hover span::before{border-left-color:#fff}
 .ev .lu{display:block;margin-top:4px;font:700 12.5px/1.4 var(--body);color:var(--soft)}
-.ev .lu .ln{display:inline;white-space:nowrap;margin-right:11px}
+.ev .lu .ln{display:inline-block;margin-right:11px}
 
 @media(max-width:760px){.zd{grid-template-columns:1fr;padding:16px 14px 14px}.zd h3{font-size:26px}}
 @media(max-width:600px){.zgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.zbh span{font-size:24px}.zbar{gap:5px}.zbar button{padding:5px 8px;font-size:12px}.zbar .zsep{display:none}}
@@ -1168,7 +1149,7 @@ body.mapopen #totop{display:none}
 .tpi img{display:block;width:100%;height:100%;object-fit:cover}
 .tpi img.tall{object-position:50% 22%}
 .tp .pc img{filter:grayscale(1) contrast(1.45) brightness(1.08)}
-.tp .pc::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(21,18,19,.22) .8px,transparent 1.1px) 0 0/3px 3px;pointer-events:none}   /* only the Cinema top-pick pictures: .pass .pc are the price-panel pass buttons */
+.tp .pc::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(21,18,19,.22) .8px,transparent 1.1px) 0 0/3px 3px;pointer-events:none}
 .tp:hover .pc img{filter:none}
 .tpn{position:absolute;inset:0;display:grid;place-items:center;font:400 34px var(--display);text-transform:uppercase;color:rgba(255,255,255,.85)}
 .tp .why{position:absolute;left:-6px;top:12px;z-index:2;background:var(--hred);color:#fff;font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;transform:rotate(-2deg);box-shadow:2px 2px 0 var(--ink)}
@@ -1217,6 +1198,25 @@ body.mapopen #totop{display:none}
 .passsel select:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 .passsel select.on{background-color:#FFD500;border-color:var(--ink)}
 #cvinfo,.pinfo.pass{grid-template-columns:auto 1fr auto}
+/* Price panel: the passes you hold, one tick row each, two side by side when there is room */
+.mypass{border-top:1px solid var(--line);padding-top:12px}
+.mypass h4{margin:0 0 4px;font:800 11px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
+.mypass ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;column-gap:28px}
+.mypass li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.mypass .mp{all:unset;box-sizing:border-box;flex:1;min-width:0;display:grid;grid-template-columns:18px 1fr;column-gap:11px;align-items:center;padding:8px 0;cursor:pointer}
+.mypass .mp i{width:18px;height:18px;box-sizing:border-box;border:1.5px solid var(--ctl);background:#fff;display:grid;place-items:center}
+.mypass .mp.on i{background:var(--ink);border-color:var(--ink)}
+.mypass .mp.on i::after{content:"";width:9px;height:5px;margin-top:-3px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.mypass .mp:hover i{border-color:var(--ink)}
+.mypass .mp:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.mypass b{display:block;font:700 13.5px/1.3 var(--body);color:var(--ink)}
+.mypass small{display:block;font:500 12px/1.35 var(--body);color:var(--soft)}
+.mypass a{flex:none;padding:10px 4px 10px 12px;color:var(--soft);text-decoration:none;font:600 13px var(--body)}
+.mypass a:hover{color:var(--ink)}
+.pnb:has(.mypass){max-height:none;overflow:visible;padding-bottom:6px}
+.mypass li:last-child{border-bottom:0}
+@media(min-width:701px){.mypass ul{grid-template-columns:1fr 1fr}.mypass li:nth-last-child(-n+2){border-bottom:0}}
+@media(min-width:1000px){.mypass ul{grid-template-columns:repeat(3,1fr)}.mypass li:nth-last-child(-n+3){border-bottom:0}}
 #cvinfo{display:grid;gap:4px 12px;align-items:baseline}#cvinfo>span:nth-child(3n+1){font-weight:800;color:var(--ink)}
 .pnb:has(.amap),.ddp.on:has(.amap){max-height:none;overflow:visible}
 .amap .nm{transform:translateY(-6px)}
@@ -1532,7 +1532,7 @@ const priceLabel = v => v===null?"Price":v===0?"Price: free":"Price: up to €"+
 const priceBig = v => v===null?"Any price":v===0?"Free":"Up to €"+v;
 const priceVal = v => v===null?51:v;
 const priceFill = v => (priceVal(v)/51*100)+"%";
-const pricePanelH = (open,st=state,tab="ag") => !open ? "" : pnH("Price", "", st.price!==null?tab+".clrprice":"", `<div class="pqk">${PQK.map(([v,l])=>`<button type="button" data-a="${tab}.pq" data-v="${v===null?"any":v}" class="${st.price===v?"on":""}">${l}</button>`).join("")}</div><span class="prbig" id="prbig">${priceBig(st.price)}</span><input type="range" class="prr" id="prr" data-tab="${tab}" min="0" max="51" step="1" value="${priceVal(st.price)}" style="--f:${priceFill(st.price)}" aria-label="Maximum price in euros" aria-valuetext="${priceBig(st.price)}"><div class="prt" aria-hidden="true"><span>Free</span><span>€10</span><span>€20</span><span>€30</span><span>€40</span><span>€50</span><span>Any</span></div>${tab==="ag"||EXH.some(e=>e.pd)?`<div class="pass"><span class="pl">I have</span>${PASSES.map(([k,l])=>`<button type="button" class="pc${MYPASS.has(k)?" on":""}" data-a="ag.pass" data-v="${k}" aria-pressed="${MYPASS.has(k)}">${l}</button>`).join("")}<button type="button" class="qlink" data-a="ag.passinfo" data-v="all" aria-expanded="false">What are these?</button></div><div class="pinfo" id="pinfo" hidden></div>`:""}`);
+const pricePanelH = (open,st=state,tab="ag") => !open ? "" : pnH("Price", "", st.price!==null?tab+".clrprice":"", `<div class="pqk">${PQK.map(([v,l])=>`<button type="button" data-a="${tab}.pq" data-v="${v===null?"any":v}" class="${st.price===v?"on":""}">${l}</button>`).join("")}</div><span class="prbig" id="prbig">${priceBig(st.price)}</span><input type="range" class="prr" id="prr" data-tab="${tab}" min="0" max="51" step="1" value="${priceVal(st.price)}" style="--f:${priceFill(st.price)}" aria-label="Maximum price in euros" aria-valuetext="${priceBig(st.price)}"><div class="prt" aria-hidden="true"><span>Free</span><span>€10</span><span>€20</span><span>€30</span><span>€40</span><span>€50</span><span>Any</span></div>${tab==="ag"||EXH.some(e=>e.pd)?`<div class="mypass"><h4>I have</h4><ul>${PASSES.map(([k,l,info,url])=>`<li><button type="button" class="mp${MYPASS.has(k)?" on":""}" data-a="ag.pass" data-v="${k}" aria-pressed="${MYPASS.has(k)}"><i></i><span><b>${l}</b><small>${info}</small></span></button>${url?`<a href="${url}" target="_blank" rel="noopener" aria-label="${l}, website">&#8599;</a>`:""}</li>`).join("")}</ul></div>`:""}`);
 const grpH = (label,hours) => `<h3 class="grp">${esc(label)}${hours?`<span>${hours}</span>`:""}</h3>`;
 const tagH = ([l,c],cls="") => `<span class="tag${cls}${l==="Queer"?" tq":""}" style="background:${c}">${esc(l)}</span>`;
 function setFilters(sel,html){
@@ -1580,11 +1580,13 @@ const save = () => put("agenda-prefs-v6",{xm2:1,cats:[...state.cats],pm:state.pm
 const ALLVEN = [...new Set(EVENTS.map(e=>e.v).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const okCats = (store.cats||[]).filter(k=>CATS.some(c=>c[0]===k)); if(okCats.length && !store.xm2) okCats.push("xmas");   // Christmas became a normal chip on 29 Nov: on for everyone once
 const first = SNAP>todayIso ? SNAP : todayIso, last = EVENTS.reduce((m,e)=>e.d>m?e.d:m, first);   // the strip starts on the real today, even when a refresh is late
-const PASSES = [["cjp","CJP","Culture card for people up to 30","https://www.cjp.nl"],["stadspas","Stadspas","City pass for residents on a low income","https://www.amsterdam.nl/stadspas/"],["student","Student","With a valid student card"],["uitpas","Uitpas","For residents, €2.50 a month: up to 40% off last-minute tickets, and museums on weekday mornings","https://www.iamsterdam.com/en/tickets/uitpas"]];
+const PASSES = [["cjp","CJP","Culture card for people up to 30","https://www.cjp.nl"],["stadspas","Stadspas","City pass for residents on a low income","https://www.amsterdam.nl/stadspas/"],
+  ["student","Student","With a valid student card"],["uitpas","Uitpas","€2.50 a month, up to 40% off last minute","https://www.iamsterdam.com/en/tickets/uitpas"],
+  ["wap","We Are Public","€18 a month, free concerts, theatre, dance","https://www.wearepublic.nl"],["nachtpas","Nachtpas","€24.50 a month (min. 3), free club nights","https://nachtpas.nl"]];   // wap and nachtpas let you in free: events carry them in "pa"
 let MYPASS = new Set((()=>{ try{ return JSON.parse(localStorage.getItem("agenda-passes")||"[]"); }catch(e){ return []; } })());
 const savePass = () => { try{ localStorage.setItem("agenda-passes",JSON.stringify([...MYPASS])); }catch(e){} };
 /* Price this visitor pays: the lowest discount tier they hold, when the ticket shop lists one. */
-const myPrice = e => { if(!e.pd||!MYPASS.size) return [e.p,null]; let best=null,who=null; for(const k of MYPASS){ const v=e.pd[k]; if(v){ const lo=lowPrice(v); if(best===null||lo<best[0]){best=[lo,v];who=k;} } } return best?[best[1],who]:[e.p,null]; };
+const myPrice = e => { if(!MYPASS.size) return [e.p,null]; const free=(e.pa||[]).find(k=>MYPASS.has(k)); if(free) return ["Free",free]; if(!e.pd) return [e.p,null]; let best=null,who=null; for(const k of MYPASS){ const v=e.pd[k]; if(v){ const lo=lowPrice(v); if(best===null||lo<best[0]){best=[lo,v];who=k;} } } return best?[best[1],who]:[e.p,null]; };
 const state = {
   day: (todayIso>=first && todayIso<=last) ? todayIso : first,
   cats: new Set(okCats.length ? okCats : CATS.map(c=>c[0])),
@@ -2809,7 +2811,6 @@ const ACT = {
   "ag.en":(v,el)=>{ state.en=el.checked; save(); render(); },
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
-  "ag.passinfo":(v,el)=>{ const box=document.getElementById("pinfo"); if(!box) return; const open=box.hidden; box.hidden=!open; if(el) el.setAttribute("aria-expanded",String(open)); box.innerHTML=PASSES.map(([k,l,info,url])=>`<span>${l}</span><span>${esc(info.replace(/\.$/,""))}</span><span>${url?`<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"")}</a>`:""}</span>`).join(""); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
   "ade.day":v=>{ adeState.day=v; renderAde(); route(false); },
