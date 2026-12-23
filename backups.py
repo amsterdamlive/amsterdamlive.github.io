@@ -10,7 +10,7 @@ FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backups.json")
 HOUSE = 0.15       # a source is a venue's own site when at least this share of its events is there
 REMEMBER = 90      # days an agenda counts as a backup after it last listed the venue
 AGENDAS = {"ra", "ade"}                                  # agendas next to build.py's AGG list
-NO_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende)\b.*|online|locati(?:on|e)|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
+NO_VENUE = re.compile(r"(?i)\W*(?:(?:various|multiple|several|diverse|verschillende)\b.*|online|locati(?:on|e)(?: after\b.*)?|t\.?b\.?[ac]\.?|amsterdam|\W)*\W*")
 
 
 def _names(v):

@@ -147,7 +147,6 @@ VENUES = {
     "geelvinck": V("Geelvinck Pianola Museum", "https://geelvinck.nl/wp-json/wp/v2/concerten-en-events", "classical", None, kind="geelvinck", page="https://geelvinck.nl/concerten-en-events/"),
     "cloud": V("Cloud", "https://www.cloudamsterdam.com/events-cge1I", "community", "Prinsengracht 276"),
     # art spaces and galleries
-    "stedelijk": V("Stedelijk Museum Amsterdam", "https://www.stedelijk.nl/nl/nu-te-zien", "exhibition", "Museumplein 10", link=r"/tentoonstellingen/."),
     "rijksmuseum": V("Rijksmuseum", "https://www.rijksmuseum.nl/nl/zien-en-doen", "exhibition", "Museumstraat 1", item="a.block-link", skip=r"vakantie"),
     "vangogh": V("Van Gogh Museum", "https://www.vangoghmuseum.nl/nl/bezoek/tentoonstellingen", "exhibition", "Museumplein 6", link=r"/tentoonstellingen/.", tpl=True),
     "rembrandthuis": V("Museum Het Rembrandthuis", "https://www.rembrandthuis.nl/nl/te-doen/tentoonstellingen-en-activiteiten/", "exhibition", "Jodenbreestraat 4", item=".ecs-post-loop",
