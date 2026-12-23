@@ -1,8 +1,9 @@
 """Saved sample pages per source: does every reader still find what it found when the sample was made? (no visit to any site)
 
     python3 tests/samples.py make _data              # cut samples from downloaded source pages, only for sources that have none yet
-    python3 tests/samples.py make _data bimhuis ra   # new samples for these sources (after a site changed its pages)
+    python3 tests/samples.py make _data bimhuis ra   # new samples for these sources (after a site changed its pages), or "all"
     python3 tests/samples.py accept bimhuis          # the reader now reads the old sample differently on purpose: remember the new result
+    python3 tests/samples.py trim bimhuis            # make a large sample smaller
     python3 tests/samples.py list                    # sources with and without a sample
 
 No list of sources to keep up here: a sample is made for whatever build.collect() can read from the downloaded pages. From a
@@ -18,6 +19,7 @@ os.environ.update(NO_PAGE_TIMES="1", NO_PAGE_PRICES="1")
 import build
 
 ENOUGH = 3                       # events a sample needs per source
+REMEMBER = 40                    # events per source written down in full; of the others only the number counts
 FACTS = ("h", "eh", "ed", "v", "p", "c", "u", "so")
 MAX_KB = 150                     # a larger sample is reported, so the project stays small
 
@@ -86,6 +88,8 @@ def problems(sample):
             if not same: gone.append(f"{e['d']} {e['t']}"); continue
             best = min(([f"{k} was {e.get(k)!r}, now {x.get(k)!r}" for k in FACTS if e.get(k) and x.get(k) != e[k]] for x in same), key=len)
             if best: changed.append(f"{e['d']} {e['t']}: " + ", ".join(best))
+        n, was = len(per.get(src, [])), sample["count"][src]
+        if n < was and not gone: bad.append(f"{src}: {n} events, was {was}")
         if gone: bad.append(f"{src}: {len(gone)} of {len(want)} events not found, such as {gone[0]}")
         if changed: bad.append(f"{src}: {len(changed)} of {len(want)} events read differently, such as {changed[0]}")
     return bad
@@ -99,9 +103,14 @@ def group(name):
     return re.sub(r"_\d+$", "", first.split(".")[0])
 
 
+def needs(per):
+    """What a sample must keep: a few events per source, and every kind of fact (time, price, ...) the full pages give."""
+    return {k: (min(ENOUGH, len(v)), {f for e in v for f in FACTS if e.get(f)}) for k, v in per.items()}
+
+
 def enough(files, day, need):
     per, log = collect(files, day)
-    return "!!" not in log and all(len(per.get(k, [])) >= n for k, n in need.items())
+    return "!!" not in log and all(len(per.get(k, [])) >= n and all(any(e.get(f) for e in per[k]) for f in facts) for k, (n, facts) in need.items())
 
 
 def cut(files, day, need):
@@ -121,12 +130,16 @@ def cut(files, day, need):
                    r"data:image/[^\"')\s]+", r'\s(?:srcset|sizes|style)="[^"]*"'):
             lighter = {**out, n: re.sub(rx, "", out[n])}
             if lighter[n] != out[n] and collect(lighter, day)[0] == before: out = lighter
+        for tag in re.findall(r"(?is)<script\b.*?</script>", out[n]):          # one by one: some pages keep their events in one of many
+            lighter = {**out, n: out[n].replace(tag, "", 1)}
+            if len(tag) > 500 and collect(lighter, day)[0] == before: out = lighter
     return out
 
 
 def store(name, day, files, per):
     os.makedirs(STORE, exist_ok=True)
-    raw = json.dumps({"day": day.isoformat(), "events": {k: [brief(e) for e in v] for k, v in sorted(per.items())}, "files": files}, ensure_ascii=False).encode()
+    raw = json.dumps({"day": day.isoformat(), "count": {k: len(v) for k, v in sorted(per.items())},
+                      "events": {k: [brief(e) for e in v[::(len(v) - 1) // REMEMBER + 1]] for k, v in sorted(per.items())}, "files": files}, ensure_ascii=False).encode()
     with open(path(name), "wb") as f: f.write(gzip.compress(raw, 9, mtime=0))
     kb = os.path.getsize(path(name)) // 1000
     print(f"  {name:24} {kb:4} kB, {len(files)} pages, " + ", ".join(f"{k} {len(v)}" for k, v in per.items()) + ("   <-- large" if kb > MAX_KB else ""), flush=True)
@@ -136,7 +149,7 @@ def one(job):
     name, files, day, hand = job
     per = {k: v for k, v in collect(files, day)[0].items() if v and k not in hand}
     if not per: return name, None, None
-    small = cut(files, day, {k: min(ENOUGH, len(v)) for k, v in per.items()})
+    small = cut(files, day, needs(per))
     return name, small, {k: v for k, v in collect(small, day)[0].items() if v and k not in hand}
 
 
@@ -149,7 +162,7 @@ def make(data, only):
             n = os.path.relpath(os.path.join(base, f), data)
             if group(n) in ("probe", "fetch_status", "build_status"): continue
             with open(os.path.join(base, f), errors="ignore") as x: groups.setdefault(group(n), {})[n] = x.read()
-    todo = {g: f for g, f in groups.items() if (g in only if only else g not in saved_names())}
+    todo = {g: f for g, f in groups.items() if (only == {"all"} or g in only if only else g not in saved_names())}
     hand = always()
     with cf.ProcessPoolExecutor() as ex:
         for name, files, per in ex.map(one, [(g, f, day, hand) for g, f in sorted(todo.items())]):
@@ -163,6 +176,14 @@ def accept(only):
         store(name, day, s["files"], {k: v for k, v in collect(s["files"], day)[0].items() if k in s["events"] and v})
 
 
+def trim(only):
+    """Cut existing samples again, for when they turned out large."""
+    for name in only:
+        s = load(name); day = datetime.date.fromisoformat(s["day"])
+        files = cut(s["files"], day, needs(s["events"]))
+        store(name, day, files, {k: v for k, v in collect(files, day)[0].items() if k in s["events"] and v})
+
+
 def overview():
     have = {k for n in saved_names() for k in load(n)["events"]}
     hand = always()
@@ -173,5 +194,6 @@ if __name__ == "__main__":
     cmd, rest = (sys.argv[1:2] or [""])[0], sys.argv[2:]
     if cmd == "make" and rest: make(rest[0], set(rest[1:]))
     elif cmd == "accept" and rest: accept(rest)
+    elif cmd == "trim" and rest: trim(rest)
     elif cmd == "list": overview()
     else: sys.exit(__doc__)
