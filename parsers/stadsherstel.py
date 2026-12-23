@@ -1,7 +1,7 @@
 """Stadsherstel Amsterdam's cultuuragenda: concerts, theatre, exhibitions and open days in the historic churches and
 monuments it looks after (Noord, Oost, Centrum, Weesp). Read from the open JSON the agenda page itself loads.
 Each post lists its dates ("speellijst") with time and location. A long exhibition becomes one dated span; everything
-else is one event per date and location. The feed has no prices."""
+else is one event per date and location. The feed has no prices; pageprices.py reads them from each event page."""
 import datetime, json, os, re
 
 try:

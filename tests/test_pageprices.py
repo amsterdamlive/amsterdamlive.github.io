@@ -189,3 +189,48 @@ def test_activetickets_free_and_from():
 def test_weticket_shop_times():
     assert pp.shop_times("Details Saturday, Nov 28, 2026, 23:30 - 07:00 Garage Noord") == {"h": "23:30", "eh": "07:00"}
     assert pp.shop_times("no times here") == {}
+
+
+def _sh(value):
+    return ('<li class="agenda-detail-table-item"><span class="agenda-detail-table-item-label">Toegangsprijs</span>\n'
+            f'  <span class="agenda-detail-table-item-value">{value}</span></li>')
+
+
+class Stadsherstel(unittest.TestCase):
+    CASES = {   # the row as stadsherstel.nl printed it in December 2026
+        "Standaard: €19,50<br />\nStudent: €12,50<br />\nVoor wie het koor met een hogere bijdrage wil steunen: €25,00": ("€19,50", {"student": "€12,50"}),
+        "€25 - €45": ("€25-45", {}),
+        "Tussen de € 27,00 en € 55,50 ": ("€27-55,50", {}),
+        "Zone A €57,00<br />Zone B €51,00<br />Zone C €45,50<br />Zone D €27,50": ("€27,50-57", {}),
+        "€9,50 (regulier ticket voor volwassenen)<br />€7,- (regulier ticket voor kinderen)<br />€4,- (Stadspas ticket volwassenen)<br />€3,- (Stadspas ticket kinderen)": ("€9,50", {"stadspas": "€4"}),
+        "€9,- (regulier kind)<br />€11,- (regulier volwassene)<br />€8,- (Vriend van SH)<br />€5,- (Stadspas)<br />(excl. € 1,- servicekosten)": ("€11", {"stadspas": "€5"}),
+        "De toegang bedraagt 6 euro / met Stadspas gratis (incl. appeltaart).": ("€6", {"stadspas": "Free"}),
+        "Toegang gratis voor HKW-leden; niet-leden 5 euro per persoon.": ("€5", {}),
+        "€22,50 / kinderen t/m 16 jaar: €10,00": ("€22,50", {}),
+        "Workshops van € 65 - € 130<br />Voorstellingen € 7 - € 30": ("from €7", {}),
+        "Vanaf €8.70": ("from €8,70", {}),
+        "17€": ("€17", {}),
+        "Gratis entree. Reserveren verplicht.": ("Free", {}),
+        "Vrijwillige bijdrage. Reserveren is nodig.": ("Donation", {}),
+        "Early Bird t/m 31 december 2026:<br />€50,00 (eerste rij)<br />Na 1 januari 2027:<br />€55,00 (eerste rij)": (None, {}),
+    }
+
+    def test_rows(self):
+        for row, (price, passes) in self.CASES.items():
+            self.assertEqual(pp.read("stadsherstel", _sh(row)), price, row)
+            self.assertEqual(pp.discounts_stadsherstel(_sh(row)), passes, row)
+
+    def test_no_row_no_price(self):
+        self.assertIsNone(pp.read("stadsherstel", "<p>Steun ons met €50</p>"))
+
+
+class Gashouder(unittest.TestCase):
+    PAGE = ('<!DOCTYPE html><html><script type="application/ld+json">{"offers":{"@type":"Offer","url":"https://gashouder.nl/x",'
+            '"priceCurrency":"EUR"%s,"availability":"https://schema.org/InStock"}}</script><body>%s</body></html>')
+
+    def test_button_first_then_event_data(self):
+        btn = '<span>Tickets</span><!----><span class="opacity-50">%s</span>'
+        self.assertEqual(pp.read("westergas", self.PAGE % (',"price":"39.95"', btn % "Vanaf €39,95")), "from €39,95")
+        self.assertEqual(pp.read("westergas", self.PAGE % ("", btn % "€15 - €60")), "€15-60")
+        self.assertEqual(pp.read("westergas", self.PAGE % (',"price":"40.39"', "")), "€40,39")
+        self.assertIsNone(pp.read("westergas", self.PAGE % ("", "")))
