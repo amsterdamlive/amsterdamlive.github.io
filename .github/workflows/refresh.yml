@@ -102,6 +102,13 @@ jobs:
       - name: Install tools
         run: pip install -r requirements.txt
 
+      # A push that breaks a reader or another part stops here: nothing is published and the old site stays online.
+      - name: Tests
+        if: github.event_name == 'push'
+        env:
+          TZ: Europe/Amsterdam
+        run: python -m unittest discover -s tests
+
       - name: Install translation model tools
         if: steps.mode.outputs.fast != 'true'
         run: pip install -r requirements-translate.txt
