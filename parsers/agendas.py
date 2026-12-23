@@ -12,10 +12,12 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "qmeet": ("qMeet", "https://www.qmeet.nl/events/amsterdam", None),
     "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, on view now and coming up"),
     "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
+    "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
 }
 VENUES = {      # one venue, read from its own agenda with its own parser: ranks as the venue itself
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
+    "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }
 READERS = {**AGENDAS, **VENUES}
 LAST = {"jamr"}                                # only used where no other source has the show

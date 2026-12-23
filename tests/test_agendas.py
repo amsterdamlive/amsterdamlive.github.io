@@ -1,7 +1,7 @@
 """The agendas that list many venues (parsers/agendas.py): one small sample per reader, and what settle() takes out."""
 import datetime, json, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
-import agendas, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw
+import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw
 
 TODAY = datetime.date(2026, 12, 23)
 same = lambda a, b: a["v"].lower() == b["v"].lower()
@@ -46,6 +46,22 @@ class Readers(unittest.TestCase):
         row = {"t": "Siddharta", "d": "2027-01-23", "h": "20:00", "v": "ITA", "u": "u", "k": ["Theater"], "city": "Amsterdam", "by": ""}
         got = wearepublic.parse(json.dumps([row, {**row, "city": "Utrecht"}, {**row, "k": ["Film"]}]), TODAY)
         self.assertEqual([(e["t"], e["h"], e["pa"]) for e in got], [("Siddharta", "20:00", ["wap"])])
+
+
+    def test_nachtpas(self):
+        rows = ["Homohop\nZaterdag 9 januari\n23:59 – 05:00\nAnnie", "KIN\nDonderdag 24 december\n21:00 – 03:00\nRadio Radio", "Filter\nClubs"]
+        a, b = nachtpas.parse(json.dumps(rows), TODAY)
+        self.assertEqual((a["t"], a["d"], a["h"], a["eh"], a["v"], a["pa"]), ("Homohop", "2027-01-09", "23:59", "05:00", "Club Annie", ["nachtpas"]))
+        self.assertEqual((b["d"], b["v"]), ("2026-12-24", "Radio Radio"))
+
+    def test_nightskate(self):
+        def item(day, status="Scheduled", name="Friday Night Skate Amsterdam #819"):
+            return {"item": {"@type": "SportsEvent", "name": name, "startDate": day + "T20:30:00+00:00", "endDate": day + "T23:30:00+00:00", "eventStatus": "https://schema.org/Event" + status,
+                             "isAccessibleForFree": True, "url": "https://x.nl/1", "location": {"geo": {"latitude": 52.36, "longitude": 4.87}}}}
+        items = [item("2027-01-08"), item("2027-01-15", "Cancelled"), item("2026-12-18"), item("2027-01-22", name="Fright Night Skate")]
+        got = nightskate.parse('<script type="application/ld+json">' + json.dumps({"itemListElement": items}) + "</script>", TODAY)
+        self.assertEqual([(e["t"], e["d"], e["h"], e["p"], e["c"]) for e in got],
+                         [("Friday Night Skate", "2027-01-08", "20:30", "Free", "sport"), ("Fright Night Skate", "2027-01-22", "20:30", "Free", "sport")])
 
 
 class Settle(unittest.TestCase):

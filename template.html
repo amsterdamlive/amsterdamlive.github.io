@@ -1389,6 +1389,10 @@ function typeOf(e){
     default: return "community";   // community, food, protest, other, exhibition, leftover film
   }
 }
+/* Spoken language (spoken.py): a badge when it is known; nothing when unknown or when no Dutch is needed. */
+const SPOKEN = {nl:["NL","In Dutch"],en:["EN","In English"],both:["NL + EN","In Dutch and English"],pl:["PL","In Polish"],tr:["TR","In Turkish"],fr:["FR","In French"],es:["ES","In Spanish"],de:["DE","In German"],it:["IT","In Italian"],pt:["PT","In Portuguese"],sr:["SR","In Serbian"]};
+const noEn = e => !!e.nl || !!(e.sl && !["en","both","x","?"].includes(e.sl));   // what the English-friendly filter hides
+const langH = e => { const l=SPOKEN[e.sl]||(e.nl&&!e.sl?SPOKEN.nl:null); return l?`<span class="nl" title="${l[1]}">${l[0]}</span>`:""; };
 const labelsOf = e => { const L=[]; if(isXmas(e)) L.push("xmas"); if(e.c!=="film" && isQueer(e)) L.push("queer"); if(e.c==="food") L.push("food"); if(e.c==="protest") L.push("protest"); return L; };
 const alsoOf = e => (e.c==="dance" && /nationale opera/i.test(e.v||"")) ? ["classical"] : [];   // ballet: Stage, but also found under Classical when Classical is the only chip on
 function keysOf(e){ return e._k || (e._k=[typeOf(e),...labelsOf(e)]); }
@@ -1572,7 +1576,7 @@ function passes(e){
   if(state.fest && e.fest!==state.fest) return false;   // tapped a festival label: only that festival
   if(!typeOk(e)) return false;
   if(e.q && !state.q && !(state.cats.size===1 && state.cats.has("community"))) return false;   // quiet city sessions: only when Community is the only type on, or in search
-  if(state.en && e.nl) return false;
+  if(state.en && noEn(e)) return false;
   if(state.price!==null){ const lo=lowPrice(myPrice(e)[0]); if(lo!==null && lo>state.price) return false; }   // events with no price stay in the list
   if(state.venues.size && !state.venues.has(e.v)) return false;
   if(state.areas.size && !state.areas.has(e.ar||"")) return false;
@@ -1768,7 +1772,7 @@ function metaLine(e,tl,tc){
   const sep='<span class="sep">·</span>';
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
   const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${c[2]}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${KIDS[1]}"><i></i>Kids</span>`:"");
-  const head=(tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"")+labels+(e.nl?'<span class="nl" title="Looks Dutch-language">NL</span>':"");
+  const head=(tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"")+labels+langH(e);
   const bits=[head, venueLink(e.v), areaLink(e.ar)].filter(Boolean);
   return bits.join(sep) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${festCol(e.fest)}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
 }
