@@ -385,7 +385,7 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest"):
+    for f in ("nl", "ef", "fest", "qr"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
     if copy["s"] != keep["s"]:
         a = keep.setdefault("a", [])

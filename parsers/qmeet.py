@@ -1,7 +1,7 @@
 """qMeet (qmeet.nl): queer events in the Netherlands, put together by hand. Reads the Amsterdam list, 50 events a page:
 title, tags, date, start time, place and a line of text. Films are left out (the cinemas are read directly).
 The list is of queer interest in the wide sense (also a musical or a singer at a big venue), so only events whose tags,
-place or text say so get "q": 1, the queer label."""
+place or text say so get "qr": 1, the queer label."""
 import datetime, json, re
 
 from bs4 import BeautifulSoup
@@ -54,7 +54,7 @@ def parse(text, today):
             if h and h != "00:00": e["h"] = h
             if e["c"] == "club" and "music" in tags and "06:00" < (h or "") < "22:00": e["c"] = "live"      # an evening show, not a night
             blurb = _t(art.select_one("p.card-text"))
-            if QUEER.search(" ".join((e["t"], tags, parts[0], blurb))): e["q"] = 1
+            if QUEER.search(" ".join((e["t"], tags, parts[0], blurb))): e["qr"] = 1
             if blurb: e["b"] = blurb if len(blurb) <= 220 else blurb[:217] + "..."
             price = price_from_text(blurb)
             if price: e["p"] = price

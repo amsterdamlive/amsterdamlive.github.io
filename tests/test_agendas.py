@@ -32,15 +32,15 @@ class Readers(unittest.TestCase):
                 + art.format(tags="social", t="Queer Board Gayming", v="PRIK", city="Amsterdam", b="Games.")
                 + art.format(tags="film", t="A film", v="Eye", city="Amsterdam", b="") + art.format(tags="party", t="Elsewhere", v="Hall", city="Utrecht", b=""))
         a, b = qmeet.parse(json.dumps([page]), TODAY)
-        self.assertEqual((a["t"], a["d"], a["h"], a["v"], a["c"], a.get("q")), ("Jett Rebel", "2027-01-07", "20:30", "Paradiso", "live", None))
-        self.assertEqual((b["t"], b["q"]), ("Queer Board Gayming", 1))
+        self.assertEqual((a["t"], a["d"], a["h"], a["v"], a["c"], a.get("qr")), ("Jett Rebel", "2027-01-07", "20:30", "Paradiso", "live", None))
+        self.assertEqual((b["t"], b["qr"]), ("Queer Board Gayming", 1))
 
     def test_queerkalender(self):
         html = ('<article class="c-calendar-item"><h3 class="c-calendar-item__title"><a href="https://x.nl/run">Run</a></h3><time datetime="2027-01-06T18:45:00+01:00">'
                 '<span class="c-calendar-item__date__time">18:45</span><span class="c-calendar-item__date__time">20:00</span></time>'
                 '<address><a href="#">Klup</a>, Tweede Schinkelstraat 26h, Amsterdam</address></article>')
         e, = queerkalender.parse(html, TODAY)
-        self.assertEqual((e["t"], e["d"], e["h"], e["eh"], e["v"], e["q"], e["u"]), ("Run", "2027-01-06", "18:45", "20:00", "Klup", 1, "https://x.nl/run"))
+        self.assertEqual((e["t"], e["d"], e["h"], e["eh"], e["v"], e["qr"], e["u"]), ("Run", "2027-01-06", "18:45", "20:00", "Klup", 1, "https://x.nl/run"))
 
     def test_wearepublic(self):
         row = {"t": "Siddharta", "d": "2027-01-23", "h": "20:00", "v": "ITA", "u": "u", "k": ["Theater"], "city": "Amsterdam", "by": ""}
@@ -53,12 +53,12 @@ class Settle(unittest.TestCase):
 
     def test_same_show_at_the_venue_goes_and_fills_gaps(self):
         own = ev("venue", "Gilla Band"); own.pop("h")
-        per = self.run_it({"venue": [own], "wearepublic": [ev("wearepublic", "Gilla Band (IE)", pa=["wap"])], "queerkalender": [ev("queerkalender", "Gilla Band", q=1)]})
+        per = self.run_it({"venue": [own], "wearepublic": [ev("wearepublic", "Gilla Band (IE)", pa=["wap"])], "queerkalender": [ev("queerkalender", "Gilla Band", qr=1)]})
         self.assertEqual((per["wearepublic"], per["queerkalender"]), ([], []))
-        self.assertEqual((own["h"], own["pa"], own["q"]), ("20:00", ["wap"], 1))
+        self.assertEqual((own["h"], own["pa"], own["qr"]), ("20:00", ["wap"], 1))
 
     def test_two_agendas_with_one_event(self):
-        per = self.run_it({"queerkalender": [ev("queerkalender", "Queer Improv Jam", q=1)], "qmeet": [ev("qmeet", "Queer Improv Jam at Zaal")]})
+        per = self.run_it({"queerkalender": [ev("queerkalender", "Queer Improv Jam", qr=1)], "qmeet": [ev("qmeet", "Queer Improv Jam at Zaal")]})
         self.assertEqual((len(per["queerkalender"]), len(per["qmeet"])), (1, 0))
 
     def test_full_programme_of_the_venue_wins_unless_stale(self):

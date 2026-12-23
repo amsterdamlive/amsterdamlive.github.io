@@ -55,7 +55,7 @@ def _pass_on(keep, copy, fill_gaps):
     fill_gaps(keep, copy)
     for p in copy.get("pa") or []:
         if p not in keep.setdefault("pa", []): keep["pa"].append(p)
-    if copy.get("q"): keep["q"] = 1
+    if copy.get("qr"): keep["qr"] = 1
 
 
 def settle(per, stale, rank, same_venue, fill_gaps):

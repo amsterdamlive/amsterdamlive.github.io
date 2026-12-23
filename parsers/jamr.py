@@ -96,6 +96,7 @@ def parse(text, today):
         seen.add(k)
         e = {"t": t, "d": r["d"], "v": v, "u": SITE + href, "c": _cat(t, v), "s": "jamr"}
         if r["h"] and r["h"] != "00:00": e["h"] = r["h"]
+        if e["c"] == "live" and (r["h"] or "12:00") >= "22:30": e["c"] = "club"      # starts that late: a night, not a concert
         out.append(e)
     times = {}                                    # one show listed twice: without a time, or with the doors and the start
     for e in out: times.setdefault((e["d"], e["t"].lower(), e["v"]), []).append(e.get("h"))

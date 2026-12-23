@@ -1,6 +1,6 @@
 """Queer Kalender (queer-kalender.nl): a volunteer-run calendar of queer events in Amsterdam, from community centres and
 sports hours to parties. One page holds every event ahead, with start and end time, venue, address, tags and text.
-The title links to the organiser's own page. Every event here gets "q": 1, the queer label."""
+The title links to the organiser's own page. Every event here gets "qr": 1, the queer label."""
 import datetime, re
 
 from bs4 import BeautifulSoup
@@ -49,7 +49,7 @@ def parse(html, today):
         name = NAMES.get(name.lower(), name)
         text = _t(art.select_one("dialog p"))
         tags = [_t(x) for x in art.select(".c-keyword-list__item")]
-        e = {"t": title, "d": start.date().isoformat(), "h": start.strftime("%H:%M"), "v": name or "Amsterdam", "s": "queerkalender", "q": 1,
+        e = {"t": title, "d": start.date().isoformat(), "h": start.strftime("%H:%M"), "v": name or "Amsterdam", "s": "queerkalender", "qr": 1,
              "c": next((c for tag, c in TAGS if tag in tags), "community")}
         if len(parts) == 3: e["addr"] = parts[1]
         page = art.select_one("a.js-share")
