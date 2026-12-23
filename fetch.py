@@ -95,12 +95,13 @@ async def render_one(browser, key, url, sem, status):
             html = await page.content()
             if code >= 400:
                 # drop any older copy so build.py never parses stale data
-                for ext in (".md", ".html"):
+                for ext in (".md", ".html", ".page.html"):
                     f = os.path.join(DATA, key + ext)
                     if os.path.exists(f): os.remove(f)
                 status[key] = f"blocked ({code})"; return
             if key in KEEP_HTML:
                 open(os.path.join(DATA, f"{key}.html"), "w").write(html)
+            open(os.path.join(DATA, f"{key}.page.html"), "w").write(re.sub(r"(?is)<(script|style|svg)\b(?![^>]*ld\+json)[^>]*>.*?</\1>", "", html))   # for the spare reader
             open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + to_md(html))
             status[key] = f"ok ({len(html)//1000}k html)"
         except Exception as e:
@@ -384,17 +385,17 @@ def extra_jobs(status, today, want):
         return run
     for key in ("watkanikdoen", "rightsforum", "xr"):
         add(key, protest_job(key))
-    import venuefeeds
-    def feed_job(key):                   # venues that publish their dates as data (see parsers/venuefeeds.py)
+    import venues
+    def venue_job(key):                  # the table of venues read by the shared reader (see parsers/venues.py)
         def run():
-            out = os.path.join(DATA, f"feed_{key}.txt")
-            try: status[key] = f"ok ({venuefeeds.fetch(out, key)} listings)"
-            except Exception as ex:
-                status[key] = f"error {str(ex)[:60]}"
-                if os.path.exists(out): os.remove(out)    # build.py then keeps the previous events
+            out = os.path.join(DATA, f"venue_{key}.json")
+            if os.path.exists(out): os.remove(out)        # no file: build.py keeps the previous events
+            try: status[key] = f"ok ({venues.fetch(out, key, today)} events)"
+            except venues._net.Refused as ex: status[key] = f"blocked ({ex})"
+            except Exception as ex: status[key] = f"error {str(ex)[:60]}"
         return run
-    for key in venuefeeds.SITES:
-        add(key, feed_job(key))
+    for key in venues.VENUES:
+        add(key, venue_job(key))
     def socialisme_job():
         import socialisme
         out = os.path.join(DATA, "socialisme.html")
@@ -474,6 +475,8 @@ def main():
     if not want or "ade" in want: jobs.append(("ade", lambda: fetch_ade(status, today)))
     jobs += extra_jobs(status, today, want)
     run_jobs(jobs, int(os.environ.get("FETCH_WORKERS", "12")), times, status)
+    import _net
+    _net.save()                                           # which sites refused us, and until when they get a rest
     json.dump({"fetched": today.isoformat(), "status": status, "seconds": {k: round(v) for k, v in times.items()}},
               open(os.path.join(DATA, "fetch_status.json"), "w"), indent=1)
     for k in sorted(status): print(f"{k:22} {status[k]}")

@@ -159,6 +159,8 @@ jobs:
           [ -f translations.json ] && git add translations.json || true
           [ -f blurbs.json ] && git add blurbs.json || true
           [ -f health.json ] && git add health.json HEALTH.md || true
+          [ -f pages.json ] && git add pages.json || true
+          [ -f net_state.json ] && git add net_state.json || true
           if ! git diff --cached --quiet; then
             git config user.name "agenda-bot"
             git config user.email "agenda-bot@users.noreply.github.com"

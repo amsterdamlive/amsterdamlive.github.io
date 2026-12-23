@@ -115,11 +115,6 @@ SOURCES = {
     "ra": ("Resident Advisor", "https://ra.co/events/nl/amsterdam"),
     "verbroederij": ("De VerbroederIJ", "https://deverbroederij.nl/"),
     "ruigoord": ("Ruigoord", "https://ruigoord.nl/programma/"),
-    "w139": ("W139", "https://w139.nl/en/events/"),
-    "jantjes": ("Jantjes Verjaardag", "https://jantjesverjaardag.nl/nl/agenda/"),
-    "unknownart": ("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on"),
-    "heeren": ("De Heeren van Aemstel", "https://deheerenvanaemstel.nl/agenda/"),
-    "geelvinck": ("Museum Geelvinck", "https://geelvinck.nl/concerten-en-events/"),
     "radion": ("RADION", "https://radion.amsterdam/program"),
     "parallel": ("Parallel", "https://parallel.am/"),
     "opsolder": ("Museum Ons' Lieve Heer op Solder", "https://opsolder.nl/agenda/"),
@@ -145,6 +140,7 @@ SOURCES = {
     "xr": ("Extinction Rebellion NL", "https://extinctionrebellion.nl/events/"),
     "socialisme": ("socialisme.nu agenda", "https://socialisme.nu/agenda/"),
 }
+SOURCES.update(importlib.import_module("venues").sources())
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
          "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
@@ -232,10 +228,11 @@ def collect(today):
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
-    vf = importlib.import_module("venuefeeds")
-    for _k in vf.SITES:
-        f = os.path.join(DATA, f"feed_{_k}.txt")
-        per[_k] = run(_k, vf.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    vn = importlib.import_module("venues")                # the table of venues read by the shared reader
+    _vf = {k: os.path.join(DATA, f"venue_{k}.json") for k in vn.VENUES}
+    for _k, f in _vf.items():
+        per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
+    vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
     per["weekly"] = run("weekly", importlib.import_module("weekly").parse, "", today)   # standing nights entered by hand
     cav = importlib.import_module("cavia"); per["cavia"] = []
     for f in sorted(glob.glob(os.path.join(DATA, "cavia_*.md"))):
@@ -709,8 +706,13 @@ def main():
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept = []
+    kept, spare = [], {}
+    import _spare
     for k, evs in per.items():
+        if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
+            found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
+            if sees: spare[k] = {"sees": sees, "used": len(found)}
+            if found: per[k] = [clean(e) for e in found]; continue
         if not evs and old.get(k) and k not in EMPTY:
             per[k] = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
             for e in per[k]:
@@ -845,6 +847,7 @@ def main():
     for k in sorted(per):
         n, o = len(per[k]), old.get(k)
         flag = "  <-- kept previous data" if k in kept else ""
+        if k in spare: flag += f"  <-- own reader finds nothing, the spare reader sees {spare[k]['sees']} events" + (" and stands in" if spare[k]["used"] else "")
         if k in EMPTY: print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}  (venue lists nothing now)"); continue
         if not flag and n == 0: flag = "  <-- nothing parsed"
         elif not flag and o and n < o * 0.4: flag = "  <-- big drop"

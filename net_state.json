@@ -1,0 +1,561 @@
+{
+"boomchicago.nl": {
+"rules": [
+[
+true,
+"/edit/wp-includes/js/"
+],
+[
+false,
+"/edit/"
+],
+[
+false,
+"/fhbr-console/"
+],
+[
+false,
+"/cdn-cgi/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"bourbonstreet.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"brakkegrond.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"deheerenvanaemstel.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"escape.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"geelvinck.nl": {
+"rules": [
+[
+false,
+"/cache/"
+],
+[
+false,
+"/tickets/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"ickamsterdam.nl": {
+"rules": [
+[
+false,
+"/wp/wp-admin/"
+],
+[
+true,
+"/wp/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"ihlia.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"imagineic.nl": {
+"rules": [
+[
+false,
+"/*.pdf$"
+],
+[
+false,
+"/*.PDF$"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"jantjesverjaardag.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"nowhere.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"orkest.nl": {
+"rules": [
+[
+false,
+"/cms/"
+],
+[
+false,
+"/admin/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"polanentheater.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"theatervrijburcht.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"tobacco.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"w139.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"waterhole.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"witte-kerkje.nl": {},
+"www.cloudamsterdam.com": {
+"rules": [
+[
+false,
+"/config"
+],
+[
+false,
+"/search"
+],
+[
+false,
+"/account$"
+],
+[
+false,
+"/account/"
+],
+[
+false,
+"/commerce/digital-download/"
+],
+[
+false,
+"/api/"
+],
+[
+true,
+"/api/ui-extensions/"
+],
+[
+false,
+"/static/"
+],
+[
+false,
+"/*?author=*"
+],
+[
+false,
+"/*&author=*"
+],
+[
+false,
+"/*?tag=*"
+],
+[
+false,
+"/*&tag=*"
+],
+[
+false,
+"/*?month=*"
+],
+[
+false,
+"/*&month=*"
+],
+[
+false,
+"/*?view=*"
+],
+[
+false,
+"/*&view=*"
+],
+[
+false,
+"/*?format=json"
+],
+[
+false,
+"/*&format=json"
+],
+[
+false,
+"/*?format=page-context"
+],
+[
+false,
+"/*&format=page-context"
+],
+[
+false,
+"/*?format=main-content"
+],
+[
+false,
+"/*&format=main-content"
+],
+[
+false,
+"/*?format=json-pretty"
+],
+[
+false,
+"/*&format=json-pretty"
+],
+[
+false,
+"/*?format=ical"
+],
+[
+false,
+"/*&format=ical"
+],
+[
+false,
+"/*?reversePaginate=*"
+],
+[
+false,
+"/*&reversePaginate=*"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.clubdauphine.nl": {
+"rules": [
+[
+false,
+"/config"
+],
+[
+false,
+"/search"
+],
+[
+false,
+"/account$"
+],
+[
+false,
+"/account/"
+],
+[
+false,
+"/commerce/digital-download/"
+],
+[
+false,
+"/api/"
+],
+[
+true,
+"/api/ui-extensions/"
+],
+[
+false,
+"/static/"
+],
+[
+false,
+"/*?author=*"
+],
+[
+false,
+"/*&author=*"
+],
+[
+false,
+"/*?tag=*"
+],
+[
+false,
+"/*&tag=*"
+],
+[
+false,
+"/*?month=*"
+],
+[
+false,
+"/*&month=*"
+],
+[
+false,
+"/*?view=*"
+],
+[
+false,
+"/*&view=*"
+],
+[
+false,
+"/*?format=json"
+],
+[
+false,
+"/*&format=json"
+],
+[
+false,
+"/*?format=page-context"
+],
+[
+false,
+"/*&format=page-context"
+],
+[
+false,
+"/*?format=main-content"
+],
+[
+false,
+"/*&format=main-content"
+],
+[
+false,
+"/*?format=json-pretty"
+],
+[
+false,
+"/*&format=json-pretty"
+],
+[
+false,
+"/*?format=ical"
+],
+[
+false,
+"/*&format=ical"
+],
+[
+false,
+"/*?reversePaginate=*"
+],
+[
+false,
+"/*&reversePaginate=*"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.comedytrain.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.deappel.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.embassyofthefreemind.com": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.galerieonrust.nl": {
+"rules": [
+[
+false,
+"/cpresources/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.jaski.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.marionettentheater.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.olympischstadion.nl": {
+"rules": [
+[
+false,
+"/wp-admin/"
+],
+[
+true,
+"/wp-admin/admin-ajax.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.pacificamsterdam.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.theateramsterdam.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.unknownartgallery.com": {
+"rules": [
+[
+false,
+"/dev/"
+],
+[
+false,
+"/artwork/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.upstreamgallery.nl": {
+"rules": [
+[
+false,
+"/csv/"
+],
+[
+false,
+"/classes/"
+],
+[
+false,
+"/stats/"
+],
+[
+false,
+"/old.php"
+],
+[
+false,
+"/404.php"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.vaneesterenmuseum.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"www.westweelde.nl": {
+"rules": [
+[
+true,
+"/"
+]
+],
+"delay": 0,
+"chk": "2026-12-23"
+},
+"zeppos.nl": {
+"rules": [],
+"delay": 0,
+"chk": "2026-12-23"
+}
+}
