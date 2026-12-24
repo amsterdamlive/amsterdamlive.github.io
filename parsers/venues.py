@@ -150,9 +150,6 @@ VENUES = {
     # bookshops
     "abc": V("American Book Center", "https://abc.nl/api/events_overview", "talk", "Spui 12", kind="abc", page="https://abc.nl/events", guess=False,
              skip=r"early bird sale", cats=[(r"dungeons|game night|sale\b|party", "community"), (r"workshop|course", "workshop")]),
-    **{k: V(n, "https://athenaeumscheltema.nl/agenda-" + page, "talk", addr, item=".news-article", title=".news-article-title", date=".news-article-event-information", guess=False,
-            empty=r'class="news-title">\s*Agenda', cats=[(r"workshop|schrijfcursus|academie voor schrijven", "workshop"), (r"kinder|voorlees", "kids")])      # often nothing listed
-       for k, n, page, addr in (("athenaeum", "Athenaeum Boekhandel", "spui", "Spui 14-16"), ("scheltema", "Boekhandel Scheltema", "scheltema", "Rokin 9"))},
     # art spaces and galleries
     "rijksmuseum": V("Rijksmuseum", "https://www.rijksmuseum.nl/nl/zien-en-doen", "exhibition", "Museumstraat 1", item="a.block-link", skip=r"vakantie"),
     "vangogh": V("Van Gogh Museum", "https://www.vangoghmuseum.nl/nl/bezoek/tentoonstellingen", "exhibition", "Museumplein 6", link=r"/tentoonstellingen/.", tpl=True),
