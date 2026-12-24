@@ -271,4 +271,5 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
     keep = {e["u"] for e in want} | {_home(e, info) for e in want}
     with open(path, "w") as f: json.dump({u: v for u, v in sorted(cache.items()) if u in keep}, f, ensure_ascii=False, indent=0)
     n["mb"], n["heavy"] = round(sum(shown.values()) / 1e6, 1), sum(b > 2 * LIGHT for b in shown.values())
+    print(f"  exhibition pictures: {n['mb']} MB together, {n['heavy']} over 300 KB")
     return dict(n)
