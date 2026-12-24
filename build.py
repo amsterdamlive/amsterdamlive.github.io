@@ -964,7 +964,8 @@ def main():
     def pictures():                                  # a picture for every exhibition (pics.py, pics.json)
         import pics
         st = pics.fill(events, today)
-        print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without")
+        print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without; "
+              f"{st['mb']} MB together, {st['heavy']} over 300 KB")
     took("map pins and doubles")
     side_by_side(prices, descriptions, pictures)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
