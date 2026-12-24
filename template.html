@@ -1190,12 +1190,12 @@ body.mapopen #totop{display:none}
 .amap text.n{font-size:21px}
 .amap .ar path{stroke-width:1.4}
 /* pass chooser: one small dropdown instead of a switch per pass */
-.passsel{display:inline-flex;align-items:center;gap:6px;position:relative}
+.passsel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .passsel span{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.passsel select{appearance:none;-webkit-appearance:none;font:700 13px var(--body);color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23151213'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--ctlb,#BDB6AC);border-radius:0;padding:6px 30px 6px 10px;cursor:pointer}
-.passsel select:hover{border-color:var(--ink)}
-.passsel select:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
-.passsel select.on{background-color:#FFD500;border-color:var(--ink)}
+.passsel button{font:700 13px/1 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--ctlb,#BDB6AC);border-radius:0;height:32px;padding:0 10px;cursor:pointer}
+.passsel button:hover{border-color:var(--ink)}
+.passsel button:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.passsel button.on{color:#A3241C;border-color:#A3241C;background:#F3E9E4}
 #cvinfo,.pinfo.pass{grid-template-columns:auto 1fr auto}
 /* Price panel: the passes you hold, with the button and tick rows of Area and Venue */
 .mypass{scroll-margin:80px 0 20px}@media(max-width:700px){.mypass{scroll-margin:170px 0 104px}}
@@ -1336,7 +1336,7 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   html.fsopen #cinfilters.open .kind{grid-column:1/-1;grid-auto-columns:minmax(0,1fr)}
   html.fsopen #cinfilters.open .kind button{height:42px}
   html.fsopen #cinfilters.open .tfrom{margin-top:4px}.tfrom input{min-height:36px}
-  html.fsopen #cinfilters.open .passsel select{min-height:40px}
+  html.fsopen #cinfilters.open .passsel{flex:1 1 0}html.fsopen #cinfilters.open .passsel span{flex:0 0 100%}html.fsopen #cinfilters.open .passsel button{height:40px}
   html.fsopen .fbox.open .mini.tg{min-height:34px}
   html.fsopen #cinfilters.open .row:has(.passsel) .sw{flex:0 0 100%}
   .apn{grid-template-columns:minmax(0,1fr)}
@@ -1875,7 +1875,7 @@ function filtersNow(tab){
     if(state.en) set("en","1"); if(state.tod!=="all") set("time",state.tod); set("q",state.q);
   } else if(tab==="cin"){
     if(cinState.gn) chips("genre",cinState.gn,cinGenres()); set("area",cinState.areas); set("cinema",cinState.venues); if(cinState.kind!=="all") set("kind",cinState.kind);
-    set("pass",cinState.cv||""); if(cinState.en) set("en","1"); if(cinState.tfrom) set("from",String(cinState.tfrom)); set("q",cinState.q);
+    set("pass",cinState.cv); if(cinState.en) set("en","1"); if(cinState.tfrom) set("from",String(cinState.tfrom)); set("q",cinState.q);
   } else if(tab==="exh"){
     if(exState.status!=="any") set("status",exState.status); if(exState.sub) chips("subject",exState.sub,EX_SUBJ.map(x=>x[0]).filter(k=>EXH.some(e=>e.exs===k))); set("area",exState.areas); if(exState.price!==null) p.set("price",exState.price); set("q",exState.q);
   }
@@ -1893,7 +1893,7 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
   } else if(tab==="cin"){
     cinState.gn=chips("genre",cinGenres());
     cinState.areas=many("area",a=>AREAS.includes(a)); cinState.venues=many("cinema",v=>v===OTHER_PLACES||CIN.some(e=>e.v===v));
-    cinState.kind=one("kind",v=>v==="independent"||v==="mainstream")||"all"; cinState.cv=one("pass",v=>Object.hasOwn(CPASS,v)); cinState.en=p.get("en")==="1";
+    cinState.kind=one("kind",v=>v==="independent"||v==="mainstream")||"all"; cinState.cv=many("pass",v=>Object.hasOwn(CPASS,v)); cinState.en=p.get("en")==="1";
     cinState.tfrom=+one("from",v=>/^\d+$/.test(v)&&+v<1440)||0; cinState.q=q; $("#cinq").value=q;
   } else if(tab==="exh"){
     exState.areas=many("area",a=>AREAS.includes(a)); { const n=one("price",v=>/^\d+$/.test(v)&&+v<=50); exState.price=n===""?null:+n; }
@@ -2651,7 +2651,8 @@ const CINEVILLE_RX = /bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the puls
 const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
   pathe:{n:"Pathé Unlimited",d:"Pathé's monthly pass, for Pathé cinemas",u:"https://www.pathe.nl",l:"pathe.nl",rx:/^path[eé]/i},
   vue:{n:"Vue Movie Pass",d:"Vue's own pass, for Vue cinemas",u:"https://www.vuecinemas.nl",l:"vuecinemas.nl",rx:/^vue\b/i}};
-const passSelH=(a,cur)=>`<label class="passsel"><span>My pass</span><select data-a="${a}" class="${cur?"on":""}" aria-label="Only cinemas where my pass works"><option value="">No pass</option>${Object.entries(CPASS).map(([k,p])=>`<option value="${k}"${cur===k?" selected":""}>${p.n}</option>`).join("")}</select></label>`;
+const passHit=(set,v)=>!set.size||[...set].some(k=>CPASS[k].rx.test(v||""));   // with several passes: a cinema counts when one of them works there
+const passSelH=(a,set)=>`<div class="passsel" role="group" aria-label="Only cinemas where my pass works"><span>My pass</span>${Object.entries(CPASS).map(([k,p])=>`<button type="button" data-a="${a}" data-v="${k}" class="${set.has(k)?"on":""}" aria-pressed="${set.has(k)}">${p.n}</button>`).join("")}</div>`;
 const passInfoH=()=>Object.values(CPASS).map(p=>`<span>${p.n}</span><span>${p.d}</span><span><a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join("");
 const isCinemaVenue = v => CINEMA_RX.test(v||"");
 const OTHER_PLACES = "Other places (occasional screenings)";
@@ -2677,8 +2678,9 @@ const gOf=e=>{ const g=new Set([...((e.qr||isQueer(e))?["Queer"]:[]),...(e.gn||[
   if(!g.size){ const hit=G_GUESS.find(([rx])=>rx.test(e.t||"")); g.add(hit?hit[1]:"Film"); }
   return g; };
 const cinSaved = load("cin-prefs",{});
-const saveCin = () => { const off=cinState.gn?cinGenres().filter(g=>!cinState.gn.has(g)):[]; put("cin-prefs",{off,kind:cinState.kind,venues:[...cinState.venues],areas:[...cinState.areas],cv:cinState.cv||"",en:cinState.en}); };
-const cinState = {day:"", q:"", kind:["independent","mainstream"].includes(cinSaved.kind)?cinSaved.kind:"all", venues:new Set((cinSaved.venues||[]).filter(v=>v===OTHER_PLACES||CIN.some(e=>e.v===v))), areas:new Set((cinSaved.areas||[]).filter(a=>AREAS.includes(a))), cv:Object.hasOwn(CPASS,cinSaved.cv||"")?cinSaved.cv:"", en:!!cinSaved.en, gn:null, tfrom:0, panel:"", open:new Set(), exp:new Set()};
+const passSay = names => few(new Set([...cinState.cv].map(k=>CPASS[k].n)),"passes",names);
+const saveCin = () => { const off=cinState.gn?cinGenres().filter(g=>!cinState.gn.has(g)):[]; put("cin-prefs",{off,kind:cinState.kind,venues:[...cinState.venues],areas:[...cinState.areas],cv:[...cinState.cv],en:cinState.en}); };
+const cinState = {day:"", q:"", kind:["independent","mainstream"].includes(cinSaved.kind)?cinSaved.kind:"all", venues:new Set((cinSaved.venues||[]).filter(v=>v===OTHER_PLACES||CIN.some(e=>e.v===v))), areas:new Set((cinSaved.areas||[]).filter(a=>AREAS.includes(a))), cv:new Set([cinSaved.cv||[]].flat().filter(k=>Object.hasOwn(CPASS,k))), en:!!cinSaved.en, gn:null, tfrom:0, panel:"", open:new Set(), exp:new Set()};
 function cinGenres(){   // the ten most common genres, with Queer always included when there is any
   const gc={}; CIN.forEach(e=>gOf(e).forEach(g=>gc[g]=(gc[g]||0)+1));
   const top=Object.keys(gc).filter(g=>g!=="Queer").sort((a,b)=>gc[b]-gc[a]).slice(0,gc.Queer?9:10);
@@ -2693,7 +2695,7 @@ function cinOk(e, ignoreQ, ignoreArea){
   const main=CHAIN_KEYS.has(fk(e));
   if(cinState.kind==="independent" && main) return false;
   if(cinState.kind==="mainstream" && !main) return false;
-  if(cinState.cv && !CPASS[cinState.cv].rx.test(e.v||"")) return false;   // cv: "" or the chosen pass
+  if(!passHit(cinState.cv,e.v)) return false;   // cv: the chosen passes
   if(cinState.en && e.nl) return false;
   if(cinState.gn){ const g=gOf(e); if(![...cinState.gn].some(x=>g.has(x))) return false; }
   if(cinState.tfrom){ if(!e.h || minOf(e.h)<cinState.tfrom) return false; }
@@ -2839,12 +2841,12 @@ function renderCin(){
   $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",wkd);
   const custom = cinState.tfrom && !CIN_STARTS.some(([m])=>m===cinState.tfrom);
   const W=(k,l,said)=>wordH("cin.panel",k,l,said,cinState.panel===k);
-  setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",cinState.cv?CPASS[cinState.cv].n:"")+enH("cin.en1",cinState.en));
+  setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",passSay(1))+enH("cin.en1",cinState.en));
   setFilters("#cinfilters",`<div class="fpanel" data-p="${cinState.panel}">
     <div class="row" data-g="time"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label>${wkBtn(wkd)}</div>
     ${genres.length?`<div class="row" data-g="genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
     <div class="row" data-g="venue"><span class="lab">Cinemas</span><span class="kind-wrap"><div class="kind" id="cinkind" data-v="${cinState.kind}">${[["all","All"],["independent","Independent"],["mainstream","Mainstream"]].map(([k,l])=>`<button data-a="cin.kind" data-v="${k}" class="${cinState.kind===k?"on":""}">${l}</button>`).join("")}<span class="thumb"></span></div>${ddH("cin.panel","area","Area",cinState.areas.size,cinState.panel==="area")}${ddH("cin.panel","venue","Choose cinemas",cinState.venues.size,cinState.panel==="venue")}</span></div>
-    ${lap()?(cinState.panel==="venue"?pickRow("venue","cin.venue",cinVenueGroups().flatMap(g=>g[1]),cinState.venues,cinVenueCounts(),"Search cinemas",segH("cin.kind",[["all","All"],["independent","Independent"],["mainstream","Mainstream"]],cinState.kind)):cinState.panel==="pass"?lrow("pass",segH("cin.passq",[["","No pass"],...Object.entries(CPASS).map(([k,p])=>[k,p.n])],cinState.cv||"")+(cinState.cv?`<span class="pn">${CPASS[cinState.cv].d} <a href="${CPASS[cinState.cv].u}" target="_blank" rel="noopener">${CPASS[cinState.cv].l}</a></span>`:"")):""):panelH("cin.venue","cin.clrvenue",cinVenueGroups(),cinState.venues,cinState.panel==="venue","Cinemas",cinVenueCounts())}
+    ${lap()?(cinState.panel==="venue"?pickRow("venue","cin.venue",cinVenueGroups().flatMap(g=>g[1]),cinState.venues,cinVenueCounts(),"Search cinemas",segH("cin.kind",[["all","All"],["independent","Independent"],["mainstream","Mainstream"]],cinState.kind)):cinState.panel==="pass"?lrow("pass",`<div class="seg">${[["","No pass"],...Object.entries(CPASS).map(([k,p])=>[k,p.n])].map(([k,l])=>{ const on=k?cinState.cv.has(k):!cinState.cv.size; return `<button type="button" data-a="cin.pass" data-v="${k}" aria-pressed="${on}">${l}</button>`; }).join("")}</div>`+(cinState.cv.size===1?[...cinState.cv].map(k=>CPASS[k]).map(p=>`<span class="pn">${p.d} <a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join(""):cinState.cv.size?`<span class="pn">Cinemas where one of these passes works</span>`:"")):""):panelH("cin.venue","cin.clrvenue",cinVenueGroups(),cinState.venues,cinState.panel==="venue","Cinemas",cinVenueCounts())}
     ${cinAreaPanelH(cinState.panel==="area")}
     <div class="row" data-g="pass"><span class="lab">Show</span>${swH("cin.en","English-friendly",cinState.en)}${passSelH("cin.pass",cinState.cv)}<button type="button" class="qmk" data-a="cin.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="false">?</button></div><div class="pinfo" id="cvinfo" hidden>${passInfoH()}</div>
   </div>`);
@@ -3031,7 +3033,7 @@ function clrCount(tab){
     if(state.q) n++; if(!shown.every(c=>state.cats.has(c[0]))) n++; if(state.areas.size) n++; if(state.venues.size) n++;
     if(state.en) n++; if(state.price!==null) n++; if(state.tod!=="all") n++;
   } else if(tab==="cin"){
-    if(cinState.q) n++; if(cinState.kind!=="all") n++; if(cinState.venues.size) n++; if(cinState.areas.size) n++; if(cinState.cv) n++; if(cinState.en) n++;
+    if(cinState.q) n++; if(cinState.kind!=="all") n++; if(cinState.venues.size) n++; if(cinState.areas.size) n++; if(cinState.cv.size) n++; if(cinState.en) n++;
     if(cinState.gn) n++; if(cinState.tfrom) n++;
   } else if(tab==="ex"){
     if(exState.q) n++; if(exState.status!=="any") n++; if(exState.sub) n++; if(exState.areas.size) n++; if(exState.price!==null) n++;
@@ -3048,7 +3050,7 @@ function updateClr(tab){
 }
 const CLR = {
   ag:()=>{ state.q=""; $("#q").value=""; state.cats=new Set(CATS.map(c=>c[0])); state.pm=false; state.areas.clear(); state.venues.clear(); state.en=false; state.price=null; state.tod="all"; state.panel=""; egg=false; save(); render(); },
-  cin:()=>{ cinState.q=""; $("#cinq").value=""; cinState.kind="all"; cinState.venues.clear(); cinState.areas.clear(); cinState.cv=false; cinState.en=false; cinState.gn=null; cinState.tfrom=0; cinState.panel=""; renderCin(); },
+  cin:()=>{ cinState.q=""; $("#cinq").value=""; cinState.kind="all"; cinState.venues.clear(); cinState.areas.clear(); cinState.cv.clear(); cinState.en=false; cinState.gn=null; cinState.tfrom=0; cinState.panel=""; renderCin(); },
   ex:()=>{ exState.q=""; $("#exq").value=""; exState.status="any"; exState.sub=null; exState.areas.clear(); exState.price=null; exState.panel=""; renderExh(); route(false); },
   ade:()=>{ adeState.q=""; $("#adeq").value=""; adeState.venues.clear(); adeState.hideSold=false; adeState.tod="all"; adeState.kinds=null; adeState.genres=null; adeState.panel=""; renderAde(); }
 };
@@ -3140,9 +3142,7 @@ const ACT = {
   "cin.clrarea":()=>{ cinState.areas.clear(); renderCin(); },
   "cin.en1":()=>{ cinState.en=!cinState.en; renderCin(); },
   "cin.en":(v,el)=>{ cinState.en=el.checked; renderCin(); },
-  "cin.cv":(v,el)=>{ cinState.cv=el.checked?"cv":""; renderCin(); },
-  "cin.pass":(v,el)=>{ cinState.cv=el.value; renderCin(); },
-  "cin.passq":v=>{ cinState.cv=v; renderCin(); },
+  "cin.pass":v=>{ const s=cinState.cv; if(!v) s.clear(); else if(!s.delete(v)) s.add(v); renderCin(); },
   "cin.more":v=>{ cinState.exp.add(v); swapCard(v); },
   "cin.open":v=>{ toggleIn(cinState.open,v); swapCard(v); },
   "cin.zopen":v=>{ const was=cinState.open.has(v); cinState.open.clear(); if(!was) cinState.open.add(v); zMark(); const d=zPlace(); if(d){ const r=d.getBoundingClientRect(); if(r.bottom>innerHeight) d.scrollIntoView({block:r.height>innerHeight*.8?"start":"end",behavior:"smooth"}); } },
@@ -3299,7 +3299,7 @@ function stepDay(dir,swipe){
 const FBOX={agenda:{box:"#agfilters",n:"ag",word:"event"},cin:{box:"#cinfilters",n:"cin",word:"film"},exh:{box:"#exfilters",n:"ex",word:"exhibition"}};
 const SAYS={
   agenda:()=>[upcoming()?"":state.tod==="all"?"Any time":TODS.find(t=>t[0]===state.tod)[1], chipsSay(state.cats,CATS.filter(c=>PRES.has(c[0])),"types")||"all types", few(state.areas,"areas"), few(state.venues,"venues"), state.price===null?"":priceBig(state.price), state.en?"English-friendly":""],
-  cin:()=>[cinState.tfrom?`From ${fmtT(cinState.tfrom)}`:"Any time", cinState.gn?chipsSay(cinState.gn,cinGenres().map(g=>[g,g]),"genres"):"all genres", cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream", few(cinState.areas,"areas"), few(cinState.venues,"cinemas"), cinState.cv?CPASS[cinState.cv].n:"", cinState.en?"English-friendly":""],
+  cin:()=>[cinState.tfrom?`From ${fmtT(cinState.tfrom)}`:"Any time", cinState.gn?chipsSay(cinState.gn,cinGenres().map(g=>[g,g]),"genres"):"all genres", cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream", few(cinState.areas,"areas"), few(cinState.venues,"cinemas"), passSay(2), cinState.en?"English-friendly":""],
   exh:()=>[exState.sub?chipsSay(exState.sub,EX_SUBJ.filter(([k])=>EXH.some(e=>e.exs===k)).map(x=>[x[0],x[0]]),"subjects"):"all subjects", few(exState.areas,"areas"), exState.price===null?"":priceBig(exState.price)]
 };
 const filtersOn=t=>{ const F=FBOX[t]; return clrCount(F.n)-({agenda:state,cin:cinState,exh:exState}[t].q?1:0)-(t==="exh"&&exState.status!=="any"?1:0); };   // the parts of Exhibitions are in the bar at the top, not in the filters
