@@ -549,6 +549,20 @@ nav.tabs button[hidden]{display:none}
 
 .daybar{border:1px solid var(--ink)}
 .mon+.e{border-left:0!important}
+/* the handle on the picked day: tap or drag to see up to 3 days on one page */
+.days .e{touch-action:manipulation}
+.dm{position:relative;flex:0 0 0;width:0;z-index:4}
+.dm button{position:absolute;top:0;bottom:0;left:-24px;width:44px;border:0;padding:0;background:none;cursor:ew-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dm{--e:24px}.dm b{position:absolute;left:var(--e);top:50%;pointer-events:none}
+/* two tiny triangles, one on each side of the edge */
+.dm b::before,.dm b::after{content:"";position:absolute;top:-3.5px;border:3.5px solid transparent;transition:transform .15s}
+.dm b::before{right:3px;border-left:0;border-right:4px solid #fff}.dm b::after{left:2px;border-right:0;border-left:4px solid var(--hred)}
+.dm b.z::after{display:none}   /* three days: only back */
+@media(hover:hover){.dm button:hover b::before{transform:translateX(-2px)}.dm button:hover b::after{transform:translateX(2px)}}
+.days.drag .dm b::before{transform:translateX(-2px)}.days.drag .dm b::after{transform:translateX(2px)}
+.dm button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.days.drag .e,.days.drag .dm button{cursor:ew-resize}
+@media(max-width:700px){.dm{--e:20px}.dm button{left:-20px;width:38px}.dm b{top:auto;bottom:18px}.dm b::before,.dm b::after{top:-3px;border-width:3px}.dm b::before{right:2.5px;border-left:0;border-right-width:3.5px}.dm b::after{left:1.5px;border-right:0;border-left-width:3.5px}}
 .e.we{background:#F7ECEA}
 .mon{background:var(--ink);font-size:13px;letter-spacing:.16em}
 .e.on,.e.we.on{background:var(--hred);color:#fff}
@@ -1012,8 +1026,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 /* ===== One line of filters on laptops, quieter rows (23 Dec 2026) =====
    First line: the day, search, List and Map. Second line: the filters, and the number of events at the right, under Map. */
 .one{display:none}
-.wkb{height:30px;border:1.5px solid #6b6760;background:transparent;color:#3b3835;font:800 12px var(--body);letter-spacing:.05em;text-transform:uppercase;padding:0 10px;cursor:pointer;border-radius:0}.wkb.on{background:var(--hred);border-color:var(--hred);color:#fff}
-@media(max-width:700px){html.fsopen .fbox.open .wkb{width:100%;height:42px}}
 @media(min-width:701px){
   .dayhead:has(.one){flex-wrap:wrap;gap:4px 8px;padding-bottom:10px;margin-bottom:0}
   .dayhead:has(.one) h2{flex:none;font-size:28px;white-space:nowrap}
@@ -1502,7 +1514,6 @@ const chipsSay=(on,all,word)=>{ const y=all.filter(x=>on.has(x[0])); return y.le
 const wordH = (a,k,label,said,open) => `<button type="button" class="w${said?" has":""}${open?" open":""}" data-a="${a}" data-v="${k}" aria-expanded="${open}"><span>${esc(said||label)}</span></button>`;
 const enH = (a,on) => `<button type="button" class="w en${on?" has":""}" data-a="${a}" aria-pressed="${on}"><span>English-friendly</span></button>`;
 const setOne = (sel,html) => { const el=$(sel); if(el.__h!==html){ el.__h=html; el.innerHTML=html; } };
-const wkBtn = on => todayIso===WK[2] ? "" : `<button type="button" class="wkb${on?" on":""}" data-a="wk.tog" aria-pressed="${!!on}">Whole weekend</button>`;
 const cellsH = (a,cells,cur) => cells.map(([v,l,n])=>`<button type="button" class="e${cur===v?" on":""}" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}"><span>${l}</span><i>${n}</i></button>`).join("");   // looks like the day strip, for tabs without days
 const swH = (a,label,on,cls="") => `<label class="sw ${cls}"><input type="checkbox" data-a="${a}"${on?" checked":""}><span class="trk"><i></i></span>${label}</label>`;
 const ddH = (a,key,label,n,open) => `<button class="ddb${open?" on":""}${n?" has":""}" data-a="${a}" data-v="${key}" aria-expanded="${open}">${label}${n?` <span class="cnt">${n}</span>`:""}</button>`;
@@ -1565,16 +1576,32 @@ function setFilters(sel,html){
 }
 const toggleIn = (set,v) => { set.has(v)?set.delete(v):set.add(v); };
 
-function dayStripHtml(counts, current, act, wk){   // wk: the whole weekend is chosen
+/* A pick is 1 to 3 days in a row: st.day is the first, st.n how many. */
+const RMAX=3;
+const weekend = () => { const w=parse(todayIso).getDay(); return w===0?[todayIso,1]:w===6?[todayIso,2]:[plusDay(todayIso,5-w),3]; };   // old links to the weekend: its first day from today, and how many days
+const plusDay = (k,i) => { const d=parse(k); d.setDate(d.getDate()+i); return iso(d); };
+const rDays = st => Array.from({length:Math.min(RMAX,st.n||1)},(_,i)=>plusDay(st.day,i));
+const rTitle = R => { const a=parse(R[0]), b=parse(R.at(-1)); return `${DW[a.getDay()]} ${a.getDate()}${a.getMonth()===b.getMonth()?"":" "+MON[a.getMonth()]} \u2013 ${DW[b.getDay()]} ${b.getDate()} ${MON[b.getMonth()]}`; };
+const roomFrom = (k,has) => { let n=1; while(n<RMAX&&has(plusDay(k,n))) n++; return n; };   // how many days in a row the strip has from here
+function dayStripHtml(counts, current, act, n){   // n: how many days are picked
   let lastM=-1, html="";
-  const on = k => wk ? WK.includes(k) : k===current;
+  const R = rDays({day:current,n}), on = k => R.includes(k), has = k => counts[k]!==undefined;
+  const vis = R.filter(has), end = act==="ade.day" ? "" : vis.at(-1), room = end ? roomFrom(vis[0],has) : 1;
   Object.keys(counts).sort().forEach(k=>{
     const d=parse(k);
     if(d.getMonth()!==lastM){ lastM=d.getMonth(); html+=`<button type="button" class="mon" data-a="day.jump" data-v="${k}" title="Jump to a date" aria-label="${MON[lastM]}: jump to a date"><span>${MON[lastM]}</span></button>`; }
     const cls="e"+([5,6,0].includes(d.getDay())?" we":"")+(on(k)?" on":"");
     html+=`<button class="${cls}" data-a="${act}" data-v="${k}" aria-pressed="${on(k)}" aria-label="${k===todayIso?"Today, ":""}${dayName(k)}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
+    if(k===end&&room>1){ const more=vis.length<room, l=more?`Add ${dayName(plusDay(end,1))}`:"Back to one day"; html+=`<span class="dm"><button type="button" data-a="day.more" data-v="${act==="cin.day"?"cin":"agenda"}" title="${l}" aria-label="${l}"><b aria-hidden="true"${more?"":' class="z"'}></b></button></span>`; }
   });
   return html;
+}
+let keepStrip=false;   // the strip stands still while you use the handle
+function setSpan(v,day,n){
+  const c=v==="cin"?cinState:state; c.day=day; c.n=n; keepStrip=true;
+  try{ if(v==="cin") renderCin(); else render(); } finally{ keepStrip=false; }
+  const box=$(v==="cin"?"#cindays":"#days"), h=box.querySelector(".dm"); if(!h) return;
+  const over=h.offsetLeft+62-(box.scrollLeft+box.clientWidth); if(over>0&&box.scrollLeft+box.clientWidth<box.scrollWidth-1) box.scrollBy({left:over,behavior:"smooth"});
 }
 function updArrows(box){
   const bar=box.parentElement; if(!bar||!box.clientWidth) return;
@@ -1582,7 +1609,8 @@ function updArrows(box){
 }
 function scrollDay(sel){   // scroll only the strip sideways, never the page
   const box=document.querySelector(sel), el=box&&box.querySelector(".e.on"); if(!box) return;
-  if(el) box.scrollLeft=el.offsetLeft-(box.clientWidth-el.offsetWidth)/2;
+  if(keepStrip) return updArrows(box);
+  if(el){ const z=[...box.querySelectorAll(".e.on")].at(-1); box.scrollLeft=(el.offsetLeft+z.offsetLeft+z.offsetWidth-box.clientWidth)/2; }   // all picked days in the middle
   updArrows(box);
 }
 const THUMBS={};
@@ -1725,8 +1753,8 @@ const SLUG={agenda:"agenda",cin:"cinema",exh:"exhibitions",ade:"ade",src:"source
 const TTL={agenda:"Agenda",cin:"Cinema",exh:"Exhibitions",ade:"ADE",src:"Sources",mine:"Saved"};
 function hashNow(){
   const parts=[SLUG[CUR]];
-  if(CUR==="agenda"){ if(state.wk) parts.push("weekend"); else if(state.day!==todayIso) parts.push(state.day); if(state.view==="map") parts.push("map"); }
-  if(CUR==="cin"){ if(cinState.wk) parts.push("weekend"); else if(cinState.day && cinState.day!==todayIso) parts.push(cinState.day); }
+  if(CUR==="agenda"){ if(state.n>1) parts.push(state.day,state.n+"-days"); else if(state.day!==todayIso) parts.push(state.day); if(state.view==="map") parts.push("map"); }
+  if(CUR==="cin"){ if(cinState.n>1) parts.push(cinState.day,cinState.n+"-days"); else if(cinState.day && cinState.day!==todayIso) parts.push(cinState.day); }
   if(CUR==="exh" && exState.per) parts.push("venues");
   if(CUR==="ade" && adeState.day) parts.push(adeState.day);
   const f=filtersNow(CUR);
@@ -1787,13 +1815,13 @@ function applyHash(ev){
   try{
     if(FTAB[tab]&&(f||ev)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
 
-    const day=seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x));
-    if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso); state.wk=seg.includes("weekend"); }
-    if(tab==="cin"){ cinState.day=day||""; cinState.wk=seg.includes("weekend"); }
+    const wke=seg.includes("weekend")?weekend():null, day=wke?wke[0]:seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x)), nd=wke?wke[1]:day?+(seg.join("/").match(/\b([23])-days/)||[])[1]||1:1;
+    if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso); state.n=nd; }
+    if(tab==="cin"){ cinState.day=day||""; cinState.n=nd; }
     if(tab==="exh") exState.per=seg.includes("venues")||seg.includes("map");
     if(tab==="ade" && day) adeState.day=day;
     if(tab==="ade" && $("#tab-ade").hidden){ showTab("agenda"); return; }
-    showTab(tab);
+    showTab(tab); if(tab==="agenda"&&nd>1) scrollDay("#days");
   } finally { ROUTING=false; }
   route(false);
 }
@@ -1801,7 +1829,7 @@ addEventListener("popstate",applyHash);
 $(".skip").addEventListener("click",ev=>{ ev.preventDefault(); const l=$("#"+({agenda:"aglist",cin:"cinlist",exh:"exlist",mine:"minelist",ade:"adelist"}[CUR]||"srcgrid")); l.tabIndex=-1; l.setAttribute("role","region"); l.setAttribute("aria-label",$("#view-"+CUR+" h2").textContent); l.style.outline="none"; l.style.scrollMarginTop="120px"; l.focus(); });
 $("#home").addEventListener("click",ev=>{   // the name in the header: the Agenda of today, from the top. Your filters stay, like when you open the site.
   if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
-  ev.preventDefault(); if(CUR==="agenda"&&location.hash) history.pushState(null,"",location.href); state.q=""; $("#q").value=""; state.wk=false; state.pick=false; state.view="list"; state.panel="";
+  ev.preventDefault(); if(CUR==="agenda"&&location.hash) history.pushState(null,"",location.href); state.q=""; $("#q").value=""; state.n=1; state.pick=false; state.view="list"; state.panel="";
   if(state.day!==todayIso) setDay(todayIso);
   showTab("agenda"); scrollTo(0,0);
 });
@@ -1978,11 +2006,11 @@ EVENTS.forEach(e=>{
   if(!span(e)){ if(counts[e.d]!==undefined) counts[e.d]++; }
   else if(e.c!=="exhibition") for(const k of Object.keys(counts)) if(k>=e.d && k<=e.ed) counts[k]++;
 });
-const drawDays=()=>{ $("#days").innerHTML=dayStripHtml(counts,state.day,"ag.day",!!state.wk); };
-const wkMore = (day,wk) => wk||!WK.includes(day)||todayIso===WK[2] ? "" : `<button type="button" class="act morea" data-a="wk.go">See the whole weekend</button>`;   // under the list of a Friday, Saturday or Sunday
+const drawDays=()=>{ $("#days").innerHTML=dayStripHtml(counts,state.day,"ag.day",state.n); $("#days").__p=pickKey(); };
+const pickKey=()=>[state.day,state.n||1].join();
 function setDay(k){
   if(k<first) k=first; if(k>last) k=last;
-  state.wk=false; state.day=k; drawDays(); scrollDay("#days"); render();
+  state.n=1; state.day=k; drawDays(); scrollDay("#days"); render();
 }
 const VIEW_ICONS = {
   wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h9v7H4zM16 4h4v7h-4zM4 14h5v6H4zM12 14h8v6h-8z"/></svg>',
@@ -2038,15 +2066,12 @@ function renderList(){
 function panelCounts(field){
   if(!state.panel) return {};
   const keepA=state.areas, keepV=state.venues; state.areas=new Set(); state.venues=new Set();
-  const up=upcoming()&&!state.pick, start=todayIso<first?first:todayIso;
-  const pool=EVENTS.filter(e=>(up?((span(e)?e.ed>=start:e.d>=start||stillOn(e))):onDay(e,state.day)||isStill(e)) && !(span(e)&&e.c==="exhibition") && passes(e) && (up||state.tod==="all"||todOf(e)===state.tod));
+  const up=upcoming()&&!state.pick, onP=onPick(), start=todayIso<first?first:todayIso;
+  const pool=EVENTS.filter(e=>(up?((span(e)?e.ed>=start:e.d>=start||stillOn(e))):onP(e)) && !(span(e)&&e.c==="exhibition") && passes(e) && (up||state.tod==="all"||todOf(e)===state.tod));
   state.areas=keepA; state.venues=keepV;
   const c={}; pool.forEach(e=>{ const k=e[field]; if(k) c[k]=(c[k]||0)+1; }); return c;
 }
-/* The weekend: Friday from 17:00 to Sunday. In a weekend it is the one you are in. */
-const WK=(()=>{ const d=parse(todayIso), w=d.getDay(); d.setDate(d.getDate()+(w===0?-2:w===6?-1:5-w)); return [0,1,2].map(i=>{ const x=new Date(d); x.setDate(d.getDate()+i); return iso(x); }); })();
-const inWk = e => span(e) ? e.d<=WK[2]&&e.ed>=WK[0] : WK.includes(e.d)&&!(e.d===WK[0]&&e.h&&e.h<"17:00");
-const wkTitle = () => { const a=parse(WK[0]), b=parse(WK[2]); return `Weekend ${a.getDate()}${a.getMonth()===b.getMonth()?"\u2013":" "+MON[a.getMonth()]+" \u2013 "}${b.getDate()} ${MON[b.getMonth()]}`; };
+const onPick = () => { const R=rDays(state); return e=>R.some(k=>onDay(e,k))||isStill(e); };   // is it on the picked days
 /* List or Map, at the right end of the heading (phones: the bar at the bottom) */
 /* List | Map | Saved: the same buttons in the same place on every tab. Films have no map. Saved holds everything you kept; List goes back to the tab you came from. */
 let BACK="agenda";
@@ -2064,7 +2089,7 @@ function drawAgFilters(){
   const W=(k,l,said)=>wordH("ag.panel",k,l,said,state.panel===k);
   setOne("#agone",W("area","Area",few(state.areas,"areas",1))+W("venue","Venue",few(state.venues,"venues",1))+W("price","Price",state.price===null?"":priceBig(state.price))+enH("ag.en1",state.en));
   setFilters("#agfilters",`<div class="fpanel" data-p="${state.panel}">
-    ${upcoming()&&!state.pick?"":`<div class="row" data-g="time" role="group" aria-label="Time of day"><span class="lab">Time of day</span>${segH("ag.tod",TODS.map(([k,l])=>[k,l,k!=="all"&&!lastTc[k]]),state.tod)}${wkBtn(state.wk)}</div>`}
+    ${upcoming()&&!state.pick?"":`<div class="row" data-g="time" role="group" aria-label="Time of day"><span class="lab">Time of day</span>${segH("ag.tod",TODS.map(([k,l])=>[k,l,k!=="all"&&!lastTc[k]]),state.tod)}</div>`}
     <div class="row" data-g="type" role="group" aria-label="Type"><span class="lab">Type</span>${shown.map(c=>chipH(c[1],state.cats.has(c[0]),"ag.cat",c[0],c[2],lastKc&&!lastKc[c[0]])).join("")}${allNoneH("ag.catall",allOn)}</div>
     <div class="row" role="group" aria-label="Show"><span class="lab">Show</span>${ddH("ag.panel","area","Area",state.areas.size,state.panel==="area")}${ddH("ag.panel","venue","Venue",state.venues.size,state.panel==="venue")}${ddH("ag.panel","price",priceLabel(state.price),state.price!==null?1:0,state.panel==="price").replace('<span class="cnt">1</span>','')}${swH("ag.en","English-friendly",state.en)}</div>
     ${areaPanelH(state.panel==="area",panelCounts("ar"))}
@@ -2077,7 +2102,7 @@ const upcoming = () => searching() || (state.cats.size===1 && state.cats.has("pr
 function festBar(){
   if(!state.fest) return "";
   const all=EVENTS.filter(inFest), ven=new Set(all.map(e=>e.v));
-  const today=EVENTS.some(e=>inFest(e)&&onDay(e,state.day));
+  const onP=onPick(), today=EVENTS.some(e=>inFest(e)&&onP(e));
   const nx=all.filter(e=>e.d>state.day).map(e=>e.d).sort()[0], nd=nx?parse(nx):null;
   return `<div class="fnow" style="--fc:${deep(festCol(state.fest))}">Showing only <b>${esc(state.fest)}</b> · ${all.length} event${all.length===1?"":"s"} across ${ven.size} venue${ven.size===1?"":"s"}${!today&&nd?` · next on ${DW[nd.getDay()]} ${nd.getDate()} ${MON[nd.getMonth()]}`:""} · <button type="button" class="fnowx">Show everything</button></div>`;
 }
@@ -2089,18 +2114,18 @@ function render(){
   const wide=searching()?"All coming days":"Next 4 weeks";
   sec.querySelector(".upbar b").textContent=state.pick?"One day":wide; $("#upbtn").textContent=state.pick?wide:"Pick a day";
   if(up && !state.pick){ lastKc=null; renderList(); route(false); return; }
-  const d=parse(state.day), wk=!!state.wk&&!up, on=e=>wk?inWk(e)&&((e.ed||e.d)>=todayIso||stillOn(e)):onDay(e,state.day)||isStill(e);
-  if((document.querySelectorAll("#days .e.on").length>1)!==wk) drawDays();
+  const d=parse(state.day), R=rDays(state), many=R.length>1, on=onPick();
+  if($("#days").__p!==pickKey()) drawDays();
   lastKc={}; EVENTS.forEach(e=>{ if(on(e) && e.c!=="exhibition" && !gone(e)) keysOf(e).concat(alsoOf(e)).forEach(k=>{ lastKc[k]=(lastKc[k]||0)+1; }); });
-  const todays=EVENTS.filter(e=>on(e)&&passes(e)&&!gone(e)), at=e=>e.d<WK[0]?WK[0]:e.d;
-  const single=todays.filter(e=>!span(e)||e.c!=="exhibition").sort((a,b)=>(wk?at(a).localeCompare(at(b)):0)||nightH(a).localeCompare(nightH(b)));
+  const todays=EVENTS.filter(e=>on(e)&&passes(e)&&!gone(e)), at=e=>e.d<R[0]?R[0]:e.d;
+  const single=todays.filter(e=>!span(e)||e.c!=="exhibition").sort((a,b)=>(many?at(a).localeCompare(at(b)):0)||nightH(a).localeCompare(nightH(b)));
   const tc={all:single.length,morning:0,afternoon:0,evening:0,late:0,allday:0,notime:0};
   single.forEach(e=>tc[todOf(e)]++);
   if(state.tod!=="all" && !tc[state.tod]) state.tod="all";
   lastTc=tc;
   const shown = state.tod==="all" ? single : single.filter(e=>todOf(e)===state.tod);
   if(state.cats.size!==1||!state.cats.has("queer")) egg=false;
-  $("#agtitle").textContent=wk?wkTitle():`${DWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+  $("#agtitle").textContent=many?rTitle(R):`${DWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
   document.documentElement.classList.toggle("gay",egg);
   const every=clrCount("ag") ? EVENTS.filter(e=>on(e)&&!(span(e)&&e.c==="exhibition")&&!e.q&&!gone(e)).length : shown.length;
   setCount("#agcount",shown.length,every,"event");
@@ -2109,13 +2134,13 @@ function render(){
     $("#aglist").innerHTML=fbar+mapHtml("map");
     drawMap(shown); route(false); return;
   }
-  const by={}; shown.forEach(e=>{ const k=wk?at(e):isStill(e)?"still":todOf(e); (by[k]=by[k]||[]).push(e); });
+  const by={}; shown.forEach(e=>{ const k=isStill(e)?"still":many?at(e):todOf(e); (by[k]=by[k]||[]).push(e); });
   let html="";
-  if(wk) for(const k of WK) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl" role="list">${rowsH(by[k])}</div>`;
   if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close",by.still.length)+`<div class="evl still">${rowsH(by.still)}</div>`;
-  if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl" role="list">${rowsH(list)}</div>`; }
-  if(!shown.length) html=`<div class="empty">${wk?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hitDays(),wk?WK[2]:state.day,"ag.day")}${clrS("ag")}</div>`;
-  $("#aglist").innerHTML=fbar+html+wkMore(state.day,wk); drawRail(!wk&&shown.length>=12);
+  if(many) for(const k of R) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl" role="list">${rowsH(by[k])}</div>`;
+  if(!many) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl" role="list">${rowsH(list)}</div>`; }
+  if(!shown.length) html=`<div class="empty">${many?"Nothing matches on these days.":"Nothing matches on this day."}${nextH(hitDays(),R.at(-1),"ag.day")}${clrS("ag")}</div>`;
+  $("#aglist").innerHTML=fbar+html; drawRail(!many&&shown.length>=12);
   route(false);
 }
 let qTimer; $("#q").addEventListener("input",e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{state.q=e.target.value.trim();state.more=100;render();},150);});
@@ -2586,10 +2611,11 @@ function cinVenueGroups(){
 }
 function cinAreaPanelH(open){   // screenings per area on this day, with the other filters on
   if(!open) return "";
-  const c={}; CIN.filter(e=>(cinState.wk?inWk(e):e.d===cinState.day)&&cinOk(e,true,true)).forEach(e=>{ if(e.ar) c[e.ar]=(c[e.ar]||0)+1; });
+  const c={}, onC=onCin(); CIN.filter(e=>onC(e)&&cinOk(e,true,true)).forEach(e=>{ if(e.ar) c[e.ar]=(c[e.ar]||0)+1; });
   return areaPanelH(true,c,cinState.areas,"cin.area","cin.clrarea","screenings");
 }
-function cinVenueCounts(){ const c={}; CIN.filter(e=>(cinState.wk?inWk(e):e.d===cinState.day)&&cinOk(e,true)).forEach(e=>{ const k=isCinemaVenue(e.v)?e.v:OTHER_PLACES; c[k]=(c[k]||0)+1; }); return c; }
+const onCin = () => { const R=rDays(cinState); return e=>R.includes(e.d); };
+function cinVenueCounts(){ const c={}, onC=onCin(); CIN.filter(e=>onC(e)&&cinOk(e,true)).forEach(e=>{ const k=isCinemaVenue(e.v)?e.v:OTHER_PLACES; c[k]=(c[k]||0)+1; }); return c; }
 function cinPicks(arr, weekCount){
   const picks=[], used=new Set();
   const take=(label,f)=>{ if(f && !used.has(f.k)){ used.add(f.k); picks.push({label,f}); } };
@@ -2597,11 +2623,11 @@ function cinPicks(arr, weekCount){
   take("Film of the week",[...arr].sort((a,b)=>wk(b)-wk(a)||(b.rt||0)-(a.rt||0)||a.t.localeCompare(b.t))[0]);
   take("Only screening this week",[...arr].filter(f=>!used.has(f.k)&&wk(f)===1).sort((a,b)=>(b.rt||0)-(a.rt||0)||a.s[0].h.localeCompare(b.s[0].h))[0]);
   const rated=[...arr].filter(f=>!used.has(f.k)&&f.rt>=7).sort((a,b)=>b.rt-a.rt)[0];
-  if(rated){ const tonight=!cinState.wk && cinState.day===todayIso && rated.s.some(e=>e.h&&e.h>="17:00"); take(`Rated ${rated.rt}${tonight?" and showing tonight":""}`,rated); }
+  if(rated){ const tonight=!(cinState.n>1) && cinState.day===todayIso && rated.s.some(e=>e.h&&e.h>="17:00"); take(`Rated ${rated.rt}${tonight?" and showing tonight":""}`,rated); }
   return picks;
 }
 const CIN_SHOWN=3;
-const tmC = e => (cinState.wk?DW[parse(e.d).getDay()]+" ":"")+e.h;   // in the weekend view a time says its day
+const tmC = e => (cinState.n>1?DW[parse(e.d).getDay()]+" ":"")+e.h;   // with more than one day a time says its day
 /* What you hear and read at this screening: Dutch dub, or the subtitle language(s). Nothing when there are no subtitles. */
 const subH = e => e.dub ? '<em class="sub dub" title="Dubbed into Dutch">NL dub</em>' : (e.sb&&e.sb.length ? `<em class="sub" title="Subtitles: ${esc(langNames(e.sb))}">${esc(e.sb.map(x=>x.toUpperCase()).join("+"))} subs</em>` : "");
 const sent = t => { t=(t||"").trim(); if(!/(\.\.\.|…)$/.test(t)) return t; const i=Math.max(t.lastIndexOf(". "),t.lastIndexOf("! "),t.lastIndexOf("? ")); return i>40?t.slice(0,i+1):t; };   // a cut-off synopsis ends at its last full sentence
@@ -2689,11 +2715,12 @@ function swapCard(k){   // redraw one card in place so the page does not jump
 function renderCin(){
   const days=[...new Set(CIN.filter(e=>!gone(e,true)).map(e=>e.d))].sort();   // late at night, Today drops out once every showtime has started
   if(!days.length){ $("#cinlist").innerHTML=`<div class="empty">No screenings in the current listings.</div>`; return; }
-  if(!cinState.day || !days.includes(cinState.day)) cinState.day=days[0];
+  if(!cinState.day || !days.includes(cinState.day)){ cinState.day=days[0]; cinState.n=1; }
+  cinState.n=Math.min(cinState.n||1,roomFrom(cinState.day,k=>days.includes(k)));
   const hits=clrCount("cin") ? countsBy(CIN.filter(e=>cinOk(e))) : null;
-  if(cinState.jump){ cinState.jump=false; if(hits&&!hits[cinState.day]) cinState.day=Object.keys(hits).sort()[0]||cinState.day; }   // coming from a search on another tab: open the first day it plays
+  if(cinState.jump){ cinState.jump=false; if(hits&&!hits[cinState.day]) cinState.n=1, cinState.day=Object.keys(hits).sort()[0]||cinState.day; }   // coming from a search on another tab: open the first day it plays
   updateClr("cin");
-  const wkd=!!cinState.wk, onC=e=>wkd?inWk(e):e.d===cinState.day;
+  const R=rDays(cinState), many=R.length>1, onC=onCin();
   const genres=cinGenres();
   const gOn=cinState.gn||new Set(genres);
   const list=CIN.filter(e=>onC(e) && cinOk(e));
@@ -2705,14 +2732,14 @@ function renderCin(){
   const end=parse(cinState.day); end.setDate(end.getDate()+6); const endIso=iso(end);
   const weekCount=new Map(); CIN.filter(e=>e.d>=cinState.day&&e.d<=endIso&&cinOk(e)).forEach(e=>weekCount.set(fk(e),(weekCount.get(fk(e))||0)+1));
   const d0=parse(cinState.day);
-  $("#cintitle").textContent=wkd?wkTitle():`${DWL[d0.getDay()]} ${d0.getDate()} ${MON[d0.getMonth()]}`;
-  $("#cincount").textContent=`${arr.length} film${arr.length===1?"":"s"}${wkd?"":` · ${list.length} screening${list.length===1?"":"s"}`}`;
-  $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",wkd);
+  $("#cintitle").textContent=many?rTitle(R):`${DWL[d0.getDay()]} ${d0.getDate()} ${MON[d0.getMonth()]}`;
+  $("#cincount").textContent=`${arr.length} film${arr.length===1?"":"s"}${many?"":` · ${list.length} screening${list.length===1?"":"s"}`}`;
+  $("#cindays").innerHTML=dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",cinState.n);
   const custom = cinState.tfrom && !CIN_STARTS.some(([m])=>m===cinState.tfrom);
   const W=(k,l,said)=>wordH("cin.panel",k,l,said,cinState.panel===k);
   setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",passSay(1))+enH("cin.en1",cinState.en));
   setFilters("#cinfilters",`<div class="fpanel" data-p="${cinState.panel}">
-    <div class="row" data-g="time" role="group" aria-label="Starts"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label>${wkBtn(wkd)}</div>
+    <div class="row" data-g="time" role="group" aria-label="Starts"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label></div>
     ${genres.length?`<div class="row" data-g="genre" role="group" aria-label="Genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
     <div class="row" data-g="venue" role="group" aria-label="Cinemas"><span class="lab">Cinemas</span><span class="kind-wrap"><div class="kind" id="cinkind" data-v="${cinState.kind}">${[["all","All"],["independent","Independent"],["mainstream","Mainstream"]].map(([k,l])=>`<button data-a="cin.kind" data-v="${k}" class="${cinState.kind===k?"on":""}">${l}</button>`).join("")}<span class="thumb"></span></div>${ddH("cin.panel","area","Area",cinState.areas.size,cinState.panel==="area")}${ddH("cin.panel","venue","Choose cinemas",cinState.venues.size,cinState.panel==="venue")}</span></div>
     ${lap()?(cinState.panel==="venue"?pickRow("venue","cin.venue",cinVenueGroups().flatMap(g=>g[1]),cinState.venues,cinVenueCounts(),"Search cinemas",segH("cin.kind",[["all","All"],["independent","Independent"],["mainstream","Mainstream"]],cinState.kind)):cinState.panel==="pass"?lrow("pass",`<div class="seg">${[["","No pass"],...Object.entries(CPASS).map(([k,p])=>[k,p.n])].map(([k,l])=>{ const on=k?cinState.cv.has(k):!cinState.cv.size; return `<button type="button" data-a="cin.pass" data-v="${k}" aria-pressed="${on}">${l}</button>`; }).join("")}</div>`+(cinState.cv.size===1?[...cinState.cv].map(k=>CPASS[k]).map(p=>`<span class="pn">${p.d} <a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join(""):cinState.cv.size?`<span class="pn">Cinemas where one of these passes works</span>`:"")):""):panelH("cin.venue","cin.clrvenue",cinVenueGroups(),cinState.venues,cinState.panel==="venue","Cinemas",cinVenueCounts())}
@@ -2722,9 +2749,9 @@ function renderCin(){
   lastFilms=new Map(arr.map(f=>[f.k,f]));
   const picks=cinState.q.length>1?[]:cinPicks(arr,weekCount);   // a search shows only what you searched for
   $("#cinpicks").innerHTML=picksH(picks);
-  const wk=CHAIN_LAST && !wkd && cinState.day>CHAIN_LAST ? `<div class="cnote"><b>Why so few?</b> Most cinemas publish their programme one week at a time, usually on Monday or Tuesday. After ${fmt(CHAIN_LAST)} you only see screenings planned early, like specials and festivals. This day fills up as cinemas publish.</div>` : "";
+  const wk=CHAIN_LAST && cinState.day>CHAIN_LAST ? `<div class="cnote"><b>Why so few?</b> Most cinemas publish their programme one week at a time, usually on Monday or Tuesday. After ${fmt(CHAIN_LAST)} you only see screenings planned early, like specials and festivals. This day fills up as cinemas publish.</div>` : "";
   $("#cinlist").className=(PIC?"pic-"+PIC:"")+" look-"+LOOK;
-  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${zineH(arr)||`<div class="empty">${wkd?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hits,wkd?WK[2]:cinState.day,"cin.day")}${clrS("cin")}</div>`}</div>`+wkMore(cinState.day,wkd);
+  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${zineH(arr)||`<div class="empty">${many?"Nothing matches on these days.":"Nothing matches on this day."}${nextH(hits,R.at(-1),"cin.day")}${clrS("cin")}</div>`}</div>`;
   scrollDay("#cindays"); positionThumbs(); route(false); zPlace();
 }
 let cinTimer; $("#cinq").addEventListener("input",e=>{ clearTimeout(cinTimer); cinTimer=setTimeout(()=>{ cinState.q=e.target.value.trim(); renderCin(); },200); });
@@ -2990,6 +3017,33 @@ document.addEventListener("pointerdown",ev=>{
 });
 ["pointerup","pointercancel","pointermove","scroll"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpTimer),true));
 document.addEventListener("contextmenu",ev=>{ if(ev.target.closest&&ev.target.closest(".chip")) ev.preventDefault(); });
+/* the handle on the picked day */
+const stripCells = v => [...document.querySelectorAll(`#${v==="cin"?"cindays":"days"} .e`)];
+let moreAt=0, hd=null, hdOff=0;
+document.addEventListener("pointerdown",ev=>{
+  const h=ev.target.closest?.(".dm button"); if(!h||ev.button||hd) return;
+  const v=h.dataset.v, cells=stripCells(v), i=cells.findIndex(b=>b.classList.contains("on")); if(i<0) return;
+  hd={h,v,cells,i,id:ev.pointerId,x:ev.clientX,n:cells.filter(b=>b.classList.contains("on")).length,room:roomFrom(cells[i].dataset.v,k=>cells.some(b=>b.dataset.v===k)),moved:false,box:h.closest(".days"),title:$(v==="cin"?"#cintitle":"#agtitle")};
+  hd.was=hd.n; hd.text=hd.title.textContent; try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+});
+function hdMove(x){
+  const {box,cells,i,room,h}=hd, r=box.getBoundingClientRect();
+  if(x>r.right-34) box.scrollLeft+=10;
+  let n=1; while(n<room){ const c=cells[i+n].getBoundingClientRect(); if(x<c.left+c.width*.4) break; n++; }
+  if(n===hd.n) return; hd.n=n;
+  cells.forEach((c,k)=>c.classList.toggle("on",k>=i&&k<i+n));
+  const last=cells[i+n-1], dm=h.parentElement; h.style.transform=`translateX(${last.offsetLeft+last.offsetWidth-dm.offsetLeft}px)`;
+  const a=cells[i].dataset.v, d=parse(a); hd.title.textContent=n>1?rTitle([a,last.dataset.v]):`${DWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+}
+document.addEventListener("pointermove",ev=>{ if(!hd||ev.pointerId!==hd.id) return; if(!hd.moved){ if(Math.abs(ev.clientX-hd.x)<6) return; hd.moved=true; hd.box.classList.add("drag"); } hdMove(ev.clientX); });
+const hdEnd=(ev,ok)=>{ if(!hd||ev.pointerId!==hd.id) return; const h=hd; hd=null; h.box.classList.remove("drag"); if(!h.moved) return;
+  hdOff=Date.now(); setSpan(h.v,h.cells[h.i].dataset.v,ok?h.n:h.was); };
+document.addEventListener("pointerup",ev=>hdEnd(ev,true)); document.addEventListener("pointercancel",ev=>hdEnd(ev,false));
+document.addEventListener("click",ev=>{   // letting go after a drag is not a tap; and a quick second tap means another day, though the handle has moved on
+  if(!ev.target.closest?.(".days")) return;
+  if(Date.now()-hdOff<250){ ev.stopPropagation(); ev.preventDefault(); return; }
+  const e=ev.target.closest(".e"); if(e&&ev.detail&&Date.now()-moreAt<450){ ev.stopPropagation(); ACT["day.more"](e.closest("#cindays")?"cin":"agenda"); }
+},true);
 const ACT = {
   "noop":()=>{},
   "clr.ag":()=>CLR.ag(), "clr.cin":()=>CLR.cin(), "clr.ex":()=>CLR.ex(), "clr.ade":()=>CLR.ade(),
@@ -3002,6 +3056,10 @@ const ACT = {
     d.min=days[0]; d.max=days.at(-1); d.value=cin?cinState.day:state.day;
     d.onchange=()=>{ const k=days.find(x=>x>=d.value); if(k&&d.value) ACT[{cin:"cin.day",ade:"ade.day"}[CUR]||"ag.day"](k); };
     try{ d.showPicker(); }catch(e){ d.focus(); d.click(); }
+  },
+  "day.more":v=>{   // one more day; after the last one back to the first day alone
+    const cells=stripCells(v), on=cells.filter(b=>b.classList.contains("on")).map(b=>b.dataset.v); if(!on.length) return;
+    const room=roomFrom(on[0],k=>cells.some(b=>b.dataset.v===k)); moreAt=Date.now(); setSpan(v,on[0],on.length<room?on.length+1:1);
   },
   "ag.day":v=>setDay(v),
   "ag.tod":v=>{ state.tod=v; render(); },
@@ -3030,8 +3088,6 @@ const ACT = {
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.passes":()=>{ passOpen=!passOpen; CUR==="exh"?renderExh():drawAgFilters(); if(passOpen) setTimeout(()=>{ const m=[...document.querySelectorAll(".mypass")].find(x=>x.offsetParent); if(m) m.scrollIntoView({block:"nearest",behavior:"smooth"}); },30); },
   "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
-  "wk.go":()=>{ if(CUR==="cin"){ cinState.wk=true; renderCin(); } else { state.wk=true; render(); } scrollTo({top:0}); },
-  "wk.tog":()=>{ const c=CUR==="cin"?cinState:state; c.wk=!c.wk; if(c.wk&&!WK.includes(c.day)) c.day=WK.find(d=>d>=todayIso)||c.day; if(CUR==="cin") renderCin(); else { drawDays(); scrollDay("#days"); render(); } },
   "view.go":v=>{ if(v==="mine") return window.__mine(); const t=CUR==="mine"?BACK:CUR; if(t==="agenda") state.view=v; if(t==="exh"){ exState.per=v==="venues"; xOpen=null; saveEx(); } showTab(t); route(false); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
@@ -3046,7 +3102,7 @@ const ACT = {
   "ade.clrvenue":()=>{ adeState.venues.clear(); renderAde(); },
   "ade.sold":(v,el)=>{ adeState.hideSold=el.checked; renderAde(); },
 
-  "cin.day":v=>{ cinState.wk=false; cinState.day=v; renderCin(); },
+  "cin.day":v=>{ cinState.n=1; cinState.day=v; renderCin(); },
   "cin.start":v=>{ cinState.tfrom=+v; renderCin(); },
   "cin.tcustom":(v,el)=>{ const m=parseT(el.value); cinState.tfrom=el.value.trim()===""?0:(isNaN(m)?cinState.tfrom:m); renderCin(); },
   "cin.genre":v=>{ const all=cinGenres(); const s=new Set(cinState.gn||all); toggleIn(s,v); cinState.gn=all.every(g=>s.has(g))?null:s; renderCin(); },
@@ -3212,7 +3268,7 @@ const viewOf=()=>CUR==="cin"?"cin":CUR==="agenda"?"agenda":null;
 function sib(dir){ const v=viewOf(); if(!v) return null; const cur=document.querySelector(`#view-${v} .days .e.on`); if(!cur) return null;
   let n=dir>0?cur.nextElementSibling:cur.previousElementSibling; if(dir>0) n=[...document.querySelectorAll(`#view-${v} .days .e.on`)].at(-1).nextElementSibling;
   while(n&&!n.classList.contains("e")) n=dir>0?n.nextElementSibling:n.previousElementSibling; return n; }
-function dayLabel(){ const v=viewOf(); const k=v==="cin"?cinState.day:state.day; if(!k) return ""; if(v==="cin"?cinState.wk:state.wk) return `Weekend ${parse(WK[0]).getDate()}–${parse(WK[2]).getDate()}`;
+function dayLabel(){ const v=viewOf(); const k=v==="cin"?cinState.day:state.day; if(!k) return ""; { const c=v==="cin"?cinState:state; if(c.n>1) return rTitle(rDays(c)); }
   const d=parse(k); return (k===todayIso?"Today · ":"")+`${DW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; }
 function stepDay(dir,swipe){
   const n=sib(dir); if(!n){ toast(dir>0?"No later days":"No earlier days"); return; }
@@ -3519,9 +3575,9 @@ const chipsBack=()=>{ for(let i=0;had&&i<20;i++){ const c=chips().find(c=>had[c.
 const ag=on=>{ tab('agenda','list'); sheet('agfilters',on); };
 const STEPS=[
  {c:0,t:'Three ways in',x:'Agenda has everything with a date. Cinema has every film. Exhibitions has what you can visit any day.',on:()=>ag(false),el:()=>$('nav.tabs')},
- {c:0,t:'Pick a day',x:'It opens on today. The arrow takes you further ahead, months if you like.',on:()=>ag(false),el:()=>$('#view-agenda .daybar')},
+ {c:0,t:'Pick a day',x:'It opens on today. The big arrow takes you further ahead. Drag the two tiny arrows on the day to see up to three days together.',on:()=>ag(false),el:()=>$('#view-agenda .daybar')},
  {c:0,t:'Hide what you don’t like',x:'Try it: tap a type to hide it. Tap again and it comes back.',ok:()=>'That’s it. The list follows right away, and everything comes back when you go on.',on:()=>{ ag(true); had=Object.fromEntries(chips().map(c=>[c.dataset.v,c.getAttribute('aria-pressed')])); },off:chipsBack,el:()=>row('agfilters','type')},
- {c:0,t:'Morning, evening, weekend',x:()=>$('.wkb')?'Only have the evening? Pick a part of the day, or see the whole weekend in one list.':'Only have the evening? Pick a part of the day.',on:()=>ag(true),el:()=>row('agfilters','time')},
+ {c:0,t:'Morning, evening, night',x:'Only have the evening? Pick a part of the day.',on:()=>ag(true),el:()=>row('agfilters','time')},
  {c:0,t:'Where, and how much',x:'Choose areas on a small map, pick your venues, or set a top price. English-friendly keeps what works without Dutch.',on:()=>ag(true),off:()=>sheet('agfilters',false),el:()=>phone()?all('#agfilters .row').find(r=>r.querySelector('.ddb')):$('#agone')},
  {c:0,ev:1,t:'Open an event',x:'The arrow shows what it is and puts it in your calendar. The title goes to the venue’s own page.',on:()=>{ ag(false); fold(true); },off:()=>fold(false),el:first},
  {c:0,ev:1,t:'Everything at one venue',x:'Tap the name of a place for its whole programme, address and access information.',on:()=>ag(false),el:()=>first()?.querySelector('.vlink')},
