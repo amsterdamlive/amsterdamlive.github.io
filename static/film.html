@@ -251,7 +251,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .next .na{display:flex;gap:8px}
 .next .tk{display:inline-flex;align-items:center;height:42px;padding:0 18px;background:var(--hred);color:#fff;font:800 14px var(--body);text-decoration:none;border:1.5px solid var(--hred)}
 .next .tk:hover{background:#fff;color:var(--ink);border-color:#fff}
-.next .cal{display:inline-grid;place-items:center;width:42px;height:42px;border:1.5px solid #8a847e;color:#fff}
+.next .cal{display:inline-grid;padding:0;background:none;border-radius:0;cursor:pointer;place-items:center;width:42px;height:42px;border:1.5px solid #8a847e;color:#fff}
 .next .cal svg{width:18px;height:18px}.next .cal:hover{border-color:#fff}
 .next .then{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid #3d3937;padding-top:9px}
 .next .then span{font:800 10px var(--body);letter-spacing:.1em;text-transform:uppercase;color:#a9a39c;margin-right:2px}
@@ -368,16 +368,14 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .ext{font:600 13px var(--body);color:var(--soft);margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.ext a{color:var(--ink);text-underline-offset:3px;padding:4px 0}.ext a:hover{color:var(--hred)}
 /* the header, the same sizes as on the main page at every width */
 .wrap{grid-template-columns:minmax(0,1fr)}.flag .bsr{display:flex;align-items:center;gap:16px}
-.flag .mlh{display:flex;align-items:center;gap:5px;color:#cfc9c1;text-decoration:none}.flag .mlh svg{width:20px;height:20px}.flag .mlh:hover{color:#fff}.flag .mlh em{font:700 13px/1 var(--body);font-style:normal;color:inherit}.flag .mlh em{display:inline-block;min-width:1ch}
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}nav.tabs a{font-size:18px;padding:10px 8px 9px}
-.flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}.flag .mlh{padding:12px 6px;margin:-12px -6px;gap:4px}.flag .mlh svg{width:18px;height:18px}.flag .mlh em{font-size:11.5px}}
-@media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}.flag .mlh em,.flag .mlh .wantcnt{display:none}}
+.flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}}
+@media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw!important}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
 </style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
-<header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><a class="mlh" href="index.html#my-list" title="My list" aria-label="My list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><em id="mlcnt"></em></a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
-<script>/* how many things are on My list */(function(){var n=0;try{n=JSON.parse(localStorage.getItem("agenda-want")||"[]").length}catch(e){}document.getElementById("mlcnt").textContent=n||""})()</script>
+<header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a class="on" href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
 <div class="crumb"><a href="index.html#cinema">Cinema</a> &rsaquo; Films &rsaquo; <span id="crumbf"></span></div>
 <section class="hero" id="hero"><div class="hl"><h2 id="fn">Film</h2></div></section>
@@ -406,15 +404,18 @@ const GCOL={"Drama":"#775A8E","Comedy":"#4F7A68","Horror":"#A8504B","Thriller":"
 const imgUrl=(u,w)=>!u?'':/imgix\.net/.test(u)?`${u}?w=${w}&auto=format,compress`:u;
 const LOOK='copy';   // pictures in photocopy look (decided 2 Dec)
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
-/* calendar file for one screening (same service as the Agenda: ics.agical.io) */
+/* calendar file for one screening, made on this device; the same kind of file as on the main page */
 function lastSun(y,m){ const d=new Date(Date.UTC(y,m+1,0)); d.setUTCDate(d.getUTCDate()-d.getUTCDay()); return d; }
 function amsToUtc(dateIso,hm){ const [y,mo,da]=dateIso.split('-').map(Number), [h,mi]=hm.split(':').map(Number); const g=Date.UTC(y,mo-1,da,h,mi);
   const st=lastSun(y,2).getTime()+3600e3, en=lastSun(y,9).getTime()+3600e3; return new Date(g-((g-7200e3>=st&&g-7200e3<en)?2:1)*3600e3); }
 const z=d=>d.toISOString().slice(0,19)+'Z';
-function calUrl(e,title,du){ if(!e.h) return '';
-  const s=amsToUtc(e.d,e.h), en=new Date(s.getTime()+((du||110)+(e.ch?20:0))*60e3);   // chains start with about 20 minutes of ads
-  const p=new URLSearchParams({subject:title, location:(e.v||'')+', Amsterdam', description:[e.p?'Price: '+e.p:'', 'Tickets: '+(e.u||'')].filter(Boolean).join('\n'), reminder:'60', dtstart:z(s), dtend:z(en)});
-  return 'https://ics.agical.io/?'+p.toString(); }
+function saveCal(e,title,du){ const s=amsToUtc(e.d,e.h), en=new Date(s.getTime()+((du||110)+(e.ch?20:0))*60e3), c=x=>z(x).replace(/[-:]/g,'');   // chains start with about 20 minutes of ads
+  const q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+  const fold=l=>{ const enc=new TextEncoder(); let out='', n=0; for(const ch of l){ const b=enc.encode(ch).length; if(n+b>73){ out+='\r\n '; n=1; } out+=ch; n+=b; } return out; };
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Amsterdam Live//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:film-${c(s)}-${encodeURIComponent(KEY+(e.v||'')).replace(/%/g,'').slice(0,80)}@amsterdamlive`,`DTSTAMP:${c(new Date())}`,`DTSTART:${c(s)}`,`DTEND:${c(en)}`,`SUMMARY:${q(title)}`,`LOCATION:${q((e.v||'')+', Amsterdam')}`,
+    `DESCRIPTION:${q([e.p?'Price: '+e.p:'','Tickets: '+(e.u||'')].filter(Boolean).join('\n'))}`,...(/^https?:/.test(e.u||'')?[`URL:${e.u}`]:[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${q(title)}`,'TRIGGER:-PT60M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'})), a=document.createElement('a'); a.href=url; if(!/iP(hone|ad|od)/.test(navigator.userAgent)) a.download='event.ics';
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),6e4); }
 const AREAS=["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Weesp"];
 // Cineville pass: Amsterdam partner cinemas (same list as the Cinema tab)
 const CINEVILLE_RX=/bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the pulse|de balie|omval|uitkijk|\beye\b|hyena|filmhallen|cavia|documentaire paviljoen|ketelhuis|kriterion|lab111|melkweg cinema|rialto|studio\/?k|the movies|ventilator/i;
@@ -479,11 +480,11 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${GCOL[x]||'#8A857F'}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
     ${facts.length?`<dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
     ${syn?`<p class="syn">${esc(syn)}</p>`:''}
-    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#my-list" hidden>Go to My list</a></div>
+    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>
     <p class="ext"><span>More on</span>${info.cv?`<a href="https://www.cineville.nl/films/${encodeURIComponent(info.cv)}" target="_blank" rel="noopener">Cineville</a>`:''}<a href="${im}" target="_blank" rel="noopener">IMDb</a><a href="${lb}" target="_blank" rel="noopener">Letterboxd</a></p></div>`;
-  // My list: kept in this browser, the same list as on the main page
+  // Saved: kept in this browser, the same list as on the main page
   { const b=$('#svb'), id='film|'+KEY, get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-want')||'[]'); }catch(e){ return []; } };
-    const show=()=>{ const on=get().some(w=>w.k===id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'On my list':'Save to my list'}`; $('#svl').hidden=!on; $('#mlcnt').textContent=get().length||''; };
+    const show=()=>{ const on=get().some(w=>w.k===id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'Saved':'Save'}`; $('#svl').hidden=!on; };
     b.onclick=()=>{ const l=get(), n=l.filter(w=>w.k!==id); if(n.length===l.length) n.push({k:id,y:'f',t:title,v:'',u:'film.html#'+encodeURIComponent(KEY),d:today,ed:(up[up.length-1]||{}).d||today}); try{ localStorage.setItem('agenda-want',JSON.stringify(n)); }catch(e){} show(); }; show(); }
   const trb=$('#trb'); if(trb) trb.onclick=()=>{ let t=$('#trailer'); if(t){ t.remove(); trb.textContent='Watch the trailer'; return; } t=document.createElement('div'); t.id='trailer'; t.innerHTML=/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(info.tr)?`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<video controls autoplay playsinline src="${esc(info.tr)}"></video>`; hero.appendChild(t); trb.textContent='Close the trailer'; };
   // screenings, by day, then cinema
@@ -497,7 +498,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     const days=Object.keys(by).sort();
     const nc=new Set(list.map(e=>e.v)).size;
     const nx=list[0], then=list.slice(1,4);
-    const nxt=nx?`<section class="next"><span class="nl">Next screening</span><div class="nb"><div class="nw"><b>${dayLabel(nx.d)}${nx.h?' '+nx.h:''}</b><span><a href="venue.html#${encodeURIComponent(nx.v||'')}">${esc(nx.v||'')}</a>${nx.ar?' · '+esc(nx.ar):''}${nx.p?' · '+esc(nx.p.replace(/^from /i,'')):''}${subH(nx)}</span></div><div class="na"><a class="tk" href="${esc(nx.u||'#')}" target="_blank" rel="noopener">Tickets &#8599;</a>${nx.h?`<a class="cal" href="${esc(calUrl(nx,title,pick('du')))}" target="_blank" rel="noopener" aria-label="Add to calendar" title="Add to calendar">${CAL}</a>`:''}</div></div>${then.length?`<p class="then"><span>Then</span>${then.map(e=>`<a href="${esc(e.u||'#')}" target="_blank" rel="noopener"><b>${e.d===today?'Today':e.d===iso(new Date(Date.now()+864e5))?'Tmrw':DWL[pd(e.d).getDay()].slice(0,3)+' '+pd(e.d).getDate()} ${e.h||''}</b> ${esc((e.v||'').replace(/^Path[eé]\s+/i,'Pathé '))}</a>`).join('')}</p>`:''}</section>`:'';
+    const nxt=nx?`<section class="next"><span class="nl">Next screening</span><div class="nb"><div class="nw"><b>${dayLabel(nx.d)}${nx.h?' '+nx.h:''}</b><span><a href="venue.html#${encodeURIComponent(nx.v||'')}">${esc(nx.v||'')}</a>${nx.ar?' · '+esc(nx.ar):''}${nx.p?' · '+esc(nx.p.replace(/^from /i,'')):''}${subH(nx)}</span></div><div class="na"><a class="tk" href="${esc(nx.u||'#')}" target="_blank" rel="noopener">Tickets &#8599;</a>${nx.h?`<button type="button" class="cal" id="calb" aria-label="Add to calendar" title="Add to calendar">${CAL}</button>`:''}</div></div>${then.length?`<p class="then"><span>Then</span>${then.map(e=>`<a href="${esc(e.u||'#')}" target="_blank" rel="noopener"><b>${e.d===today?'Today':e.d===iso(new Date(Date.now()+864e5))?'Tmrw':DWL[pd(e.d).getDay()].slice(0,3)+' '+pd(e.d).getDate()} ${e.h||''}</b> ${esc((e.v||'').replace(/^Path[eé]\s+/i,'Pathé '))}</a>`).join('')}</p>`:''}</section>`:'';
     let h=nxt+`<h3 class="sh">Screenings <small>${list.length} coming up at ${nc} ${nc===1?'cinema':'cinemas'}</small></h3>
       <div class="tools"><label class="sw"><input type="checkbox" id="enf"${en?' checked':''}><span class="trk"><i></i></span>English-friendly</label>${passSelH("f.pass",cv)}<button type="button" class="qmk" data-a="f.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="${cvi}">?</button>${ddH("f.panel","area","Area",AR.size,panel)}</div>
       ${cvi?`<div class="pinfo pass" id="cvinfo">${passInfoH()}</div>`:''}
@@ -508,7 +509,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
       return `<div class="day${open?' open':''}"><button type="button" class="dbtn" data-d="${d}" aria-expanded="${open}"><span class="dl">${(()=>{ const x=pd(d), w=d===today?'Today':d===iso(new Date(Date.now()+864e5))?'Tmrw':DWL[x.getDay()].slice(0,3); return `<small>${w}</small><b>${x.getDate()}</b><small>${MON[x.getMonth()]}</small>`; })()}</span><span class="dm"><b>${by[d].length} ${by[d].length===1?'screening':'screenings'}</b>${span?` · ${span}`:''}<br><span>${esc(cin)}</span></span><span class="chev" aria-hidden="true">&#9662;</span></button>${open?`<div class="evl">${[...cm.entries()].map(([v,s])=>`<div class="cin"><b><a href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a>${s[0].ar?`<small>${esc(s[0].ar)}</small>`:''}</b><div class="shows">${s.map(e=>`<span class="sc"><a class="st" href="${esc(e.u||'#')}" target="_blank" rel="noopener" title="Tickets at ${esc(v)}">${e.h||'No time'}${e.p?`<span>${esc(e.p.replace(/^from /i,''))}</span>`:''}${subH(e)}</a>${e.h?`<a class="cal" href="${esc(calUrl(e,title,pick('du')))}" target="_blank" rel="noopener" title="Add ${e.h} at ${esc(v)} to your calendar" aria-label="Add to calendar">${CAL}</a>`:''}</span>`).join('')}</div></div>`).join('')}</div>`:''}</div>`; }).join('')+`</div>`;
     if(!days.length) h+=`<div class="empty">No screenings match these filters.</div>`;
     h+=`<p class="legend"><b>NL subs, EN subs:</b> subtitles as the cinema lists them. <b>NL dub:</b> dubbed into Dutch. No label: the cinema does not say. <b>English-friendly only:</b> hides screenings we know have no English (not spoken in English, no English subtitles). The calendar button saves the screening with the film's length${up.some(e=>e.ch)?' (plus about 20 minutes of ads at Pathé and Vue)':''}.</p>`;
-    $('#main').innerHTML=h;
+    $('#main').innerHTML=h; { const cb=$('#calb'); if(cb) cb.onclick=()=>saveCal(nx,title,pick('du')); }
     $('#enf').onchange=ev=>{ en=ev.target.checked; draw(); };
     { const ps=document.querySelector('select[data-a="f.pass"]'); if(ps) ps.onchange=ev=>{ cv=ev.target.value; draw(); }; }
     document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; OPEN.has(d)?OPEN.delete(d):OPEN.add(d); const y=b.getBoundingClientRect().top; draw(); const nb=document.querySelector(`.dbtn[data-d="${d}"]`); if(nb) window.scrollBy(0,nb.getBoundingClientRect().top-y); });
