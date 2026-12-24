@@ -123,6 +123,25 @@ def sounds_in(text):
     return list(dict.fromkeys(hits))[:3] if hits and len(parts) <= 8 else []
 
 
+SAID = [(re.compile(rf"(?<![\w'&:-])(?:{rx})(?![\w'&])", re.I), s) for rx, s in [                 # words that mean the sound wherever they stand; longer ones first
+    (r"afro[ -]?house", "Afro House"), (r"afro[ -]?tech", "Afro Tech"), (r"deep[ -]?house", "Deep House"), (r"tech[ -]?house", "Tech House"),
+    (r"progressive house", "Progressive House"), (r"hard ?techno", "Hard Techno"), (r"hard ?house", "Hard House"), (r"uk garage|ukg", "UK Garage"), (r"italo(?:[ -]disco)?", "Italo Disco"),
+    (r"psy-?trance", "Psytrance"), (r"drum ?(?:&|n|'n'|and) ?bass|dnb|d&b", "Drum & Bass"), (r"techno", "Techno"), (r"(?<!silent )(?<!roller )disco", "Disco"),
+    (r"trance", "Trance"), (r"amapiano", "Amapiano"), (r"afro ?beats?", "Afrobeats"), (r"reggaeton|perreo", "Reggaeton"), (r"(?<!perfect )dancehall", "Dancehall"), (r"reggae", "Reggae"),
+    (r"r ?(?:&|n'?|'n'?) ?b", "R&B"), (r"hip[ -]?hop", "Hip-Hop"), (r"funk", "Funk"), (r"dubstep", "Dubstep"), (r"gabber", "Gabber"), (r"hardcore", "Hardcore"), (r"hardstyle", "Hardstyle"),
+    (r"salsa", "Salsa"), (r"bachata", "Bachata"), (r"kizomba", "Kizomba"), (r"(?:19)?80['’]?s", "80's"), (r"(?:19)?90['’]?s", "90's"),
+    (r"(?<!orchid )(?<!open )(?<!full )(?<!the )house(?= (?:music|&|and|en|x|techno|classics|night)\b|\s*[,/+])", "House")]]
+
+
+def sounds_said(text):
+    """The sounds a title or a text names: 'Amsterdam Nights: Hard Techno Rave'. At most three, in the order they are named."""
+    hits, text = [], text or ""
+    for rx, s in SAID:
+        m = rx.search(text)
+        if m: hits.append((m.start(), s)); text = rx.sub(lambda m: "_" * len(m[0]), text)
+    return [s for _, s in sorted(hits)][:3]
+
+
 # ---------- line-ups ----------
 LINEUP_SOURCES = {"shelter", "sissis", "volkshotel", "skatecafe", "clubraum", "gashouder", "garagenoord", "parallel", "ijland", "ot301"}   # their short text is the line-up
 NO_NAME = re.compile(r"^(?:tba|tbc|t\.b\.a\.?|more|and more|residents?|guests?|line-?up.*|surprise.*|secret.*|special guests?)$|\bmore tba\b|https?:", re.I)
@@ -227,7 +246,7 @@ def apply(events, path=CACHE, searched=SEARCHED, find=None):
             e.pop("dj", None); e.pop("g", None); e.pop("_lu", None); e.pop("_ln", None); continue
         st["club"] += 1
         line_up(e, known)
-        g = e.get("g") or sounds_in(e.get("b"))
+        g = e.get("g") or sounds_in(e.get("b")) or sounds_said(e.get("t")) or sounds_said(e.get("b")) or sounds_said(e.get("x"))
         if g: e["g"] = g; st["sound"] += 1
     clubs = [e for e in events if e.get("c") == "club" and e.get("dj")]
     try: st["looked up"], st["found by name"] = look_up(clubs, known, searched, find)

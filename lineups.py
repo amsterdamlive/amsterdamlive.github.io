@@ -204,7 +204,9 @@ def in_page(page):
 
 
 def _same(a, b):
+    long = max(a, b, key=len)
     a, b = sorted((key(a), key(b)), key=len)
+    if len(a) > 3 and b[:-1] == a and re.search(r"\s\w\W*$", long): return True                     # 'Djaygo' and 'Djaygo T'
     return a == b or b in ("dj" + a, a + "dj") or (len(a) > 6 and difflib.SequenceMatcher(None, a, b).ratio() > .9)
 
 

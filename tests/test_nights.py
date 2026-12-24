@@ -133,5 +133,10 @@ class Listing(unittest.TestCase):
         self.assertEqual([e["v"] for e in out], ["Shelter", "Club X"])
         self.assertEqual((out[0]["dj"], out[0]["g"]), ([["A", "https://soundcloud.com/a_b"]], ["House"]))
 
+    def test_sounds_named_in_title_or_text(self):
+        for text, want in [("Amsterdam Nights: Hard Techno Rave", ["Hard Techno"]), ("AFROBEAT VS AMAPIANO", ["Afrobeats", "Amapiano"]), ("R&B Sundays", ["R&B"]),
+                           ("Dansfeest met house en techno", ["House", "Techno"]), ("Latin @ Orchid House", []), ("Agrio: CC:DISCO!, Tjade", []), ("Silent disco", []), ("Garage Noord", [])]:
+            self.assertEqual(nights.sounds_said(text), want, text)
+
 
 if __name__ == "__main__": unittest.main()
