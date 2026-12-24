@@ -166,7 +166,7 @@ def the_one(name, hits):
     here = [h for h in same if h.get("countryName") == HOME]
     if len(here) == 1: return here[0]
     full = len(re.sub(r"^dj ", "", name.lower()).split()) > 1 and len(lineups.key(name)) > 7
-    return same[0] if len(same) == 1 and full else None
+    return same[0] if len(same) == 1 and (full or re.search(r"\d\d", name)) else None
 
 
 def find(names, ten=10, gap=1.0):

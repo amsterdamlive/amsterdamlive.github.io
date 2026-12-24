@@ -57,6 +57,17 @@ class Pages(unittest.TestCase):
                 e = ev(); lineups.fill([e], day, path, get)
                 self.assertEqual((len(asked), e["_lu"]), (n, ["Hunee"]), day)
 
+    def test_the_club_links_a_dj_s_own_page(self):
+        page = '<p>Line-up:</p><p><a href="https://www.instagram.com/x_pep/">PEP</a></p><p>Adi-J</p><p>Hunee</p><a href="https://www.instagram.com/djadij">i</a> <a href="https://soundcloud.com/adi-j-bass">s</a> <a href="https://www.instagram.com/theclub/">club</a>'
+        self.assertEqual(lineups.own_pages(page, ["PEP", "Adi-J", "Hunee"]), {"PEP": "https://www.instagram.com/x_pep", "Adi-J": "https://soundcloud.com/adi-j-bass"})
+        with tempfile.TemporaryDirectory() as d:
+            e = ev(); lineups.fill([e], DAY, os.path.join(d, "l.json"), lambda u: page)
+            self.assertEqual(e["_ll"]["PEP"], "https://www.instagram.com/x_pep")
+
+    def test_a_host_in_the_title_when_nobody_else_is_named(self):
+        for t, want in [("Nino Henning Curates", ["Nino Henning"]), ("CADA VEZ - SILVEN INVITES", ["SILVEN"]), ("Soulkitchen Invites: Zudi", ["Zudi"]), ("Soulkitchen invites: L.O.E. RECORDS", []), ("Vessbroz presents: Nowruz", [])]:
+            self.assertEqual(lineups.names({"t": t, "v": "Soulkitchen", "s": "x"}), want, t)
+
     def test_names_stay_when_a_page_gives_none_any_more(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "l.json")

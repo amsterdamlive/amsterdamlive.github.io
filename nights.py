@@ -214,22 +214,25 @@ def look_up(events, known, path=SEARCHED, find=None, today=None):
     return len(got), n
 
 
-def line_up(e, known):
+def line_up(e, known, theirs):
     """One line-up out of everything: what Resident Advisor lists, the club's own page, the title and the text. Every name written the same way."""
     knows = lambda n: bool(known.get(norm(n)))
     found = [[n, ""] for n in names_in(e)]
     try: found += [[n, ""] for n in lineups.names(e, knows)]
     except Exception as ex: print(f"  !! line-up of {e.get('t')!r}: {ex}")
-    e.pop("_lu", None); e.pop("_ln", None)
+    for f in ("_lu", "_ln", "_ll"): e.pop(f, None)
     links = {}
     for n, u in (e.get("dj") or []): links.setdefault(lineups.pretty(n), u)
     all_names = lineups.unique([lineups.pretty(n) for n, _ in (e.get("dj") or []) + found])
-    if all_names: e["dj"] = [[n, links.get(n) or known.get(norm(n), "")] for n in all_names][:60]
+    if all_names: e["dj"] = [[n, links.get(n) or known.get(norm(n)) or theirs.get(norm(n), "")] for n in all_names][:60]
     else: e.pop("dj", None)
 
 
 def apply(events, path=CACHE, searched=SEARCHED, find=None):
     known = learn(events, load(path))
+    theirs = {}                                                                          # the DJs' own pages, as the clubs link them
+    for e in events:
+        for n, u in (e.get("_ll") or {}).items(): theirs.setdefault(norm(n), u)
     st = {"club": 0, "late party": 0, "other type": 0, "end times": 0, "prices": 0, "line-up": 0, "names": 0, "linked": 0, "sound": 0}
     for e in events:
         eh = end_time(e)
@@ -243,9 +246,9 @@ def apply(events, path=CACHE, searched=SEARCHED, find=None):
             c = true_type(e)
             if c != "club": e["c"] = c; st["other type"] += 1
         if e.get("c") != "club":
-            e.pop("dj", None); e.pop("g", None); e.pop("_lu", None); e.pop("_ln", None); continue
+            e.pop("dj", None); e.pop("g", None); e.pop("_lu", None); e.pop("_ln", None); e.pop("_ll", None); continue
         st["club"] += 1
-        line_up(e, known)
+        line_up(e, known, theirs)
         g = e.get("g") or sounds_in(e.get("b")) or sounds_said(e.get("t")) or sounds_said(e.get("b")) or sounds_said(e.get("x"))
         if g: e["g"] = g; st["sound"] += 1
     clubs = [e for e in events if e.get("c") == "club" and e.get("dj")]

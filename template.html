@@ -1875,7 +1875,10 @@ function lineup(e){   // who plays, as [name, link]: the link is the DJ's own So
   if(e.s!=="ra" || !e.b) return [];   // listings from before the links
   return e.b.split(/\s*(?:,|&|\+|\bb2b\b|·)\s*/i).map(x=>x.trim().replace(/\s*\(\d+\)$/,"")).filter(x=>x && x.length<40 && !/^(tba|tbc|more|and more|\+?\d+ more|hosted by.*)$/i.test(x)).map(x=>[x,""]);
 }
-const djH = ([n,u]) => /^https?:\/\//.test(u||"") ? `<a class="ln" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>` : `<span class="ln">${esc(n)}</span>`;
+const djH = ([n,u]) => {   // a DJ without a page we know: their name on SoundCloud, so every name works the same
+  const own=/^https?:\/\//.test(u||"");
+  return `<a class="ln" href="${own?esc(u):"https://soundcloud.com/search/people?q="+encodeURIComponent(n)}"${own?"":` title="Search SoundCloud"`} target="_blank" rel="noopener">${esc(n)}</a>`;
+};
 /* "Every Wednesday.": the same title at the same place on the same weekday, at least 3 dates ahead and most weeks in
    between. At most two weekdays, and nearly all of its dates on them, so a play that runs all week gets no note. */
 function repKey(e){ return e.c==="film"||e.c==="exhibition"||span(e)||!e.v ? "" : e.t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")+"|"+e.v; }

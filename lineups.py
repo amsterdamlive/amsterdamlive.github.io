@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, "lineups.json")        # {page: [[names], day it was read]}
+CACHE = os.path.join(HERE, "lineups.json")        # {page: [[names], day it was read, READER, {name: their own page}]}
 READER = 1                                        # raise it when a page is read differently: every page is then read again
 MAX_FETCH = int(os.environ.get("LINEUPS_MAX", os.environ.get("BLURBS_MAX", "400")))
 AGAIN = [(3, 1), (14, 4), (400, 10)]              # (days until the night, days before its page is read again): line-ups are often filled in late
@@ -26,7 +26,7 @@ NOT_A_NAME = re.compile(
     r"live|live acts?|hosts?|host(?:ed)? by.*|support|resident dj'?s?|local dj'?s?|various.*|\W*|\d+|programma|programme|timetable|tickets?|gratis|free|entree|entrance|area|home|contact|agenda|about|over ons|room \d|main|mainstage|main stage|main hall|upstairs.*|basement|restroom|bar|deck (?:\w+|\d)|insta|3voor12|aka|[^\[]*\]|fb|soundcloud|upcoming|capacity.*|dj’s|secret line-?up|de unie|de liefde|het restaurant|"
     r"club|party|night|music|muziek|house|techno|disco|dj night|dj sets?|clubavond|all night(?: long)?|open to close|vinyl only|doors?|see tickets|menu|vorige|volgende|share|deel)$"
     r"|\b(?:tba|tbc|more tba|announced|bekend|line-?up|tickets?|sold out|uitverkocht|ticketshop|presale|doors? open|dress ?code|cookies?|privacy|instagram|facebook|whatsapp|newsletter|nieuwsbrief|festival|edition|editie|anniversary|powered by|poster|design|dinner|waaronder|set times|via our|open to all|"
-    r"release|resident dj|exhibition|workshops?|verjaardag|birthday|afterparty|after party|soon|contest|next week|allstars|family & residents|performances? by|the netherlands|adres|route)\b|\b\d{4} ?[A-Z]{2}\b|https?:|www\.|[@#€]|\d{1,2}[:.]\d{2}|\b20\d\d\b|[!?]{2}", re.I)
+    r"release|resident dj|exhibition|workshops?|verjaardag|birthday|afterparty|after party|soon|contest|next week|allstars|family & residents|performances? by|the netherlands|adres|route|visuals)\b|\b(?:records|recordings|sets?|sessions?)$|^\d+ uur\b|\b\d{4} ?[A-Z]{2}\b|https?:|www\.|[@#€]|\d{1,2}[:.]\d{2}|\b20\d\d\b|[!?]{2}", re.I)
 COUNTRY = re.compile(r"^(?:usa?|uk|nl|be|de|fr|bra?|netherlands|nederland|germany|belgium|france|italy|spain|chile|brazil|ukraine|romania|poland|amsterdam|united kingdom|england|ireland|scotland|portugal|turkey|sweden|denmark|norway|canada|australia|japan|mexico|argentina|colombia)$", re.I)
 MONTH = re.compile(r"\b(?:january|february|march|april|june|july|august|september|october|november|december|januari|februari|maart|mei|juni|juli|augustus|oktober|(?:mon|tues|wednes|thurs|fri|satur|sun)day|\w+dag)\b", re.I)
 SOUND = re.compile(r"^(?:deep |early |tech |afro |hard |melodic |acid |minimal |progressive |electro |uk |bubbling |classic |old ?school |dirty )?(?:house|techno|trance|disco|funk|soul|jazz|r ?[&n'’]+ ?b|rnb|hip[- ]?hop|electro|italo(?: ?disco)?|afro(?:beats?|tech| house)?|amapiano|"
@@ -41,7 +41,7 @@ def bare(name):
     n = re.sub(r"\s+", " ", unicodedata.normalize("NFC", name or "")).strip(" \t.,;:*•●○·|/+-–—\"“”")
     n = re.sub(r"^[\[(]([^\[\]()]*)[\])]$", r"\1", n)
     while True:
-        m = re.sub(r"\s+(?:pres(?:ents?|\.).*|invites?|curates|spins? .*|draai(?:t|en) .*)$", "", TAIL.sub(" ", n + " ").strip(), flags=re.I)
+        m = re.sub(r"\s+(?:pres(?:ents?|\.).*|invites?|curates|spins? .*|draai(?:t|en) .*|a\.?k\.?a\.?\s.*)$", "", TAIL.sub(" ", n + " ").strip(), flags=re.I)
         m = re.sub(rf"\s*[-–—|:,]?\s*\(?\[?\b{SAYS_ALL}\)?\]?$", "", m, flags=re.I).strip(" ,;:|-–—")
         if m == n or not m: return n
         n = m
@@ -66,9 +66,9 @@ def split(text):
     parts = [p for p in parts if p.strip()]
     out = []
     for i, p in enumerate(parts):
-        p = re.sub(r"^(?:&|and|en|with|met|w/|feat\.?|ft\.?|by|door|plus|resident:?|host:?|mc's?:|live:|dj'?s?:)\s+", "", p.strip(), flags=re.I)
+        p = re.sub(r"^(?:&|and|en|with|met|w/|feat\.?|ft\.?|by|door|plus|(?:curated|hosted|sets?) by|resident:?|host:?|mc's?:|live:|dj'?s?:)\s+", "", p.strip(), flags=re.I)
         last = i == len(parts) - 1 and len(parts) > 1
-        both = re.split(r"\s+(?:&|and|en)\s+", p, flags=re.I) if last or re.search(r"\bDJ\b.*\s(?:&|and|en)\s+DJ\b", p, re.I) else [p]
+        both = re.split(r"\s+(?:&|and|en)\s+(?!(?:the|his|her|de|zijn|haar)\s)", p, flags=re.I) if last or re.search(r"\bDJ\b.*\s(?:&|and|en)\s+DJ\b", p, re.I) else [p]
         for q in both: out += B2B.split(q)
     out = [re.sub(r"\x00(\d+)\x00", lambda m: held[int(m.group(1))], p) for p in out]
     out = [re.sub(r"(?:\s*(?:&|and|en|\+)\s+(?:(?:many |much )?more|friends|guests?|meer|vrienden|special guests?).*)$", "", p, flags=re.I).strip() for p in out]
@@ -133,6 +133,21 @@ def in_title(e, known=lambda n: False):
     if tail != t and is_name(bare(tail)) and known(bare(tail)): return [bare(tail)]          # 'Selector Sundays: Alexandre Quinto'
     whole = bare(t)
     return [whole] if is_name(whole) and len(whole.split()) > 1 and known(whole) else []
+
+
+HOST = re.compile(r"(?:^|\s[-–—|]\s|:\s)((?:(?!\s[-–—|]\s|:\s).)+?)\s+(?:(invites\b(?!:?\s+\w)|curates\b|(?:&|and|en)\s+friends\b)|presents?\b)", re.I)
+GUEST = re.compile(r"\binvites:?\s+([^:|]+)$", re.I)
+
+
+def in_host(e, known=lambda n: False):
+    """Nobody else says who plays, but the title names a host: 'Nino Henning Curates', 'CADA VEZ - SILVEN INVITES', 'Invites: Zudi'."""
+    t = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", e.get("t") or "")).strip()
+    m = GUEST.search(t)
+    if m: return split(m.group(1))
+    m = HOST.search(t)
+    n = bare(m.group(1)) if m else ""
+    house = key(e.get("v") or "")
+    return [n] if is_name(n) and (m.group(2) or known(n)) and not (house and (key(n) in house or house in key(n))) else []
 
 
 # ---------- out of the event's own page ----------
@@ -203,6 +218,27 @@ def in_page(page):
     return unique(rows)[:60]
 
 
+THEIRS = re.compile(r"https?://(?:www\.|on\.|m\.)?(?:soundcloud\.com|mixcloud\.com|instagram\.com|ra\.co/dj|linktr\.ee)/[\w.\-]+/?|https?://[\w-]+\.bandcamp\.com/?", re.I | re.A)
+ORDER = ("soundcloud", "mixcloud", "bandcamp", "linktr", "ra.co", "instagram")
+
+
+def own_pages(page, names):
+    """{name: link} for the DJs whose own page the club links to: the link has their name as its text, or their name is in its address."""
+    texts = [(html.unescape(u), key(re.sub(r"<[^>]+>", "", t))) for u, t in re.findall(r'<a\b[^>]*?href="([^"]+)"[^>]*>(.*?)</a>', page, re.S | re.I)]
+    out = {}
+    for n in names:
+        k = key(n)
+        if len(k) < 2: continue
+        hits = [THEIRS.match(u).group(0) for u, t in texts if t == k and THEIRS.match(u)]
+        if len(k) > 3:
+            for m in THEIRS.finditer(page):                      # 'instagram.com/djadij', but not 'Static' in 'ecstaticfestival'
+                at = re.sub(r"[^a-z0-9]", "", re.sub(r"https?://|(?:www\.|on\.|m\.)?(?:soundcloud|mixcloud|instagram|bandcamp)\.com|linktr\.ee|ra\.co/dj", "", m.group(0).lower()))
+                if k in at and len(k) >= len(at) * .4: hits.append(m.group(0))
+        hits = [u.rstrip("/") for u in hits if not re.search(r"/(?:p|reel|explore|discover|search)/?$", u)]
+        if hits: out[n] = min(hits, key=lambda u: next(i for i, w in enumerate(ORDER) if w in u.lower()))
+    return out
+
+
 def _same(a, b):
     long = max(a, b, key=len)
     a, b = sorted((key(a), key(b)), key=len)
@@ -234,7 +270,7 @@ def unique(ns):
 
 # ---------- reading the pages ----------
 def _due(e, hit, today):
-    if not hit or hit[2:] != [READER]: return True
+    if not hit or hit[2:3] != [READER]: return True
     left = (datetime.date.fromisoformat(e["d"]) - today).days
     return (today - datetime.date.fromisoformat(hit[1])).days >= next(again for days, again in AGAIN if left <= days or days == 400)
 
@@ -261,20 +297,20 @@ def fill(events, today, path=CACHE, fetcher=None):
             if reading.over(until) or fails >= HOST_MAX_FAILS: break
             page = fetcher(u)
             fails = fails + 1 if page is None else 0
-            if page: got[u] = [in_page(page), today.isoformat(), READER]
+            if page: ns = in_page(page); got[u] = [ns, today.isoformat(), READER, own_pages(page, ns)]
         return got
 
     read = 0
     with cf.ThreadPoolExecutor(12) as ex:
         for got in ex.map(site, queue.values()):
             lost = [u for u, v in got.items() if not v[0] and cache.get(u, [[]])[0]]
-            for u in lost: got[u][0] = cache[u][0]                                  # a line-up rarely goes away: more likely the page changed or did not load well
+            for u in lost: got[u][0], got[u][3] = cache[u][0], (cache[u][3:] or [{}])[0]                                  # a line-up rarely goes away: more likely the page changed or did not load well
             if len(lost) > 2: print(f"  !! line-ups: pages of {urlsplit(lost[0]).netloc} give no names any more ({len(lost)} pages, earlier names kept)")
             cache.update(got); read += len(got)
     n = 0
     for e in want:
         hit = cache.get(page_of[id(e)] or "")
-        if hit and hit[0] and shared[page_of[id(e)]] < 2: e["_lu"] = hit[0]; n += 1
+        if hit and hit[0] and shared[page_of[id(e)]] < 2: e["_lu"] = hit[0]; e["_ll"] = (hit[3:] or [{}])[0]; n += 1
     live = {u for u in page_of.values() if u}
     json.dump({u: v for u, v in sorted(cache.items()) if u in live}, open(path, "w"), ensure_ascii=False, indent=0)
     return {"wanted": len(want), "read": read, "with names": n}
@@ -300,9 +336,9 @@ def pretty(name):
 def names(e, known=lambda n: False):
     page, title = (e.get("_ln") or []) + (e.get("_lu") or []), in_title(e, known)
     # some agendas file the party itself under the line-up: 'CADA VEZ - SILVEN INVITES', 'The Black Out ft. KM'
-    start = re.split(r"\s*(?:\s[-–—|]\s|:\s|\bft\.|\bfeat\.|\binvites\b|\bw/)\s*", e.get("t") or "", flags=re.I)
+    start = re.split(r"\s*(?:\s[-–—|]\s|:\s|\bft\.|\bfeat\.|\binvites\b|\bwith\b|\bw/)\s*", e.get("t") or "", flags=re.I)
     if len(start) > 1: page = [n for n in page if key(n) != key(start[0]) or known(n) or any(_same(n, o) for o in title)]
     if len(page) == 1 and key(page[0]) == re.sub(r"[^\w]+", "", (e.get("t") or "").lower()) and not known(page[0]) and not re.match(r"dj\b", page[0], re.I): page = []      # the name of the party
     house = key(e.get("v") or "")
-    got = page + title or in_text(e.get("b")) or in_text(e.get("x"))
+    got = page + title or in_text(e.get("b")) or in_text(e.get("x")) or in_host(e, known)
     return unique([n for n in got if key(n) != house])
