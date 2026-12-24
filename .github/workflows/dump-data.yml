@@ -136,10 +136,6 @@ jobs:
         if: ${{ inputs.test_build }}
         run: for f in events films; do gzip -9c public/$f.json | base64 -w 4000 | sed "s/^/BUILT $f /"; done
 
-      - name: Temporary check
-        if: ${{ inputs.only_probes }}
-        run: python -u ra_probe.py && exit 1
-
       - name: Live check of the price readers
         if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true

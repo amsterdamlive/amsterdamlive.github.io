@@ -124,7 +124,7 @@ def parse_pages(pages, today):
                 else: price = fmt(lo) if hi == lo else "from " + fmt(lo)
             if not price: price = clean_price(v.get("cost"))
             if price: ev["p"] = price
-            line = [[re.sub(r"\s+", " ", a["name"]).strip(), own_link(a)] for a in v.get("artists") or [] if (a.get("name") or "").strip()]
+            line = [[re.sub(r"\s*\(\d+\)$", "", re.sub(r"\s+", " ", a["name"]).strip()), own_link(a)] for a in v.get("artists") or [] if (a.get("name") or "").strip()]
             if line: ev["dj"] = line[:40]
             sounds = tidy_sounds(g.get("name") for g in v.get("genres") or [])
             if sounds: ev["g"] = sounds

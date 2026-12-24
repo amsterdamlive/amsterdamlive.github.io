@@ -47,6 +47,12 @@ class Texts(unittest.TestCase):
             e = ev("ijland", b=b); run(e)
             self.assertNotIn("dj", e)
 
+    def test_melkweg_line_up(self):
+        e = ev("melkweg", b="Weekly Drum & Bass Junglistics. Jessee / Karimooo / Tamza. Drum & Bass, Jungle, Club night"); run(e)
+        self.assertEqual(([n for n, _ in e["dj"]], e["g"]), (["Jessee", "Karimooo", "Tamza"], ["Drum & Bass", "Jungle"]))
+        e = ev("melkweg", b="De Club. Club / Pop / Hip-hop"); run(e)
+        self.assertNotIn("dj", e)
+
     def test_sounds_from_tags(self):
         self.assertEqual(nights.sounds_in("Weekly Drum & Bass Junglistics. Jessee / Tamza. Drum & Bass, Jungle, Club night"), ["Drum & Bass", "Jungle"])
         self.assertEqual(nights.sounds_in("The annual balloon party at Paradiso"), [])

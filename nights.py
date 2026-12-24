@@ -101,6 +101,12 @@ def norm(name):
 def names_in(e):
     """The names in a club's own short text, when that text is nothing but a list of names."""
     text = (e.get("b") or "").strip()
+    if e["s"] == "melkweg":                                                              # 'Weekly Junglistics. Jessee / Tamza. Jungle, Club night'
+        for part in re.split(r"[.!?]\s+(?=[^a-z])", text):
+            if " / " not in part: continue
+            names = [re.sub(r"^(?:a-z|host|hosted by|with|w/):?\s+", "", p.strip(" ."), flags=re.I) for p in re.split(r"\s+(?://?|b2b)\s+", part, flags=re.I)]
+            if len(names) > 1 and all(0 < len(p) <= 40 and p.lower() not in SOUNDS for p in names): return [p for p in names if not NO_NAME.search(p)]
+        return []
     if e["s"] not in LINEUP_SOURCES or not text or "…" in text: return []
     parts = [p.strip(" .") for p in re.split(r"\s*[,|]\s*", text)]
     if any(len(p) > 34 or len(p.split()) > 5 for p in parts): return []
