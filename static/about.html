@@ -35,147 +35,62 @@ main a{color:inherit;font-weight:800;text-underline-offset:3px}
 .tabs2 a:first-child{border-left:0}.tabs2 a:hover{background:#383334;color:#fff}
 .foot{border-top:3px solid var(--ink);padding-top:12px;font:500 13px/1.55 var(--body);color:#3b3835;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap}
 .foot span:first-child{max-width:62ch}.foot span+span{display:flex;gap:14px}.foot a{font-weight:800;color:inherit}
-/* built like the top of the Agenda: heading, two small buttons, words on one line, and then one text at a time */
-main{padding:14px 0 26px;min-width:0}
-[hidden]{display:none!important}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
-.top h2{font:400 28px/36px var(--display);text-transform:uppercase}
-.act{display:grid;grid-auto-flow:column;grid-auto-columns:auto;height:36px;background:var(--card);border:1px solid #BDB6AC}
-.act :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border:0;border-radius:0;background:none;color:var(--ink);font:800 12px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}
-.act button{border-left:1px solid #BDB6AC}
-.act svg{width:16px;height:16px;flex:none}
-.act :is(a,button):not([aria-pressed=true]):hover{color:var(--hred)}
-.act [aria-pressed=true]{background:var(--ink);color:#fff}
-.pick{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px;padding-bottom:8px;border-bottom:1px solid #BDB6AC}
-.pick button{font:600 14px/1 var(--body);color:#57524C;background:none;border:0;padding:0;min-height:36px;cursor:pointer}
-.pick button:hover{color:var(--ink)}
-.pick [aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hred);text-decoration-thickness:2px;text-underline-offset:6px}
-main :focus-visible{outline:2px solid var(--hred);outline-offset:2px}
-.slot{padding-top:20px;min-height:150px}
-.p{max-width:580px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.p>p{font-size:16px}
-.m summary{cursor:pointer;font-weight:800;list-style:none;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%;padding:6px 0}.m summary::-webkit-details-marker{display:none}
-.m[open] summary,.p:has(.m[open])>p{display:none}   /* the full text takes the place of the short one */
-.m div{display:grid;gap:10px}
-.m p,.p li{text-align:justify;hyphens:auto}
-h3{font:800 15px/1.3 var(--body);margin-top:8px}
+/* a plain page: text, and on About the message box */
+main{max-width:580px;padding:14px 0 26px;font-size:16px}
+main>*+*{margin-top:12px}
+h2{font:400 28px/36px var(--display);text-transform:uppercase}
+h3{font:800 16px/1.3 var(--body)}
+main>*+h2{margin-top:34px}main>*+h3{margin-top:22px}
 .lst{padding-left:18px;display:grid;gap:4px}
-.crow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 14px;padding:6px 0;font-size:14px;line-height:1.45}
-.crow img.tmdb{height:9px;width:auto;margin-left:3px}
-/* the form */
-.kinds{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
-.kinds label{cursor:pointer;border:1.5px solid #A8A196;min-height:40px;display:grid;place-items:center;text-align:center;padding:4px 6px;position:relative}
-.kinds label b{font:700 13px/1.2 var(--body);white-space:nowrap}
-.kinds input{position:absolute;opacity:0}
-.kinds label:has(input:checked){border-color:var(--ink);background:var(--ink);color:#fff}
-.kinds label:has(input:focus-visible){outline:2px solid var(--hred);outline-offset:2px}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
-.f>:not(label),.f label:first-of-type{grid-column:1/-1}
-.f label.l{display:grid;gap:4px;font-weight:700;font-size:14px;align-content:start}.f label.l small{font-weight:400;font-size:13px}
-.f :is(input[type=text],input[type=email],textarea,select){width:100%;border-radius:0;background:var(--card);color:var(--ink);border:1.5px solid #A8A196;font:16px var(--body);padding:8px 10px}
-.f :is(input,textarea,select):focus{outline:0;border-color:var(--ink)}
-.f textarea{min-height:90px;resize:vertical}
-.f .btn{justify-self:start;font:800 14px/1.2 var(--body);min-height:42px;padding:0 20px;border:0;border-radius:0;background:var(--ink);color:#fff;cursor:pointer}.f .btn:hover{background:var(--hred)}
-.sent{display:none;font-weight:700}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}label small{font-weight:400;font-size:13px}
+input[type=email],textarea{width:100%;border-radius:0;background:var(--card);color:var(--ink);border:1px solid #A8A196;font:16px var(--body);padding:8px 10px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+form button{justify-self:start;font:800 14px/1 var(--body);min-height:40px;padding:0 20px;border:1px solid var(--ink);border-radius:0;background:var(--card);color:var(--ink);cursor:pointer}
+form button:hover{border-color:var(--hred);color:var(--hred)}
+main :is(a,button):focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.q{font-weight:400;font-size:16px;margin-bottom:4px}
+main>form{margin-top:22px}
+.err{font-weight:700;color:#A8322D}
+.links{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:14px;padding-top:14px}
+[hidden]{display:none!important}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}.tabs2 a{font-size:18px;padding:10px 8px 9px}
 .flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}
-.foot a{display:inline-block;padding:6px 0}
-main{padding:10px 0 20px}.act{width:100%;grid-auto-columns:1fr auto;height:42px}.act :is(a,button){padding:0 8px;gap:6px;letter-spacing:.02em}.pick button{min-height:38px}}
-@media(max-width:520px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.f{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:92px minmax(0,1fr)}}
+.foot a,.links a{display:inline-block;padding:6px 0}main{padding:8px 0 18px}}
 @media(max-width:480px){.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)}.flag .bsr{gap:10px}}
-@media(max-width:380px){.act svg{display:none}.pick{gap:0 13px}}
-@media(max-width:350px){.act :is(a,button){padding:0 6px;font-size:11.5px}.flag h1{font-size:7vw}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
+@media(max-width:350px){.flag h1{font-size:7vw}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 </style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt on" href="about.html" aria-current="page">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs2" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
 <main>
-<div class="top"><h2>About</h2><div class="act"><a href="index.html#tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Show me around</span></a><button type="button" data-p="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z" stroke-linejoin="round"/></svg><span>Tell me something</span></button></div></div>
-<div class="pick"><button type="button" data-p="who">Who</button><button type="button" data-p="how">How it works</button><button type="button" data-p="ai">AI</button><button type="button" data-p="credits">Credits</button><button type="button" data-p="privacy">Privacy</button></div>
-<div class="slot">
-<section class="p" id="who">
-<p>I'm Gil. I kept struggling to find out what's on in Amsterdam, so I put it all in one place. No ads, no tickets, nothing sold.</p><details class="m"><summary>More</summary><div>
-<p>I'm Gil. I kept struggling to find out what's on in Amsterdam. The big agendas are mostly paid placements, and the small independent and community stuff is scattered over dozens of sites, often only in Dutch.</p>
-<p>So I put it all in one place. It's for everyone, but mostly for people who live here or are here for a while, not tourists. English can be a struggle, so I mark what works in English.</p>
-<p>I have no financial interest in this. No ads, no tickets, nothing sold. I hope you find it useful, and you can always get in touch.</p>
-</div></details>
-</section>
-<section class="p" id="contact" hidden>
-<div class="kinds">
-<label><input type="radio" name="k" value="s"><b>Something is missing</b></label>
-<label><input type="radio" name="k" value="w"><b>Something is wrong</b></label>
-<label><input type="radio" name="k" value="r"><b>Take something down</b></label>
-<label><input type="radio" name="k" value="i"><b>Idea or feedback</b></label></div>
-<form class="f" id="ff" novalidate hidden><input type="hidden" name="access_key" value="8b9ec27a-98d1-4dd5-a9d3-956972eb4dd4"><input type="hidden" name="from_name" value="Amsterdam Live form"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
-<label class="l"><span id="lm">What should I add?</span><textarea id="tm" name="message" required placeholder=""></textarea></label>
-<label class="l"><span>Link <small>optional</small></span><input type="text" name="link" placeholder="https://"></label>
-<label class="l" id="fc" style="display:none"><span>Your connection to it</span><select name="connection"><option>I run the venue or organisation</option><option>I am the event organiser</option><option>Someone else, with a concern</option></select></label>
-<label class="l"><span>Your email <small id="el">optional, only if you want a reply</small></span><input type="email" id="em" name="email"></label>
-<div class="hint" id="hh" style="display:none">I'll try to remove it as soon as possible.</div>
-<button class="btn" id="sendb">Send</button><div class="err" id="err" style="display:none;font-weight:800;color:#C23A35"></div></form>
-<div class="sent">Thanks. Your message reached me.</div>
-</section>
-<section class="p" id="how" hidden>
-<p>Every 3 hours the site checks <span class="nsrc">70</span> venues and listing sites and puts what it finds on one page. Every event links to where it came from.</p>
-<p>Details can be wrong, so check with the venue.</p><details class="m"><summary>More</summary><div>
-<p>Every 3 hours the site checks the public pages of <span class="nsrc">70</span> venues and listing sites, like a person going through them one by one. It picks out the title, date, time, place and link, sorts events into types with a keyword list (say, "techno" means Club), and puts it all on one page.</p>
-<p>Nothing is made up. Every event links to where it came from.</p>
-<p>It tries to be as complete as possible, but a lot is still missing. Many small nights never make it online, and not every venue publishes prices or end times. Know a place or event that should be here? <a href="#contact">Tell me</a>.</p>
-<p>Everything here belongs to the venues and organisers. I just collect it and link back, and I'm not affiliated with any of them. Details can be wrong, so check with the venue. If you run a page and want off, use the form and pick "Take something down".</p><h3>What's coming next</h3><ul class="lst"><li>Prices and end times on every event, straight from the venue</li><li>Opening hours for every exhibition</li><li>More small and independent venues, and alternative cinemas</li></ul>
-<h3>On your phone's home screen</h3>
-<p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to home screen. It then opens like an app.</p>
-</div></details>
-</section>
-<section class="p" id="ai" hidden>
-<p>The whole site was built with AI. I direct it, make every choice and check the results. I didn't write the code.</p><details class="m"><summary>More</summary><div>
-<p>The whole site was built with AI. I direct it, make every choice and check the results. I didn't write the code, and I'm not a programmer or a designer. The keyword lists and rules are mine, written with AI. Nothing you read here is generated, except the English versions of Dutch protest texts and some venue intros. Those come from Opus-MT, a small open translation model that runs during the refresh, so nothing is sent to an AI company. The site is made with AI, and that matters.</p>
-<h3>Why AI is a problem</h3>
-<p>A lot is wrong with it. Among other things:</p>
-<ul class="lst"><li>It was trained on people's work without asking or paying them.</li><li>It uses a lot of energy and water.</li><li>A few huge companies control it.</li><li>And much more.</li></ul>
-<p>The one closest to home is designers and developers. A site like this is normally made by a designer and a developer, and I used neither, so that's paid work that didn't happen. But it's not only about jobs. These models learned from designers' and developers' work, mostly without their consent, and now they imitate it. They make design and code feel like something anyone can generate, and I can't judge the code or the design the way they could. What comes out also tends to look the same, so more of the web ends up looking alike. The more people do what I'm doing, the more of that there is.</p><h3>Why I use it anyway</h3><p>Amsterdam needs an independent, complete agenda, and I couldn't find one. I can't code or design and can't pay anyone to, so AI was the only way to build it. I'm learning to use it carefully, in the open.</p>
-<h3>What I do about it</h3>
-<ul class="lst"><li>AI builds the tool, never the content. Event texts come from the source.</li><li>I check every choice and result.</li><li>Light on energy: a simple page, updated every 3 hours, no servers running all day.</li><li>Every source is credited and linked.</li><li>Listed and want off? Tell me and it goes.</li><li>No profit, no ads.</li><li>The code is public.</li><li>I'm transparent and open to criticism.</li></ul>
-<p>Thoughts on AI or this site? Let's talk.</p>
-</div></details>
-</section>
-<section class="p" id="credits" hidden>
-<div class="cred"><div class="crow"><b>Events</b><span>Public pages of venues, organisers and listing sites. All <span class="nsrc">70</span> are on the Sources page.</span></div><div class="crow"><b>Film info</b><span>Cineville, TMDB, Filmladder and the cinemas' own pages. Trailers from YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB. <img class="tmdb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjczLjQyIDM1LjUyIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iMTcuNzYiIHgyPSIyNzMuNDIiIHkyPSIxNy43NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwY2VhMSIvPjxzdG9wIG9mZnNldD0iMC41NiIgc3RvcC1jb2xvcj0iIzNjYmVjOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYjNlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5Bc3NldCAzPC90aXRsZT48ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIj48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE5MS44NSwzNS4zN2g2My45QTE3LjY3LDE3LjY3LDAsMCwwLDI3My40MiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjU1Ljc1LDBoLTYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTc0LjE4LDE3LjdoMEExNy42NywxNy42NywwLDAsMCwxOTEuODUsMzUuMzdaTTEwLjEsMzUuNDJoNy44VjYuOTJIMjhWMEgwdjYuOUgxMC4xWm0yOC4xLDBINDZWOC4yNWguMUw1NS4wNSwzNS40aDZMNzAuMyw4LjI1aC4xVjM1LjRoNy44VjBINjYuNDVsLTguMiwyMy4xaC0uMUw1MCwwSDM4LjJaTTg5LjE0LjEyaDExLjdhMzMuNTYsMzMuNTYsMCwwLDEsOC4wOCwxLDE4LjUyLDE4LjUyLDAsMCwxLDYuNjcsMy4wOCwxNS4wOSwxNS4wOSwwLDAsMSw0LjUzLDUuNTIsMTguNSwxOC41LDAsMCwxLDEuNjcsOC4yNSwxNi45MSwxNi45MSwwLDAsMS0xLjYyLDcuNTgsMTYuMywxNi4zLDAsMCwxLTQuMzgsNS41LDE5LjI0LDE5LjI0LDAsMCwxLTYuMzUsMy4zNywyNC41MywyNC41MywwLDAsMS03LjU1LDEuMTVIODkuMTRabTcuOCwyOC4yaDRhMjEuNjYsMjEuNjYsMCwwLDAsNS0uNTVBMTAuNTgsMTAuNTgsMCwwLDAsMTEwLDI2YTguNzMsOC43MywwLDAsMCwyLjY4LTMuMzUsMTEuOSwxMS45LDAsMCwwLDEtNS4wOCw5Ljg3LDkuODcsMCwwLDAtMS00LjUyLDkuMTcsOS4xNywwLDAsMC0yLjYzLTMuMThBMTEuNjEsMTEuNjEsMCwwLDAsMTA2LjIyLDhhMTcuMDYsMTcuMDYsMCwwLDAtNC42OC0uNjNoLTQuNlpNMTMzLjA5LjEyaDEzLjJhMzIuODcsMzIuODcsMCwwLDEsNC42My4zMywxMi42NiwxMi42NiwwLDAsMSw0LjE3LDEuMyw3Ljk0LDcuOTQsMCwwLDEsMywyLjcyLDguMzQsOC4zNCwwLDAsMSwxLjE1LDQuNjUsNy40OCw3LjQ4LDAsMCwxLTEuNjcsNSw5LjEzLDkuMTMsMCwwLDEtNC40MywyLjgyVjE3YTEwLjI4LDEwLjI4LDAsMCwxLDMuMTgsMSw4LjUxLDguNTEsMCwwLDEsMi40NSwxLjg1LDcuNzksNy43OSwwLDAsMSwxLjU3LDIuNjIsOS4xNiw5LjE2LDAsMCwxLC41NSwzLjIsOC41Miw4LjUyLDAsMCwxLTEuMiw0LjY4LDkuMzIsOS4zMiwwLDAsMS0zLjEsM0ExMy4zOCwxMy4zOCwwLDAsMSwxNTIuMzIsMzVhMjIuNSwyMi41LDAsMCwxLTQuNzMuNWgtMTQuNVptNy44LDE0LjE1aDUuNjVhNy42NSw3LjY1LDAsMCwwLDEuNzgtLjIsNC43OCw0Ljc4LDAsMCwwLDEuNTctLjY1LDMuNDMsMy40MywwLDAsMCwxLjEzLTEuMiwzLjYzLDMuNjMsMCwwLDAsLjQyLTEuOEEzLjMsMy4zLDAsMCwwLDE1MSw4LjZhMy40MiwzLjQyLDAsMCwwLTEuMjMtMS4xM0E2LjA3LDYuMDcsMCwwLDAsMTQ4LDYuOWE5LjksOS45LDAsMCwwLTEuODUtLjE4aC01LjNabTAsMTQuNjVoN2E4LjI3LDguMjcsMCwwLDAsMS44My0uMiw0LjY3LDQuNjcsMCwwLDAsMS42Ny0uNywzLjkzLDMuOTMsMCwwLDAsMS4yMy0xLjMsMy44LDMuOCwwLDAsMCwuNDctMS45NSwzLjE2LDMuMTYsMCwwLDAtLjYyLTIsNCw0LDAsMCwwLTEuNTgtMS4xOCw4LjIzLDguMjMsMCwwLDAtMi0uNTUsMTUuMTIsMTUuMTIsMCwwLDAtMi4wNS0uMTVoLTUuOVoiLz48L2c+PC9nPjwvc3ZnPg==" alt="TMDB" width="77" height="10"></span></div><div class="crow"><b>Translations</b><span>Opus-MT by the University of Helsinki, an open model, for Dutch protest texts and some venue intros.</span></div><div class="crow"><b>Maps</b><span>&copy; OpenStreetMap contributors.</span></div><div class="crow"><b>Forms</b><span>Web3Forms carries the messages from the contact form.</span></div><div class="crow"><b>Fonts</b><span>Anton and Archivo.</span></div><div class="crow"><b>Hosting</b><span>GitHub Pages.</span></div><div class="crow"><b>Built with</b><span>Claude, by Anthropic.</span></div></div>
-<p><a href="index.html#sources">See all sources</a></p>
-</section>
-<section class="p" id="privacy" hidden>
-<p>No cookies, no accounts, no tracking. I only count visits, anonymously. What you save stays in your own browser.</p><details class="m"><summary>More</summary><div>
-<p>No cookies, no accounts, no tracking of you. I count visits anonymously with GoatCounter (no personal data, nothing shared) to see if the site is worth the upkeep.</p>
-<p>Your filters, the English switch and what you saved stay in your own browser. They never reach me.</p>
-<h3>The form</h3><p>The form uses a small service called <b>Web3Forms</b>. It passes your message, and your email if you add one, to my inbox. I keep messages only as long as I need to reply. Web3Forms has its own <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p><h3>Services your browser touches</h3>
-<ul class="lst"><li><b>GitHub</b> hosts the site, so it sees your IP address like any host.</li><li><b>OpenStreetMap</b> sends map tiles when you open a map.</li><li><b>Museums and galleries</b> send the pictures on the Exhibitions tab from their own servers.</li><li><b>Web3Forms</b> receives what you type in the contact form, only when you press Send.</li></ul>
-</div></details>
-</section>
-</div>
+<h2>About</h2>
+<p>I'm Gil. I kept struggling to find out what's on in Amsterdam, so I put it all in one place. No ads, no tickets, nothing sold.</p>
+<p>I built it with AI. I direct it and check the results, but I didn't write the code.</p>
+<p>New here? <a href="index.html#tour">Take the tour</a>.</p>
+<form id="contact" novalidate><input type="hidden" name="access_key" value="8b9ec27a-98d1-4dd5-a9d3-956972eb4dd4"><input type="hidden" name="from_name" value="Amsterdam Live form"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
+<label><span class="q">Something missing or wrong, or want your event off the site? Write to me.</span><textarea name="message" required></textarea></label>
+<label><span>Your email <small>optional, only if you want a reply</small></span><input type="email" name="email" autocomplete="email"></label>
+<button id="sendb">Send</button>
+<p class="err" id="err" role="alert" hidden></p></form>
+<p id="sent" role="status" hidden>Thanks. Your message reached me.</p>
+<p class="links"><a href="small-print.html#ai">AI statement</a><a href="small-print.html#credits">Credits</a><a href="small-print.html#privacy">Privacy</a></p>
 </main>
 <footer class="foot"><span><b>Made in Amsterdam, non-commercial.</b> <span class="fx">Every event links to its original listing.</span></span><span><a href="about.html">About</a><a href="index.html#sources">Sources</a></span></footer>
 </div>
 <script>
-// one text at a time, always in the same place; a second tap on the form button brings the first text back
-const parts=[...document.querySelectorAll('[data-p]')];
-function show(k){ parts.forEach(x=>{ const on=x.dataset.p===k; x.setAttribute('aria-pressed',on); document.getElementById(x.dataset.p).hidden=!on; }); document.querySelectorAll('.m[open]').forEach(d=>d.open=false); }
-parts.forEach(x=>x.onclick=()=>show(x.dataset.p==='contact'&&x.getAttribute('aria-pressed')==='true'?'who':x.dataset.p));
-show('who');
-document.addEventListener('click',e=>{ if(e.target.closest('a[href="#contact"]')){ e.preventDefault(); show('contact'); scrollTo(0,0); } });
-const fromHash=()=>{ if(location.hash==='#contact') show('contact'); }; fromHash(); addEventListener('hashchange',fromHash);
-document.querySelectorAll('input[name=k]').forEach(r=>r.addEventListener('change',()=>{ document.getElementById('ff').hidden=false; }));
-const T={s:['What should I add?',0],w:['What is wrong, and what should it say?',0],r:['Anything I should know?',1],i:['Your idea or feedback',0]};
-document.querySelectorAll('input[name=k]').forEach(r=>r.onchange=()=>{const t=T[r.value];document.getElementById('lm').textContent=t[0];document.getElementById('fc').style.display=t[1]?'':'none';document.getElementById('hh').style.display=t[1]?'':'none';document.getElementById('el').textContent='optional, only if you want a reply'});
-document.getElementById('ff').onsubmit=async e=>{e.preventDefault();const f=e.target,err=document.getElementById('err');err.style.display='none';
- const kind=document.querySelector('input[name=k]:checked').value, names={s:'Something is missing',w:'Something is wrong',r:'Take something down',i:'Idea or feedback'};
- if(!f.message.value.trim()){err.textContent='Please write a message first.';err.style.display='block';return}
- 
- const b=document.getElementById('sendb');b.disabled=true;b.textContent='Sending...';
- const body={access_key:f.access_key.value,subject:names[kind]+" (Amsterdam Live)",from_name:f.from_name.value,botcheck:f.botcheck.checked,kind:names[kind],message:f.message.value,link:f.link.value,connection:kind==='r'?f.connection.value:'',email:f.email.value};
- try{const fd=new FormData(); Object.entries(body).forEach(([k,v])=>{ if(k==='botcheck'&&!v) return; fd.append(k,v===true?'on':v); }); const r=await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd});const j=await r.json();
-  if(j.success){f.style.display='none';document.querySelector('.kinds').style.display='none';document.querySelector('.sent').style.display='block'}
-  else throw new Error(j.message||'failed')}
- catch(x){b.disabled=false;b.textContent='Send';err.textContent='That did not send. Please try again in a minute.';err.style.display='block'}};
-fetch('events.json').then(r=>r.json()).then(D=>{const n=Object.keys(D.sources||{}).length;if(n)document.querySelectorAll('.nsrc').forEach(s=>s.textContent=n)}).catch(()=>{});
+const ff=document.getElementById('contact'), err=document.getElementById('err'), say=t=>{ err.textContent=t; err.hidden=!t; };
+ff.onsubmit=async e=>{
+  e.preventDefault(); say('');
+  if(!ff.message.value.trim()){ say('Please write a message first.'); return; }
+  const b=document.getElementById('sendb'); b.disabled=true; b.textContent='Sending...';
+  try{
+    const fd=new FormData(ff); fd.append('subject','Message (Amsterdam Live)');
+    const j=await (await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd})).json(); if(!j.success) throw new Error(j.message||'failed');
+    ff.hidden=true; document.getElementById('sent').hidden=false;
+  }catch(x){ b.disabled=false; b.textContent='Send'; say('That did not send. Please try again in a minute.'); }
+};
 </script><script>langLink(document.querySelector(".flag .bsr"))</script>
 </body></html>
