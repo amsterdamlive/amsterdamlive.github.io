@@ -83,6 +83,24 @@ class Doubles(unittest.TestCase):
         self.assertEqual([(e["s"], e["dj"][0][0], e["g"]) for e in out], [("shelter", "Hunee", ["House"])])
 
 
+class AfterMidnight(unittest.TestCase):
+    def test_a_start_after_midnight_belongs_to_the_evening(self):
+        out = build.merge_same_night(build.merge({"volkshotel": [ev("volkshotel", "Doka Studio x Handy", v="Doka", d="2026-12-31", h="00:30", eh="07:00")],
+                                                  "ra": [ev("ra", "Doka Studio x Handy with DJs", v="Doka", d="2027-01-01", h="00:30", eh="07:00"), ev("ra", "Early", d="2027-01-01", h="05:00")]}))
+        self.assertEqual([(e["s"], e["d"], e.get("nd")) for e in out], [("volkshotel", "2026-12-31", 1), ("ra", "2027-01-01", None)])
+        self.assertEqual(nights.to_evening(out), 0)                      # an event kept from the last refresh is not moved again
+
+    def test_still_on(self):
+        import datetime
+        at = lambda h, m=0: datetime.datetime(2027, 1, 17, h, m)
+        self.assertTrue(nights.still_on(ev(eh="07:00"), at(6, 59)))
+        self.assertFalse(nights.still_on(ev(eh="07:00"), at(7)))
+        self.assertTrue(nights.still_on(ev(), at(3)))
+        self.assertFalse(nights.still_on(ev(), at(4)))
+        self.assertTrue(nights.still_on(ev(h="00:30", nd=1, eh="06:00"), at(5)))
+        self.assertFalse(nights.still_on(ev(h="13:00", eh="23:00"), at(1)))
+
+
 class Listing(unittest.TestCase):
     def test_ra_event(self):
         page = lambda **v: {"data": {"eventListings": {"data": [{"event": {"id": str(i), "title": "X", "date": "2027-01-16T00:00:00.000", "startTime": "2027-01-16T23:00:00.000", "contentUrl": "/events/1", **x}} for i, x in enumerate(v["evs"])]}}}

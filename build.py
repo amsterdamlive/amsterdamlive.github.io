@@ -387,7 +387,7 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest", "qr", "dj", "g"):
+    for f in ("nl", "ef", "fest", "qr", "dj", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
     pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
     if pa: keep["pa"] = pa
@@ -658,6 +658,8 @@ def merge(per):
         e["v"] = re.sub(r"^OT301-", "OT301 · ", e.get("v", ""))
         if re.fullmatch(r"(?i)de nieuwe anita", e["v"]): e["v"] = "De Nieuwe Anita"
         e["v"] = PLACE_NAMES.get(e["v"].lower(), e["v"])
+    import nights
+    nights.to_evening(allev)
     allev.sort(key=lambda e: source_rank(e["s"]))
     seen, out = {}, []
     for e in allev:
@@ -868,6 +870,12 @@ def main():
     looked = geo.enrich(events)
     events = merge_same_night(events)
     events = merge_exhibitions(events)
+    import nights
+    running = [e for e in previous if nights.still_on(e, datetime.datetime.now())]     # a refresh after midnight: last night's clubs stay until they close
+    if running:
+        have = {(e["d"], e["t"], e.get("v")) for e in events}
+        events = [e for e in running if (e["d"], e["t"], e.get("v")) not in have] + events
+        print(f"  club nights still on: {len(running)}")
     try:                                             # a short description from each event's own page, read once (blurbs.json)
         import blurbs
         st = blurbs.fill(events, today)

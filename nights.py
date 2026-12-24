@@ -9,7 +9,7 @@ time we already have; Jamr's fixed sentence (title, place and date again) goes, 
 The links come from Resident Advisor (parsers/ra.py). They are remembered in djs.json, so that a DJ on a club's own agenda
 gets the same link, also when Resident Advisor does not list that night. A name with two different links gets none.
 """
-import json, os, re, unicodedata
+import datetime, json, os, re, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "djs.json")
@@ -41,6 +41,29 @@ def true_type(e):
         if e["s"] == "ia_melkweg" and not e.get("eh"): return "live"                    # I amsterdam files all of Melkweg under clubbing
         if e.get("eh") and 0 < _mins(e["eh"]) - _mins(e["h"]) <= 180: return "live"       # over by 23:00: a concert
     return "club"
+
+
+# ---------- which evening ----------
+EVENING_DATE = {"volkshotel"}      # these give the date of the evening for a night that starts after midnight, the others the calendar date
+
+
+def to_evening(events):
+    """A club night that starts between 00:00 and 05:00 belongs to the evening before: it gets that date and nd = 1 (starts the next day)."""
+    n = 0
+    for e in events:
+        if e.get("c") != "club" or e.get("nd") or e.get("ed") or not "00:00" <= (e.get("h") or "") < "05:00": continue
+        if e["s"] not in EVENING_DATE: e["d"] = (datetime.date.fromisoformat(e["d"]) - datetime.timedelta(days=1)).isoformat()
+        e["nd"] = 1; n += 1
+    return n
+
+
+def still_on(e, now):
+    """A club night of the evening before that has not closed yet."""
+    if e.get("c") != "club" or not e.get("h") or e.get("ed") or e["d"] != (now.date() - datetime.timedelta(days=1)).isoformat(): return False
+    start = _mins(e["h"]) + (1440 if e.get("nd") else 0)
+    end = _mins(e["eh"]) + (1440 if e.get("nd") else 0) if e.get("eh") else start + 300
+    if end <= start: end += 1440
+    return 1440 + now.hour * 60 + now.minute < end
 
 
 # ---------- end times ----------

@@ -149,14 +149,14 @@ const V=decodeURIComponent((location.hash||'').slice(1))||'Paradiso', BASE=V.spl
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-/* same rule as the agenda: today, an event drops out once it has ended (no end time: 2 hours), a film once it has started */
-const gone=e=>{ if(!e.h||(e.ed&&e.ed!==e.d)) return false; const n=new Date(); if(e.d!==iso(n)) return false;
-  const m=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;}, now=n.getHours()*60+n.getMinutes(), st=m(e.h);
-  if(e.c==='film') return st<now; let en=e.eh?m(e.eh):st+120; if(en<=st) en+=1440; return now>=en; };
-const today=iso(new Date()), in28=iso(new Date(Date.now()+28*864e5));
+/* same rule as the agenda: an event drops out once it has ended (no end time: 2 hours, a club night 5; last night's stay until they close), a film once it has started */
+const gone=e=>{ if(!e.h||(e.ed&&e.ed!==e.d)) return false; const n=new Date(), y=new Date(); y.setDate(y.getDate()-1); if(e.d!==iso(n)&&e.d!==iso(y)) return false;
+  const m=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;}, now=n.getHours()*60+n.getMinutes()+(e.d===iso(n)?0:1440), x=e.nd?1440:0, st=m(e.h)+x;
+  if(e.c==='film') return st<now; let en=e.eh?m(e.eh)+x:st+(e.c==='club'?300:120); if(en<=st) en+=1440; return now>=en; };
+const today=iso(new Date()), yday=iso(new Date(Date.now()-864e5)), stillOn=e=>!!e.h&&e.d===yday&&!e.ed&&!gone(e), in28=iso(new Date(Date.now()+28*864e5));
 const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
-const dayLabel=s=>{ if(s===today) return 'Today'; const t=new Date(Date.now()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
+const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(Date.now()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
 // the same type colours as the main page
 const TY={music:['Live music','#A8504B'],live:['Live music','#A8504B'],classical:['Classical','#8C3F5E'],club:['Club night','#A06A32'],theatre:['Stage','#46698F'],stage:['Stage','#46698F'],dance:['Stage','#46698F'],comedy:['Comedy','#9A7B00'],talk:['Talk','#775A8E'],workshop:['Workshop','#4F7A68'],class:['Workshop','#4F7A68'],community:['Community','#7A6A3F'],food:['Community','#7A6A3F'],kids:['Community','#7A6A3F'],other:['Community','#7A6A3F'],protest:['! Protest','#B3261E'],exhibition:['Exhibition','#7A6A3F'],film:['Film','#46698F'],queer:['Community','#7A6A3F'],sport:['Sport','#6E6962']};
 const STAGE_DANCE=/delamar|nationale opera|frascati|cc amstel|theater|meervaart|kleine komedie|lab111|schouwburg|bellevue/i;
@@ -167,7 +167,7 @@ const mine=e=>e.v&&(e.v===V||e.v.split(' · ')[0]===BASE);
 document.title=BASE+', Amsterdam Live'; $('#vn').textContent=BASE; $('#crumbv').textContent=BASE;
 Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
   const ev=(D.events||D).filter(e=>/[\p{L}\p{N}]/u.test(e.t||''));
-  const here=ev.filter(mine).filter(e=>(e.ed||e.d)>=today && !gone(e));
+  const here=ev.filter(mine).filter(e=>((e.ed||e.d)>=today||stillOn(e)) && !gone(e));
   const films=here.filter(e=>e.c==='film'&&!span(e)).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
   const exh=here.filter(e=>span(e)&&(e.c==='exhibition'||e.c==='film')).sort((a,b)=>a.ed.localeCompare(b.ed));
   const events=here.filter(e=>e.c!=='film'&&!(span(e)&&e.c==='exhibition')).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
