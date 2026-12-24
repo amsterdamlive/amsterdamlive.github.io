@@ -101,6 +101,29 @@ class AfterMidnight(unittest.TestCase):
         self.assertFalse(nights.still_on(ev(h="13:00", eh="23:00"), at(1)))
 
 
+class LateParties(unittest.TestCase):
+    def kind(self, *a, **k):
+        e = ev(*a, **k); e["c"] = k.get("c", "live"); return nights.late_party(e)
+
+    def test_a_guess_that_runs_until_five_is_a_club_night(self):
+        self.assertTrue(self.kind("jamr", "No Borders", v="The Tequila Club", h="22:00", eh="05:00"))
+        self.assertTrue(self.kind("iamsterdam", "Latin Wednesday", v="OUT Latin Club", h="22:00", eh="03:00", c="music"))
+
+    def test_concerts_stay(self):
+        self.assertFalse(self.kind("jamr", "Steve Levi Live", h="22:00", eh="04:00"))
+        self.assertFalse(self.kind("jamr", "No Borders", h="22:00"))                         # no end time: not known
+        self.assertFalse(self.kind("jamr", "No Borders", h="20:00", eh="23:00"))
+        self.assertFalse(self.kind("bourbonstreet", "SOULJAMZ", h="23:00", eh="03:00"))      # the venue's own word stands
+
+    def test_a_wednesday_night_is_on_wednesdays(self):
+        import datetime, iamsterdam
+        week = [datetime.date(2026, 12, 30) + datetime.timedelta(n) for n in range(8)]
+        self.assertEqual([str(d) for d in iamsterdam.on_its_day("Latin Wednesday", week)], ["2026-12-30", "2027-01-06"])
+        self.assertEqual(iamsterdam.on_its_day("Kerstcircus", week), week)
+        self.assertEqual(iamsterdam.on_its_day("Friday", week[:2]), week[:2])
+        self.assertEqual(iamsterdam.on_its_day("Friday to Sunday", week), week)
+
+
 class Listing(unittest.TestCase):
     def test_ra_event(self):
         page = lambda **v: {"data": {"eventListings": {"data": [{"event": {"id": str(i), "title": "X", "date": "2027-01-16T00:00:00.000", "startTime": "2027-01-16T23:00:00.000", "contentUrl": "/events/1", **x}} for i, x in enumerate(v["evs"])]}}}

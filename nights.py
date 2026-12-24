@@ -43,6 +43,16 @@ def true_type(e):
     return "club"
 
 
+GUESSED = {"jamr", "iamsterdam"}        # they file nearly every night with music under concerts
+CONCERT = re.compile(r"\b(?:live|concert\w*|band|orkest|orchestra|sessions?|jam|festival|album|tour|unplugged)\b", re.I)
+
+
+def late_party(e):
+    """'Live music' from an agenda that only guesses, starting at 21:00 or later and going on until 03:00 or later: a club night."""
+    return (e.get("c") in ("live", "music") and e["s"] in GUESSED and not e.get("ed") and (e.get("h") or "") >= "21:00"
+            and "03:00" <= (e.get("eh") or "") <= "09:00" and not CONCERT.search(e.get("t") or "") and not CONCERT_HALL.search(e.get("v") or ""))
+
+
 # ---------- which evening ----------
 EVENING_DATE = {"volkshotel"}      # these give the date of the evening for a night that starts after midnight, the others the calendar date
 
@@ -158,7 +168,7 @@ def learn(events, known):
 
 def apply(events, path=CACHE):
     known = learn(events, load(path))
-    st = {"club": 0, "other type": 0, "end times": 0, "prices": 0, "line-up": 0, "names": 0, "linked": 0, "sound": 0}
+    st = {"club": 0, "late party": 0, "other type": 0, "end times": 0, "prices": 0, "line-up": 0, "names": 0, "linked": 0, "sound": 0}
     for e in events:
         eh = end_time(e)
         if eh: e["eh"] = eh; st["end times"] += 1
@@ -166,6 +176,7 @@ def apply(events, path=CACHE):
             m = FROM.search(e["x"])
             if m and not e.get("p"): e["p"] = "from " + m.group(1).replace(" ", "").replace(".", ","); st["prices"] += 1
             del e["x"]
+        if late_party(e): e["c"] = "club"; st["late party"] += 1
         if e.get("c") == "club":
             c = true_type(e)
             if c != "club": e["c"] = c; st["other type"] += 1

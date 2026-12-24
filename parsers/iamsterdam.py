@@ -23,6 +23,11 @@ def set_times(p, e):
         if mm and mm.groups()!=('00:00','23:59'):
             e['h']=mm.group(1)
             if mm.group(2)!=mm.group(1): e['eh']=mm.group(2)
+WEEKDAYS=[re.compile(r'\b(?:%s)'%x,re.I) for x in ('monday|maandag','tuesday|dinsdag','wednesday|woensdag','thursday|donderdag','friday|vrijdag','saturday|zaterdag','sunday|zondag')]
+def on_its_day(title, days):
+    """'Latin Wednesday' in a run of dates: only the Wednesdays. A title that names no day, or a day that is not in the run, keeps them all."""
+    named=[n for n,rx in enumerate(WEEKDAYS) if rx.search(title)]
+    return [d for d in days if d.weekday() in named] or days if len(named)==1 else days
 def parse_pages(pages, today):
     seen=set(); out=[]; end=today+datetime.timedelta(days=120)
     for html in pages:
@@ -65,8 +70,7 @@ def parse_pages(pages, today):
                 elif (d2-d).days<=7:
                     # a short run (camp, theatre run): one entry per day
                     set_times(p,e)
-                    for n in range((d2-d).days+1):
-                        x=d+datetime.timedelta(n)
+                    for x in on_its_day(title,[d+datetime.timedelta(n) for n in range((d2-d).days+1)]):
                         if today<=x<=end: out.append({**e,'d':x.isoformat(),'tags':list(tags)})
                     continue
                 else: continue
