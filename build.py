@@ -754,6 +754,7 @@ def check_size(events, previous, today):
         sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
 KEEP_DAYS = 7       # a source that keeps failing keeps its old events this long, then they leave the site
+KEEP_LONGER = {"comedycafe": 30, "bijlmerparktheater": 30}      # their sites refuse the refresh and no other agenda covers them
 SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}}, saved between refreshes
 
 def failing_since(path=SINCE):
@@ -763,7 +764,7 @@ def failing_since(path=SINCE):
 def keep_old(k, previous, since, today):
     """A failed source: (first day of the failing stretch, its old events still to show, or None after KEEP_DAYS days)."""
     first = since.get(k) or today.isoformat()
-    if (today - datetime.date.fromisoformat(first)).days >= KEEP_DAYS: return first, None
+    if (today - datetime.date.fromisoformat(first)).days >= KEEP_LONGER.get(k, KEEP_DAYS): return first, None
     evs = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
     for e in evs:
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)

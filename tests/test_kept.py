@@ -24,6 +24,11 @@ class Kept(unittest.TestCase):
         first, evs = build.keep_old("a", [old("2027-02-01")], {"a": "2027-01-03"}, DAY)
         self.assertEqual((first, evs), ("2027-01-03", None))
 
+    def test_houses_without_a_backup_stay_a_month(self):
+        kept = lambda since: build.keep_old("comedycafe", [old("2027-02-01", "comedycafe")], {"comedycafe": since}, DAY)[1]
+        self.assertEqual(len(kept("2026-12-12")), 1)
+        self.assertIsNone(kept("2026-12-11"))
+
 
 if __name__ == "__main__":
     unittest.main()
