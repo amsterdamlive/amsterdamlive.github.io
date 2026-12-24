@@ -260,7 +260,7 @@
  "Opening soon": "Opent binnenkort",
  "Coming up": "Binnenkort",
  "Closing soon": "Sluit binnenkort",
- "more": "meer", "less": "minder", "Wall": "Wand",
+ "more": "meer", "less": "minder", "All films": "Alle films", "Wall": "Wand",
  "New": "Nieuw",
  "Last day": "Laatste dag",
  "1 day left": "nog 1 dag",

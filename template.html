@@ -80,8 +80,6 @@ a{color:inherit}
 .clr b{color:#fff;font-weight:800;margin-left:4px;padding-left:6px;border-left:1px solid rgba(255,255,255,.6)}
 .clrs{display:block;margin:10px auto 0;font:700 13px var(--body);color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .hr input[type=search]{width:170px;border:var(--bw) solid var(--ink);padding:5px 9px;font:inherit;background:#fff;border-radius:0}
-.grp{font:400 22px var(--display);text-transform:uppercase;margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.grp span{background:#C9C3BA;color:#3b3835;font:700 12px var(--body);letter-spacing:.04em;padding:2px 8px;text-transform:none}
 
 /* filter panel */
 .fpanel{display:grid}
@@ -409,9 +407,6 @@ body.shared #sharednote{display:flex}
   .ev.st .tw{display:inline;font:800 11px var(--body);text-transform:uppercase;letter-spacing:.05em}
   .ev.st .tw::after{content:" · ";color:#444;font-weight:400}
   .ev.st .tags:not(:has(.tag:not(.ty))){display:none}
-  :is(#view-agenda,#view-exh,#view-mine) .grp{position:sticky;top:0;z-index:5;background:var(--card);margin:12px 0 0;padding:8px 2px 4px;border-bottom:3px solid var(--ink);justify-content:space-between}
-  :is(#view-agenda,#view-exh,#view-mine) .grp span{background:none;padding:0;color:#555}
-  :is(#view-agenda,#view-exh,#view-mine) .grp + .evl{border-top:0}
   :is(#view-agenda,#view-exh) .viewsw{position:fixed;left:0;right:0;justify-self:stretch;width:auto;bottom:0;z-index:150;display:grid;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);border:0;border-top:2px solid var(--ink);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
   :is(#view-agenda,#view-exh) .viewsw button{padding:12px 4px;font-size:13px;background:transparent}
   :is(#view-agenda,#view-exh) .viewsw button.on{background:var(--ink);color:#fff}
@@ -572,9 +567,6 @@ nav.tabs button[hidden]{display:none}
 .viewsw button{height:33px;padding:0 16px;font:800 12px var(--body);letter-spacing:.07em;background:var(--card)}
 
 /* group headings */
-.grp{font:400 22px/1 var(--display);margin:16px 0 0;gap:10px;align-items:baseline}
-.grp span{background:none;color:var(--soft);font:700 12px var(--body);padding:0}
-.grp+.evl{margin-top:8px}
 
 /* event rows: time | what and where | price | calendar */
 .evl{border:1.5px solid var(--ink);background:var(--card)}
@@ -664,7 +656,6 @@ nav.tabs button[hidden]{display:none}
   .ev.xr .xacts{justify-self:start}
   .cin{grid-template-columns:1fr}
   .hr input[type=search]{width:auto}
-  :is(#view-agenda,#view-exh,#view-mine) .grp{top:var(--tabh)}
 }
 
 /* phone header and filter bar */
@@ -769,7 +760,6 @@ nav.tabs button .tl{font-size:23px}
 .ev,.ev.st{padding:13px 16px 13px 20px}
 .ev.st::before,.film::before{width:4px}
 .ev .tt{font-size:15.5px}
-.grp{margin-top:20px}
 .hr input[type=search],.hr input[type=search]:focus{border-width:1px;border-color:var(--ctlb)}
 .hr input[type=search]:focus{border-color:var(--ink)}
 .e{border-left-width:1px}
@@ -935,7 +925,6 @@ nav.tabs{margin-top:-18px}
 .fpanel{gap:0 18px}
 .fpanel>.row{padding:7px 0!important;gap:10px 8px}
 .fpanel>.row:has(.chip){padding-bottom:12px!important}
-.grp{margin-top:30px}
 @media(max-width:700px){.wrap{gap:14px}nav.tabs{margin-top:-14px}.dayhead{margin:8px 0 2px}.fpanel>.row{gap:8px 6px}}
 
 /* thin grey lines that frame the filters: under the day heading and under the controls */
@@ -968,7 +957,6 @@ body.mapopen #totop{display:none}
 @media(max-width:700px){
   #slim{position:absolute;left:-1.5px;right:-1.5px;top:100%;height:44px;display:flex;align-items:stretch;background:var(--card);border:1.5px solid var(--ink);border-top:0;box-shadow:0 3px 0 rgba(21,18,19,.12);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
   html.slimon #slim{opacity:1;transform:none;pointer-events:auto}
-  html.slimon :is(#view-agenda,#view-exh,#view-mine) .grp{top:calc(var(--tabh) + 43px)}
 }
 #slim button{flex-direction:row;gap:6px;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase}
 #slim .ar{width:46px;font:800 26px/1 var(--body)}
@@ -1139,7 +1127,6 @@ body.mapopen #totop{display:none}
 @media(max-width:600px){.zgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.zbh span{font-size:24px}.zbar{gap:5px}.zbar button{padding:5px 8px;font-size:12px}.zbar .zsep{display:none}}
 /* Top picks as a bill */
 .tpk{margin:0 0 4px}
-.tph{margin:0 0 10px;font:400 30px/1 var(--display);text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:4px}
 .tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
 .tp{position:relative;background:var(--card);border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;grid-template-rows:auto 1fr;min-width:0}
 .tpi{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:1.5px solid var(--ink);background:var(--gc)}
@@ -1309,7 +1296,6 @@ button.mon:focus-visible{outline:3px solid var(--hred);outline-offset:-3px}
 .ev .t.nt{font:800 11px/1.3 var(--body);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 .ev .pickc{width:32px;height:32px;display:grid;place-items:center;cursor:pointer}.pickc input{width:20px;height:20px;accent-color:var(--ink);margin:0;cursor:pointer}
 .plc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}.plc .act{display:inline-flex;align-items:center;height:32px;box-sizing:border-box;text-decoration:none;color:var(--ink)}
-#view-mine .grp span{text-transform:none}
 .mmove{margin-top:26px;font:500 13px/1.5 var(--body);color:var(--mute)}.mmove summary{cursor:pointer;font-weight:700;color:var(--ink)}.mmove .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mmove input{flex:1 1 180px;height:32px;border:1px solid var(--ctlb);border-radius:0;padding:0 10px;font:500 14px var(--body)}
 #view-mine .seend{margin:26px 0 0}.plcs summary{color:var(--ink)}
 /* films: the bookmark sits beside the title */
@@ -1328,7 +1314,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 .sx-r{border-top:1px solid var(--line)}.sx-r:nth-child(even){background:none}.sx-r.z{opacity:1}
 .sx-top div,.sx-bar input,.sx-bar button{border-color:var(--ink)}
 @media(max-width:700px){
-  :is(#view-agenda,#view-exh,#view-mine) .grp span{color:var(--soft)}
   html.fsopen :is(#cinfilters,#exfilters).open .fpanel>.row:has(.ddb){grid-template-columns:repeat(2,minmax(0,1fr))}
   html.fsopen #cinfilters.open .kind-wrap{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   html.fsopen #cinfilters.open .kind{grid-column:1/-1;grid-auto-columns:minmax(0,1fr)}
@@ -1375,7 +1360,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .one .w.en.has::before{content:"\2713" / "";font-weight:800;margin-right:-2px}
   .dayhead:has(.one) .clr{order:8;margin-left:10px;border:0;background:none;padding:0 4px;color:var(--soft);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;text-transform:none;letter-spacing:0}.dayhead:has(.one) .clr b{display:none}
   .dayhead:has(.one) input[type=search],.dayhead:has(.one) input[type=search]:focus{order:4;margin-left:auto;flex:0 1 190px;width:190px;min-width:120px}
-  :is(#aglist,#exlist)>.grp:first-child{margin-top:20px}
   .dayhead:has(.one) .viewsw{order:5}
   .fbox .fpanel{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .fbox .fpanel>.row:not([data-g=type],[data-g=genre],[data-g=time],.lrow){display:none}
@@ -1426,7 +1410,6 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   #view-mine .dayhead{flex-wrap:wrap;gap:4px 8px;padding-bottom:10px;margin-bottom:0}#view-mine .dayhead h2{font-size:28px}
   #view-mine .dayhead::after{content:"";order:6;flex:0 0 100%;height:0}
   #view-mine .viewsw{order:5;margin-left:auto}#minebar{order:7;margin:0;min-height:36px}#minecount{order:9;margin-left:auto;font:600 12px/1 var(--body);color:var(--soft)}#minebar .act{height:30px}
-  #minelist>.grp:first-child{margin-top:20px}
 }
 @media(max-width:700px){
   :is(#view-cin,#view-mine) .viewsw{position:fixed;left:0;right:0;width:100%;max-width:none;box-sizing:border-box;bottom:0;z-index:150;display:grid;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1435,15 +1418,19 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .cells .e{min-height:49px;padding-left:2px;padding-right:2px;font-size:clamp(8.5px,2.5vw,10px);letter-spacing:.02em}#minecount{display:none}
 }
 /* exhibitions: a wall of pictures, or per venue; the opened one sits under its row */
-.xh{margin:18px 0 12px;position:sticky;top:var(--tabh);z-index:5;background:var(--paper);border-bottom:3px solid var(--ink);font:400 30px/1 var(--display);text-transform:uppercase}
-.xh button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;padding:9px 0 5px}
-.xh button:focus-visible{outline:2px solid var(--hred);outline-offset:-2px}
+/* the header above a group, the same on every tab; a tap folds the group (grpH) */
+.xh{margin:18px 0 12px;position:sticky;top:var(--tabh);z-index:5;background:var(--paper);border-bottom:3px solid var(--ink);font:400 28px/1 var(--display);text-transform:uppercase}
+.xh>button,.xh>div{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;width:100%;padding:9px 0 5px}
+.xh>button{cursor:pointer}
+.xh>button:focus-visible{outline:2px solid var(--hred);outline-offset:-2px}
 .xh svg{width:20px;height:20px;margin-left:auto;align-self:center;color:var(--mute);transition:transform .15s}
-.xh button:hover svg{color:var(--ink)}
-.xh.shut{margin-bottom:0}.xh.shut svg{transform:rotate(-90deg)}
-html.slimon #view-exh .xh{top:calc(var(--tabh) + 43px)}
+.xh>button:hover svg{color:var(--ink)}
+.xh.shut{margin-bottom:0}.xh.shut svg{transform:rotate(-90deg)}.xh.shut+*{display:none}
+html.slimon .xh{top:calc(var(--tabh) + 43px)}
 .xh small{font:700 13px/1 var(--body);color:var(--mute);text-transform:none}
-#exlist>.xh:first-child{margin-top:2px}
+.xh small+small{margin-left:-5px}.xh small+small::before{content:"·" / "";margin-right:5px}
+.lay-zine>.xh{margin-inline:-2px}
+:is(#aglist,#exlist,#minelist,#cinpicks>.tpk)>.xh:first-child{margin-top:2px}
 .xb{position:relative;min-width:0}
 .xo{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%}
 .xi{display:block;position:relative;overflow:hidden;border:1.5px solid var(--ink);background:var(--tc);transition:box-shadow .12s}
@@ -1770,7 +1757,13 @@ const priceFill = v => (priceVal(v)/51*100)+"%";
 const pricePanelH = (open,st=state,tab="ag") => { if(!open) return "";
   const body=`<div class="pqk">${PQK.map(([v,l])=>`<button type="button" data-a="${tab}.pq" data-v="${v===null?"any":v}" class="${st.price===v?"on":""}">${l}</button>`).join("")}</div><span class="prbig" id="prbig">${priceBig(st.price)}</span><input type="range" class="prr" id="prr" data-tab="${tab}" min="0" max="51" step="1" value="${priceVal(st.price)}" style="--f:${priceFill(st.price)}" aria-label="Maximum price in euros" aria-valuetext="${priceBig(st.price)}"><div class="prt" aria-hidden="true"><span>Free</span><span>€10</span><span>€20</span><span>€30</span><span>€40</span><span>€50</span><span>Any</span></div>${tab==="ag"||EXH.some(e=>e.pd)?`<div class="mypass"><div class="mph">${ddH("ag.passes","list","My passes",MYPASS.size,passOpen)}${MYPASS.size?`<b>${passNames()}</b>`:"<span>See the price you pay</span>"}</div><div class="mpl"${passOpen?"":" hidden"}>${PASSES.map(([k,l,info,url])=>`<label class="opt"><input type="checkbox" data-a="ag.pass" data-v="${k}"${MYPASS.has(k)?" checked":""}><span>${l}${url?`<a href="${url}" target="_blank" rel="noopener" aria-label="${l}, website">&#8599;</a>`:""}</span><em>${info}</em></label>`).join("")}</div></div>`:""}`;
   return lap()?lrow("price",body):pnH("Price","",st.price!==null?tab+".clrprice":"",body); };
-const grpH = (label,hours) => `<h3 class="grp">${esc(label)}${hours?`<span>${hours}</span>`:""}</h3>`;
+/* the header above a group, on every tab. A tap folds the group. What you fold stays folded on your next visit, except single days. */
+const FOLD = new Set(load("folded",[]));
+const foldKeeps = k => k==="Top picks"||k==="All films"||k==="Around town"||GROUPS.some(g=>g[1]===k)||AREAS.includes(k)||["Closing soon","Running","Opening soon","Also at the museums"].includes(k);
+const saveFold = () => put("folded",[...FOLD].filter(foldKeeps));
+/* fixed: no folding, for when you asked for just this (a search, one part of the day) */
+const grpH = (label,note,n,fixed) => { const on=fixed||!FOLD.has(label), h=`${esc(label)}${n===undefined||n===""?"":`<small>${n}</small>`}${note?`<small>${note}</small>`:""}`;
+  return `<h3 class="xh${on?"":" shut"}">${fixed?`<div>${h}</div>`:`<button type="button" data-a="fold" data-v="${esc(label)}" aria-expanded="${on}">${h}${TG_ICON}</button>`}</h3>`; };
 const tagH = ([l,c],cls="") => `<span class="tag${cls}${l==="Queer"?" tq":""}" style="background:${c}">${esc(l)}</span>`;
 function setFilters(sel,html){
   const p=document.querySelector(sel+" .ddp.on"), st=p?p.scrollTop:0;
@@ -2251,7 +2244,7 @@ function renderList(){
   }
   const by={}, cap=sq?state.more:evs.length; evs.slice(0,cap).forEach(e=>(by[key(e)]=by[key(e)]||[]).push(e));
   let html="";
-  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),by[k].length)+`<div class="evl">${rowsH(by[k])}</div>`; }
+  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),"",by[k].length,sq)+`<div class="evl">${rowsH(by[k])}</div>`; }
   if(evs.length>cap) html+=`<button type="button" class="act morea" data-a="ag.more">Show more</button>`;
   if(!evs.length) html=sq?`<div class="empty">No events found on any day.${clrS("ag")}</div>`:`<div class="empty">Nothing coming up in the next 4 weeks. Try clearing the search or switching some filters back on.${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html;
@@ -2334,8 +2327,8 @@ function render(){
   const by={}; shown.forEach(e=>{ const k=wk?at(e):isStill(e)?"still":todOf(e); (by[k]=by[k]||[]).push(e); });
   let html="";
   if(wk) for(const k of WK) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl">${rowsH(by[k])}</div>`;
-  if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close")+`<div class="evl still">${rowsH(by.still)}</div>`;
-  if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length)+`<div class="evl">${rowsH(list)}</div>`; }
+  if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close",by.still.length)+`<div class="evl still">${rowsH(by.still)}</div>`;
+  if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl">${rowsH(list)}</div>`; }
   if(!shown.length) html=`<div class="empty">${wk?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hitDays(),wk?WK[2]:state.day,"ag.day")}${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html+wkMore(state.day,wk); drawRail(!wk&&shown.length>=12);
   route(false);
@@ -2873,12 +2866,13 @@ function zDrawer(f){
 }
 function zineH(arr){
   if(!arr.length) return "";
+  const head=cinState.q.length>1?"":grpH("All films","",arr.length);
   const ord=`<span class="zl">Order</span>${[["time","By start time"],["az","A to Z"],["most","Most screenings"]].map(([v,l])=>`<button type="button" data-a="cin.zsort" data-v="${v}" aria-pressed="${ZSORT===v}">${l}</button>`).join("")}`;
   if(ZSORT!=="time"){
     const s=[...arr].sort(ZSORT==="az"?(a,b)=>a.t.localeCompare(b.t):(a,b)=>b.s.length-a.s.length||a.t.localeCompare(b.t));
-    return `<div class="zbar">${ord}</div><div class="zgrid">${s.map(filmZine).join("")}</div>`;
+    return `${head}<div><div class="zbar">${ord}</div><div class="zgrid">${s.map(filmZine).join("")}</div></div>`;
   }
-  return `<div class="zbar">${ord}</div><div class="zgrid">${arr.map(filmZine).join("")}</div>`;   // arr is already in start-time order
+  return `${head}<div><div class="zbar">${ord}</div><div class="zgrid">${arr.map(filmZine).join("")}</div></div>`;   // arr is already in start-time order
 }
 function zMark(){ document.querySelectorAll("#cinlist .zt").forEach(a=>{ const on=cinState.open.has(a.dataset.k); a.classList.toggle("on",on); const b=a.querySelector(".zp"); if(b) b.setAttribute("aria-expanded",on); }); }
 function zPlace(){   // the open film's drawer goes right under the row its poster is in, so the wall does not reshuffle
@@ -2897,7 +2891,7 @@ document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&cinState.open.si
 const pickPic=f=>{ const i=FI[f.k]||{}; return i.st||i.ps||""; };
 function picksH(picks){   // top picks as a bill: picture, a red label, big title, the first times as ticket links
   if(!picks.length) return "";
-  return `<div class="tpk"><h3 class="tph">Top picks</h3><div class="tpl">${picks.map(({label,f},i)=>{ const {gs}=factsOf(f), pu=pickPic(f), info=FI[f.k]||{};
+  return `<div class="tpk">${grpH("Top picks","",picks.length)}<div class="tpl">${picks.map(({label,f},i)=>{ const {gs}=factsOf(f), pu=pickPic(f), info=FI[f.k]||{};
     return `<article class="tp" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><a class="tpi pc" href="${filmUrl(f.k)}" tabindex="-1" aria-hidden="true">${pu?`<img loading="lazy" decoding="async" src="${esc(imgUrl(pu,600))}" alt=""${!info.st?' class="tall"':""}>`:`<span class="tpn">${esc(gs[0]||"Film")}</span>`}</a><span class="why">${esc(label)}</span>
       <div class="tpb"><h4><a href="${filmUrl(f.k)}">${esc(f.t)}</a></h4><p class="tpm">${esc([gs.slice(0,2).join(" / "),f.yr,f.du?f.du+" min":""].filter(Boolean).join(" · "))}</p>
       <div class="tpt">${f.s.slice(0,3).map(e=>`<a href="${esc(e.u||"#")}" target="_blank" rel="noopener"><b>${e.h?tmC(e):"No time"}</b>${esc(shortV(e.v).split(" · ")[0])}</a>`).join("")}${f.s.length>3?`<a class="mo" href="${filmUrl(f.k)}">+${f.s.length-3}</a>`:""}</div></div></article>`; }).join("")}</div></div>`;
@@ -2979,9 +2973,9 @@ const saveEx = () => put("exh-prefs",{per:exState.per?1:0,venues:[...exState.ven
 const exOk = (e,free) => exMatch(e) && (!exState.sub||exState.sub.has(e.exs)) && (free||((!exState.areas.size||exState.areas.has(e.ar||"")) && (!exState.venues.size||exState.venues.has(e.v)))) && priceOk(e,exState.price);
 const exMatch = e => !exState.q || hasWords(evText(e),exState.q);
 /* ---- the wall and the venues ---- */
-let xMore=false; const xShut=new Set();   // descriptions in full; the headers you folded, until you leave the page
-const exHead=(t,n,word="")=>{ const on=!exShut(t); return `<h3 class="xh${on?"":" shut"}"><button type="button" data-a="ex.fold" data-v="${esc(t)}" aria-expanded="${on}">${esc(t)}<small>${n}${word}</small>${TG_ICON}</button></h3>`; };
-const exShut=t=>xShut.has(t)&&exState.q.length<2;   // a search looks everywhere
+let xMore=false;   // descriptions in full
+const exOnly=()=>exState.q.length>1||exState.status!=="any";   // you asked for just this: nothing folded
+const exShut=t=>FOLD.has(t)&&!exOnly();
 let xOpen=null, xLeft=[];   // the exhibition that is open; the ones on the page, in order, for the arrows
 const exDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const exTitle=e=>headTail(e.t)[0].replace(/^(tentoonstelling|expositie|exhibition)\s*:?\s+(?=["“'‘A-Z])/i,"").replace(/^["“'‘]([^"“”]+)["”'’]$/,"$1");
@@ -2996,14 +2990,14 @@ const picH=(e,extra="",bare)=>`<span class="xi${e.im&&e.im[2]?" house":""}" styl
 document.addEventListener("error",ev=>{ const p=ev.target.closest?.(".xi"); if(!p||ev.target.tagName!=="IMG") return; ev.target.remove(); p.classList.remove("house");
   const t=p.closest("[data-t]"); if(!p.querySelector(".xw")&&t) p.insertAdjacentHTML("afterbegin",`<span class="xw"><span style="${exFs(t.dataset.t)}">${esc(t.dataset.t)}</span></span>`); },true);
 function exWall(groups,ws){
-  return groups.filter(g=>g[1].length).map(([t,l])=>exHead(t,l.length)+(exShut(t)?"":`<div class="wall">${l.map(e=>{ const i=VISIBLE.push(e)-1;
+  return groups.filter(g=>g[1].length).map(([t,l])=>grpH(t,"",l.length,exOnly())+(exShut(t)?"<div></div>":`<div class="wall">${l.map(e=>{ const i=VISIBLE.push(e)-1;
     const flag=exSoon(e)?`<span class="xf">${exLeft(e)}</span>`:exNew(e)?'<span class="xf nw">New</span>':"";
     return `<div class="xb" data-k="${esc(keyOf(e))}" data-t="${esc(exTitle(e))}" style="--r:${Math.min(1.9,Math.max(.72,e.im?e.im[1]:1.5))}"><button type="button" class="xo" data-a="ex.open" data-v="${esc(keyOf(e))}" aria-expanded="false">${picH(e,flag)}<span class="xt">${esc(exTitle(e))}</span><span class="xp">${esc(e.v||"")}${e.d>todayIso?` · from ${fmt(e.d)}`:""}</span></button>${bmH(ws.has(keyOf(e)),i)}</div>`; }).join("")}</div>`)).join("");
 }
 function exVenues(list){
   const by={}; list.forEach(e=>{ const a=e.ar||"Around town", v=e.v||"Amsterdam"; ((by[a]=by[a]||{})[v]=by[a][v]||[]).push(e); });
   const n=a=>Object.keys(by[a]).length;
-  return Object.keys(by).sort((a,b)=>(a==="Around town")-(b==="Around town")||n(b)-n(a)).map(a=>exHead(a,n(a),n(a)===1?" venue":" venues")+(exShut(a)?"":`<div class="xvn">${
+  return Object.keys(by).sort((a,b)=>(a==="Around town")-(b==="Around town")||n(b)-n(a)).map(a=>grpH(a,"",n(a)+(n(a)===1?" venue":" venues"),exOnly())+(exShut(a)?"<div></div>":`<div class="xvn">${
     Object.entries(by[a]).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0])).map(([v,l])=>{
       const own=l.filter(e=>e.im&&!e.im[2]), pics=own.length?own.slice(0,3):[l.find(e=>e.im)||l[0]];
       return `<div class="pv"><div class="plp" aria-hidden="true">${pics.map(e=>`<span class="xi${e.im&&e.im[2]?" house":""}" style="--tc:${tagFor(e)[1]}">${e.im?`<img src="${esc(e.im[0])}" alt="" loading="lazy" decoding="async">`:""}</span>`).join("")}</div><h4>${venueLink(v)}</h4>${l.map(e=>`<button type="button" class="xl" data-a="ex.open" data-k="${esc(keyOf(e))}" data-v="${esc(keyOf(e))}" aria-expanded="false"><span>${esc(exTitle(e))}</span><i class="${exSoon(e)?"r":""}">${exSoon(e)?exLeft(e):exWhen(e)}</i></button>`).join("")}</div>`; }).join("")}</div>`)).join("");
@@ -3130,7 +3124,7 @@ function renderMine(){
   const loose=[...new Set(todo.map(o=>o.sc?1:0))], looseT=loose.length>1?"Exhibitions & cinema":loose[0]?"Cinema":"Exhibitions";
   const seen=SEEN.map(w=>({...w,end:parse(w.ed)})).sort((a,b)=>a.t.localeCompare(b.t));
   const srow=w=>`<div class="ev st xr" style="--tc:#7A6A3F"><div class="xd"><small>until</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${esc(w.v||"")}</p></div><span class="xacts"><button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button></span></div>`;
-  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet")+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
+  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet",todo.length)+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
        : `<div class="empty">${nn?"Nothing saved here yet.":"Nothing saved yet."} Tap the bookmark on any event, film or exhibition.</div>`)
     + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary><div class="evl">${past.map(mineRow).join("")}</div></details>`:"")
     + (mineUI.sel?"":placesH()
@@ -3143,17 +3137,17 @@ function renderMine(){
 window.__mine=()=>{ if(CUR!=="mine") showTab("mine"); scrollTo({top:0}); };
 /* the hours of the day beside the list: tap one to go there */
 const rail=document.createElement("nav"); rail.id="rail"; rail.setAttribute("aria-label","Hours"); document.body.append(rail);
-let railRows=[];
+let railRows=[], railOn=false;
 let railHold="";   // the hour just tapped: it stays the red one until you scroll yourself
 function drawRail(on){
-  railRows=[]; railHold=""; if(on){ const seen=new Set(); document.querySelectorAll("#aglist .evl:not(.still) .ev").forEach(r=>{ const h=(r.querySelector(".t")?.firstChild?.data||"").match(/^(\d\d):/)?.[1]; if(h&&!seen.has(h)){ seen.add(h); railRows.push([h,r]); } }); }
+  railOn=on; railRows=[]; railHold=""; if(on){ const seen=new Set(); document.querySelectorAll("#aglist .xh:not(.shut)+.evl:not(.still) .ev").forEach(r=>{ const h=(r.querySelector(".t")?.firstChild?.data||"").match(/^(\d\d):/)?.[1]; if(h&&!seen.has(h)){ seen.add(h); railRows.push([h,r]); } }); }
   rail.classList.toggle("on",railRows.length>=5); if(railRows.length<5){ rail.innerHTML=""; return; }
   const part=h=>h<"06"||h>="22"?3:h>="17"?2:h>="12"?1:0;
   rail.innerHTML=railRows.map(([h],i)=>`<button type="button" data-h="${h}"${i&&part(h)!==part(railRows[i-1][0])?' class="gap"':""}>${h}:00</button>`).join(""); railAt();
 }
 rail.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; const r=railRows.find(x=>x[0]===b.dataset.h)?.[1]; if(!r) return;
-  const nav=document.querySelector("nav.tabs").offsetHeight, top=r.previousElementSibling?r:(r.parentElement.previousElementSibling||r);
-  railHold=b.dataset.h; scrollTo({top:top.getBoundingClientRect().top+scrollY-nav-10,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); railAt(); });
+  const over=document.querySelector("nav.tabs").offsetHeight+$("#aglist .xh").offsetHeight;   // the tabs and the header stay in view
+  railHold=b.dataset.h; scrollTo({top:r.getBoundingClientRect().top+scrollY-over-10,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); railAt(); });
 for(const t of ["wheel","touchmove","keydown","mousedown"]) addEventListener(t,ev=>{ if(railHold&&!ev.target.closest?.("#rail")){ railHold=""; } },{passive:true});
 function railAt(){
   if(!railRows.length||!rail.classList.contains("on")) return;
@@ -3297,8 +3291,10 @@ const ACT = {
   "ex.pq":v=>{ exState.price=v==="any"?null:+v; renderExh(); route(false); },
   "ex.clrprice":()=>{ exState.price=null; renderExh(); route(false); },
   "ex.open":v=>{ xOpen=xOpen===v?null:v; exPlace(true); },
-  "ex.fold":v=>{ const was=[...document.querySelectorAll(".xh button")].find(b=>b.dataset.v===v)?.getBoundingClientRect().top; xShut.has(v)?xShut.delete(v):xShut.add(v); renderExh();
-    const b=[...document.querySelectorAll(".xh button")].find(x=>x.dataset.v===v); if(b){ b.focus({preventScroll:true}); const h=b.parentElement; h.style.position="static"; const at=h.getBoundingClientRect().top; h.style.position=""; scrollBy(0,at-was); } },   // the header stays under your finger
+  "fold":v=>{ const all=()=>[...document.querySelectorAll(`#view-${CUR} .xh>button`)].find(b=>b.dataset.v===v), was=all().getBoundingClientRect().top;
+    const shut=!FOLD.has(v); shut?FOLD.add(v):FOLD.delete(v); saveFold();
+    if(CUR==="exh") renderExh(); else { const b=all(); b.parentElement.classList.toggle("shut",shut); b.setAttribute("aria-expanded",!shut); if(CUR==="agenda") drawRail(railOn); }
+    const b=all(), h=b.parentElement; b.focus({preventScroll:true}); h.style.position="static"; const at=h.getBoundingClientRect().top; h.style.position=""; scrollBy(0,at-was); },   // the header stays under your finger
   "ex.more":()=>{ xMore=!xMore; exPlace(); $("#exlist .xdr")?.focus({preventScroll:true}); },
   "ex.go":v=>{ xOpen=v; exPlace(true); },
   "ex.step":v=>{ const e=xLeft[xLeft.findIndex(x=>keyOf(x)===xOpen)+ +v]; if(e){ xOpen=keyOf(e); exPlace(true); $(`.xnv [data-v="${v}"]`)?.focus({preventScroll:true}); } },
