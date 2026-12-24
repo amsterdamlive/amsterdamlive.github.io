@@ -22,7 +22,7 @@ SKIP = {"ra.co", "www.melkweg.nl", "github.com"}  # Resident Advisor gives its n
 # ---------- what is a name ----------
 B2B = re.compile(r"\s+(?:b2b2b|b2b|b3b|f2f)\s+", re.I)
 NOT_A_NAME = re.compile(
-    r"^(?:more .*|tba|tbc|t\.b\.a\.?|t\.b\.c\.?|more|and more|en meer|many more|friends|residents?|guests?|guest dj'?s?|(?:very |some )?special .*guests?|on rotation|a-z|loods.*|.*\bhosting|.*\bdj['’]?s|\d+ ?(?:hrs?|hours?|uur|pm|am)|surprise.*|secret.*|mystery.*|unknown|dj'?s?|dj team|line-?\s?up.*|full line.*|"
+    r"^(?:more .*|tba|tbc|t\.b\.a\.?|t\.b\.c\.?|more|and more|en meer|many more|friends|residents?|guests?|guest dj'?s?|(?:very |some )?special .*guests?|on rotation|a-z|loods.*|.*\bhosting|.*\bdj['’]?s|\d+ ?(?:hrs?|hours?|uur|pm|am)|surprise.*|secret(?: (?!cinema\b).*)?|mystery.*|unknown|dj'?s?|dj team|line-?\s?up.*|full line.*|"
     r"live|live acts?|hosts?|host(?:ed)? by.*|support|resident dj'?s?|local dj'?s?|various.*|\W*|\d+|programma|programme|timetable|tickets?|gratis|free|entree|entrance|area|home|contact|agenda|about|over ons|room \d|main|mainstage|main stage|main hall|upstairs.*|basement|restroom|bar|deck (?:\w+|\d)|insta|3voor12|aka|[^\[]*\]|fb|soundcloud|upcoming|capacity.*|dj’s|secret line-?up|de unie|de liefde|het restaurant|"
     r"club|party|night|music|muziek|house|techno|disco|dj night|dj sets?|clubavond|all night(?: long)?|open to close|vinyl only|doors?|see tickets|menu|vorige|volgende|share|deel)$"
     r"|\b(?:tba|tbc|more tba|announced|bekend|line-?up|tickets?|sold out|uitverkocht|ticketshop|presale|doors? open|dress ?code|cookies?|privacy|instagram|facebook|whatsapp|newsletter|nieuwsbrief|festival|edition|editie|anniversary|powered by|poster|design|dinner|waaronder|set times|via our|open to all|"

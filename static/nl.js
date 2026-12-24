@@ -282,6 +282,7 @@
  "to late": "tot laat",
  "Opening hours are not in our sources yet.": "Openingstijden staan nog niet in onze bronnen.",
  "Add to calendar": "In agenda zetten",
+ "Search SoundCloud": "Zoek op SoundCloud",
  "Add to saved": "Toevoegen",
  "Remove": "Weghalen",
  "Check the venue": "Check de locatie",
