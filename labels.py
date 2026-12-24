@@ -18,17 +18,34 @@ SPORT = re.compile(r"\b(?:jumping amsterdam|\w*parkloop|bosloop|parkrun|run ?clu
 SPORT_TRAIN = re.compile(r"\b(?:q?/?knoccii|\w*nocci+)\b", re.I)
 NOT_SPORT = re.compile(r"\bfilm|movie|disco|book|boek|lezing|lecture|\btalk\b|expo|kunst van|concert|art of", re.I)
 WALK = re.compile(r"\w*wandeling\b|\bwalking tour\b|\blight festival\b|^rondleiding\b", re.I)         # I amsterdam files walks and light art under music
+# (types it may come from, title says, title does not say, type it is). The first that fits counts.
+STAGE = {"music", "live", "classical"}
+RETYPE = [
+    (STAGE | {"club", "community", "theatre"}, r"\bworkshop\b|\bcursus\b", r"concert\b|presentati|toonmoment|\+", "workshop"),
+    (STAGE | {"other"}, r"^(?:rondleiding|guided tour)\b", None, "community"),
+    (STAGE | {"community"}, r"\b(?:kinder|baby|peuter|kleuter)concert\w*|\bkinder(?:kerstfeest|voorstelling|disco)\b", None, "kids"),
+    (STAGE | {"other"}, r"\bcomedy\b|\bstand-?up\b", r"musical|band\b", "comedy"),
+    (STAGE, r"\bart exhibition\b|\bexpositie\b", r"concert|live", "community"),
+    (STAGE | {"other", "theatre", "community"}, r"\b(?:new year.?s eve|nye|oud (?:en|&) nieuw|oudejaars\w*)\b.*\b(?:party|disco|feest)\b|\b(?:party|disco|feest)\b.*\b(?:new year.?s eve|nye|oud (?:en|&) nieuw)\b", r"kids|kinder|concert", "club"),
+    ({"other"}, r"\bbingo\b|\w*beurs(?:zen)?\b|kunstrai|\w*markt\b|\binfo ?caf[eé]\b|\bhangout\b", None, "community"),
+    ({"other"}, r"\bherdenking\b", None, "community"),
+]
+RETYPE = [(a, re.compile(rx, re.I), re.compile(no, re.I) if no else None, c) for a, rx, no, c in RETYPE]
 SPORT_FROM = {"community", "other", "workshop", "class", "kids"}
 
 
 def apply(events):
     """Drop entries that say there is nothing on, and correct the types. Returns (events, dinners, sport events)."""
-    out, food, sport = [], 0, 0
+    out, food, sport, fixed = [], 0, 0, 0
     for e in events:
         t, c = e["t"], e.get("c")
         if NO_EVENT.match(t): continue
         if c in SPORT_FROM and (SPORT.search(t) or SPORT_TRAIN.search(t)) and not NOT_SPORT.search(t): e["c"] = "sport"; sport += 1
         elif (c in FOOD_FROM and FOOD.search(t) and not NOT_FOOD.search(t)) or (c in ("music", "other") and FOOD_FEST.search(t)): e["c"] = "food"; food += 1
         elif c == "music" and WALK.search(t) and "concert" not in t.lower(): e["c"] = "other"
+        else:
+            to = next((c2 for a, rx, no, c2 in RETYPE if c in a and not e.get("ed") and rx.search(t) and not (no and no.search(t))), None)
+            if to and to != c: e["c"] = to; fixed += 1
         out.append(e)
+    if fixed: print(f"  types: {fixed} put right by what the title says")
     return out, food, sport

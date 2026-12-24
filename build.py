@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import datetime, glob, importlib, json, os, re, sys, unicodedata
+import datetime, difflib, glob, importlib, json, os, re, sys, unicodedata
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -373,7 +373,7 @@ def collect(today):
 def norm(s): return re.sub(r"[^a-z0-9]", "", s.lower())[:22]
 
 # Words that say nothing about which event it is, ignored when comparing titles across sources
-TITLE_NOISE = set("ade amsterdam dance event special the a de het een van pres presents x w with at in met bij live 2025 2026".split())
+TITLE_NOISE = set("ade amsterdam dance event special the a de het een van pres presents x w with at in met bij live 2025 2026 2027 2028".split())
 def title_words(t): return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in TITLE_NOISE and len(w) > 1}
 def same_event(t1, t2):
     """Clearly the same event: one title's words all appear in the other ('Malugi' and 'Malugi - ADE')."""
@@ -389,6 +389,8 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
+    if j and not keep.get("_j"): keep["_j"] = j
     pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
     if pa: keep["pa"] = pa
     if copy["s"] != keep["s"]:
@@ -451,7 +453,7 @@ RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlm
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
-                                 "hosted host bar40 concert show voorstelling sold out uitverkocht new".split())
+                                 "hosted host bar40 concert show voorstelling sold out uitverkocht new festival".split())
 VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
@@ -487,13 +489,14 @@ def night_match(a, b):
     if not sv: return 0
     ta, tb = norm(a["t"]), norm(b["t"])
     na = {w for w in _night_words(a["t"]) if w.isdigit()}; nb = {w for w in _night_words(b["t"]) if w.isdigit()}
-    if na and nb and not na & nb and ta != tb: return 0             # 'Concert 2' and 'Concert 3'
+    if na and nb and not na & nb: return 0             # 'Concert 2' and 'Concert 3'
     if a["s"] == b["s"]:                                          # one source listing a show twice
         if ta == tb:                                            # same title, other time = another session
             if (a.get("h") or "") == (b.get("h") or ""): return 9
             return 4 if not (a.get("h") and b.get("h")) and a.get("u") == b.get("u") else 0   # a second line without a time for the same page
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
+        if a["s"] in AGG and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
         sa, sb = _span(a), _span(b)
         if a.get("u") != b.get("u") and a.get("p") != b.get("p") and abs(sa[0] - sb[0]) >= 120: return 0     # dinner plus party, and the party alone
         return 5 if len(wa & wb) / len(wa | wb) >= 0.6 and sa[0] < sb[1] and sb[0] < sa[1] else 0
@@ -506,6 +509,7 @@ def night_match(a, b):
     if ta == tb: return 8
     wa, wb = _night_words(a["t"]), _night_words(b["t"])
     common = wa & wb
+    if both and sv == 2 and min(len(ta), len(tb)) >= 8 and difflib.SequenceMatcher(None, re.sub(r"[^a-z0-9]", "", _plain(a["t"])), re.sub(r"[^a-z0-9]", "", _plain(b["t"]))).ratio() >= 0.88: return 5     # spelled differently: 'Fata Morganisch', 'FataMorganisch'
     if not common:                                               # the club says 'Club Night', RA names the DJs: one night in one club
         return 1 if both and gap <= 30 and sv == 2 and a.get("c") == b.get("c") == "club" and {source_rank(a["s"]), source_rank(b["s"])} == {0, 1} else 0
     small = wa if len(wa) <= len(wb) else wb
@@ -630,21 +634,24 @@ def same_place(a, b):
     return a.get("c") == b.get("c") == "protest" and (not a.get("h") or not b.get("h") or a["h"] == b["h"])
 
 def drop_misplaced(events):
-    """Amsterdam Alternative sometimes names another venue than the one that hosts a night. When a venue's own site has
-    the same full title on that day, starting within half an hour, its listing stands and the other one goes."""
+    """An agenda sometimes names another venue than the one that hosts a night. When a venue's own site has the same full
+    title on that day, starting within half an hour, its listing stands and the other one goes. Amsterdam Alternative does
+    this often, so any title counts; for the other agendas it has to be a title of three words or more ('New Year's Eve' is
+    a different party in every bar)."""
     title = lambda e: re.sub(r"[^a-z0-9]", "", e["t"].lower())
     own = {}
     for e in events:
         if not source_rank(e["s"]) and e.get("c") != "film" and e.get("h"): own.setdefault((e["d"], title(e)), []).append(e)
     def stays(e):
-        if e["s"] != "amsterdamalternative" or not e.get("h") or e.get("c") == "film": return True
+        if source_rank(e["s"]) < 2 or not e.get("h") or e.get("c") == "film" or e.get("ed"): return True
+        if e["s"] != "amsterdamalternative" and len({w for w in _night_words(e["t"]) if not w.isdigit()}) < 3: return True
         for x in own.get((e["d"], title(e)), []):
             if abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
         return True
     return [e for e in events if stays(e)]
 
 # One place, two names in the agendas -> the name we use
-PLACE_NAMES = {"vereniging de trut": "De Trut", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
+PLACE_NAMES = {"vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
                "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
                "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk"}
 
@@ -903,6 +910,12 @@ def main():
     looked = geo.enrich(events)
     events = merge_same_night(events)
     events = merge_exhibitions(events)
+    try:                                             # prices for what is still without: the venue's own page, then Jamr
+        import pageprices
+        st = pageprices.fill_own(events, today, 0 if os.environ.get("NO_PAGE_PRICES") else None)
+        print(f"  prices, second round: {st['venue']} events from the venue's page, {st['jamr']} from Jamr; {st['read']} of {st['wanted']} pages read, {st['found']} with a price")
+    except Exception as ex: print(f"  !! second price round skipped ({ex})")
+    for e in events: e.pop("_j", None)
     import saved
     names = saved.fixes("names")                     # one short name per museum, after the pins are looked up
     for e in events:

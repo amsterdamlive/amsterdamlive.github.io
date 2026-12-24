@@ -1,5 +1,5 @@
 {
- "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. names: a long venue name and the short one to show. films: the title in small letters without punctuation, as in filmmeta.json.",
+ "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. names: a long venue name and the short one to show. addresses: what to look up for the pin of a place whose own words are not found. films: the title in small letters without punctuation, as in filmmeta.json.",
  "venues": {
   "ARTIS Amsterdam Royal Zoo": {
    "lat": 52.36696,
@@ -261,5 +261,11 @@
   "Grachtenmuseum Amsterdam": "Museum of the Canals",
   "Vincent Hall | Playmobil Exhibition | Amsterdam": "Vincent Hall",
   "Stopera (Centrale hal van het Stadsloket Centrum)": "Stopera"
- }
+ },
+"addresses": {
+"Boven de A10 op de Jan van Galenstraat, vlakbij OLVG West": "Station Jan van Galenstraat",
+"De Rietwijker": "Parlevinker 9",
+"Jan van Galenstraat A10 snelweg": "Station Jan van Galenstraat",
+"Lineausstraat 112, vlakbij Jumbo supermarkt": "Linnaeusstraat 112"
+}
 }

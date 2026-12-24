@@ -37,7 +37,7 @@ CATS = [
 CATS = [(c, re.compile(rx, re.I)) for c, rx in CATS]
 VENUE_CATS = [
     (re.compile(r"concertgebouw|muziekgebouw|orgelpark|splendor|\bkerk|kerk\b|synagoge|sjoel|noorderkerk|de duif|conservatorium", re.I), "classical"),
-    (re.compile(r"^club |\bclub$|escape|prime|john doe|shelter|noir|parallel|radion|garage noord|tilla tec|jimmy woo|tequila club|bitterzoet nights", re.I), "club"),
+    (re.compile(r"^club |\bclub$|soulkitchen|escape|prime|john doe|shelter|noir|parallel|radion|garage noord|tilla tec|jimmy woo|tequila club|bitterzoet nights", re.I), "club"),
     (re.compile(r"theater|delamar|schouwburg|kleine komedie|bellevue|frascati|mascini", re.I), "theatre"),
 ]
 
@@ -104,5 +104,8 @@ def parse(text, today):
         others = [h for h in times[e["d"], e["t"].lower(), e["v"]] if h and h != e.get("h")]
         return bool(others) and (not e.get("h") or any(0 < _mins(e["h"]) - _mins(h) <= 60 for h in others))
     out = [e for e in out if not twice(e)]
+    first = lambda t: " ".join(t.lower().split()[:2])             # a church's whole season of lunch concerts, each soloist on every date: only the one with a time is on
+    timed = {(e["d"], e["v"], first(e["t"])) for e in out if e.get("h")}
+    out = [e for e in out if e.get("h") or (e["d"], e["v"], first(e["t"])) not in timed]
     often = Counter((e["t"].lower(), e["v"]) for e in out if e["c"] in ("live", "club"))
     return [e for e in out if often[e["t"].lower(), e["v"]] < HOUSE]

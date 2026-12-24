@@ -1,6 +1,7 @@
 """Amsterdam Art (amsterdamart.com/agenda): what about 95 galleries and art spaces show, in two lists: "on view now" (with
 the last day) and "upcoming" (with first and last day). Titles link to the gallery's own page. A gallery's own reader wins;
-this fills in the many small galleries and is the backup for the rest."""
+this fills in the many small galleries and is the backup for the rest. Its page of locations has a map with the exact spot of
+each gallery: that gives the pins."""
 import datetime, json, re
 
 from bs4 import BeautifulSoup
@@ -13,6 +14,8 @@ except ImportError:
 
 URL = "https://amsterdamart.com/agenda/"
 LISTS = {"now": URL + "?status=now", "upcoming": URL}
+PLACES = "https://amsterdamart.com/en/locations/"
+SPOT = re.compile(r'"latitude":"(\d\d\.\d+)","longitude":"(\d\.\d+)","name":("(?:[^"\\]|\\.)*")')
 SKIP = re.compile(r"\bclosed\b|gesloten|^\W*$", re.I)
 KIDS = re.compile(r"kinder|speurtocht|\bkids\b|vakantie", re.I)
 TALK = re.compile(r"\b(?:talk|symposium|lezing|gesprek|lecture|screening)\b", re.I)
@@ -24,8 +27,21 @@ def fetch(out, today=None):
     data = {k: _net.get(u)[0] for k, u in LISTS.items()}
     n = sum(h.count('class="art-ahead-event-tile"') for h in data.values())
     if n < 10: raise RuntimeError(f"only {n} items on the agenda")
+    try: data["places"] = json.dumps(spots(_net.get(PLACES)[0]))
+    except RuntimeError as ex: print(f"    Amsterdam Art: no map today ({ex})")          # the agenda itself is fine
     with open(out, "w") as f: json.dump(data, f, ensure_ascii=False)
     return n
+
+
+def _name(v):
+    v = re.sub(r"[^a-z0-9]", "", v.lower())
+    return re.sub(r"gallery|galerie|amsterdam|^stichting|^dof", "", v) or v
+
+
+def spots(html):
+    """{gallery: [lat, lon]} from the map on the page of locations."""
+    from html import unescape
+    return {_name(unescape(json.loads(n))): [float(la), float(lo)] for la, lo, n in SPOT.findall(html)}
 
 
 def _t(x): return re.sub(r"\s+", " ", x.get_text(" ")).strip() if x else ""
@@ -55,8 +71,9 @@ def _title(t, venue):
 
 
 def parse(text, today):
-    out, seen = [], set()
-    for kind, html in json.loads(text).items():
+    out, seen, data = [], set(), json.loads(text)
+    pins = json.loads(data.pop("places", None) or "{}")
+    for kind, html in data.items():
         s = BeautifulSoup(html, "html.parser")
         for group in s.select(".art-ahead-event-grid-group"):
             head = _t(group.select_one("h2"))
@@ -78,6 +95,7 @@ def parse(text, today):
                 if kind == "now" or days > 10: e["c"] = "exhibition"
                 else: e["c"] = "kids" if KIDS.search(title) else "talk" if TALK.search(title) else "workshop" if WORKSHOP.search(title) else "exhibition" if days > 1 else "community"
                 if last > first or e["c"] == "exhibition": e["ed"] = last.isoformat()
+                if _name(venue) in pins: e["pin"] = pins[_name(venue)]
                 k = (e["t"].lower(), venue)
                 if k in seen: continue
                 seen.add(k); out.append(e)

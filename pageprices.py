@@ -33,7 +33,7 @@ HOST_MAX_FAILS = 3           # a site that fails this many times in a row is ski
 HTTP_WORKERS = 6
 RENDER = {"radar", "desering"}           # sources whose pages need a real browser to show the price (all others: plain HTTP, much faster)
 LOOKAHEAD_DAYS = 120
-LOOKAHEAD = {"westergas": 400, "ziggodome": 500, "orgelpark": 400}     # few pages, sold far ahead
+LOOKAHEAD = {"westergas": 400, "ziggodome": 500, "orgelpark": 400, "krakeling": 250, "gashouder": 400, "arti": 250}     # few pages, sold far ahead
 RAW = re.compile(r"/Show/Details/|//stadsherstel\.nl/|//(?:www\.)?gashouder\.nl/|ziggodome\.nl/api/")   # readers that need the page itself: JSON, a table row, a button
 
 
@@ -551,10 +551,18 @@ def read_westergas(t):
         return read_gashouder(t)
     m = _m(r"Prijzen tussen\s*\**\s*€\s*(\d+(?:[.,]\d{1,2})?)\s*\**\s*en\s*\**\s*€\s*(\d+(?:[.,]\d{1,2})?)", t)
     if m:
-        f = lambda x: "€" + re.sub(r"[.,]00$", "", x.replace(".", ","))
-        return f(m.group(1)) + " to " + f(m.group(2))
+        lo, hi = _num(m.group(1)), _num(m.group(2))
+        return clean(f"€{lo if lo >= 2 else 0:.2f}-{hi:.2f}")       # €1 is a pass or a child: "up to"
     m = _m(r"\bPrijs:?\s*\**\s*€\s*(\d+(?:[.,]\d{1,2})?)", t)
     return clean("€" + m.group(1)) if m else None
+
+
+def read_arti(t):
+    """arti.nl, under the dates: 'Gratis toegang' or 'Toegang €5 | gratis voor leden en studenten'."""
+    m = _m(r"^\W*Toegang\s*€\s*(\d+(?:[.,]\d{1,2})?)", t)
+    if m:
+        return clean("€" + m.group(1))
+    return "Free" if _m(r"^\W*Gratis toegang\W*$", t) else None
 
 
 def _nothing(t):
@@ -568,7 +576,7 @@ READERS = {
     "offbeat": read_offbeat, "odessa": read_odessa, "dezwijger": read_dezwijger,
     "radion": _nothing, "garagenoord": _nothing, "debalie": _nothing, "ccamstel": _nothing, "vrankrijk": read_vrankrijk, "splendor": _nothing, "westergas": read_westergas, "desering": _nothing, "skatecafe": _nothing, "volkshotel": _nothing,
     "stadsherstel": read_stadsherstel, "dehallen": read_dehallen, "ziggodome": read_ziggodome, "orgelpark": _nothing,
-    "weticket": _nothing,
+    "weticket": _nothing, "krakeling": read_westergas, "gashouder": read_gashouder, "arti": read_arti,
 }
 OPEN = {"ziggodome": open_ziggodome}      # sources whose price is read from another address than the event page itself
 DISCOUNTS = {"stadsherstel": discounts_stadsherstel, "mezrab": discounts_mezrab}     # pass prices on the event page
@@ -829,6 +837,107 @@ def fill(events, today, max_fetch=None):
     stats["applied"] = n
     keep = {u: c for u, c in cache.items() if u in wanted or (c.get("t") or "") >= (today - datetime.timedelta(days=30)).isoformat()}
     json.dump(keep, open(CACHE, "w"), indent=0, sort_keys=True, ensure_ascii=False)
+    return stats
+
+
+# ---------------------------------------------------------------- after the merge: the venue's own page, then Jamr
+# Runs on the final list, so a page is opened only for an event that still has no price. Two sources of prices:
+#   * venues of the shared reader (parsers/venues.py): their own round opens an event page only for the coming weeks;
+#     this looks at every date, with the same strict reader (_auto.page_facts);
+#   * Jamr, whose event page has one line "Prijs: EUR 32,50 - EUR 75,00" with the ticket shop's price. Compared on 24 Dec 2026
+#     with 27 prices from the venues themselves: the same lowest price in nearly all, now and then without a small booking fee. One amount
+#     there is the cheapest ticket, so it is shown as "from".
+# Asked through _net.py: robots.txt, 1.5 seconds between requests to one site, stop when a site refuses.
+OWN_BUDGET = int(os.environ.get("OWN_PRICES_BUDGET", "300"))
+OWN_THREADS = 12
+JAMR = "https://www.jamr.live/"
+
+
+def read_jamr(t):
+    m = re.search(r"^\W*Prijs:\s*(.+)$", t, re.M)
+    if not m:
+        return None
+    v = m.group(1).strip()
+    if re.fullmatch(r"(?:gratis|free)\W*", v, re.I):
+        return "Free"
+    nums = [_num(x) for x in re.findall(r"\u20ac\s*(\d+(?:[.,]\d{1,2})?)", v)]
+    if not nums or min(nums) < 2:
+        return None
+    lo, hi = min(nums), max(nums)
+    return clean(f"\u20ac{lo:.2f}-{hi:.2f}") if lo < hi <= 5 * lo else clean(f"\u20ac{lo:.2f}+")
+
+
+def _own_wanted(events, today):
+    """[(page, what to read it with, event)]: Jamr's page and the venue's own page of every event without a price."""
+    import venues
+    titles = {}
+    for e in events:
+        titles.setdefault(e.get("u"), set()).add(e.get("t"))
+    out = []
+    for e in events:
+        if e.get("p") or e.get("so") or e.get("c") in ("film", "exhibition"):
+            continue
+        cfg, u = venues.VENUES.get(e.get("s")), e.get("u") or ""
+        if cfg and cfg.get("facts", True) and e["s"] not in READERS and u.startswith("http") and len(titles[u]) == 1 and u.rstrip("/") != cfg["url"].rstrip("/"):
+            out.append((u, "venue", e))
+        j = u if u.startswith(JAMR) else e.get("_j")
+        if j:
+            out.append((j, "jamr", e))
+    return out
+
+
+def _own_price(kind, html, url, day, today):
+    if kind == "jamr":
+        from fetch import to_md
+        return read_jamr(to_md(html))
+    import _auto, venues
+    return venues.fact_price(_auto.page_facts(html, url, today, datetime.date.fromisoformat(day)).get("p"))
+
+
+def fill_own(events, today, max_fetch=None, get=None):
+    """Second round, on the merged list. Removes the helper field "_j" (the Jamr page of a dropped double). Returns stats."""
+    import _net
+    get = get or (lambda u: _net.get(u, timeout=25, tries=1)[0])
+    max_fetch = MAX_FETCH if max_fetch is None else max_fetch
+    cache, wanted, hosts = _load(), _own_wanted(events, today), {}
+    stats = {"wanted": len({u for u, *_ in wanted}), "read": 0, "found": 0, "venue": 0, "jamr": 0}
+    todo = {}
+    for u, kind, e in sorted(wanted, key=lambda x: x[2]["d"]):
+        if u not in todo and not (u in cache and _fresh(cache[u], today)):
+            todo[u] = (kind, e["d"])
+    for u in list(todo)[:max_fetch]:
+        hosts.setdefault(urlparse(u).netloc, []).append(u)
+    end, mu = time.monotonic() + OWN_BUDGET, threading.Lock()
+
+    def site(urls):                                       # one site after another page, sites next to each other
+        fails = 0
+        for u in urls:
+            if time.monotonic() > end or fails >= HOST_MAX_FAILS:
+                return
+            try:
+                p = _own_price(todo[u][0], get(u), u, todo[u][1], today)
+                fails = 0
+            except _net.Refused:
+                return
+            except Exception:
+                fails += 1
+                continue
+            with mu:
+                cache[u] = {"p": p, "t": today.isoformat()}
+                stats["read"] += 1
+                stats["found"] += bool(p)
+
+    if hosts:
+        with cf.ThreadPoolExecutor(OWN_THREADS) as ex:
+            list(ex.map(site, hosts.values()))
+        json.dump(cache, open(CACHE, "w"), indent=0, sort_keys=True, ensure_ascii=False)
+    for u, kind, e in wanted:                             # the venue's own page comes first in the list and wins
+        p = (cache.get(u) or {}).get("p")
+        if p and not e.get("p"):
+            e["p"] = p
+            stats[kind] += 1
+    for e in events:
+        e.pop("_j", None)
     return stats
 
 

@@ -658,13 +658,35 @@ DOOR = re.compile(r"€\s*(\d{1,3}(?:[.,]\d{2})?)\s*(?:,-)?\s*\(?(?:pre-?sale|vo
 PRICE_LEAD = re.compile(r"(?:tickets?|entree|entrance|toegang|prijs|prijzen|price|kaarten|admission|rang)[^€]{0,40}$", re.I)
 
 
+_N = r"(\d{1,3}(?:[.,]\d{2})?)(?:,-)?(?!\d)"
+BETWEEN = re.compile(rf"(?:prijzen tussen|prices? between|entree[^€]{{0,60}}?\bvan)\s*€\s*{_N}\s*(?:en|and|tot)\s*€\s*{_N}", re.I)
+RANKS = re.compile(rf"\brang \d\+?\s*:?\s*€\s*{_N}", re.I)
+ADULT = re.compile(rf"(?:\b(?:volwassenen|adults?|regulier(?:e prijs)?|normaal tarief|regular|standard)(?: (?:tickets?|kaarten|entree))?\s*:?\s*€\s*{_N}|€\s*{_N}\s*\|?\s*(?:standard|regular) ticket)", re.I)
+ENTRY = re.compile(rf"\b(?:(?:entree|toegang)\s*:?|(?:prijs|price)\s*:)\s*€\s*{_N}(?=\s*(?:\||$|[A-Z]))", re.I)      # the label right before it, and nothing after it that changes it
+NO_EURO = re.compile(r"\bentree\s*:?\s*(\d{1,2}(?:,-|,\d{2}))(?!\d)", re.I)          # Huis de Pinto: 'entree 7,-', without a euro sign
+FREE_UNTIL = re.compile(rf"\b(?:gratis|free)\b[^€]{{0,25}}(?:\btot|before|until|voor)\s*\d\d?[:.]\d\d\b[^€]{{0,30}}€\s*{_N}", re.I)
+
+
 def _price_table(txt):
-    """What a page with more than one price says: "10 (door 12)", "33+" (from 33) or "11.5-46" (cheapest to dearest seat)."""
-    num = lambda x: float(x.replace(",", "."))
+    """What a page with more than one price says: "10 (door 12)", "33+" (from 33) or "11.5-46" (cheapest to dearest seat).
+    Also the lines that need no guessing: prices between two amounts, the adult ticket, free until midnight."""
+    num = lambda x: float(x.replace(",-", "").replace(",", "."))
+    m = BETWEEN.search(txt)
+    if m and 0 < num(m.group(1)) <= num(m.group(2)) <= 300: return f"{num(m.group(1)) if num(m.group(1)) >= 2 else 0:g}-{num(m.group(2)):g}"      # €1 is a pass or a child: "up to"
+    m = FREE_UNTIL.search(txt)
+    if m and num(m.group(1)) >= 2: return f"0-{num(m.group(1)):g}"
+    ranks = [num(x) for x in RANKS.findall(txt)]
+    if len(set(ranks)) > 1 and min(ranks) >= 2: return f"{min(ranks):g}-{max(ranks):g}"
     m = DOOR.search(txt)
     if m and 2 <= num(m.group(1)) <= num(m.group(2)) <= 150: return f"{num(m.group(1)):g} (door {num(m.group(2)):g})"
     m = re.search(r"(?:tickets?|kaarten|prijs|price|toegang)\W{0,3}(?:vanaf|from)\s*€\s*(\d{1,3}(?:[.,]\d{2})?)", txt, re.I)
     if m and num(m.group(1)) >= 2: return f"{num(m.group(1)):g}+"
+    m = next((x for x in ADULT.finditer(txt) if not re.search(r"\d\s*-\s*$", txt[max(0, x.start() - 4):x.start()])), None)      # not '€225 - Regulier €175 - Student'
+    if m and 2 <= num(m.group(1) or m.group(2)) <= 500: return f"{num(m.group(1) or m.group(2)):g}"
+    m = next((x for x in ENTRY.finditer(txt) if not NOT_ENTRY.search(txt[max(0, x.start() - 14):x.start()])), None)
+    if m and 2 <= num(m.group(1)) <= 500: return f"{num(m.group(1)):g}"
+    m = None if EURO.search(txt) else NO_EURO.search(txt)
+    if m and num(m.group(1)) >= 2: return f"{num(m.group(1)):g}"
     ms = list(EURO.finditer(txt))
     if len(ms) < 3 or not PRICE_LEAD.search(txt[max(0, ms[0].start() - 60):ms[0].start()]): return None
     row = [num(ms[0].group(1))]
@@ -672,6 +694,15 @@ def _price_table(txt):
         if b.start() - a.end() > 30: break
         if not NOT_ENTRY.search(txt[a.end():b.start()]): row.append(num(b.group(1)))
     return f"{min(row):g}-{max(row):g}" if len(row) >= 3 and 2 <= min(row) < max(row) <= 300 else None
+
+
+NOT_ALL = re.compile(r"(?:stadspas\w*|leden|vrienden|members?|museumkaart|jaar|kinderen|children|pas|introduc\w+|students?|studenten)\b[^.!?)]{0,25}$", re.I)
+
+
+def _free_for_all(txt):
+    """Free entrance, and not only for members, children or people with a pass ('Stadspas: gratis Entree 0-18 jaar')."""
+    return any(not NOT_ALL.search(txt[max(0, m.start() - 40):m.start()]) and not re.match(r"\s*(?:voor (?:leden|vrienden)|for members|met\b|with\b)", txt[m.end():m.end() + 20], re.I)
+               for m in FREE.finditer(txt))
 
 
 def page_facts(html, url, today, day=None):
@@ -719,5 +750,5 @@ def page_facts(html, url, today, day=None):
                 if 2 <= n <= 150: found.append(n)
         lead = re.search(r"(?:tickets?|entree|entrance|toegang|prijs|price|kaarten|admission)[^€]{0,40}$", txt[:next((m.start() for m in EURO.finditer(txt)), 0)][-60:], re.I)
         if found and lead: out["p"] = f"{found[0]:g}"
-        elif not found and FREE.search(txt): out["p"] = "0"
+        elif not found and _free_for_all(txt): out["p"] = "0"
     return out

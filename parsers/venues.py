@@ -44,6 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FACTS = os.path.join(ROOT, "pages.json")      # {event page: {"h", "eh", "p", "so", "x", "chk"}}, kept in the repository
 FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead
 FACTS_AGAIN = 21                              # days before a page that did not say it is looked at once more
+READER = 2                                    # raise it when page_facts reads prices differently: pages with a price are then read again
 DAYS = 240
 WP_PAGES = 3                                  # pages of 100, newest post first: enough to reach every date still to come
 
@@ -226,14 +227,16 @@ def fetch(path, key, today=None):
             u = e["u"]
             if u.rstrip("/") in listing or u in out["facts"] or e.get("c") == "exhibition": continue
             old = cache.get(u)
-            if old is not None and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)):
-                out["facts"][u] = old; continue
+            if old is not None:
+                out["facts"][u] = old                          # stays when the page is not read again this time
+                older = "p" in old and old.get("r") != READER
+                if not older and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
             if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= cfg.get("open", FACTS_MAX): continue
             asked += 1
             try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))
             except _net.Refused: break
             except RuntimeError: continue
-            out["facts"][u] = dict(_facts(page, u, today, e, max(nights[u])), chk=today.isoformat())
+            out["facts"][u] = dict(_facts(page, u, today, e, max(nights[u])), chk=today.isoformat(), r=READER)
     with open(path, "w") as f: json.dump(out, f)
     return len(evs)
 
@@ -539,6 +542,12 @@ def _abc(cfg, text, today):
 KINDS = {"abc": _one(_abc), None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
 
 
+def fact_price(raw):
+    """The price of _auto.page_facts as the site shows it."""
+    m = re.fullmatch(r"([\d.]+) \(door ([\d.]+)\)", raw or "")
+    return f"{clean_price(m.group(1))} (door {clean_price(m.group(2))})" if m else _price(raw)
+
+
 def _add_facts(e, fact, alone=True):
     """alone: the page is about this one night. A page shared by several nights only lends its price and text."""
     if not fact or e.get("c") == "exhibition": return
@@ -546,8 +555,7 @@ def _add_facts(e, fact, alone=True):
     if fact.get("h") and not e.get("h") and not e.get("ed"): e["h"] = fact["h"]
     if fact.get("eh") and e.get("h") == fact.get("h") and not e.get("eh") and fact["eh"] != e["h"]: e["eh"] = fact["eh"]
     if fact.get("p") is not None and not e.get("p"):
-        m = re.fullmatch(r"([\d.]+) \(door ([\d.]+)\)", fact["p"])
-        p = f"{clean_price(m.group(1))} (door {clean_price(m.group(2))})" if m else _price(fact["p"])
+        p = fact_price(fact["p"])
         if p: e["p"] = p
     if fact.get("so"): e["so"] = 1
     if fact.get("x") and not e.get("b"): e["x"] = fact["x"]
