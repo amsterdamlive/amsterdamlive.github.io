@@ -1,7 +1,7 @@
 """The agendas that list many venues (parsers/agendas.py): one small sample per reader, and what settle() takes out."""
 import datetime, json, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
-import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw, museumnl
+import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw, museumnl, offbeat, weeknights
 
 TODAY = datetime.date(2026, 12, 23)
 same = lambda a, b: a["v"].lower() == b["v"].lower()
@@ -75,6 +75,30 @@ class Readers(unittest.TestCase):
         got = nightskate.parse('<script type="application/ld+json">' + json.dumps({"itemListElement": items}) + "</script>", TODAY)
         self.assertEqual([(e["t"], e["d"], e["h"], e["p"], e["c"]) for e in got],
                          [("Friday Night Skate", "2027-01-08", "20:30", "Free", "sport"), ("Fright Night Skate", "2027-01-22", "20:30", "Free", "sport")])
+
+    def test_offbeat(self):
+        def x(title, start, end=None, place="MKZ", tags=(), **more):
+            at = lambda s: int(datetime.datetime.fromisoformat(s + "+01:00").timestamp())
+            return {"title": title, "slug": "a-1", "start_datetime": at(start), "end_datetime": at(end) if end else None, "place": {"name": place}, "tags": list(tags), **more}
+        rows = [x("🎶 MKZ Eetcafé", "2027-01-14T19:00", tags=["Food", "free"]), x("A rave", "2027-01-16T23:00", "2027-01-17T06:00", "Bret", ["party"]),
+                x("Expo", "2026-11-01T12:00", "2027-01-10T18:00", "W139", ["exhibition"]), x("KABRA", "2027-01-15T00:00", place="NieuwLand"), x("Gone", "2026-12-20T20:00")]
+        a, b, c, d = offbeat.parse(json.dumps(rows), TODAY)
+        self.assertEqual((a["t"], a["d"], a["h"], a["v"], a["p"], a["c"], a["u"]), ("MKZ Eetcafé", "2027-01-14", "19:00", "MKZ (Binnenpret)", "Free", "food", "https://offbeat.amsterdam/event/a-1"))
+        self.assertEqual((b["d"], b["h"], b["eh"], b.get("ed"), b["c"]), ("2027-01-16", "23:00", "06:00", None, "club"))
+        self.assertEqual((c["d"], c["ed"], c["c"], c.get("h")), ("2026-11-01", "2027-01-10", "exhibition", None))
+        self.assertNotIn("h", d)
+
+    def test_weeknights(self):
+        def x(place, city="Amsterdam", status="Scheduled", price=0):
+            return {"@type": "Event", "name": "Origami | Paper Club", "url": "https://x.nl/1", "startDate": "2027-01-10T11:00:00+01:00", "endDate": "2027-01-10T12:30:00+01:00",
+                    "eventStatus": "https://schema.org/Event" + status, "isAccessibleForFree": not price, "organizer": {"name": "Paper Club Amsterdam"}, "description": "Fold a crane.",
+                    "offers": {"price": price, "priceCurrency": "EUR", "availability": "https://schema.org/SoldOut"},
+                    "location": {"name": place, "address": {"streetAddress": "KNSM-Laan 115, Amsterdam, Netherlands", "addressLocality": city}, "geo": {"latitude": 52.37, "longitude": 4.93}}}
+        a, = weeknights.parse(json.dumps([x("Loods 6, KNSM-Laan, Amsterdam, Netherlands", price=61.47), x("Hall", "Rotterdam"), x("Hall", status="Cancelled")]), TODAY)
+        self.assertEqual((a["t"], a["d"], a["h"], a["eh"], a["v"], a["addr"], a["p"], a["so"], a["c"]),
+                         ("Origami", "2027-01-10", "11:00", "12:30", "Loods 6", "KNSM-Laan 115", "€61,47", 1, "workshop"))
+        b, = weeknights.parse(json.dumps([x("coming soon")]), TODAY)
+        self.assertEqual((b["v"], b["p"], "la" in b, b["b"]), ("Amsterdam", "Free", False, "By Paper Club Amsterdam. Fold a crane."))
 
 
 class Settle(unittest.TestCase):

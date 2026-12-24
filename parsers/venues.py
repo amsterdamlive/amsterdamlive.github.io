@@ -114,6 +114,7 @@ VENUES = {
     "contra": V("Contra", "https://contra-amsterdam.nl/program/", "live", "Oudezijds Achterburgwal 235", guess=False),
     "mulligans": V("Mulligans", "https://www.mulligans.nl/event-calender/", "live", "Amstel 100", guess=False, cats=[(r"dance", "class")]),
     "shelter": V("Shelter Amsterdam", "https://shelteramsterdam.nl/", "club", "Overhoeksplein 3", guess=False),
+    "skek": V("'Skek", "https://skekamsterdam.cargo.site/agenda-1", "live", "Zeedijk 4-8", item="column-set", title="column-unit[slot='1']", date="h2"),   # days only; offbeat has the hours
     "sissis": V("SISSI'S Amsterdam", "https://www.sissisamsterdam.nl/agenda", "club", None, guess=False),
     "ijland": V("Ijland", "https://ijland.nl/", "club", "tt. Vasumweg 171", link=r"/agenda/.", look=True, guess=False, skip=r"private event", cats=[(r"\bconcert\b", "live"), (r"festival|brunch", "community")]),
     "clubraum": V("CLUB RAUM", "https://www.clubraum.nl/program", "club", None, link=r"/events/.", guess=False),

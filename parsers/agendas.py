@@ -12,11 +12,13 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "qmeet": ("qMeet", "https://www.qmeet.nl/events/amsterdam", None),
     "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, on view now and coming up"),
     "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
+    "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/", None),
     "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
 }
-VENUES = {      # one venue, read from its own agenda with its own parser: ranks as the venue itself
+VENUES = {      # one venue (or the organisers themselves), read with its own parser: ranks as the venue itself
+    "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell places at their own evenings"),
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }
