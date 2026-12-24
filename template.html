@@ -1211,6 +1211,8 @@ html.wwait::before{content:"";position:fixed;inset:0;z-index:899;background:var(
 #wall .sm label{display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px 0}
 #wall .sm input{appearance:none;width:20px;height:20px;margin:0;border:2px solid var(--ink);background:none;display:grid;place-items:center;cursor:pointer;flex:none}
 #wall .sm input:checked{background:var(--ink)}#wall .sm input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;rotate:42deg;margin-top:-3px}
+#wall .sm .lgl{font-size:13px;letter-spacing:.06em;color:#6B645C;text-decoration:none;white-space:nowrap;padding:12px 6px;margin:0 -6px}#wall .sm .lgl b{font-weight:800;color:var(--ink)}#wall .sm .lgl:hover span{color:var(--ink)}
+#wall.now,#wall.now *{transition:none!important}
 #wall :is(button,a,input):focus-visible,#dock :is(button,a):focus-visible{outline:3px solid currentColor;outline-offset:3px}
 #wall .bt .main:focus-visible{outline-color:var(--ink)}
 /* going in: the strips shoot off, the name flies to the header */
@@ -1225,7 +1227,7 @@ body.wfl .flag h1{visibility:hidden}
   #wall .lo{gap:14px;margin-top:12px}#wall .say{font-size:16.5px}#wall .say b{white-space:nowrap;font-size:min(17px,4.35vw)}
   html.nlok #wall .say b{font-size:min(15.5px,3.9vw)}
   #wall .bt button{flex:1;min-width:0;padding:0 8px;min-height:52px;font-size:15px}
-  #wall .sm{font-size:14px;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+  #wall .sm{font-size:min(14px,3.6vw);justify-content:space-between;gap:4px 10px;white-space:nowrap}#wall .sm label{gap:7px}#wall .sm .lgl{font-size:min(12px,3.1vw);letter-spacing:.02em}
 }
 @media(max-height:540px){#wall .it span{display:inline;margin-right:.6em}}
 @media(max-height:480px){#wall .lo{gap:8px;margin-top:4px}#wall .bt button{min-height:44px}#wall .say{font-size:16px}#wall .in{padding:8px 0}}
@@ -3349,7 +3351,8 @@ const keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 const dayKey=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'}); };
 const HUE={music:'#A8504B',club:'#6E3458',stage:'#46698F',film:'#2F4A66',comedy:'#8A6E00',talk:'#A06A32',class:'#4F7A68',community:'#7A6A3F',food:'#3E7580',exh:'#775A8E',protest:'#B3261E'};
 const KIND={live:'music',music:'music',classical:'music',club:'club',theatre:'stage',dance:'stage',stage:'stage',comedy:'comedy',talk:'talk',workshop:'class',class:'class',community:'community',food:'food',protest:'protest'};
-let W=null, held=[];
+let W=null, held=[], seed=1+Math.floor(Math.random()*1e6);
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;   // the same picks again after a switch of language
 // only the welcome can be reached while it is up, also when the page adds something behind it
 const hold=()=>{ for(const x of document.body.children) if(W&&x!==W&&!x.inert&&!x.matches('script,style')){ x.inert=true; held.push(x); } }, holding=new MutationObserver(hold);
 function wall(){
@@ -3362,11 +3365,14 @@ function wall(){
   w.innerHTML='<div class="tilt">'+plan.map(p=>{ if(!p) return `<div class="mid"><div class="in"><h2 id="wallname" aria-label="Amsterdam Live" data-notr><span class="a" aria-hidden="true">amsterdam</span><span class="l" aria-hidden="true">live</span></h2><div class="lo">
 <p class="say"><b></b><span>this week, all in one place.</span> <span>Free, no ads, no cookies.</span></p>
 <div class="bt"><button type="button" class="main" data-x="in">See what’s on</button><button type="button" data-x="tour">Show me around</button></div>
-<div class="sm"><label><input type="checkbox" id="wnever">Don’t show this again</label><a href="about.html">Who makes this?</a></div></div></div></div>`;
+<div class="sm"><label><input type="checkbox" id="wnever">Don’t show this again</label><a href="about.html">Who makes this?</a><span class="lng"></span></div></div></div></div>`;
     const side=n%2?1:-1; return `<div class="st${n%2?' rv':''}" aria-hidden="true" data-k="${p[0]}" style="--c:${HUE[p[0]]};--f:${p[1]};--n:${n++};--from:${side*104}%;--to:${side*-104}%;--t:${Math.round(180/p[1]+36)}s"></div>`; }).join('')+'</div>';
+  let sw=null; try{ sw=sessionStorage.getItem('wall-sw'); sessionStorage.removeItem('wall-sw'); }catch(e){}   // just switched language here: the same welcome again, without coming in
+  if(sw){ w.classList.add('now'); seed=+sw.slice(1)||seed; w.querySelector('#wnever').checked=sw[0]==='1'; }
+  const seed0=seed; window.langLink?.(w.querySelector('.lng'));
   document.body.append(w); hold(); holding.observe(document.body,{childList:true}); fit(w);
   document.fonts?.load('100px Anton').then(()=>W===w&&fit(w)).catch(()=>{});
-  w.onclick=e=>{ const x=e.target.dataset.x; if(x) leave(x==='tour'); else if(e.target.closest('a')) note(); };
+  w.onclick=e=>{ const x=e.target.dataset.x; if(x) leave(x==='tour'); else if(e.target.closest('.lgl')){ try{ sessionStorage.setItem('wall-sw',(w.querySelector('#wnever').checked?1:0)+String(seed0)); }catch(e){} } else if(e.target.closest('a')) note(); };
   for(const t of ['wheel','touchmove']) w.addEventListener(t,e=>e.preventDefault(),{passive:false});   // the page behind stays where it is
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ w.classList.add('on'); document.documentElement.classList.remove('wwait'); w.focus({preventScroll:true}); }));
   Promise.all([window.EVJ,fetch('films.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,F])=>{ if(W===w&&!w.classList.contains('go')) fill(w,D,F); }).catch(()=>{ const b=w.querySelector('.say b'); b.textContent='Everything on in Amsterdam'; w.classList.add('full'); });
@@ -3384,7 +3390,7 @@ function fill(w,D,F){   // the strips get this week's real events
   by.film=[...films.values()];
   const photo=(k,e)=>k==='film'?(still[e.t.toLowerCase()]?[still[e.t.toLowerCase()],1.78]:null):k==='exh'&&e.im&&!e.im[2]&&e.im[1]>=1.15&&e.im[1]<=2.1?e.im:null;
   const day=e=>e.d===from?'Today':new Date(e.d+'T12:00').toLocaleDateString('en-GB',{weekday:'long'});
-  const mix=a=>{ for(let i=a.length;i-->1;){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const mix=a=>{ for(let i=a.length;i-->1;){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   for(const s of all('.st',w)){
     const k=s.dataset.k, L=[], big=parseFloat(s.style.getPropertyValue('--f'))>1;
     let pool=mix((by[k]||[]).filter(e=>e.t.length<=(k==='exh'?34:30)));
@@ -3412,7 +3418,7 @@ function leave(tour){
   const w=W; if(!w||w.classList.contains('go')) return; note();
   holding.disconnect(); held.forEach(x=>x.inert=false); held=[]; scrollTo(0,0);
   if(!tour){ $('#home').focus({preventScroll:true}); $('#home').blur(); }   // Tab goes on from the top of the page
-  if(!calmly) fly(w); w.classList.add('go');
+  w.classList.remove('now'); if(!calmly) fly(w); w.classList.add('go');
   setTimeout(()=>{ w.remove(); if(W===w) W=null; },calmly?0:1300);
   if(tour) setTimeout(tourStart,calmly?0:1150);
 }
