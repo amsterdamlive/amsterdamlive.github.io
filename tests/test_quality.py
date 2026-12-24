@@ -58,6 +58,13 @@ class SecondRound(unittest.TestCase):
         self.assertEqual(self.fill(two, {})[1], [])
 
 
+    def test_no_browser_keeps_the_rest(self):
+        async def broken(urls, budget=None): raise RuntimeError("no browser")
+        with mock.patch.object(pageprices, "_fetch_http", lambda urls, end: {u: "text" for u in urls}), mock.patch.object(pageprices, "_fetch_all", broken):
+            self.assertEqual(pageprices._get_pages(["a", "b"], lambda u: u == "b", 0, 0), {"a": "text"})
+    def test_from_stays(self): self.assertEqual([pageprices.clean(x) for x in ("from €14.5", "vanaf 12,50", "€14.5")], ["from €14,50", "from €12,50", "€14,50"])
+
+
 class Pins(unittest.TestCase):
     LD = '{"address":{"@type":"PostalAddress","streetAddress":"%s","postalCode":"%s","addressLocality":"Amsterdam"},"geo":{"latitude":%s,"longitude":%s}}'
     def test_page(self):
@@ -88,6 +95,10 @@ class Pins(unittest.TestCase):
     def test_square_in_free_text(self):
         e = ev("A", v="op het Spuiplein (het Lieverdje)"); self.enrich([e], {}, found={"Spui, Amsterdam": [52.3689, 4.8892]})
         self.assertEqual(e["la"], 52.3689)
+    def test_another_street_is_no_address(self):
+        self.assertFalse(geo._same_street("Amstel 1", {"name": "Amstelkade 1", "street": "Amstelkade"})); self.assertFalse(geo._same_street("Polonceaukade 23", {"street": "Hoekenrode"}))
+        for a, p in (("Amstel 1", {"street": "Amstel"}), ("1e Boerhaavestraat 7", {"street": "Eerste Boerhaavestraat"}), ("Lineausstraat 112", {"street": "Linnaeusstraat"}), ("Museumplein 6, 1071 DJ", {"name": "Museumplein"})):
+            self.assertTrue(geo._same_street(a, p), a)
     def test_kind_of_place_is_no_name(self):
         known = {n: {"lat": 52.40137, "lon": 4.7382, "q": "name"} for n in ("Club Royal", "Club Noir Amsterdam")}; known |= {n: {"lat": 52.359, "lon": 4.913, "q": "name"} for n in ("Badhuistheater", "Mike's Badhuistheater")}
         self.assertEqual(sorted(geo.clashes(known, list(known))), ["Club Noir Amsterdam", "Club Royal"])

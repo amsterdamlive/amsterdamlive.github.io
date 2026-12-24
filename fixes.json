@@ -115,6 +115,24 @@
    "area": "Noord",
    "q": "manual: NDSM-plein, Amsterdam"
   },
+  "Club Annie": {
+   "lat": 52.36478,
+   "lon": 4.88107,
+   "area": "Centrum",
+   "q": "Melkweg's own club nights, by hand"
+  },
+  "Informatiepunt Amstel 1": {
+   "lat": 52.36768,
+   "lon": 4.90252,
+   "area": "Centrum",
+   "q": "Stadhuis, Amstel 1, by hand"
+  },
+  "Informatiepunt Amstel1": {
+   "lat": 52.36768,
+   "lon": 4.90252,
+   "area": "Centrum",
+   "q": "Stadhuis, Amstel 1, by hand"
+  },
   "STRAAT Museum": {
    "lat": 52.4001,
    "lon": 4.89373,

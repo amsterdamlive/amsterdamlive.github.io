@@ -7,7 +7,7 @@ MAX_LOOKUPS per run and one request per second. A found place is never looked up
 correct one by hand, add it under "venues" in fixes.json. A name that could not be placed and
 has not been on the agenda for 30 days is forgotten.
 """
-import datetime, json, os, re, subprocess, time, unicodedata, urllib.parse
+import datetime, difflib, json, os, re, subprocess, time, unicodedata, urllib.parse
 import saved
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +27,7 @@ SKIP = re.compile(r"(?i)(^stations? |^protest|^stilte|^landelijke|^explore the|,
 # Free-text places that name a well-known spot: what to look up instead
 SPOTS = [(re.compile(rx, re.I), q) for rx, q in [
     (r"\blieverdje\b|\bspui(?:plein)?\b", "Spui"), (r"\bde dam\b|(?<![\w-])Dam(?:plein)?(?![\w-]| *\d)", "Dam"), (r"roeterseiland", "Roetersstraat 11"),
-    (r"^vu\b|vrije universiteit", "De Boelelaan 1105"), (r"^stadhuis\b|stopera", "Amstel 1"), (r"\bplein\s*['‘’]?40", "Plein '40-'45"),
+    (r"^vu\b|vrije universiteit", "De Boelelaan 1105"), (r"^stadhuis\b|stopera|\bamstel ?1\b", (52.36768, 4.90252)), (r"\bplein\s*['‘’]?40", "Plein '40-'45"),
     (r"\b(?:amsterdam centraal|centraal station|central station)\b", "Stationsplein")]]
 STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý][\w'’-]*)){0,3}(?:(?:straat|weg|laan|kade|gracht|dijk|pad) \d+[a-z]?|(?:plein|markt)))\b")      # a street alone is too long for a pin
 
@@ -101,6 +101,14 @@ def _try(q, want, need_name):
         return {"lat": round(lat, 5), "lon": round(lon, 5)}
     return None
 
+def _same_street(addr, p):
+    """Is this the street that was asked for? Photon gives the nearest thing it knows: 'Amstel 1' came back in the Amstelkade."""
+    flat = lambda x: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", x.lower()).encode("ascii", "ignore").decode())
+    want = flat(re.split(r"\s\d", addr.split(",")[0].strip())[0])
+    for got in (flat(p.get("street") or ""), flat(p.get("name") or "")):
+        if got and (difflib.SequenceMatcher(None, want, got).ratio() >= 0.8 or min(len(want), len(got)) >= 7 and (want in got or got in want)): return True
+    return False
+
 def lookup(name, addr=None, text_only=False, only_addr=False):
     """Return {"lat","lon","q"} or None. Prefer an address when the source gave one."""
     tries = []
@@ -116,6 +124,7 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
             if how == "name":
                 # only accept a place whose own name shares a real word with the venue name
                 if not want or not (want & _norm(p.get("name", ""))): continue
+            elif re.search(r"\d", addr) and not _same_street(addr, p): continue
             return {"lat": round(lat, 5), "lon": round(lon, 5), "q": "own name" if how == "name" else how}
     if only_addr: return None
     for seg in _segments(name):                       # last try: the street and number, or the place name, from free text
@@ -204,7 +213,7 @@ def enrich(events):
         street = STREET.search(n) if not known else None
         extra = spot or (street and street.group(1))
         tried = (old or {}).get("q") == "not found (text)"
-        if old and not known and not hint and tried and (not extra or old.get("ex") == extra): continue    # nothing new to try
+        if old and not known and not hint and tried and (not extra or old.get("ex") == extra or old.get("ex") == list(extra)): continue    # nothing new to try
         if old and not known and hint and old.get("ad") == hint: continue
         if SKIP.search(n) and not (hint or extra): venues[n] = {"skip": True}; continue
         if looked >= MAX_LOOKUPS: break
@@ -215,6 +224,7 @@ def enrich(events):
             else: old["ad"] = hint
             continue
         hit = None if SKIP.search(n) else lookup(n, hint or addr_hint.get(n), text_only=bool(old) and not hint)
+        if not hit and isinstance(extra, tuple): hit = {"lat": extra[0], "lon": extra[1], "q": "text"}
         if not hit and extra:
             hit = lookup(n, extra, only_addr=True)
             if hit: hit["q"] = "text"

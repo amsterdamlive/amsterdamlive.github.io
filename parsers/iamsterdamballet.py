@@ -4,6 +4,7 @@ per-night list (eventDates) in its page data. find_links() picks opera and balle
 listing pages; parse_pages() reads the night lists. Opera used to come from theater.nl, which has
 blocked automated visits (Cloudflare) since late November 2026."""
 import datetime, json, re
+from _price import clean
 HORIZON = 240
 VENUE = "Nationale Opera & Ballet"
 
@@ -57,7 +58,7 @@ def parse_pages(pages, today):
             e = {"t": title, "d": a.date().isoformat(), "h": a.strftime("%H:%M"), "v": VENUE, "addr": "Amstel 3",
                  "u": "https://www.iamsterdam.com" + href, "c": cat, "s": "iamsterdam"}
             if b > a: e["eh"] = b.strftime("%H:%M")
-            if pm: e["p"] = "from €%s" % pm.group(1)
+            if pm: e["p"] = clean(pm.group(1) + "+")
             if sold: e["b"] = "Some nights are sold out, check the venue for tickets"
             out.append(e)
     return out

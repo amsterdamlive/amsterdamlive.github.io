@@ -44,7 +44,7 @@ def clean(raw):
     if lo == 0:
         return f"up to €{_fmt(hi)}"
     if len(nums) == 1:
-        return f"from €{_fmt(lo)}" if "+" in s else f"€{_fmt(lo)}"
+        return f"from €{_fmt(lo)}" if "+" in s or re.search(r"\b(?:from|vanaf)\b", s, re.I) else f"€{_fmt(lo)}"
     return f"€{_fmt(lo)}" if lo == hi else f"€{_fmt(lo)}-{_fmt(hi)}"
 
 

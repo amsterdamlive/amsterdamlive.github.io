@@ -710,7 +710,10 @@ def _get_pages(urls, is_browser, http_until, end):
     by_browser = [u for u in urls if is_browser(u)]
     pages = _fetch_http(by_http, http_until if by_browser else end) if by_http else {}
     if by_browser:
-        pages.update(asyncio.run(_fetch_all(by_browser, max(60, end - time.monotonic()))))
+        try:
+            pages.update(asyncio.run(_fetch_all(by_browser, max(60, end - time.monotonic()))))
+        except Exception as ex:                           # no browser: keep what came in and the saved prices
+            print(f"  !! browser pages for prices skipped: {str(ex).splitlines()[0][:200]}")
     return pages
 
 
