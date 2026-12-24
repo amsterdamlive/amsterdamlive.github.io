@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amsterdam Live</title>
-<script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'Switch to English':'Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
+<script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'EN | NL: switch to English':'EN | NL: Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
 <script>/* the listings, loaded once and shared by everything on the page */window.EVJ=fetch("events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});EVJ.catch(function(){})</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -36,7 +36,9 @@ body{color:var(--ink);font:15px/1.5 var(--body);margin:0;padding:20px 16px 56px;
 .wrap{margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
 section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}section[hidden]{display:none}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main,.tlist{display:contents}
+.skip{position:fixed;left:8px;top:-80px;z-index:500;background:var(--ink);color:#fff;padding:10px 14px;font:800 14px var(--body)}.skip:focus{top:8px;outline:3px solid #fff;outline-offset:-6px}   /* only there for people who use the Tab key */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.e:focus-visible,.arr:focus-visible{outline-offset:-4px}.e.on:focus-visible{outline-color:#fff}.flag :focus-visible,#savednote :focus-visible{outline-color:#fff}
 
 /* header: red / black / red flag, three white St Andrew's crosses */
 .flag{background:#111;color:#fff;display:grid;grid-template-rows:8px auto 8px}
@@ -1222,6 +1224,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the listings</a>
 
 <div class="wrap">
   <header class="flag" aria-label="Amsterdam Live">
@@ -1235,24 +1238,25 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
     <div class="rs"></div>
   </header>
 
-  <nav class="tabs" role="tablist">
+  <main id="main">
+  <nav class="tabs" aria-label="Agenda, Cinema, Exhibitions"><div class="tlist" role="tablist">
     <button role="tab" aria-controls="view-agenda" id="tab-agenda" aria-selected="true"><span class="tl">Agenda</span></button>
     <button role="tab" aria-controls="view-cin" id="tab-cin" aria-selected="false"><span class="tl">Cinema</span></button>
     <button role="tab" aria-controls="view-exh" id="tab-exh" aria-selected="false"><span class="tl">Exhibitions</span></button>
     <button role="tab" id="tab-ade" class="ade" aria-selected="false" hidden><span class="tl">ADE</span></button>
-  </nav>
+  </div></nav>
 
   <div id="adefx" aria-hidden="true"><b data-t="ADE">ADE</b><em>30 YEARS</em><i></i></div>
   <section id="view-agenda" role="tabpanel" aria-labelledby="tab-agenda">
     <div class="upbar"><b>Next 4 weeks</b><button type="button" data-a="up.toggle" id="upbtn">Pick a day</button></div>
-    <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
+    <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="group" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="agtitle"></h2><span class="hr"><span class="n" id="agcount" aria-live="polite"></span><span class="one" id="agone" role="group" aria-label="Filters"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><input type="search" id="q" placeholder="Search" aria-label="Search events"><span class="vsw"></span></span></div>
     <div id="agfilters"></div>
     <div id="aglist"><p class="boot" role="status">Loading the listings…</p></div>
   </section>
 
   <section id="view-cin" role="tabpanel" aria-labelledby="tab-cin" hidden>
-        <div class="daybar"><button class="arr" data-a="day.prev" data-for="cindays" aria-label="Earlier days">‹</button><div class="days" id="cindays" role="listbox" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="cindays" aria-label="Later days">›</button></div>
+        <div class="daybar"><button class="arr" data-a="day.prev" data-for="cindays" aria-label="Earlier days">‹</button><div class="days" id="cindays" role="group" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="cindays" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="cintitle">Cinema</h2><span class="hr"><span class="n" id="cincount" aria-live="polite"></span><span class="one" id="cinone" role="group" aria-label="Filters"></span><button type="button" class="clr" id="cinclr" data-a="clr.cin" hidden>Clear filters</button><input type="search" id="cinq" placeholder="Search" aria-label="Search films"><span class="vsw"></span></span></div>
     <div id="cinfilters"></div>
     <div id="cinpicks"></div>
@@ -1273,7 +1277,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
   </section>
 
   <section id="view-ade" hidden>
-    <div class="daybar"><button class="arr" data-a="day.prev" data-for="adedays" aria-label="Earlier days">‹</button><div class="days" id="adedays" role="listbox" aria-label="Pick an ADE day"></div><button class="arr" data-a="day.next" data-for="adedays" aria-label="Later days">›</button></div>
+    <div class="daybar"><button class="arr" data-a="day.prev" data-for="adedays" aria-label="Earlier days">‹</button><div class="days" id="adedays" role="group" aria-label="Pick an ADE day"></div><button class="arr" data-a="day.next" data-for="adedays" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2>Amsterdam Dance Event</h2><span class="hr"><span class="n" id="adecount"></span><button type="button" class="clr" id="adeclr" data-a="clr.ade" hidden>Clear filters</button><input type="search" id="adeq" placeholder="Search" aria-label="Search ADE"></span></div>
     <div id="adefilters"></div>
     <div id="adelist"></div>
@@ -1287,6 +1291,8 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
     <p class="src-note" id="contact"></p>
     <p class="src-note">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
   </section>
+
+  </main>
 
   <footer class="foot">
     <div class="fl"><b>Made in Amsterdam, non-commercial.</b> No ads, no tickets, no cookies. Every event links to its original listing. <span class="stamp" id="stamp">Loading events…</span></div>
@@ -1500,7 +1506,7 @@ function dayStripHtml(counts, current, act, wk){   // wk: the whole weekend is c
     const d=parse(k);
     if(d.getMonth()!==lastM){ lastM=d.getMonth(); html+=`<button type="button" class="mon" data-a="day.jump" data-v="${k}" title="Jump to a date" aria-label="${MON[lastM]}: jump to a date"><span>${MON[lastM]}</span></button>`; }
     const cls="e"+([5,6,0].includes(d.getDay())?" we":"")+(on(k)?" on":"");
-    html+=`<button class="${cls}" data-a="${act}" data-v="${k}" role="option" aria-selected="${on(k)}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
+    html+=`<button class="${cls}" data-a="${act}" data-v="${k}" aria-pressed="${on(k)}" aria-label="${k===todayIso?"Today, ":""}${dayName(k)}"><span>${k===todayIso?"Today":DW[d.getDay()]}</span><i>${d.getDate()}</i></button>`;
   });
   return html;
 }
@@ -1726,6 +1732,7 @@ function applyHash(ev){
   route(false);
 }
 addEventListener("popstate",applyHash);
+$(".skip").addEventListener("click",ev=>{ ev.preventDefault(); const l=$("#"+({agenda:"aglist",cin:"cinlist",exh:"exlist",mine:"minelist",ade:"adelist"}[CUR]||"srcgrid")); l.tabIndex=-1; l.setAttribute("role","region"); l.setAttribute("aria-label",$("#view-"+CUR+" h2").textContent); l.style.outline="none"; l.style.scrollMarginTop="120px"; l.focus(); });
 $("#home").addEventListener("click",ev=>{   // the name in the header: the Agenda of today, from the top. Your filters stay, like when you open the site.
   if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return;
   ev.preventDefault(); if(CUR==="agenda"&&location.hash) history.pushState(null,"",location.href); state.q=""; $("#q").value=""; state.wk=false; state.pick=false; state.view="list"; state.panel="";
@@ -1873,6 +1880,9 @@ function headTail(t){
 const ttH = (e,src) => { const [h]=headTail(e.t); return `<a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener"${h!==e.t?` title="${esc(e.t)}"`:""}>${esc(h)}</a>`; };
 const tailH = e => { const x=headTail(e.t)[1]; return x?`<p class="tl2" title="${esc(x)}">${esc(x)}</p>`:""; };
 const bmH = (on,i) => `<button type="button" class="ib want${on?" saved":""}" data-i="${i}" aria-pressed="${on}" title="${on?"Saved":"Save"}" aria-label="${on?"Saved":"Save"}">${VIEW_ICONS.mine}</button>`;
+/* The icon buttons in a row say what they belong to ("Save", then the title), for screen readers and voice control. */
+let NID=0;
+const named = h => { const n="n"+(++NID); let k=0; return h.replace(/<a (?=class="tt|href="film)/,`<a id="${n}" `).replace(/<(button|a) (?=[^>]*class="ib)/g,(m,t)=>`<${t} id="${n}b${++k}" aria-labelledby="${n}b${k} ${n}" `); };
 function rowEv(e,more){
   const i=VISIBLE.push(e)-1; const src=SOURCES[e.s];
   let tm = e.h ? `${e.h}${e.eh&&!span(e)?`<small>to ${e.eh}</small>`:(!span(e)&&typeOf(e)==="club"?`<small>to late</small>`:"")}` : (e.ad ? `<small>All day</small>` : `<small>No time listed</small>`);
@@ -1880,7 +1890,7 @@ function rowEv(e,more){
   else if(span(e)) tm+=`<small>until ${fmt(e.ed)}</small>`;
   const pr=labelsOf(e).includes("protest"), [tl,tc]=pr?["! Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e);   // protests show as Protest, like their tag
   const [pt,pn,pc]=priceBits(e);
-  return `<div class="ev st${e.so?" soldout":""}${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`;
+  return named(`<div role="listitem" class="ev st${e.so?" soldout":""}${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`);
 }
 const daysLeft = (endIso) => Math.round((parse(endIso)-parse(todayIso))/864e5);
 function leftText(e){
@@ -1949,7 +1959,7 @@ function renderList(){
   }
   const by={}, cap=sq?state.more:evs.length; evs.slice(0,cap).forEach(e=>(by[key(e)]=by[key(e)]||[]).push(e));
   let html="";
-  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),"",by[k].length,sq)+`<div class="evl">${rowsH(by[k])}</div>`; }
+  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),"",by[k].length,sq)+`<div class="evl" role="list">${rowsH(by[k])}</div>`; }
   if(evs.length>cap) html+=`<button type="button" class="act morea" data-a="ag.more">Show more</button>`;
   if(!evs.length) html=sq?`<div class="empty">No events found on any day.${clrS("ag")}</div>`:`<div class="empty">Nothing coming up in the next 4 weeks. Try clearing the search or switching some filters back on.${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html;
@@ -1984,9 +1994,9 @@ function drawAgFilters(){
   const W=(k,l,said)=>wordH("ag.panel",k,l,said,state.panel===k);
   setOne("#agone",W("area","Area",few(state.areas,"areas",1))+W("venue","Venue",few(state.venues,"venues",1))+W("price","Price",state.price===null?"":priceBig(state.price))+enH("ag.en1",state.en));
   setFilters("#agfilters",`<div class="fpanel" data-p="${state.panel}">
-    ${upcoming()&&!state.pick?"":`<div class="row" data-g="time"><span class="lab">Time of day</span>${segH("ag.tod",TODS.map(([k,l])=>[k,l,k!=="all"&&!lastTc[k]]),state.tod)}${wkBtn(state.wk)}</div>`}
-    <div class="row" data-g="type"><span class="lab">Type</span>${shown.map(c=>chipH(c[1],state.cats.has(c[0]),"ag.cat",c[0],c[2],lastKc&&!lastKc[c[0]])).join("")}${allNoneH("ag.catall",allOn)}</div>
-    <div class="row"><span class="lab">Show</span>${ddH("ag.panel","area","Area",state.areas.size,state.panel==="area")}${ddH("ag.panel","venue","Venue",state.venues.size,state.panel==="venue")}${ddH("ag.panel","price",priceLabel(state.price),state.price!==null?1:0,state.panel==="price").replace('<span class="cnt">1</span>','')}${swH("ag.en","English-friendly",state.en)}</div>
+    ${upcoming()&&!state.pick?"":`<div class="row" data-g="time" role="group" aria-label="Time of day"><span class="lab">Time of day</span>${segH("ag.tod",TODS.map(([k,l])=>[k,l,k!=="all"&&!lastTc[k]]),state.tod)}${wkBtn(state.wk)}</div>`}
+    <div class="row" data-g="type" role="group" aria-label="Type"><span class="lab">Type</span>${shown.map(c=>chipH(c[1],state.cats.has(c[0]),"ag.cat",c[0],c[2],lastKc&&!lastKc[c[0]])).join("")}${allNoneH("ag.catall",allOn)}</div>
+    <div class="row" role="group" aria-label="Show"><span class="lab">Show</span>${ddH("ag.panel","area","Area",state.areas.size,state.panel==="area")}${ddH("ag.panel","venue","Venue",state.venues.size,state.panel==="venue")}${ddH("ag.panel","price",priceLabel(state.price),state.price!==null?1:0,state.panel==="price").replace('<span class="cnt">1</span>','')}${swH("ag.en","English-friendly",state.en)}</div>
     ${areaPanelH(state.panel==="area",panelCounts("ar"))}
     ${venuePanelH(state.panel==="venue",panelCounts("v"))}
     ${pricePanelH(state.panel==="price")}
@@ -2031,9 +2041,9 @@ function render(){
   }
   const by={}; shown.forEach(e=>{ const k=wk?at(e):isStill(e)?"still":todOf(e); (by[k]=by[k]||[]).push(e); });
   let html="";
-  if(wk) for(const k of WK) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl">${rowsH(by[k])}</div>`;
+  if(wk) for(const k of WK) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl" role="list">${rowsH(by[k])}</div>`;
   if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close",by.still.length)+`<div class="evl still">${rowsH(by.still)}</div>`;
-  if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl">${rowsH(list)}</div>`; }
+  if(!wk) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl" role="list">${rowsH(list)}</div>`; }
   if(!shown.length) html=`<div class="empty">${wk?"Nothing matches this weekend.":"Nothing matches on this day."}${nextH(hitDays(),wk?WK[2]:state.day,"ag.day")}${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html+wkMore(state.day,wk); drawRail(!wk&&shown.length>=12);
   route(false);
@@ -2413,16 +2423,16 @@ function renderAde(){
   $("#adedays").innerHTML=dayStripHtml(countsBy(ADEV.filter(adeOk)),adeState.day,"ade.day");
   const kOn = adeState.kinds||new Set(kinds), gOn = adeState.genres||new Set(genres);
   setFilters("#adefilters",`<div class="fpanel">
-    <div class="row"><span class="lab">Time of day</span>${segH("ade.tod",ADE_TODS,adeState.tod)}</div>
-    ${kinds.length?`<div class="row"><span class="lab">Kind</span>${kinds.map(k=>chipH(k,kOn.has(k),"ade.kind",k,ADE_KIND_COL[k])).join("")}${allNoneH("ade.kindall",kinds.every(k=>kOn.has(k)))}</div>`:""}
-    ${genres.length?`<div class="row"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"ade.genre",g,ADE_GENRE_COL[g])).join("")}${allNoneH("ade.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
-    <div class="row"><span class="lab">Show</span>${ddH("ade.panel","venue","Venue",adeState.venues.size,adeState.panel==="venue")}${swH("ade.sold",`Hide sold out${sold?` (${sold})`:""}`,adeState.hideSold)}</div>
+    <div class="row" role="group" aria-label="Time of day"><span class="lab">Time of day</span>${segH("ade.tod",ADE_TODS,adeState.tod)}</div>
+    ${kinds.length?`<div class="row" role="group" aria-label="Kind"><span class="lab">Kind</span>${kinds.map(k=>chipH(k,kOn.has(k),"ade.kind",k,ADE_KIND_COL[k])).join("")}${allNoneH("ade.kindall",kinds.every(k=>kOn.has(k)))}</div>`:""}
+    ${genres.length?`<div class="row" role="group" aria-label="Genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"ade.genre",g,ADE_GENRE_COL[g])).join("")}${allNoneH("ade.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
+    <div class="row" role="group" aria-label="Show"><span class="lab">Show</span>${ddH("ade.panel","venue","Venue",adeState.venues.size,adeState.panel==="venue")}${swH("ade.sold",`Hide sold out${sold?` (${sold})`:""}`,adeState.hideSold)}</div>
     ${panelH("ade.venue","ade.clrvenue",[["",venues]],adeState.venues,adeState.panel==="venue","Venue")}
   </div>`);
   const by={}; list.forEach(e=>{ const k=adeTod(e); (by[k]=by[k]||[]).push(e); });
   let html="";
   for(const [k,label,hours] of [["daytime","Daytime","until 17:00"],["evening","Evening","17:00 – 22:00"],["late","Late night","from 22:00"],["allday","All day",""],["notime","No time listed",""]]){
-    if(by[k]?.length) html+=grpH(label,hours,by[k].length)+`<div class="evl">${by[k].map(rowEv).join("")}</div>`;
+    if(by[k]?.length) html+=grpH(label,hours,by[k].length)+`<div class="evl" role="list">${by[k].map(rowEv).join("")}</div>`;
   }
   $("#adelist").innerHTML=html||`<div class="empty">Nothing matches.${clrS("ade")}</div>`;
   scrollDay("#adedays");
@@ -2555,7 +2565,7 @@ function filmZine(f){
   const {gs}=factsOf(f), info=FI[f.k]||{}, nx=nextOf(f), on=cinState.open.has(f.k);
   const nv=new Set(f.s.map(e=>e.v)).size, n=f.s.length;
   return `<article class="zt${on?" on":""}" data-k="${esc(f.k)}" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><button type="button" class="zp" data-a="cin.zopen" data-v="${esc(f.k)}" aria-expanded="${on}" aria-label="${esc(f.t)}: times and cinemas">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,360))}" alt="">`:npH(f,info,gs)}${nx?`<span class="zn">${tmC(nx)}</span>`:""}</button>
-    <div class="zh"><h3><a href="${filmUrl(f.k)}">${esc(f.t)}</a></h3><button type="button" class="ib bmf${WS().has("film|"+f.k)?" saved":""}" data-a="my.film" data-v="${esc(f.k)}" data-t="${esc(f.t)}" aria-pressed="${WS().has("film|"+f.k)}" title="${WS().has("film|"+f.k)?"Saved":"Save"}" aria-label="${WS().has("film|"+f.k)?"Saved":"Save"}">${VIEW_ICONS.mine}</button></div>
+    ${named(`<div class="zh"><h3><a href="${filmUrl(f.k)}">${esc(f.t)}</a></h3><button type="button" class="ib bmf${WS().has("film|"+f.k)?" saved":""}" data-a="my.film" data-v="${esc(f.k)}" data-t="${esc(f.t)}" aria-pressed="${WS().has("film|"+f.k)}" title="${WS().has("film|"+f.k)?"Saved":"Save"}" aria-label="${WS().has("film|"+f.k)?"Saved":"Save"}">${VIEW_ICONS.mine}</button></div>`)}
     <p class="zm">${gs[0]?`<b>${esc(gs[0])}</b> · `:""}${n} ${n===1?"time":"times"}${nv>1?`, ${nv} cinemas`:""}</p></article>`;
 }
 function zDrawer(f){
@@ -2632,12 +2642,12 @@ function renderCin(){
   const W=(k,l,said)=>wordH("cin.panel",k,l,said,cinState.panel===k);
   setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",passSay(1))+enH("cin.en1",cinState.en));
   setFilters("#cinfilters",`<div class="fpanel" data-p="${cinState.panel}">
-    <div class="row" data-g="time"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label>${wkBtn(wkd)}</div>
-    ${genres.length?`<div class="row" data-g="genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
-    <div class="row" data-g="venue"><span class="lab">Cinemas</span><span class="kind-wrap"><div class="kind" id="cinkind" data-v="${cinState.kind}">${[["all","All"],["independent","Independent"],["mainstream","Mainstream"]].map(([k,l])=>`<button data-a="cin.kind" data-v="${k}" class="${cinState.kind===k?"on":""}">${l}</button>`).join("")}<span class="thumb"></span></div>${ddH("cin.panel","area","Area",cinState.areas.size,cinState.panel==="area")}${ddH("cin.panel","venue","Choose cinemas",cinState.venues.size,cinState.panel==="venue")}</span></div>
+    <div class="row" data-g="time" role="group" aria-label="Starts"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label>${wkBtn(wkd)}</div>
+    ${genres.length?`<div class="row" data-g="genre" role="group" aria-label="Genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
+    <div class="row" data-g="venue" role="group" aria-label="Cinemas"><span class="lab">Cinemas</span><span class="kind-wrap"><div class="kind" id="cinkind" data-v="${cinState.kind}">${[["all","All"],["independent","Independent"],["mainstream","Mainstream"]].map(([k,l])=>`<button data-a="cin.kind" data-v="${k}" class="${cinState.kind===k?"on":""}">${l}</button>`).join("")}<span class="thumb"></span></div>${ddH("cin.panel","area","Area",cinState.areas.size,cinState.panel==="area")}${ddH("cin.panel","venue","Choose cinemas",cinState.venues.size,cinState.panel==="venue")}</span></div>
     ${lap()?(cinState.panel==="venue"?pickRow("venue","cin.venue",cinVenueGroups().flatMap(g=>g[1]),cinState.venues,cinVenueCounts(),"Search cinemas",segH("cin.kind",[["all","All"],["independent","Independent"],["mainstream","Mainstream"]],cinState.kind)):cinState.panel==="pass"?lrow("pass",`<div class="seg">${[["","No pass"],...Object.entries(CPASS).map(([k,p])=>[k,p.n])].map(([k,l])=>{ const on=k?cinState.cv.has(k):!cinState.cv.size; return `<button type="button" data-a="cin.pass" data-v="${k}" aria-pressed="${on}">${l}</button>`; }).join("")}</div>`+(cinState.cv.size===1?[...cinState.cv].map(k=>CPASS[k]).map(p=>`<span class="pn">${p.d} <a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join(""):cinState.cv.size?`<span class="pn">Cinemas where one of these passes works</span>`:"")):""):panelH("cin.venue","cin.clrvenue",cinVenueGroups(),cinState.venues,cinState.panel==="venue","Cinemas",cinVenueCounts())}
     ${cinAreaPanelH(cinState.panel==="area")}
-    <div class="row" data-g="pass"><span class="lab">Show</span>${swH("cin.en","English-friendly",cinState.en)}${passSelH("cin.pass",cinState.cv)}<button type="button" class="qmk" data-a="cin.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="false">?</button></div><div class="pinfo" id="cvinfo" hidden>${passInfoH()}</div>
+    <div class="row" data-g="pass" role="group" aria-label="Show"><span class="lab">Show</span>${swH("cin.en","English-friendly",cinState.en)}${passSelH("cin.pass",cinState.cv)}<button type="button" class="qmk" data-a="cin.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="false">?</button></div><div class="pinfo" id="cvinfo" hidden>${passInfoH()}</div>
   </div>`);
   lastFilms=new Map(arr.map(f=>[f.k,f]));
   const picks=cinState.q.length>1?[]:cinPicks(arr,weekCount);   // a search shows only what you searched for
@@ -2736,8 +2746,8 @@ function renderExh(){
   const W=(k,l,said)=>wordH("ex.panel",k,l,said,P===k);
   setOne("#exone",W("area","Area",few(exState.areas,"areas",1))+W("venue","Venue",few(exState.venues,"venues",1))+W("price","Price",exState.price===null?"":priceBig(exState.price)));
   setFilters("#exfilters",`<div class="fpanel" data-p="${P}">
-    <div class="row" data-g="type"><span class="lab">Subject</span>${subs.map(([k,c])=>chipH(k,sOn.has(k),"ex.sub",k,c)).join("")}${allNoneH("ex.suball",subs.every(([k])=>sOn.has(k)))}</div>
-    <div class="row"><span class="lab">Show</span>${ddH("ex.panel","area","Area",exState.areas.size,P==="area")}${ddH("ex.panel","venue","Venue",exState.venues.size,P==="venue")}${ddH("ex.panel","price",priceLabel(exState.price),exState.price!==null?1:0,P==="price").replace('<span class="cnt">1</span>','')}</div>
+    <div class="row" data-g="type" role="group" aria-label="Subject"><span class="lab">Subject</span>${subs.map(([k,c])=>chipH(k,sOn.has(k),"ex.sub",k,c)).join("")}${allNoneH("ex.suball",subs.every(([k])=>sOn.has(k)))}</div>
+    <div class="row" role="group" aria-label="Show"><span class="lab">Show</span>${ddH("ex.panel","area","Area",exState.areas.size,P==="area")}${ddH("ex.panel","venue","Venue",exState.venues.size,P==="venue")}${ddH("ex.panel","price",priceLabel(exState.price),exState.price!==null?1:0,P==="price").replace('<span class="cnt">1</span>','')}</div>
     ${areaPanelH(P==="area",P==="area"?cnt("ar"):{},exState.areas,"ex.area","ex.clrarea","exhibitions")}
     ${venuePanelH(P==="venue",P==="venue"?cnt("v"):{},exState.venues,"ex.venue","ex.clrvenue",EXVEN)}
     ${pricePanelH(P==="price",exState,"ex")}
@@ -2798,7 +2808,7 @@ function mineRow(o){
       +(o.past?"":o.x?`<button type="button" class="ib cal xcal" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</button>`:ready(o)?`<a class="ib cal" href="#" data-i="${i}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</a>`:"")
       +(o.x?`<button type="button" class="ib" data-a="ex.seen" data-v="${esc(w.k)}" title="Seen it" aria-label="Seen it">${EYE_ICON}</button>`:"");
   const film=o.sc?`<a class="tt in" href="${esc(o.u)}">${esc(o.t)}</a>`:ttH({...e,t:o.t,u:o.u});
-  return `<div class="ev st${o.x?" xr":""}${club?" clb":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`;
+  return named(`<div role="listitem" class="ev st${o.x?" xr":""}${club?" clb":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`);
 }
 function placesH(){   // saved venues: what is on there next, all together or one at a time
   if(!PLACES.length) return "";
@@ -2806,10 +2816,10 @@ function placesH(){   // saved venues: what is on there next, all together or on
   const one=mineUI.pf, L=one?[one]:PLACES, at=e=>L.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
   const next=EVENTS.concat(CIN).filter((e,i,a)=>!span(e)&&e.d>=todayIso&&!e.q&&!gone(e,e.c==="film")&&at(e)&&a.indexOf(e)===i).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99")));
   const row=e=>{ const film=e.c==="film", i=VISIBLE.push(e)-1, [tl,tc]=film?["Film","#46698F"]:tagFor(e), d=parse(e.d), day=e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}${d.getMonth()===parse(todayIso).getMonth()?"":" "+MON[d.getMonth()]}`;
-    return `<div class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`; };
+    return named(`<div role="listitem" class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`); };
   const pick=PLACES.length>1?`<select class="plan" data-a="my.pf" aria-label="Choose a place"><option value="">All my places (${PLACES.length})</option>${[...PLACES].sort((a,b)=>a.localeCompare(b)).map(p=>`<option value="${esc(p)}"${p===one?" selected":""}>${esc(p)}</option>`).join("")}</select>`:"", v=one||(PLACES.length===1?PLACES[0]:"");
   return `<details class="seend plcs"${mineUI.pl?" open":""}><summary>My places (<span>${PLACES.length}</span>)</summary><div class="plc">${pick}${v?`<a class="act" href="venue.html#${encodeURIComponent(v)}">${pick?"Venue page":esc(v)}</a><button type="button" class="linkbtn" data-a="my.place" data-v="${esc(v)}" aria-label="Remove ${esc(v)} from my places">Remove</button>`:""}</div>`
-    +(next.length?`<div class="evl">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
+    +(next.length?`<div class="evl" role="list">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
 }
 function renderMine(){
   VISIBLE=[]; mapOff();
@@ -2819,7 +2829,7 @@ function renderMine(){
   if(mineUI.sel) mineUI.sel=new Set([...mineUI.sel].filter(k=>all.some(o=>o.w.k===k)));
   const by={}; dated.sort((a,b)=>(a.day+(a.h||"99")).localeCompare(b.day+(b.h||"99"))).forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
   todo.sort((a,b)=>(a.x?a.ed:"9")<(b.x?b.ed:"9")?-1:1);
-  const grp=(t,l)=>l.length?grpH(t,"",l.length)+`<div class="evl">${l.map(mineRow).join("")}</div>`:"", n=mineUI.sel?.size;
+  const grp=(t,l)=>l.length?grpH(t,"",l.length)+`<div class="evl" role="list">${l.map(mineRow).join("")}</div>`:"", n=mineUI.sel?.size;
   const can=open.filter(ready).length, add=mineUI.sel?open.filter(o=>mineUI.sel.has(o.w.k)&&ready(o)).length:0, lk=(a,t)=>`<button type="button" class="linkbtn" data-a="${a}">${t}</button>`;
   $("#minebar").innerHTML=mineUI.sel
     ? (n?(add?`<button type="button" class="act pri" data-a="my.ics" title="Add to calendar">${CAL_ICON}<span>Add ${add}</span></button>`:"")+lk("my.del",`Remove ${n}`):lk("my.pall","Select all"))+lk("my.pick","Cancel")
@@ -2827,11 +2837,11 @@ function renderMine(){
   const loose=[...new Set(todo.map(o=>o.sc?1:0))], looseT=loose.length>1?"Exhibitions & cinema":loose[0]?"Cinema":"Exhibitions";
   const seen=SEEN.map(w=>({...w,end:parse(w.ed)})).sort((a,b)=>a.t.localeCompare(b.t));
   const srow=w=>`<div class="ev st xr" style="--tc:#7A6A3F"><div class="xd"><small>until</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${esc(w.v||"")}</p></div><span class="xacts"><button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button></span></div>`;
-  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet",todo.length)+`<div class="evl">${todo.map(mineRow).join("")}</div>`:""))
+  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet",todo.length)+`<div class="evl" role="list">${todo.map(mineRow).join("")}</div>`:""))
        : `<div class="empty">${nn?"Nothing saved here yet.":"Nothing saved yet."} Tap the bookmark on any event, film or exhibition.</div>`)
-    + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary><div class="evl">${past.map(mineRow).join("")}</div></details>`:"")
+    + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary><div class="evl" role="list">${past.map(mineRow).join("")}</div></details>`:"")
     + (mineUI.sel?"":placesH()
-    + (seen.length?`<details class="seend"${mineUI.seen?" open":""}><summary>Seen (<span>${seen.length}</span>)</summary><div class="evl">${seen.map(srow).join("")}</div></details>`:"")
+    + (seen.length?`<details class="seend"${mineUI.seen?" open":""}><summary>Seen (<span>${seen.length}</span>)</summary><div class="evl" role="list">${seen.map(srow).join("")}</div></details>`:"")
     + `<details class="mmove"${mineUI.move?" open":""}><summary>Use this list on another phone or laptop</summary>What you save stays in this browser only. Copy the code here and paste it on the other device.
       <div class="row"><button type="button" class="act" data-a="ex.copy">Copy list code</button><input type="text" id="pastecode" placeholder="Paste a list code here" aria-label="Paste list code"><button type="button" class="act" data-a="ex.load">Add to saved</button></div>
       <div id="movemsg" class="hint" style="margin-top:6px" role="status"></div></details>`);
@@ -3166,7 +3176,7 @@ function drawSlim(){
   const wide=CUR==="agenda"&&upcoming()&&!state.pick, v=wide?null:viewOf(), n=FBOX[CUR]?filtersOn(CUR):0;
   slim.classList.toggle("nodays",!v);
   const lab=v?dayLabel():CUR==="exh"?$("#extitle").textContent:wide?$("#agtitle").textContent:"";
-  const html=`<button type="button" class="ar" data-s="prev" aria-label="Previous day"${v&&!sib(-1)?" disabled":""}>‹</button><button type="button" class="d" data-s="day">${esc(lab).replace("Today · ","<small>Today</small>")}</button><button type="button" class="ar" data-s="next" aria-label="Next day"${v&&!sib(1)?" disabled":""}>›</button><button type="button" class="fi" data-s="fil">Filters${n?`<em>${n}</em>`:""}</button>`;
+  const html=`<button type="button" class="ar" data-s="prev" aria-label="Previous day"${v&&!sib(-1)?" disabled":""}>‹</button><button type="button" class="d" data-s="day"${lab?"":' aria-label="Back to top"'}>${esc(lab).replace("Today · ","<small>Today</small>")}</button><button type="button" class="ar" data-s="next" aria-label="Next day"${v&&!sib(1)?" disabled":""}>›</button><button type="button" class="fi" data-s="fil">Filters${n?`<em>${n}</em>`:""}</button>`;
   if(slim.__h!==html){ slim.__h=html; slim.innerHTML=html; }
 }
 const toHead=()=>{ const h=document.querySelector(`#view-${CUR} .dayhead`); if(h) scrollTo({top:h.getBoundingClientRect().top+scrollY-tabH()-8,behavior:"smooth"}); };
@@ -3186,12 +3196,19 @@ let shScroll=0, wasOpen=false, lastDd="";
 const openNow=()=>{ const F=FBOX[CUR]; return F&&phone()&&F.el.classList.contains("open")?F:null; };
 function openSheet(t){ FBOX[t].el.classList.add("open"); syncSheet(); positionThumbs(); sh.querySelector(".x").focus({preventScroll:true}); }
 const closeSheet=()=>{ let b=null; for(const t in FBOX){ if(t===CUR&&FBOX[t].el.classList.contains("open")) b=FBOX[t].bar; FBOX[t].el.classList.remove("open"); } syncSheet(); if(b) b.focus({preventScroll:true}); };
+/* while the sheet is open, screen readers and the Tab key stay in it */
+let shHid=[];
+function holdSheet(el){
+  shHid.forEach(x=>x.inert=false); shHid=[];
+  if(el) for(let n=el;n!==document.body;n=n.parentElement) for(const x of n.parentElement.children) if(x!==n&&!x.inert&&x!==sh&&x!==sf&&x!==sb&&!x.matches("script,style,[aria-live]")) { x.inert=true; shHid.push(x); }
+}
 sh.querySelector(".x").onclick=closeSheet; sb.onclick=closeSheet;
 sh.querySelector(".cl").onclick=()=>{ const c=$("#"+FBOX[CUR].n+"clr"); if(c&&!c.hidden) c.click(); };
 sf.querySelector("button").onclick=()=>{ closeSheet(); toHead(); };
 function syncSheet(){
   const F=openNow(), o=!!F;
   if(o&&!wasOpen){ H.classList.add("fsin"); setTimeout(()=>H.classList.remove("fsin"),260); shScroll=0; }
+  if(o!==wasOpen) holdSheet(o&&F.el);
   wasOpen=o; H.classList.toggle("fsopen",o); for(const t in FBOX) FBOX[t].bar.setAttribute("aria-expanded",String(FBOX[t]===F));
   if(!o) return;
   const c=$("#"+F.n+"count").textContent||"", m=c.match(/^(\d+)(?: of (\d+))?/), w=F.word;

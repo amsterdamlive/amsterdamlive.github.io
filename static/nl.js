@@ -22,6 +22,8 @@
   var T = {
     'more': 'meer', 'less': 'minder',
  "About": "Over",
+ "Skip to the listings": "Naar het overzicht",
+ "Agenda, Cinema, Exhibitions": "Agenda, Bioscoop, Exposities",
  "See the whole weekend": "Bekijk het hele weekend",
  "Select all": "Kies alles",
  "Undo remove": "Zet terug",
