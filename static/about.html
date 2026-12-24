@@ -28,8 +28,6 @@ h3{font:800 16px var(--body);margin:0}
 p{margin:0;max-width:68ch}
 ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .btn{justify-self:start;border:var(--bw) solid var(--ink);background:var(--yel);padding:9px 16px;font:800 14px var(--body);cursor:pointer;border-radius:0}
-.ev{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 14px;border-top:var(--bw) solid var(--ink);align-items:center}.ev:first-child{border-top:0}.ev:nth-child(even){background:var(--card2)}
-.ev .t{font:400 24px/1.05 var(--display);color:var(--hred)}.ev .t small{display:block;font:800 10px var(--body);text-transform:uppercase;color:#57524C}.ev p{font-size:13px;color:#444}
 .wrap{max-width:1000px;gap:16px}
 .col{max-width:720px;width:100%;margin:0 auto;display:grid;gap:10px}
 .hero{margin-bottom:8px}
@@ -41,17 +39,7 @@ details.a[open]>summary::after{content:"\2212"}
 details.a .in{display:grid}
 details.a .in p{margin:0}
 details.a.pop{border-width:2px;box-shadow:5px 5px 0 var(--hred)}
-.how{display:grid;gap:12px}
-.how .r{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center}.how .r p{margin:0}.how .r b{display:block;margin-bottom:2px}
-.tour{justify-self:start;display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font:800 13px var(--body);padding:9px 14px}
-.mini{border:var(--bw) solid var(--ink);padding:8px;display:grid;gap:6px;font-size:10px;pointer-events:none}
-.mini .days{display:flex;border:1px solid var(--ink)}.mini .days i{flex:1;text-align:center;padding:3px 0;font:800 9px var(--body);border-left:1px solid #bbb;background:#eee}.mini .days i:first-child{border:0}.mini .days i.t{background:#A8352F;color:#fff}.mini .days i.w{background:#EFD3CF}
-.mini .ch{display:flex;gap:3px;flex-wrap:wrap}.mini .ch span{color:#fff;font:800 8px var(--body);text-transform:uppercase;padding:3px 6px;letter-spacing:.05em}
-.mini .ev{display:grid;grid-template-columns:38px 1fr auto;gap:6px;align-items:center;border:1px solid var(--ink);padding:5px 6px;background:#fff}
-.mini .ev b{font:400 15px var(--display);color:var(--hred)}.mini .ev em{font-style:normal;font-weight:800;font-size:10px}.mini .ev small{display:block;color:#57524C;font-size:9px}
-.mini .ic{width:18px;height:18px;border:1px solid #999;display:grid;place-items:center;font-size:11px;color:#57524C}
-.mini .tag{background:#775A8E;color:#fff;font:800 8px var(--body);padding:2px 5px}
-.mini .ex{display:grid;grid-template-columns:1fr auto;gap:6px;border:1px solid var(--ink);padding:5px 6px;background:#fff;font-weight:800;font-size:10px}.mini .ex small{color:#57524C;font-weight:400}
+.tour{display:inline-block;margin-top:16px;background:var(--ink);color:#fff;text-decoration:none;font:800 15px var(--body);padding:12px 20px}.tour:hover{background:var(--hred)}
 /* form */
 .kinds{display:grid;grid-template-columns:1fr 1fr}
 .kinds label{cursor:pointer;display:grid}
@@ -63,12 +51,11 @@ details.a.pop{border-width:2px;box-shadow:5px 5px 0 var(--hred)}
 .f .btn{justify-self:start;background:var(--ink);color:#fff;border:0;font:800 14px var(--body);cursor:pointer;padding:12px 22px;font-size:15px}
 .sent{display:none;border:var(--bw) solid var(--ink);padding:12px;font-weight:700;background:#F6F2EB}
 .hint{color:#444}
-@media(max-width:640px){.how .r{grid-template-columns:1fr}.kinds{grid-template-columns:1fr}}
+@media(max-width:640px){.kinds{grid-template-columns:1fr}}
 details.a[open]{background:#F2EEE8;border-color:#151213!important}
 details.a[open]>summary{border-bottom:0;background:#E0DAD1;color:var(--ink);box-shadow:inset 5px 0 0 var(--hred)}
 details.a .in{border-top:0;padding:18px 22px 24px;gap:12px}
 .lst li{padding-left:2px}
-.mini{background:#fff}
 .cred{grid-template-columns:150px 1fr;gap:8px 16px;font-size:15px;line-height:1.55}.cred b{font-weight:800}
 @media(max-width:640px){.cred{grid-template-columns:1fr;gap:0}.cred b{margin-top:8px}}
 
@@ -101,7 +88,6 @@ details.a .in h4:first-child{margin-top:0}
 .hint{background:#EDE8DF;border-left:3px solid var(--hred);font-size:14px;padding:10px 12px;border-left-color:var(--ink)}
 
 .kinds label{background:#ECE7DE;border:var(--bw) solid #A8A196}
-.next{margin:0 0 10px;padding-left:18px}.next li{margin:4px 0}
 
 /* V2 (29 Nov 2026): same tabs and type as the main page */
 .tabs2{margin-top:-16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#151213}
@@ -126,7 +112,6 @@ details.a{border:1px solid #BDB6AC!important;background:#FDFCFA!important;box-sh
 @media(max-width:700px){.foot a{display:inline-block;padding:6px 0}}
 .foot{margin-top:18px;border-top:3px solid var(--ink);padding-top:12px;font:500 13px var(--body);color:#3b3835;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap}
 .foot span:first-child{max-width:62ch}.foot span+span{display:flex;gap:14px}.foot a{font-weight:800;color:inherit}
-.how .bm{width:20px;height:20px;fill:var(--hred);flex:none}.inst{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px}.inst b{display:block}
 /* the header, the same sizes as on the main page at every width */
 .wrap{grid-template-columns:minmax(0,1fr)}.flag .bsr{display:flex;align-items:center;gap:16px}
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}.tabs2 a{font-size:18px;padding:10px 8px 9px}
@@ -140,19 +125,7 @@ details.a{border:1px solid #BDB6AC!important;background:#FDFCFA!important;box-sh
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt on" href="about.html" aria-current="page">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs2" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
 <main class="col">
-<section class="hero"><div class="kick">About</div><h2>Everything on in Amsterdam, in&nbsp;one&nbsp;place</h2><p>Gigs, films, exhibitions, talks, protests and small weird things from <span class="nsrc">70</span> places. Updated every 3 hours. Free, no ads, no cookies.</p><p style="margin-top:10px">Want your event here? Send it to me through the <a style="color:inherit;font-weight:800" href="#contact" onclick="document.getElementById('contact').open=true">contact form</a>.</p></section>
-
-<details class="a"><summary>How to use it</summary><div class="in">
-<a class="tour" href="index.html#tour">Take the interactive tour</a>
-<div class="how">
-<div class="r"><div class="mini"><div class="days"><i>TUE</i><i class="t">WED</i><i>THU</i><i class="w">FRI</i><i class="w">SAT</i><i class="w">SUN</i><i>MON</i></div></div><p><b>Pick a day</b>The strip shows the next week. The arrow goes further.</p></div>
-<div class="r"><div class="mini"><div class="ch"><span style="background:#7E3040">Christmas</span><span style="background:#A8504B">Live music</span><span style="background:#6E3458">Club night</span><span style="background:#A06A32">Talk</span><span style="background:#46698F">Stage</span></div></div><p><b>Narrow it down</b>Tap a type, a time, a venue or an area. Clear filters resets it all.</p></div>
-<div class="r"><div class="mini"><div class="ev"><b>20:30</b><span><em>Concert title</em><small>Paradiso &middot; Centrum</small></span><span class="ic">+</span></div></div><p><b>Add to calendar</b>The calendar button on each event. Tap the title for the original listing.</p></div>
-<div class="r"><div class="mini"><div class="ev"><b>SAT</b><span><em>Your weekend</em><small>2 events &middot; 1 film</small></span><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></div></div><p><b>Saved</b>The bookmark keeps events, films and exhibitions in one list, next to List and Map. Pick a day for a film or exhibition there, and add it all to your calendar at once.</p></div>
-<div class="r"><div class="mini"><div class="ev"><b>21:00</b><span><em>Film title</em><small>Eye &middot; Noord &middot; 2h 10m</small></span><span class="tag">FILM</span></div></div><p><b>Cinema</b>Every screening in the city, with film info.</p></div>
-<div class="r"><div class="mini"><div class="ex"><span>Exhibition title<br><small>Stedelijk &middot; until 14 Feb</small></span><span class="ic">+</span></div></div><p><b>Exhibitions</b>Visit any day before they close. Add one to your calendar and pick the day and time.</p></div>
-</div>
-<p class="inst"><b>On your phone's home screen</b> iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to home screen. It then opens like an app.</p></div></details>
+<section class="hero"><div class="kick">About</div><h2>Everything on in Amsterdam, in&nbsp;one&nbsp;place</h2><p>Gigs, films, exhibitions, talks, protests and small weird things from <span class="nsrc">70</span> places. Updated every 3 hours. Free, no ads, no cookies.</p><p style="margin-top:10px">Want your event here? Send it to me through the <a style="color:inherit;font-weight:800" href="#contact" onclick="document.getElementById('contact').open=true">contact form</a>.</p><a class="tour" href="index.html#tour">Show me around</a></section>
 
 <details class="a pop" id="contact"><summary>Get in touch</summary><div class="in">
 <p><b>What is it about?</b></p>
@@ -179,17 +152,11 @@ details.a{border:1px solid #BDB6AC!important;background:#FDFCFA!important;box-sh
 <details class="a"><summary>How it works</summary><div class="in">
 <p>Every 3 hours the site checks the public pages of <span class="nsrc">70</span> venues and listing sites, like a person going through them one by one. It picks out the title, date, time, place and link, sorts events into types with a keyword list (say, "techno" means Club), and puts it all on one page.</p>
 <p>Nothing is made up. Every event links to where it came from.</p>
-<p>It tries to be as complete as possible, but a lot is still missing. Many small nights never make it online, and not every venue publishes prices or end times. Know a place or event that should be here? <a href="#contact" onclick="document.getElementById('contact').open=true">Tell me</a>.</p></div></details>
-
-<details class="a"><summary>What's coming next</summary><div class="in">
-<ul class="next">
-<li>Prices and end times on every event, straight from the venue</li>
-<li>Opening hours for every exhibition</li>
-<li>More small and independent venues, and alternative cinemas</li>
-<li>A better map, with a list that follows where you look</li>
-<li>Venue pages with a short intro</li>
-</ul>
-<p>Missing something you'd use? Tell me through the form above.</p></div></details>
+<p>It tries to be as complete as possible, but a lot is still missing. Many small nights never make it online, and not every venue publishes prices or end times. Know a place or event that should be here? <a style="color:inherit;font-weight:800" href="#contact" onclick="document.getElementById('contact').open=true">Tell me</a>.</p>
+<h4>What's coming next</h4>
+<ul class="lst"><li>Prices and end times on every event, straight from the venue</li><li>Opening hours for every exhibition</li><li>More small and independent venues, and alternative cinemas</li></ul>
+<h4>On your phone's home screen</h4>
+<p>iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Add to home screen. It then opens like an app.</p></div></details>
 
 <details class="a"><summary>AI statement</summary><div class="in">
 <p>The whole site was built with AI. I direct it, make every choice and check the results. I didn't write the code, and I'm not a programmer or a designer. The keyword lists and rules are mine, written with AI. Nothing you read here is generated, except the English versions of Dutch protest texts and some venue intros. Those come from Opus-MT, a small open translation model that runs during the refresh, so nothing is sent to an AI company. The site is made with AI, and that matters.</p>
@@ -203,12 +170,11 @@ details.a{border:1px solid #BDB6AC!important;background:#FDFCFA!important;box-sh
 <ul class="lst"><li>AI builds the tool, never the content. Event texts come from the source.</li><li>I check every choice and result.</li><li>Light on energy: a simple page, updated every 3 hours, no servers running all day.</li><li>Every source is credited and linked.</li><li>Listed and want off? Tell me and it goes.</li><li>No profit, no ads.</li><li>The code is public.</li><li>I'm transparent and open to criticism.</li></ul>
 <p>Thoughts on AI or this site? Let's talk.</p></div></details>
 
-<details class="a"><summary>Credits</summary><div class="in">
+<details class="a"><summary>Credits and privacy</summary><div class="in">
 <p>Thank you to everyone this site is built on.</p>
 <div class="cred"><div class="crow"><b>Events</b><span>Public pages of venues, organisers and listing sites. All <span class="nsrc">70</span> are on the Sources page.</span></div><div class="crow"><b>Film info</b><span>Cineville, TMDB, Filmladder and the cinemas' own pages. Trailers from YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB. <img class="tmdb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjczLjQyIDM1LjUyIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iMTcuNzYiIHgyPSIyNzMuNDIiIHkyPSIxNy43NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwY2VhMSIvPjxzdG9wIG9mZnNldD0iMC41NiIgc3RvcC1jb2xvcj0iIzNjYmVjOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYjNlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5Bc3NldCAzPC90aXRsZT48ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIj48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE5MS44NSwzNS4zN2g2My45QTE3LjY3LDE3LjY3LDAsMCwwLDI3My40MiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjU1Ljc1LDBoLTYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTc0LjE4LDE3LjdoMEExNy42NywxNy42NywwLDAsMCwxOTEuODUsMzUuMzdaTTEwLjEsMzUuNDJoNy44VjYuOTJIMjhWMEgwdjYuOUgxMC4xWm0yOC4xLDBINDZWOC4yNWguMUw1NS4wNSwzNS40aDZMNzAuMyw4LjI1aC4xVjM1LjRoNy44VjBINjYuNDVsLTguMiwyMy4xaC0uMUw1MCwwSDM4LjJaTTg5LjE0LjEyaDExLjdhMzMuNTYsMzMuNTYsMCwwLDEsOC4wOCwxLDE4LjUyLDE4LjUyLDAsMCwxLDYuNjcsMy4wOCwxNS4wOSwxNS4wOSwwLDAsMSw0LjUzLDUuNTIsMTguNSwxOC41LDAsMCwxLDEuNjcsOC4yNSwxNi45MSwxNi45MSwwLDAsMS0xLjYyLDcuNTgsMTYuMywxNi4zLDAsMCwxLTQuMzgsNS41LDE5LjI0LDE5LjI0LDAsMCwxLTYuMzUsMy4zNywyNC41MywyNC41MywwLDAsMS03LjU1LDEuMTVIODkuMTRabTcuOCwyOC4yaDRhMjEuNjYsMjEuNjYsMCwwLDAsNS0uNTVBMTAuNTgsMTAuNTgsMCwwLDAsMTEwLDI2YTguNzMsOC43MywwLDAsMCwyLjY4LTMuMzUsMTEuOSwxMS45LDAsMCwwLDEtNS4wOCw5Ljg3LDkuODcsMCwwLDAtMS00LjUyLDkuMTcsOS4xNywwLDAsMC0yLjYzLTMuMThBMTEuNjEsMTEuNjEsMCwwLDAsMTA2LjIyLDhhMTcuMDYsMTcuMDYsMCwwLDAtNC42OC0uNjNoLTQuNlpNMTMzLjA5LjEyaDEzLjJhMzIuODcsMzIuODcsMCwwLDEsNC42My4zMywxMi42NiwxMi42NiwwLDAsMSw0LjE3LDEuMyw3Ljk0LDcuOTQsMCwwLDEsMywyLjcyLDguMzQsOC4zNCwwLDAsMSwxLjE1LDQuNjUsNy40OCw3LjQ4LDAsMCwxLTEuNjcsNSw5LjEzLDkuMTMsMCwwLDEtNC40MywyLjgyVjE3YTEwLjI4LDEwLjI4LDAsMCwxLDMuMTgsMSw4LjUxLDguNTEsMCwwLDEsMi40NSwxLjg1LDcuNzksNy43OSwwLDAsMSwxLjU3LDIuNjIsOS4xNiw5LjE2LDAsMCwxLC41NSwzLjIsOC41Miw4LjUyLDAsMCwxLTEuMiw0LjY4LDkuMzIsOS4zMiwwLDAsMS0zLjEsM0ExMy4zOCwxMy4zOCwwLDAsMSwxNTIuMzIsMzVhMjIuNSwyMi41LDAsMCwxLTQuNzMuNWgtMTQuNVptNy44LDE0LjE1aDUuNjVhNy42NSw3LjY1LDAsMCwwLDEuNzgtLjIsNC43OCw0Ljc4LDAsMCwwLDEuNTctLjY1LDMuNDMsMy40MywwLDAsMCwxLjEzLTEuMiwzLjYzLDMuNjMsMCwwLDAsLjQyLTEuOEEzLjMsMy4zLDAsMCwwLDE1MSw4LjZhMy40MiwzLjQyLDAsMCwwLTEuMjMtMS4xM0E2LjA3LDYuMDcsMCwwLDAsMTQ4LDYuOWE5LjksOS45LDAsMCwwLTEuODUtLjE4aC01LjNabTAsMTQuNjVoN2E4LjI3LDguMjcsMCwwLDAsMS44My0uMiw0LjY3LDQuNjcsMCwwLDAsMS42Ny0uNywzLjkzLDMuOTMsMCwwLDAsMS4yMy0xLjMsMy44LDMuOCwwLDAsMCwuNDctMS45NSwzLjE2LDMuMTYsMCwwLDAtLjYyLTIsNCw0LDAsMCwwLTEuNTgtMS4xOCw4LjIzLDguMjMsMCwwLDAtMi0uNTUsMTUuMTIsMTUuMTIsMCwwLDAtMi4wNS0uMTVoLTUuOVoiLz48L2c+PC9nPjwvc3ZnPg==" alt="TMDB" width="77" height="10"></span></div><div class="crow"><b>Translations</b><span>Opus-MT by the University of Helsinki, an open model, for Dutch protest texts and some venue intros.</span></div><div class="crow"><b>Maps</b><span>&copy; OpenStreetMap contributors.</span></div><div class="crow"><b>Forms</b><span>Web3Forms carries the messages from the contact form.</span></div><div class="crow"><b>Fonts</b><span>Anton and Archivo.</span></div><div class="crow"><b>Hosting</b><span>GitHub Pages.</span></div><div class="crow"><b>Built with</b><span>Claude, by Anthropic.</span></div></div>
-<p><a href="index.html#sources" style="color:var(--ink);font-weight:800">See all <span class="nsrc">70</span> sources</a></p></div></details>
-
-<details class="a"><summary>Privacy and data</summary><div class="in">
+<p><a href="index.html#sources" style="color:var(--ink);font-weight:800">See all <span class="nsrc">70</span> sources</a></p>
+<h4>Privacy and data</h4>
 <p>No cookies, no accounts, no tracking of you. I count visits anonymously with GoatCounter (no personal data, nothing shared) to see if the site is worth the upkeep.</p>
 <p>Your filters, the English switch and what you saved stay in your own browser. They never reach me.</p>
 <h4>Services your browser touches</h4>
