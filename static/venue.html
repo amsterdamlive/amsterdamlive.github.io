@@ -67,8 +67,10 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .ev .tt{font:800 16px/1.3 var(--body);text-decoration:none}.ev .tt:hover{text-decoration:underline}
 .ev p{margin:3px 0 0;font:500 13px/1.45 var(--body);color:var(--mute)}
 .ty{font:800 11px var(--body);letter-spacing:.07em;text-transform:uppercase}
-/* club nights: the edge and the sound bars share one fade; the bars move only while the club is open */
-:root{--clb:linear-gradient(#E0409A,#5A35C8)}
+/* club nights: the edge and the sound bars share one fade, the row has a soft glow, and two colours take turns; the bars move only while the club is open */
+.clb{--c1:126,48,64;--c2:207,143,152;--clb:linear-gradient(rgb(var(--c2)),rgb(var(--c1)))}
+.clb.two{--c1:110,63,102;--c2:189,151,189}
+.ev.clb{background:radial-gradient(60% 135% at 0% 100%,rgba(var(--c1),.2),transparent 72%),radial-gradient(48% 145% at 100% 0%,rgba(var(--c2),.36),transparent 72%),var(--card)}
 .ev.clb::before{background:var(--clb)}.clb .ty{white-space:nowrap}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;width:18px;height:12px;margin-right:6px;vertical-align:-1px}
 .eq b{width:3px;height:100%;background:var(--clb);transform:scaleY(.45);transform-origin:50% 100%}
@@ -167,7 +169,7 @@ const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DWL=['Sunday','Monday','Tu
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
 const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(Date.now()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
 // the same type colours as the main page
-const TY={music:['Live music','#A8504B'],live:['Live music','#A8504B'],classical:['Classical','#8C3F5E'],club:['Club night','#5A35C8'],theatre:['Stage','#46698F'],stage:['Stage','#46698F'],dance:['Stage','#46698F'],comedy:['Comedy','#9A7B00'],talk:['Talk','#A06A32'],workshop:['Workshop','#4F7A68'],class:['Workshop','#4F7A68'],community:['Community','#7A6A3F'],food:['Community','#7A6A3F'],kids:['Community','#7A6A3F'],other:['Community','#7A6A3F'],protest:['! Protest','#B3261E'],exhibition:['Exhibition','#7A6A3F'],film:['Film','#46698F'],queer:['Community','#7A6A3F'],sport:['Sport','#6E6962']};
+const TY={music:['Live music','#A8504B'],live:['Live music','#A8504B'],classical:['Classical','#8C3F5E'],club:['Club night','#6E3458'],theatre:['Stage','#46698F'],stage:['Stage','#46698F'],dance:['Stage','#46698F'],comedy:['Comedy','#9A7B00'],talk:['Talk','#A06A32'],workshop:['Workshop','#4F7A68'],class:['Workshop','#4F7A68'],community:['Community','#7A6A3F'],food:['Community','#7A6A3F'],kids:['Community','#7A6A3F'],other:['Community','#7A6A3F'],protest:['! Protest','#B3261E'],exhibition:['Exhibition','#7A6A3F'],film:['Film','#46698F'],queer:['Community','#7A6A3F'],sport:['Sport','#6E6962']};
 const STAGE_DANCE=/delamar|nationale opera|frascati|cc amstel|theater|meervaart|kleine komedie|lab111|schouwburg|bellevue/i;
 const ty=e=>e.c==='dance'&&!STAGE_DANCE.test(e.v||'')?TY.workshop:e.c==='kids'&&!STAGE_DANCE.test(e.v||'')?TY.community:TY[e.c]||TY.other;
 const free=p=>/^\s*(free|gratis)\b/i.test(p||'');
@@ -212,10 +214,10 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
     L.marker([any.la,any.lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[26,26]})}).addTo(m); }
   else $('#vmap').remove();
   // main column
-  const main=$('#main'); let html='';
+  const main=$('#main'); let html='', clubs=0;
   const row=e=>{ const [l,c]=ty(e), club=l==='Club night'; const t=e.h?e.h+(e.eh&&!span(e)?`<small>to ${e.eh}</small>`:''):(span(e)?`<small>until</small>${fmt(e.ed)}`:'<small>No time listed</small>');
     const sub=e.v!==BASE&&e.v.includes(' · ')?e.v.split(' · ')[1]:'';
-    return `<div class="ev${club?' clb':''}" style="--tc:${c}"><div class="t">${t}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${c}">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}${esc(l)}</span>${sub?`<span class="sep">·</span>${esc(sub)}`:''}${e.so?'<span class="sep">·</span><b style="color:var(--hred)">Sold out</b>':''}</p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
+    return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c}"><div class="t">${t}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${c}">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}${esc(l)}</span>${sub?`<span class="sep">·</span>${esc(sub)}`:''}${e.so?'<span class="sep">·</span><b style="color:var(--hred)">Sold out</b>':''}</p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
   if(events.length){
     const by={}; events.forEach(e=>{ const k=span(e)&&e.d<today?today:e.d; (by[k]=by[k]||[]).push(e); });
     const days=Object.keys(by).sort(); let shown=0;

@@ -1122,8 +1122,11 @@ body.mapopen #totop{display:none}
 .ev .lu{display:block;margin-top:4px;font:700 12.5px/1.4 var(--body);color:var(--soft)}
 .ev .lu .ln{display:inline-block;margin-right:11px}.ev .det .lu a.ln{color:inherit;text-decoration:underline;text-decoration-color:#B9B1A6;text-underline-offset:3px;padding:3px 0}.ev .det .lu a.ln:hover{color:var(--hred);text-decoration-color:currentColor}
 .ev .ty.snd{font-weight:500;margin-left:6px}
-/* club nights: the edge and the sound bars share one fade; the bars move only while the club is open */
-:root{--clb:linear-gradient(#E0409A,#5A35C8)}
+/* club nights: the edge and the sound bars share one fade, the row has a soft glow, and two colours take turns (wine and plum); the bars move only while the club is open */
+.clb{--c1:126,48,64;--c2:207,143,152;--clb:linear-gradient(rgb(var(--c2)),rgb(var(--c1)))}
+.clb:nth-child(even of .clb){--c1:110,63,102;--c2:189,151,189}
+.ev.st.clb{background:radial-gradient(60% 135% at 0% 100%,rgba(var(--c1),.2),transparent 72%),radial-gradient(48% 145% at 100% 0%,rgba(var(--c2),.36),transparent 72%),var(--card)}
+.ev.clb .vlink{background:rgba(var(--c1),.17)}.ev.clb .vlink:hover{background:var(--ink)}
 .ev.st.clb::before{background:var(--clb)}.clb .ty:not(.snd){white-space:nowrap}
 @media(max-width:600px){.xh:has(+.still) small+small{display:none}}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;width:18px;height:12px;margin-right:6px;vertical-align:-1px}
@@ -1608,7 +1611,7 @@ const SNAP = `${UPDATED.getFullYear()}-${String(UPDATED.getMonth()+1).padStart(2
 const AREAS = ["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Weesp"];
 /* Tags: every event has one type, and can carry labels (Queer, Food, Protest, Kids). Chips exist for the types and for Queer, Food and Protest. */
 const TYPES = [
-  ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#5A35C8"],["stage","Stage","#46698F"],
+  ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#6E3458"],["stage","Stage","#46698F"],
   ["comedy","Comedy","#9A7B00"],["talk","Talk","#A06A32"],["class","Workshop","#4F7A68"],["community","Community","#7A6A3F"]
 ];
 const LABELS = [["xmas","Christmas","#7E3040"],["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
@@ -2693,7 +2696,7 @@ function sheetDrag(m){
 
 /* ---------- ADE tab (Amsterdam Dance Event, straight from ADE's own programme) ---------- */
 const ADE_KINDS = ["Club night","Live","Talks and networking","Workshops","Exhibitions","Wellbeing and sports"];
-const ADE_KIND_COL = {"Club night":"#5A35C8","Live":"#A8504B","Talks and networking":"#A06A32","Workshops":"#4F7A68","Exhibitions":"#7A6A3F","Wellbeing and sports":"#45808A"};
+const ADE_KIND_COL = {"Club night":"#6E3458","Live":"#A8504B","Talks and networking":"#A06A32","Workshops":"#4F7A68","Exhibitions":"#7A6A3F","Wellbeing and sports":"#45808A"};
 const ADE_GENRES = ["Techno","House","Trance","Disco","Melodic","Ambient"];
 const ADE_GENRE_COL = {"Techno":"#46698F","House":"#A8504B","Trance":"#775A8E","Disco":"#A04A6C","Melodic":"#4F7A68","Ambient":"#45808A"};
 const ADE_TODS = [["all","Any"],["daytime","Daytime"],["evening","Evening"],["late","Late night"]];
@@ -3670,7 +3673,7 @@ function guideTab(k){ if(k==='src'){ if(document.getElementById('view-src').hidd
 function srcView(D){
   const S=D.sources, E=D.events, host=document.getElementById('view-src'); if(!host||host.dataset.new) return; host.dataset.new=1;
   const cnt={},cats={}; E.forEach(e=>{cnt[e.s]=(cnt[e.s]||0)+1; (cats[e.s]=cats[e.s]||{})[e.c]=((cats[e.s]||{})[e.c]||0)+1;});
-  const COL={exhibition:'#775A8E',film:'#46698F',music:'#A8504B',club:'#5A35C8',other:'#8A857E'};
+  const COL={exhibition:'#775A8E',film:'#46698F',music:'#A8504B',club:'#6E3458',other:'#8A857E'};
   const rows=Object.entries(S).map(([k,v])=>({k,name:v.name,url:v.url,agg:!!v.agg,note:v.note||'',n:cnt[k]||0,c:cats[k]||{}}));
   const tot=rows.reduce((a,r)=>a+r.n,0), live=rows.filter(r=>r.n).length, direct=rows.filter(r=>!r.agg).length;
   const wrap=document.createElement('div'); wrap.id='srcnew';
