@@ -10,7 +10,7 @@ A title alone says little: Dutch comedians give their shows English names. So th
   4. the language the organiser writes in, unless the site is a translation or a city listing
 Event pages are read once (langs.json), with the same manners as blurbs.py.
 """
-import collections, concurrent.futures as cf, datetime, html, json, os, re, time
+import collections, concurrent.futures as cf, datetime, html, json, os, re
 from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -199,7 +199,7 @@ def load(path=CACHE):
 
 def fill(events, items, today, cache=None, path=CACHE, fetcher=None):
     """Set "sl" and "nl" on every event. Pages are read for the events where nothing was said yet, the least sure first."""
-    import blurbs
+    import blurbs, reading
     fetcher = fetcher or blurbs.get
     cache = load(path) if cache is None else cache
     find = _tag_index(items)
@@ -216,18 +216,24 @@ def fill(events, items, today, cache=None, path=CACHE, fetcher=None):
         sure = language(e, find(e))[1]
         if sure < 2: want[e["u"]] = min(want.get(e["u"], (9, "9")), (sure, max(e["d"], today.isoformat())))
     queue = collections.defaultdict(list)
-    for u in sorted(want, key=want.get)[:MAX_FETCH]:
+    order = sorted(want, key=want.get)
+    if MAX_FETCH:
+        for u in order:
+            if reading.known(u): queue[urlsplit(u).netloc].append(u)       # read by an earlier step of this run: costs no visit
+    new = collections.Counter()
+    for u in [u for u in order if not reading.known(u)][:MAX_FETCH]:
         host = urlsplit(u).netloc
-        if len(queue[host]) < HOST_MAX: queue[host].append(u)
+        if new[host] < HOST_MAX: queue[host].append(u); new[host] += 1
+    until = reading.end("language")
 
     def site(urls):
         got, fails = {}, 0
         for u in urls:
+            if reading.over(until): break
             page = fetcher(u)
             got[u] = [None if page is None else page_says(page), today.isoformat()]
             fails = fails + 1 if page is None else 0
             if fails >= blurbs.HOST_MAX_FAILS: break
-            if fetcher is blurbs.get: time.sleep(blurbs.HOST_GAP)
         return got
 
     read = 0

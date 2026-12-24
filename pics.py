@@ -8,10 +8,10 @@ Pictures are never copied: the site shows them from the museum's own server, and
 (no Cross-Origin-Resource-Policy, and it answers a visitor who comes from our site). Events get "im": [address, width / height],
 with a third value 1 for a backup. Every page is read once and looked at again after AGAIN days (pics.json).
 """
-import collections, concurrent.futures as cf, datetime, html, json, os, re, struct, subprocess, time
+import collections, concurrent.futures as cf, datetime, html, json, os, re, struct, subprocess
 from urllib.parse import urljoin, urlsplit
 
-import blurbs
+import blurbs, reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "pics.json")
@@ -112,7 +112,7 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
     want = [e for e in events if e.get("c") == "exhibition" and e.get("ed") and e["ed"] >= iso and (e.get("u") or "").startswith("http")]
     for e in want: e.pop("im", None)                 # an event kept from last time brings its old picture along
     due = lambda u: u not in cache or cache[u][3] <= (today - datetime.timedelta(days=AGAIN if cache[u][0] else RETRY)).isoformat()
-    left = [MAX_FETCH]
+    left, until = [MAX_FETCH], reading.end("side by side")
 
     def read(urls):
         by = collections.defaultdict(list)
@@ -122,6 +122,7 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
         def site(us):
             got, fails = {}, 0
             for u in us:
+                if reading.over(until): break
                 page = fetcher(u)
                 fails = fails + 1 if page is None else 0
                 if page is None: got[u] = [*(cache.get(u) or ["", 0, 0])[:3], iso]          # not reachable today: keep what we had
@@ -129,7 +130,6 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
                     hit = next(((c, *s) for c in candidates(page, u)[:4] if (s := looker(c))), ("", 0, 0))
                     got[u] = [*hit, iso]
                 if fails >= blurbs.HOST_MAX_FAILS: break
-                if fetcher is blurbs.get: time.sleep(blurbs.HOST_GAP)
             return got
         with cf.ThreadPoolExecutor(12) as ex:
             for got in ex.map(site, by.values()): cache.update(got)

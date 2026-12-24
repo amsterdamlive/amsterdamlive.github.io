@@ -69,7 +69,7 @@ def near(a, b):
 def update(events, today, path=CACHE, fetcher=None):
     """Refresh the file. Returns (venues with something to show, pages read)."""
     import blurbs, venueinfo
-    get = fetcher or blurbs.get
+    get = fetcher or blurbs.ask
     try: known = json.load(open(path))
     except Exception: known = {}
     places = {}

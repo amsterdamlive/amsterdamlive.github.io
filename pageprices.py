@@ -20,17 +20,19 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "parsers"))
 from _price import clean  # noqa: E402
+import reading  # noqa: E402
 
 CACHE = os.path.join(HERE, "prices.json")
 MAX_FETCH = int(os.environ.get("PAGE_PRICES_MAX", "500"))
 RECHECK_FOUND_DAYS = 21      # a price we found: look again after three weeks (prices change)
 RECHECK_MISSING_DAYS = 7     # nothing found: try again after a week
+RECHECK_LATE_DAYS = 30       # the same, for the agendas in LATE, which hardly ever give one
 HOST_GAP = 1.0               # seconds between requests to the same site
 CONCURRENCY = 4
 PAGE_TIMEOUT_MS = 25000
-BUDGET_SECONDS = int(os.environ.get("PAGE_PRICES_BUDGET", "420"))   # the whole price step never runs longer than this
+BUDGET_SECONDS = reading.LIMITS["prices"]   # the first round never runs longer than this
 HOST_MAX_FAILS = 3           # a site that fails this many times in a row is skipped for the rest of the run
-HTTP_WORKERS = 6
+HTTP_WORKERS = 16
 RENDER = {"radar", "desering"}           # sources whose pages need a real browser to show the price (all others: plain HTTP, much faster)
 LOOKAHEAD_DAYS = 120
 LOOKAHEAD = {"westergas": 400, "ziggodome": 500, "orgelpark": 400, "krakeling": 250, "gashouder": 400, "arti": 250}     # few pages, sold far ahead
@@ -612,6 +614,11 @@ def _fetch_http(urls, deadline):
 
     def work(url):
         host = urlparse(url).netloc
+        if reading.known(url):
+            body = reading.page(url, None)
+            text = body if RAW.search(url) else to_md(body)
+            with mu: out[url] = text
+            return
         with mu:
             hl = host_locks.setdefault(host, threading.Lock())
         with hl:   # one request at a time per site, with a pause
@@ -626,6 +633,7 @@ def _fetch_http(urls, deadline):
                                capture_output=True, text=True)
             body, _, code = r.stdout.rpartition("\n")
             ok = code.strip() == "200" and body
+            if ok: reading.keep(url, body)
             text = (body if RAW.search(url) else to_md(body)) if ok else None
         except Exception:
             text = None
@@ -724,12 +732,12 @@ def _load():
         return {}
 
 
-def _fresh(entry, today):
+def _fresh(entry, today, missing=RECHECK_MISSING_DAYS):
     try:
         age = (today - datetime.date.fromisoformat(entry["t"])).days
     except Exception:
         return False
-    return age < (RECHECK_FOUND_DAYS if entry.get("p") else RECHECK_MISSING_DAYS)
+    return age < (RECHECK_FOUND_DAYS if entry.get("p") else missing)
 
 
 SHOP_TIMES = {"garagenoord", "skatecafe", "desering", "volkshotel"}   # WeTicket shops print "Saturday, Nov 28, 2026, 23:30 - 07:00"
@@ -766,7 +774,7 @@ def fill(events, today, max_fetch=None):
         if not cur or e["d"] < cur[0]:
             wanted[e["u"]] = (e["d"], src)
             titles[e["u"]] = e.get("t") or ""
-    todo = sorted((u for u in wanted if u in need_times or not (u in cache and _fresh(cache[u], today))), key=lambda u: wanted[u][0])[:max_fetch]
+    todo = sorted((u for u in wanted if u in need_times or not (wanted[u][1] in LATE or u in cache and _fresh(cache[u], today))), key=lambda u: wanted[u][0])[:max_fetch]
     stats = {"wanted": len(wanted), "fetched": 0, "unreadable": 0, "found": 0, "by_source": {}}
     if todo and max_fetch > 0:
         t0 = time.monotonic()
@@ -844,15 +852,16 @@ def fill(events, today, max_fetch=None):
 
 
 # ---------------------------------------------------------------- after the merge: the venue's own page, then Jamr
-# Runs on the final list, so a page is opened only for an event that still has no price. Two sources of prices:
+# Runs on the final list, so a page is opened only for an event that still has no price. Where the prices come from:
 #   * venues of the shared reader (parsers/venues.py): their own round opens an event page only for the coming weeks;
 #     this looks at every date, with the same strict reader (_auto.page_facts);
 #   * Jamr, whose event page has one line "Prijs: EUR 32,50 - EUR 75,00" with the ticket shop's price. Compared on 24 Dec 2026
 #     with 27 prices from the venues themselves: the same lowest price in nearly all, now and then without a small booking fee. One amount
 #     there is the cheapest ticket, so it is shown as "from".
+#   * the agendas in LATE, with their reader from the first round.
 # Asked through _net.py: robots.txt, 1.5 seconds between requests to one site, stop when a site refuses.
-OWN_BUDGET = int(os.environ.get("OWN_PRICES_BUDGET", "300"))
-OWN_THREADS, OWN_PER_SITE = 16, 200                    # 200 pages with 1.5 seconds in between fill the time
+OWN_THREADS, OWN_PER_SITE = 16, 200
+LATE = {"offbeat"}      # agendas with a price on 1 page in 100: opened only for the events that are still there after the merge
 JAMR = "https://www.jamr.live/"
 
 
@@ -886,6 +895,8 @@ def _own_wanted(events, today):
         j = u if u.startswith(JAMR) else e.get("_j")
         if j:
             out.append((j, "jamr", e))
+        if e["s"] in LATE and u.startswith("http"):
+            out.append((u, e["s"], e))
     return out
 
 
@@ -893,6 +904,9 @@ def _own_price(kind, html, url, day, today):
     if kind == "jamr":
         from fetch import to_md
         return read_jamr(to_md(html))
+    if kind in LATE:
+        from fetch import to_md
+        return read(kind, to_md(html))
     import _auto, venues
     return venues.fact_price(_auto.page_facts(html, url, today, datetime.date.fromisoformat(day)).get("p"))
 
@@ -900,23 +914,23 @@ def _own_price(kind, html, url, day, today):
 def fill_own(events, today, max_fetch=None, get=None):
     """Second round, on the merged list. Removes the helper field "_j" (the Jamr page of a dropped double). Returns stats."""
     import _net
-    get = get or (lambda u: _net.get(u, timeout=25, tries=1)[0])
+    get = get or (lambda u: reading.page(u, lambda: _net.get(u, timeout=25, tries=1)[0]))
     max_fetch = MAX_FETCH if max_fetch is None else max_fetch
     cache, wanted, hosts = _load(), _own_wanted(events, today), {}
-    stats = {"wanted": len({u for u, *_ in wanted}), "read": 0, "found": 0, "venue": 0, "jamr": 0, "sites": {}}
+    stats = {"wanted": len({u for u, *_ in wanted}), "read": 0, "found": 0, "venue": 0, "jamr": 0, **dict.fromkeys(LATE, 0), "sites": {}}
     todo = {}
     for u, kind, e in sorted(wanted, key=lambda x: x[2]["d"]):
-        if u not in todo and not (u in cache and _fresh(cache[u], today)):
+        if u not in todo and not (u in cache and _fresh(cache[u], today, RECHECK_LATE_DAYS if kind in LATE else RECHECK_MISSING_DAYS)):
             todo[u] = (kind, e["d"])
     for u in todo if max_fetch > 0 else ():               # the limit is per site: one agenda with hundreds of pages must not push the venues out
         pages = hosts.setdefault(urlparse(u).netloc, [])
         if len(pages) < min(max_fetch, OWN_PER_SITE): pages.append(u)
-    end, mu = time.monotonic() + OWN_BUDGET, threading.Lock()
+    until, mu = reading.end("side by side"), threading.Lock()
 
     def site(urls):                                       # one site after another page, sites next to each other
         fails = 0
         for u in urls:
-            if time.monotonic() > end or fails >= HOST_MAX_FAILS:
+            if reading.over(until) or fails >= HOST_MAX_FAILS:
                 return
             try:
                 p = _own_price(todo[u][0], get(u), u, todo[u][1], today)

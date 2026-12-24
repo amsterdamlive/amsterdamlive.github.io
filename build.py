@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import datetime, difflib, glob, importlib, json, os, re, sys, unicodedata
+import concurrent.futures as cf, datetime, difflib, glob, importlib, json, os, re, sys, time, unicodedata
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -785,6 +785,20 @@ def keep_old(k, previous, since, today):
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)
     return first, evs
 
+def side_by_side(*steps):
+    """Run steps at the same time. One that fails is left out, like every step of the build that is not essential."""
+    def one(step):
+        try: step()
+        except Exception as ex: print(f"  !! {step.__name__} skipped ({ex})")
+    with cf.ThreadPoolExecutor(len(steps)) as ex: list(ex.map(one, steps))
+
+_clock = [time.monotonic()]
+def took(what):
+    """Print how long the part of the build that just ended took."""
+    now = time.monotonic()
+    print(f"  time: {what} {now - _clock[0]:.0f}s", flush=True)
+    _clock[0] = now
+
 def main():
     """python3 build.py [--out public] [--previous URL-or-path-of-events.json]"""
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "public")
@@ -792,6 +806,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     today = datetime.date.today()
     per = collect(today)
+    took("reading the sources, start times, prices")
     try:                                             # long runs in I amsterdam's listing: their real dates (runs.py)
         import runs
         per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
@@ -921,17 +936,11 @@ def main():
         up = importlib.import_module("uitpas")
         print(f"  uitpas: {len(uit)} tagged entries, mark on {up.apply(events, uit)} events")
     except Exception as ex: print(f"  !! uitpas marks skipped ({ex})")
+    took("merging, films")
     import geo
     looked = geo.enrich(events)
     events = merge_same_night(events)
     events = merge_exhibitions(events)
-    try:                                             # prices for what is still without: the venue's own page, then Jamr
-        import pageprices
-        st = pageprices.fill_own(events, today, 0 if os.environ.get("NO_PAGE_PRICES") else None)
-        print(f"  prices, second round: {st['venue']} events from the venue's page, {st['jamr']} from Jamr; {st['read']} of {st['wanted']} pages read, {st['found']} with a price")
-        print("    " + ", ".join(f"{h} {n[1]}/{n[0]}" for h, n in sorted(st["sites"].items(), key=lambda x: -x[1][0])[:25]))
-    except Exception as ex: print(f"  !! second price round skipped ({ex})")
-    for e in events: e.pop("_j", None)
     import saved
     names = saved.fixes("names")                     # one short name per museum, after the pins are looked up
     for e in events:
@@ -942,16 +951,24 @@ def main():
         have = {(e["d"], e["t"], e.get("v")) for e in events}
         events = [e for e in running if (e["d"], e["t"], e.get("v")) not in have] + events
         print(f"  club nights still on: {len(running)}")
-    try:                                             # a short description from each event's own page, read once (blurbs.json)
+    def prices():                                    # prices for what is still without: the venue's own page, then the agendas
+        import pageprices
+        st = pageprices.fill_own(events, today, 0 if os.environ.get("NO_PAGE_PRICES") else None)
+        print(f"  prices, second round: {st['venue']} events from the venue's page, {st['jamr']} from Jamr, {sum(st[k] for k in pageprices.LATE)} from other agendas; "
+              f"{st['read']} of {st['wanted']} pages read, {st['found']} with a price\n    "
+              + ", ".join(f"{h} {n[1]}/{n[0]}" for h, n in sorted(st["sites"].items(), key=lambda x: -x[1][0])[:25]))
+    def descriptions():                              # a short description from each event's own page, read once (blurbs.json)
         import blurbs
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
-    except Exception as ex: print(f"  !! descriptions skipped ({ex})")
-    try:                                             # a picture for every exhibition (pics.py, pics.json)
+    def pictures():                                  # a picture for every exhibition (pics.py, pics.json)
         import pics
         st = pics.fill(events, today)
         print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without")
-    except Exception as ex: print(f"  !! exhibition pictures skipped ({ex})")
+    took("map pins and doubles")
+    side_by_side(prices, descriptions, pictures)     # mostly waiting for websites, and each fills its own fields
+    for e in events: e.pop("_j", None)
+    took("prices, descriptions, pictures")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
         import nights
         print(f"  club nights: {nights.apply(events)}")
@@ -968,6 +985,9 @@ def main():
         access.publish(access.CACHE, os.path.join(out, "venue_access.json"))
         print(f"  access: {n_acc} venues with facts, {n_read} pages read")
     except Exception as ex: print(f"  !! venue access skipped ({ex})")
+    import reading
+    took("languages, access")
+    print(f"  pages used twice instead of read twice: {reading.again}")
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")

@@ -52,8 +52,13 @@ def split(e, data, today):
 
 def expand(events, today, fetcher=None):
     """Replace the long runs in I amsterdam's events. Returns (events, how many runs were split)."""
-    import blurbs, iamvenues
-    fetcher = fetcher or blurbs.get
+    import blurbs, iamvenues, reading
+    def read(u):
+        if reading.known(u): return blurbs.get(u)
+        page = blurbs.ask(u)
+        reading.keep(u, page)
+        return page
+    fetcher = fetcher or read
     events = [e for e in events if not (e.get("rn") and NOT_AN_EVENT.search(e["t"]))]
     runs = {e["u"]: e for e in events if e.get("ed") and e["ed"] != e["d"] and e.get("c") not in ("exhibition", "film")}
     urls = list(runs)[:MAX_PAGES]

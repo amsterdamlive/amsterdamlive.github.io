@@ -67,7 +67,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-24.04   # pinned: ubuntu-latest moved to 26.04 (Dec 2026) and its Microsoft apt source broke the Playwright install
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:

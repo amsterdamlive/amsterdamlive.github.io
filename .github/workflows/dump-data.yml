@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
       read_pages:
-        description: "With test_build: also open event pages for missing prices, as a real refresh does (about 10 minutes more)"
+        description: "With test_build: also open event pages for prices, descriptions and start times, as a real refresh does (about 10 minutes more)"
         type: boolean
         default: false
       samples:
@@ -124,8 +124,8 @@ jobs:
           TZ: Europe/Amsterdam
           FILMMETA_MAX: "0"
           PAGE_PRICES_MAX: ${{ inputs.read_pages && '500' || '0' }}
-          BLURBS_MAX: "0"
-          NO_PAGE_TIMES: "1"
+          BLURBS_MAX: ${{ inputs.read_pages && '400' || '0' }}
+          NO_PAGE_TIMES: ${{ inputs.read_pages && '' || '1' }}
         run: |
           set -o pipefail
           cat _data/fetch_status.json || true

@@ -8,7 +8,7 @@ correct one by hand, add it under "venues" in fixes.json. A name that could not 
 has not been on the agenda for 30 days is forgotten.
 """
 import datetime, difflib, json, os, re, subprocess, time, unicodedata, urllib.parse
-import saved
+import reading, saved
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VENUES = os.path.join(HERE, "venues.json")
@@ -34,7 +34,7 @@ STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý
 # Pages of agendas that give the address of the place, often with its exact spot. Used for venues we could not find, and to
 # check a pin that was only found by name (on 24 Dec 2026 about 1 in 10 of those pointed at another place with a similar name).
 PAGES = re.compile(r"^https://www\.(?:iamsterdam\.com/|jamr\.live/event/|qmeet\.nl/in/)")
-PAGES_MAX, PAGES_BUDGET, PAGES_AGAIN = int(os.environ.get("PLACE_PAGES_MAX", "90")), 150, 90     # pages and seconds per run; days before a page is asked again
+PAGES_MAX, PAGES_AGAIN = int(os.environ.get("PLACE_PAGES_MAX", "90")), 90     # pages per run; days before a page is asked again
 WEAK = re.compile(r"^(?:(?:own )?name|text|not found)")          # a guess, which a real address or spot may replace
 
 
@@ -153,12 +153,12 @@ def ask_pages(urls, get=None):
     from urllib.parse import urlsplit
     sys.path.insert(0, os.path.join(HERE, "parsers"))
     import _net
-    get = get or (lambda u: _net.get(u, timeout=25, tries=1)[0])
-    sites, out, end = {}, {}, time.monotonic() + PAGES_BUDGET
+    get = get or (lambda u: reading.page(u, lambda: _net.get(u, timeout=25, tries=1)[0]))
+    sites, out, until = {}, {}, reading.end("pin pages")
     for n, u in list(urls.items())[:PAGES_MAX]: sites.setdefault(urlsplit(u).netloc, []).append((n, u))
     def one(todo):
         for n, u in todo:
-            if time.monotonic() > end: return
+            if reading.over(until): return
             try: out[n] = place_on_page(get(u))
             except _net.Refused: return
             except Exception: continue
@@ -204,6 +204,7 @@ def enrich(events):
         else:
             venues.setdefault(n, {"skip": True, "q": "not found"})["pg"] = today.isoformat()
             if street: addr_hint[n] = street
+    until = reading.end("pins")
     for n in sorted(names, key=lambda n: bool((venues.get(n) or {}).get("lat"))):        # places without a pin before the second look at a guess
         old = venues.get(n)
         hint = addr_hint.get(n) if re.search(r"\d", addr_hint.get(n) or "") or n in by_hand else None
@@ -216,7 +217,7 @@ def enrich(events):
         if old and not known and not hint and tried and (not extra or old.get("ex") == extra or old.get("ex") == list(extra)): continue    # nothing new to try
         if old and not known and hint and old.get("ad") == hint: continue
         if SKIP.search(n) and not (hint or extra): venues[n] = {"skip": True}; continue
-        if looked >= MAX_LOOKUPS: break
+        if looked >= MAX_LOOKUPS or reading.over(until): break
         looked += 1
         if known:
             hit = lookup(n, hint, only_addr=True)

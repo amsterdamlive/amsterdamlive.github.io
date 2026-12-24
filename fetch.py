@@ -12,6 +12,7 @@ import asyncio, datetime, json, os, re, subprocess, sys, time, concurrent.future
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
+SECONDS = os.path.join(HERE, "fetch_seconds.json")       # how long each source took last time; kept by saved.py
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 NL_MONTHS = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"]
 
@@ -455,6 +456,11 @@ def run_jobs(jobs, workers, times, status):
         for f in [ex.submit(timed, n, fn) for n, fn in jobs]: f.result()
 
 
+def longest_first(jobs, before):
+    """The slow sources start first, so the download does not wait at the end for one that started late. before: seconds of last time."""
+    return sorted(jobs, key=lambda j: -before.get(j[0], 60))
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     today = datetime.date.today()
@@ -485,7 +491,10 @@ def main():
     if not want or "radar" in want: jobs.append(("radar", lambda: fetch_radar(status)))
     if not want or "ade" in want: jobs.append(("ade", lambda: fetch_ade(status, today)))
     jobs += extra_jobs(status, today, want)
-    run_jobs(jobs, int(os.environ.get("FETCH_WORKERS", "12")), times, status)
+    try: before = json.load(open(SECONDS))
+    except Exception: before = {"iamvenues": 375, "paradiso": 329, "jamr": 283}
+    run_jobs(longest_first(jobs, before), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
+    json.dump({**before, **{k: round(v) for k, v in times.items()}}, open(SECONDS, "w"), indent=0, sort_keys=True)
     import _net
     _net.save()                                           # which sites refused us, and until when they get a rest
     json.dump({"fetched": today.isoformat(), "status": status, "seconds": {k: round(v) for k, v in times.items()}},

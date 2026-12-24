@@ -5,9 +5,12 @@ SOURCES below, this opens the event page, reads the start time and saves it in t
 runs reuse the saved time, so only new events cost a page visit. If a page has no time, or can't be
 read, the event simply stays without one ("Time to be confirmed" on the site).
 
-Politeness: identifies itself, one request per second, at most MAX_FETCH pages per run.
+Politeness: identifies itself, one request per second, at most MAX_FETCH pages and
+reading.LIMITS["times"] seconds per run.
 """
-import datetime, html as _html, json, os, re, subprocess, time
+import datetime, html as _html, json, os, re, subprocess
+
+import reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "times.json")
@@ -297,11 +300,12 @@ def enrich(per, today):
                     todo.append(e["u"])
     fetched = failed = 0
     by_url = {e["u"]: key for key in SOURCES for e in per.get(key, []) if e.get("u")}
+    until = reading.end("times")
     for url in todo[:MAX_FETCH]:
+        if reading.over(until): break
         key = by_url[url]
         try:
-            page = _fetch(url)
-            time.sleep(1.0)
+            page = reading.page(url, lambda: _fetch(url))
             got = READERS[key](page, today) if page else None
         except Exception:
             got = None
@@ -322,5 +326,5 @@ def enrich(per, today):
         except Exception: return False
     cache = {u: v for u, v in cache.items() if u in live or _recent(v)}
     json.dump(dict(sorted(cache.items())), open(CACHE, "w"), ensure_ascii=False, indent=0)
-    print(f"start times: {applied} filled from event pages ({fetched} pages read this run, {failed} without a time, {max(0, len(todo) - MAX_FETCH)} waiting for the next run)")
+    print(f"start times: {applied} filled from event pages ({fetched} pages read this run, {failed} without a time, {len(todo) - fetched} waiting for the next run)")
     return applied

@@ -3,17 +3,19 @@
 One request per event page, ever: the text (or "nothing there") is kept in blurbs.json. The result goes in the
 event's "x" field, which is only shown and searched; filters (queer, Christmas, language) keep reading "b".
 
-Politeness: identifies itself, one second between requests to the same site, at most MAX_FETCH pages per run and
+Politeness: identifies itself, one second between requests to the same site (reading.py), at most MAX_FETCH pages per run and
 HOST_MAX per site. A site that refuses HOST_MAX_FAILS times in a row is left alone for the rest of the run.
 """
-import collections, concurrent.futures as cf, datetime, html, json, os, re, subprocess, time
+import collections, concurrent.futures as cf, datetime, html, json, os, re, subprocess
 from urllib.parse import urlsplit
+
+import reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "blurbs.json")
 MAX_FETCH = int(os.environ.get("BLURBS_MAX", "400"))
 HOST_MAX = int(os.environ.get("BLURBS_HOST_MAX", "150"))
-HOST_GAP, HOST_MAX_FAILS, RETRY_DAYS, LENGTH = 1.0, 3, 14, 300
+HOST_MAX_FAILS, RETRY_DAYS, LENGTH = 3, 14, 300
 SKIP_SOURCES = {"activismeagenda"}          # their page summary is only the address
 
 METAS = [r'(?:property|name)=["\']og:description["\']', r'name=["\']description["\']']
@@ -47,13 +49,18 @@ def tidy(text):
     return t
 
 
-def get(url):
+def ask(url):
     """Page text, or None if the site did not give it."""
     from pagetimes import UA
     r = subprocess.run(["curl", "-sS", "-L", "--compressed", "-m", "15", "--max-filesize", "3000000",
                         "-A", UA, "-w", "\n%{http_code}", "--", url], capture_output=True)
     body, _, code = r.stdout.decode("utf-8", "replace").rpartition("\n")
     return body if r.returncode == 0 and code == "200" else None
+
+
+def get(url):
+    """The same, but only when no other step read this page yet, and at one pace per site."""
+    return reading.page(url, lambda: ask(url))
 
 
 def _wanted(events, today):
@@ -69,18 +76,24 @@ def fill(events, today, path=CACHE, fetcher=get):
     titles = collections.defaultdict(set)          # a page listing several events is not an event page
     for e in want: titles[e["u"]].add(e["t"].lower())
     stale = (today - datetime.timedelta(days=RETRY_DAYS)).isoformat()
-    queue, asked = collections.defaultdict(list), 0
+    queue, seen, asked = collections.defaultdict(list), collections.defaultdict(list), 0
     for e in sorted(want, key=lambda e: max(e["d"], today.isoformat())):      # soonest first
         u = e["u"]
         hit = cache.get(u)
         if e.get("x") or len(titles[u]) > 2 or (hit and (hit[0] or hit[1] > stale)): continue
         host = urlsplit(u).netloc
+        if MAX_FETCH and reading.known(u):         # read by an earlier step of this run: costs no visit
+            if u not in seen[host]: seen[host].append(u)
+            continue
         if asked < MAX_FETCH and len(queue[host]) < HOST_MAX and u not in queue[host]:
             queue[host].append(u); asked += 1
+
+    until = reading.end("side by side")
 
     def site(urls):
         got, fails = {}, 0
         for u in urls:
+            if reading.over(until): break
             page = fetcher(u)
             if page is None:
                 fails += 1
@@ -89,12 +102,11 @@ def fill(events, today, path=CACHE, fetcher=get):
             else:
                 fails = 0
                 got[u] = [tidy(meta(page)), today.isoformat()]
-            if fetcher is get: time.sleep(HOST_GAP)
         return got
 
     read = 0
     with cf.ThreadPoolExecutor(12) as ex:
-        for got in ex.map(site, [v for v in queue.values() if v]):
+        for got in ex.map(site, [seen[h] + queue[h] for h in {**seen, **queue}]):
             cache.update(got); read += len(got)
 
     # the same words on three or more different titles are about the site or the venue, not the event
