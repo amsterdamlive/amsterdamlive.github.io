@@ -28,7 +28,7 @@ SKIP = re.compile(r"(?i)(^stations? |^protest|^stilte|^landelijke|^explore the|,
 SPOTS = [(re.compile(rx, re.I), q) for rx, q in [
     (r"\blieverdje\b|\bspui(?:plein)?\b", "Spui"), (r"\bde dam\b|(?<![\w-])Dam(?:plein)?(?![\w-]| *\d)", "Dam"), (r"roeterseiland", "Roetersstraat 11"),
     (r"^vu\b|vrije universiteit", "De Boelelaan 1105"), (r"^stadhuis\b|stopera|\bamstel ?1\b", (52.36768, 4.90252)), (r"\bplein\s*['‘’]?40", "Plein '40-'45"),
-    (r"\b(?:amsterdam centraal|centraal station|central station)\b", "Stationsplein")]]
+    (r"\b(?:amsterdam centraal|centraal station|central station|^station amsterdam(?: cs)?$)\b", "Stationsplein")]]
 STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý][\w'’-]*)){0,3}(?:(?:straat|weg|laan|kade|gracht|dijk|pad) \d+[a-z]?|(?:plein|markt)))\b")      # a street alone is too long for a pin
 
 # Pages of agendas that give the address of the place, often with its exact spot. Used for venues we could not find, and to
@@ -204,7 +204,7 @@ def enrich(events):
         else:
             venues.setdefault(n, {"skip": True, "q": "not found"})["pg"] = today.isoformat()
             if street: addr_hint[n] = street
-    for n in names:
+    for n in sorted(names, key=lambda n: bool((venues.get(n) or {}).get("lat"))):        # places without a pin before the second look at a guess
         old = venues.get(n)
         hint = addr_hint.get(n) if re.search(r"\d", addr_hint.get(n) or "") or n in by_hand else None
         known = bool(old and old.get("lat"))

@@ -852,7 +852,7 @@ def fill(events, today, max_fetch=None):
 #     there is the cheapest ticket, so it is shown as "from".
 # Asked through _net.py: robots.txt, 1.5 seconds between requests to one site, stop when a site refuses.
 OWN_BUDGET = int(os.environ.get("OWN_PRICES_BUDGET", "300"))
-OWN_THREADS = 12
+OWN_THREADS, OWN_PER_SITE = 16, 200                    # 200 pages with 1.5 seconds in between fill the time
 JAMR = "https://www.jamr.live/"
 
 
@@ -903,13 +903,14 @@ def fill_own(events, today, max_fetch=None, get=None):
     get = get or (lambda u: _net.get(u, timeout=25, tries=1)[0])
     max_fetch = MAX_FETCH if max_fetch is None else max_fetch
     cache, wanted, hosts = _load(), _own_wanted(events, today), {}
-    stats = {"wanted": len({u for u, *_ in wanted}), "read": 0, "found": 0, "venue": 0, "jamr": 0}
+    stats = {"wanted": len({u for u, *_ in wanted}), "read": 0, "found": 0, "venue": 0, "jamr": 0, "sites": {}}
     todo = {}
     for u, kind, e in sorted(wanted, key=lambda x: x[2]["d"]):
         if u not in todo and not (u in cache and _fresh(cache[u], today)):
             todo[u] = (kind, e["d"])
-    for u in list(todo)[:max_fetch]:
-        hosts.setdefault(urlparse(u).netloc, []).append(u)
+    for u in todo if max_fetch > 0 else ():               # the limit is per site: one agenda with hundreds of pages must not push the venues out
+        pages = hosts.setdefault(urlparse(u).netloc, [])
+        if len(pages) < min(max_fetch, OWN_PER_SITE): pages.append(u)
     end, mu = time.monotonic() + OWN_BUDGET, threading.Lock()
 
     def site(urls):                                       # one site after another page, sites next to each other
@@ -929,6 +930,7 @@ def fill_own(events, today, max_fetch=None, get=None):
                 cache[u] = {"p": p, "t": today.isoformat()}
                 stats["read"] += 1
                 stats["found"] += bool(p)
+                n = stats["sites"].setdefault(urlparse(u).netloc, [0, 0]); n[0] += 1; n[1] += bool(p)
 
     if hosts:
         with cf.ThreadPoolExecutor(OWN_THREADS) as ex:

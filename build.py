@@ -914,6 +914,7 @@ def main():
         import pageprices
         st = pageprices.fill_own(events, today, 0 if os.environ.get("NO_PAGE_PRICES") else None)
         print(f"  prices, second round: {st['venue']} events from the venue's page, {st['jamr']} from Jamr; {st['read']} of {st['wanted']} pages read, {st['found']} with a price")
+        print("    " + ", ".join(f"{h} {n[1]}/{n[0]}" for h, n in sorted(st["sites"].items(), key=lambda x: -x[1][0])[:25]))
     except Exception as ex: print(f"  !! second price round skipped ({ex})")
     for e in events: e.pop("_j", None)
     import saved
