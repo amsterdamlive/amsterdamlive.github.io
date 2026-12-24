@@ -54,6 +54,7 @@
  "Save to my places": "Bewaar bij mijn plekken",
  "In my places": "Bij mijn plekken",
  "My places": "Mijn plekken",
+ "My places (": "Mijn plekken (",
  "Choose a day": "Kies een dag",
  "Choose a time": "Kies een tijd",
  "time?": "tijd?",
