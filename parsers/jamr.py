@@ -37,7 +37,7 @@ CATS = [
 CATS = [(c, re.compile(rx, re.I)) for c, rx in CATS]
 VENUE_CATS = [
     (re.compile(r"concertgebouw|muziekgebouw|orgelpark|splendor|\bkerk|kerk\b|synagoge|sjoel|noorderkerk|de duif|conservatorium", re.I), "classical"),
-    (re.compile(r"^club |\bclub$|escape|prime|john doe|shelter|noir|parallel|radion|garage noord|tilla tec|jimmy woo|bitterzoet nights", re.I), "club"),
+    (re.compile(r"^club |\bclub$|escape|prime|john doe|shelter|noir|parallel|radion|garage noord|tilla tec|jimmy woo|tequila club|bitterzoet nights", re.I), "club"),
     (re.compile(r"theater|delamar|schouwburg|kleine komedie|bellevue|frascati|mascini", re.I), "theatre"),
 ]
 
