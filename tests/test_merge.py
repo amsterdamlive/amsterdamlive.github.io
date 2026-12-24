@@ -89,6 +89,21 @@ class Merge(unittest.TestCase):
         out = eye.parse(text, datetime.date(2027, 1, 6))
         self.assertEqual([e.get("fx") for e in out], [None, ["70mm", "Intro"], ["Q&A"], None])
 
+class Faults(unittest.TestCase):
+    def test_agenda_naming_another_venue_gives_way(self):
+        out = merge(ev("occii", "Pretty Ugly Night", "OCCII", h="20:00"), ev("amsterdamalternative", "Pretty Ugly Night", "Filmhuis Cavia", h="20:00"))
+        self.assertEqual([e["v"] for e in out], ["OCCII"])
+
+    def test_line_without_time_joins_the_timed_one(self):
+        a = ev("iamsterdam", "Hedda Gabler", "Nationale Opera & Ballet", h="20:00")
+        b = dict(a); b.pop("h")
+        for pair in ((a, b), (b, a)):
+            out = build.merge_same_night([dict(x) for x in pair])
+            self.assertEqual([e.get("h") for e in out], ["20:00"])
+
+    def test_two_sessions_stay(self):
+        a = ev("iamsterdam", "Cinderella", "Nationale Opera & Ballet", h="14:00")
+        self.assertEqual(len(build.merge_same_night([a, dict(a, h="20:00")])), 2)
 
 if __name__ == "__main__":
     unittest.main()

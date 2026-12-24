@@ -64,6 +64,10 @@ def _clean_price(raw: str) -> str | None:
         return "donation"
     if "uitverkocht" in low or "sold out" in low:
         return "Sold out"
+    amounts = re.findall(r"€\s*(\d+(?:[.,]\d\d)?)", raw)
+    if raw.count("|") >= 2 and amounts:    # a whole price list ("Tickets: € 12,50 | Regulier: €19,50 | ..."): lowest to highest
+        nums = sorted(amounts, key=lambda a: float(a.replace(",", ".")))
+        return "€" + (nums[0] if nums[0] == nums[-1] else f"{nums[0]}-{nums[-1]}")
     if raw.startswith("€"):
         return raw
     # "15/8" -> "€15/8" ; "17,50" -> "€17,50" ; "10 donation" -> "€10 donation"

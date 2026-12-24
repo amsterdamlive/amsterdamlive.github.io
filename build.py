@@ -489,7 +489,9 @@ def night_match(a, b):
     na = {w for w in _night_words(a["t"]) if w.isdigit()}; nb = {w for w in _night_words(b["t"]) if w.isdigit()}
     if na and nb and not na & nb and ta != tb: return 0             # 'Concert 2' and 'Concert 3'
     if a["s"] == b["s"]:                                          # one source listing a show twice
-        if ta == tb: return 9 if (a.get("h") or "") == (b.get("h") or "") else 0   # same title, other time = another session
+        if ta == tb:                                            # same title, other time = another session
+            if (a.get("h") or "") == (b.get("h") or ""): return 9
+            return 4 if not (a.get("h") and b.get("h")) and a.get("u") == b.get("u") else 0   # a second line without a time for the same page
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
         sa, sb = _span(a), _span(b)
@@ -627,6 +629,20 @@ def same_place(a, b):
     if VAGUE_VENUE.fullmatch(va) or VAGUE_VENUE.fullmatch(vb) or norm(va) == norm(vb) or same_venue(a, b): return True
     return a.get("c") == b.get("c") == "protest" and (not a.get("h") or not b.get("h") or a["h"] == b["h"])
 
+def drop_misplaced(events):
+    """Amsterdam Alternative sometimes names another venue than the one that hosts a night. When a venue's own site has
+    the same full title on that day, starting within half an hour, its listing stands and the other one goes."""
+    title = lambda e: re.sub(r"[^a-z0-9]", "", e["t"].lower())
+    own = {}
+    for e in events:
+        if not source_rank(e["s"]) and e.get("c") != "film" and e.get("h"): own.setdefault((e["d"], title(e)), []).append(e)
+    def stays(e):
+        if e["s"] != "amsterdamalternative" or not e.get("h") or e.get("c") == "film": return True
+        for x in own.get((e["d"], title(e)), []):
+            if abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
+        return True
+    return [e for e in events if stays(e)]
+
 def merge(per):
     allev = [e for k in per for e in per[k]]
     for e in allev:
@@ -638,6 +654,7 @@ def merge(per):
         e["v"] = re.sub(r"^OT301-", "OT301 · ", e.get("v", ""))
         if re.fullmatch(r"(?i)de nieuwe anita", e["v"]): e["v"] = "De Nieuwe Anita"
     allev.sort(key=lambda e: source_rank(e["s"]))
+    allev = drop_misplaced(allev)
     seen, out = {}, []
     for e in allev:
         k = (e["d"], norm(e["t"])) if e.get("c") != "film" else (e["d"], norm(e["t"]), norm(e.get("v", ""))[:10], e.get("h") or "")

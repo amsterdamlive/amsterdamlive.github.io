@@ -118,7 +118,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
             if om:
                 h = f"{int(om.group(1)):02d}:{om.group(2)}"
 
-        price = extra if extra else None
+        price = extra if re.search(r"€|\d|free|gratis|donat|sold ?out", extra, re.I) else None      # else a line of free text
 
         ev = {
             "t": title,
