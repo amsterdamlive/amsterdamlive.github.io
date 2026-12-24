@@ -125,7 +125,7 @@ jobs:
           FILMMETA_MAX: "0"
           PAGE_PRICES_MAX: ${{ inputs.read_pages && '500' || '0' }}
           BLURBS_MAX: ${{ inputs.read_pages && '400' || '0' }}
-          NO_PAGE_TIMES: ${{ inputs.read_pages && '' || '1' }}
+          NO_PAGE_TIMES: ${{ !inputs.read_pages && '1' || '' }}
         run: |
           set -o pipefail
           cat _data/fetch_status.json || true
