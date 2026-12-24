@@ -1390,14 +1390,14 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .lrow :is(.pk,.seg button,.pqk button,.mph .ddb){border:0!important;background:transparent;height:30px;padding:0 9px;font:600 13.5px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;border-radius:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .pk em{font:500 12px/1 var(--body);color:#57524C}.lrow .pk.z{color:#77716A}.pk.z em{color:inherit}
   .lrow :is(.pk,.seg button,.pqk button,.mph .ddb):hover{background:#BDB6A9}
-  .lrow :is(.pk.on,.seg button[aria-pressed=true],.pqk button.on){background:var(--ink);color:#fff}.pk.on em{color:#cfc9c1}
+  .lrow :is(.pk.on,.seg button[aria-pressed=true],.pqk button.on){background:#E3DFD8;color:#A3241C;font-weight:700}.lrow .pk.on em{color:inherit}   /* what you picked: light and red, no black */
   .lrow :is(button,input,a):focus-visible{outline:2px solid var(--hred);outline-offset:1px}
   .pk[hidden],.lv:not(.q,.all) .pk.x,.lv:not(.q) .pk.z:not(.on),.lv.q .mv{display:none!important}
   .lrow .pq{width:210px;height:32px;flex:none;border:0;border-bottom:1.5px solid var(--ink);background:none;padding:0 9px}.lrow .pq::placeholder{color:#57524C}
   .lrow .lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;flex:1 0 100%;margin:4px 0 0;padding:0;max-height:226px;overflow:auto}
   .lrow .lv .pk{min-width:0;justify-content:flex-start}.lv .pk span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .lrow .mv{padding:0 9px;height:30px;justify-self:start;font:600 13px var(--body);color:var(--ink)}
-  .lrow .prr{width:210px;flex:none;margin:0 4px 0 12px}.lrow .prt{display:none}.lrow .prbig{display:inline;font:700 13px var(--body);min-width:74px;color:var(--ink)}.lrow:has(.pqk button.on:last-child) .prbig{display:none}
+  .lrow .prr{width:210px;flex:none;margin:0 4px 0 12px}.lrow .prt{display:none}.lrow .prbig{display:inline;font:700 13px var(--body);min-width:74px;color:var(--ink)}.lrow:has(.pqk button.on) .prbig{display:none}
   .lrow .mypass{flex:1 0 100%;margin:0}.lrow .mph .ddb b{color:#fff}.lrow .mph{font-size:13px}.lrow .mpl{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;margin:2px 0 0;padding:0 9px;border:0;background:none}.lrow .mpl .opt{display:flex;border-bottom:0;padding:5px 0;background:none}.lrow .mpl .opt em{margin:0;text-align:left;background:none;padding:0;color:#57524C}.lrow .mpl .opt a{padding:4px 5px}
   .lrow .pn{font:500 13px var(--body);color:#57524C;padding:0 9px}.lrow .pn a{color:var(--ink)}
   #view-agenda.up:not(.pick) .dayhead:has(.one){margin-top:14px}
@@ -1419,8 +1419,9 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 /* ===== Saved next to List and Map, one bar on every tab, a mark for your pass (24 Dec 2026) ===== */
 .cells{display:flex;flex:1;min-width:0}.cells .e{flex:1 1 0;min-width:0;white-space:nowrap}.cells .e:first-child{border-left:0!important}@media(min-width:701px){.cells .e{min-height:49px}}
 .viewsw .wantcnt{background:none;padding:0;color:inherit;font:700 12px/1 var(--body);letter-spacing:0;font-style:normal}
-.ev .pmk{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:#3E4A86;font:800 11px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}.pmk svg{width:10px;height:10px}.pmk:hover{color:var(--hred)}.pmk:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.ev .pmk{all:unset;cursor:pointer;display:inline;color:#3E4A86;font:inherit;font-weight:800;font-size:11px;line-height:inherit;letter-spacing:.06em;text-transform:uppercase;vertical-align:baseline}.pmk svg{width:10px;height:10px;margin-right:4px;vertical-align:-1px}.pmk:hover{color:var(--hred)}.pmk:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 @media(min-width:701px) and (max-width:860px){.dayhead .viewsw svg{display:none}.dayhead .viewsw button{padding:0 9px}.dayhead .search{width:120px}.lrow :is(.mpl,.lv){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.mid p>:has(+.pmk){margin-right:5px}.ev .lb2{display:inline;white-space:nowrap}.ev .lb2 :is(i,b){margin-right:4px}.ev .pmk{white-space:nowrap}   /* type, Christmas, Queer and pass on one baseline */
 @keyframes vin{from{opacity:.25}}
 @media(prefers-reduced-motion:no-preference){:is(#aglist,#cinpicks,#cinlist,#exlist,#minelist){animation:vin .2s ease-out}}
 @media(min-width:701px){
@@ -2009,7 +2010,7 @@ const venueLink = v => v ? `<a class="vlink" href="venue.html#${encodeURICompone
 const areaLink = (a,act="ag.pickarea") => a ? `<button type="button" class="alink" data-a="${act}" data-v="${esc(a)}" title="Show only ${esc(a)}">${esc(a)}</button>` : "";
 const SEP='\u2060<span class="sep">\u2060·</span> ';   // stays with the word before it, so no line starts with a dot
 const MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
-const passMark = e => (e.pa||[]).filter(k=>MYPASS.has(k)).map(k=>{ const n=PASSES.find(p=>p[0]===k)[1]; return `<button type="button" class="pmk fest" data-fest="${n}" title="In with your ${n}. Tap to see only these">${k==="nachtpas"?MOON:""}${n}</button>`; }).join("");
+const passMark = e => (e.pa||[]).filter(k=>MYPASS.has(k)).map(k=>{ const n=PASSES.find(p=>p[0]===k)[1]; return ` <button type="button" class="pmk fest" data-fest="${n}" title="In with your ${n}. Tap to see only these">${k==="nachtpas"?MOON:""}${n}</button>`; }).join("");
 function metaLine(e,tl,tc){
   const [,who]=myPrice(e);
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
