@@ -1122,6 +1122,15 @@ body.mapopen #totop{display:none}
 .ev .lu{display:block;margin-top:4px;font:700 12.5px/1.4 var(--body);color:var(--soft)}
 .ev .lu .ln{display:inline-block;margin-right:11px}.ev .det .lu a.ln{color:inherit;text-decoration:underline;text-decoration-color:#B9B1A6;text-underline-offset:3px;padding:3px 0}.ev .det .lu a.ln:hover{color:var(--hred);text-decoration-color:currentColor}
 .ev .ty.snd{font-weight:500;margin-left:6px}
+/* club nights: the edge and the sound bars share one fade; the bars move only while the club is open */
+:root{--clb:linear-gradient(#E0409A,#5A35C8)}
+.ev.st.clb::before{background:var(--clb)}.clb .ty:not(.snd){white-space:nowrap}
+@media(max-width:600px){.xh:has(+.still) small+small{display:none}}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;width:18px;height:12px;margin-right:6px;vertical-align:-1px}
+.eq b{width:3px;height:100%;background:var(--clb);transform:scaleY(.45);transform-origin:50% 100%}
+.eq b:nth-child(2){transform:scaleY(.95)}.eq b:nth-child(3){transform:scaleY(.65)}.eq b:nth-child(4){transform:scaleY(.35)}
+@keyframes eq{0%{transform:scaleY(.3)}22%{transform:scaleY(.9)}40%{transform:scaleY(.5)}63%{transform:scaleY(1)}82%{transform:scaleY(.4)}100%{transform:scaleY(.3)}}
+@media(prefers-reduced-motion:no-preference){.eq.on b{animation:eq 2.1s ease-in-out infinite}.eq.on b:nth-child(2){animation-duration:1.7s;animation-delay:-.9s}.eq.on b:nth-child(3){animation-duration:2.4s;animation-delay:-1.5s}.eq.on b:nth-child(4){animation-duration:1.9s;animation-delay:-.4s}}
 
 @media(max-width:760px){.zd{grid-template-columns:1fr;padding:16px 14px 14px}.zd h3{font-size:26px}}
 @media(max-width:600px){.zgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.zbh span{font-size:24px}.zbar{gap:5px}.zbar button{padding:5px 8px;font-size:12px}.zbar .zsep{display:none}}
@@ -1599,8 +1608,8 @@ const SNAP = `${UPDATED.getFullYear()}-${String(UPDATED.getMonth()+1).padStart(2
 const AREAS = ["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Weesp"];
 /* Tags: every event has one type, and can carry labels (Queer, Food, Protest, Kids). Chips exist for the types and for Queer, Food and Protest. */
 const TYPES = [
-  ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#A06A32"],["stage","Stage","#46698F"],
-  ["comedy","Comedy","#9A7B00"],["talk","Talk","#775A8E"],["class","Workshop","#4F7A68"],["community","Community","#7A6A3F"]
+  ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#5A35C8"],["stage","Stage","#46698F"],
+  ["comedy","Comedy","#9A7B00"],["talk","Talk","#A06A32"],["class","Workshop","#4F7A68"],["community","Community","#7A6A3F"]
 ];
 const LABELS = [["xmas","Christmas","#7E3040"],["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
 const KIDS = ["Kids","#6B5B95"];
@@ -1665,6 +1674,12 @@ function gone(e, film){
   const now=n.m+(e.d===n.y?1440:0), [s,en]=hoursOf(e);
   return film ? s<now : now>=en;
 }
+const running = e => {   // started and not over yet
+  if(!e.h||e.ed&&e.ed!==e.d) return false;
+  const n=clock(), x=e.d===n.d?0:e.d===n.y?1440:-1; if(x<0) return false;
+  const [s,en]=hoursOf(e); return s<=n.m+x&&n.m+x<en;
+};
+const eqH = e => `<i class="eq${running(e)?" on":""}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`;   // club nights: sound bars, they move while the club is open
 const stillOn = e => !!e.h && e.d===clock().y && !gone(e,e.c==="film");
 const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const DW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -2101,7 +2116,7 @@ function metaLine(e,tl,tc){
   const [,who]=myPrice(e);
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
   const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${c[2]}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${KIDS[1]}"><i></i>Kids</span>`:"");
-  const head=(!tl?"":e.c==="sport"?`<button type="button" class="fest ty" data-fest="Sport" style="--fc:${tc};margin-left:0" title="Show only sport">${esc(tl)}</button>`:`<span class="ty" style="color:${tc}">${esc(tl)}</span>`+(e.c==="club"&&e.g?.length?`<span class="ty snd" style="color:${tc}">${esc(e.g.slice(0,2).join(", "))}</span>`:""))+labels+langH(e)+passMark(e);
+  const head=(!tl?"":e.c==="sport"?`<button type="button" class="fest ty" data-fest="Sport" style="--fc:${tc};margin-left:0" title="Show only sport">${esc(tl)}</button>`:`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`+(e.c==="club"&&e.g?.length?`<wbr><span class="ty snd" style="color:${tc}">${esc(e.g.slice(0,2).join(", "))}</span>`:"")+"<wbr>")+labels+langH(e)+passMark(e);
   const bits=[head, venueLink(e.v), areaLink(e.ar)].filter(Boolean);
   return bits.join(SEP) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${festCol(e.fest)}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
 }
@@ -2170,7 +2185,7 @@ function rowEv(e,more){
   else if(span(e)) tm+=`<small>until ${fmt(e.ed)}</small>`;
   const pr=labelsOf(e).includes("protest"), [tl,tc]=pr?["! Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e);   // protests show as Protest, like their tag
   const [pt,pn,pc]=priceBits(e);
-  return `<div class="ev st${e.so?" soldout":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`;
+  return `<div class="ev st${e.so?" soldout":""}${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`;
 }
 const daysLeft = (endIso) => Math.round((parse(endIso)-parse(todayIso))/864e5);
 function leftText(e){
@@ -2678,7 +2693,7 @@ function sheetDrag(m){
 
 /* ---------- ADE tab (Amsterdam Dance Event, straight from ADE's own programme) ---------- */
 const ADE_KINDS = ["Club night","Live","Talks and networking","Workshops","Exhibitions","Wellbeing and sports"];
-const ADE_KIND_COL = {"Club night":"#A06A32","Live":"#A8504B","Talks and networking":"#775A8E","Workshops":"#4F7A68","Exhibitions":"#7A6A3F","Wellbeing and sports":"#45808A"};
+const ADE_KIND_COL = {"Club night":"#5A35C8","Live":"#A8504B","Talks and networking":"#A06A32","Workshops":"#4F7A68","Exhibitions":"#7A6A3F","Wellbeing and sports":"#45808A"};
 const ADE_GENRES = ["Techno","House","Trance","Disco","Melodic","Ambient"];
 const ADE_GENRE_COL = {"Techno":"#46698F","House":"#A8504B","Trance":"#775A8E","Disco":"#A04A6C","Melodic":"#4F7A68","Ambient":"#45808A"};
 const ADE_TODS = [["all","Any"],["daytime","Daytime"],["evening","Evening"],["late","Late night"]];
@@ -3089,13 +3104,13 @@ function mineRow(o){
   const w=o.w, e=o.ev||{t:o.t,v:o.v,u:o.u,d:w.d,ed:w.ed,c:o.x?"exhibition":"other",h:o.h,eh:o.eh}, i=VISIBLE.push(o.x?{...e,t:o.t}:{...e,t:o.t,...(o.day?{d:o.day,ed:undefined}:{})})-1;
   const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["! Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
   const time = o.past ? `<div class="t nt">over</div>` : o.h ? `<div class="t">${o.h}${o.eh?`<small>to ${o.eh}</small>`:""}</div>` : o.day ? `<div class="t nt">${o.x?"any time":o.sc?"time?":"No time"}</div>` : o.x ? `<div class="xd"><small>until</small>${fmt(o.ed)}</div>` : `<div class="t nt">${o.sc.length} ${o.sc.length===1?"time":"times"}</div>`;
-  const bits=[tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
+  const club=tl==="Club night", bits=[tl?`<span class="ty" style="color:${tc}">${club?eqH(o.past?{}:{...o.ev,d:o.day||w.d,h:o.h,eh:o.eh}):""}${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
   const acts = mineUI.sel ? `<label class="pickc"><input type="checkbox" data-a="my.tick" data-v="${esc(w.k)}" aria-label="${esc(o.t)}"${mineUI.sel.has(w.k)?" checked":""}></label>`
     : `<button type="button" class="ib saved" data-a="my.rm" data-v="${esc(w.k)}" title="Remove from saved" aria-label="Remove from saved">${VIEW_ICONS.mine}</button>`
       +(o.past?"":o.x?`<button type="button" class="ib cal xcal" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</button>`:ready(o)?`<a class="ib cal" href="#" data-i="${i}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</a>`:"")
       +(o.x?`<button type="button" class="ib" data-a="ex.seen" data-v="${esc(w.k)}" title="Seen it" aria-label="Seen it">${EYE_ICON}</button>`:"");
   const film=o.sc?`<a class="tt in" href="${esc(o.u)}">${esc(o.t)}</a>`:ttH({...e,t:o.t,u:o.u});
-  return `<div class="ev st${o.x?" xr":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`;
+  return `<div class="ev st${o.x?" xr":""}${club?" clb":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`;
 }
 function placesH(){   // saved venues: what is on there next, all together or one at a time
   if(!PLACES.length) return "";
@@ -3103,7 +3118,7 @@ function placesH(){   // saved venues: what is on there next, all together or on
   const one=mineUI.pf, L=one?[one]:PLACES, at=e=>L.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
   const next=EVENTS.concat(CIN).filter((e,i,a)=>!span(e)&&e.d>=todayIso&&!e.q&&!gone(e,e.c==="film")&&at(e)&&a.indexOf(e)===i).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99")));
   const row=e=>{ const film=e.c==="film", i=VISIBLE.push(e)-1, [tl,tc]=film?["Film","#46698F"]:tagFor(e), d=parse(e.d), day=e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}${d.getMonth()===parse(todayIso).getMonth()?"":" "+MON[d.getMonth()]}`;
-    return `<div class="ev st" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`; };
+    return `<div class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`; };
   const pick=PLACES.length>1?`<select class="plan" data-a="my.pf" aria-label="Choose a place"><option value="">All my places (${PLACES.length})</option>${[...PLACES].sort((a,b)=>a.localeCompare(b)).map(p=>`<option value="${esc(p)}"${p===one?" selected":""}>${esc(p)}</option>`).join("")}</select>`:"", v=one||(PLACES.length===1?PLACES[0]:"");
   return `<details class="seend plcs"${mineUI.pl?" open":""}><summary>My places (<span>${PLACES.length}</span>)</summary><div class="plc">${pick}${v?`<a class="act" href="venue.html#${encodeURIComponent(v)}">${pick?"Venue page":esc(v)}</a><button type="button" class="linkbtn" data-a="my.place" data-v="${esc(v)}" aria-label="Remove ${esc(v)} from my places">Remove</button>`:""}</div>`
     +(next.length?`<div class="evl">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
@@ -3655,7 +3670,7 @@ function guideTab(k){ if(k==='src'){ if(document.getElementById('view-src').hidd
 function srcView(D){
   const S=D.sources, E=D.events, host=document.getElementById('view-src'); if(!host||host.dataset.new) return; host.dataset.new=1;
   const cnt={},cats={}; E.forEach(e=>{cnt[e.s]=(cnt[e.s]||0)+1; (cats[e.s]=cats[e.s]||{})[e.c]=((cats[e.s]||{})[e.c]||0)+1;});
-  const COL={exhibition:'#775A8E',film:'#46698F',music:'#A8504B',club:'#A06A32',other:'#8A857E'};
+  const COL={exhibition:'#775A8E',film:'#46698F',music:'#A8504B',club:'#5A35C8',other:'#8A857E'};
   const rows=Object.entries(S).map(([k,v])=>({k,name:v.name,url:v.url,agg:!!v.agg,note:v.note||'',n:cnt[k]||0,c:cats[k]||{}}));
   const tot=rows.reduce((a,r)=>a+r.n,0), live=rows.filter(r=>r.n).length, direct=rows.filter(r=>!r.agg).length;
   const wrap=document.createElement('div'); wrap.id='srcnew';
