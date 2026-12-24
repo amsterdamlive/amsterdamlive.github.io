@@ -1,7 +1,7 @@
 """The agendas that list many venues (parsers/agendas.py): one small sample per reader, and what settle() takes out."""
 import datetime, json, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
-import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw, podiuminfo, museumnl
+import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw, museumnl
 
 TODAY = datetime.date(2026, 12, 23)
 same = lambda a, b: a["v"].lower() == b["v"].lower()
@@ -24,15 +24,6 @@ class Readers(unittest.TestCase):
         got = jamr.parse(json.dumps(list(jamr.rows(html))), TODAY)
         self.assertEqual([(e["t"], e["d"], e.get("h"), e["v"]) for e in got],
                          [("Gilla Band", "2027-01-23", "20:30", "Tolhuistuin"), ("Duo - One", "2027-01-24", None, "De KHL")])
-
-    def test_podiuminfo(self):
-        row = ('<section class="concert_rows_info {c}"><div class="td_1">{h}</div><div class="td_2"><a href="u">{t}<span class="agenda-type-icon" title="{k}">{k}</span></a></div>'
-               '<div class="td_3">{v}</div><div class="td_4">Amsterdam</div></section>')
-        html = ('<section class="concert_agenda_date">do 24 dec</section>' + row.format(c="", h="20:30", t="Open Mic", k="Cabaret", v="Comedy Cafe") + row.format(c="concert_afgelast", h="20:00", t="Gone", k="", v="Paradiso")
-                + "<section class=\"concert_agenda_date\">ma 04 jan '27</section>" + row.format(c="", h="23:00", t="House Night @ Supper", k="Event", v="Supper") + row.format(c="", h="", t="Big Fest", k="Festival", v="Amsterdam"))
-        got = podiuminfo.parse(json.dumps(podiuminfo.rows(html)), TODAY)
-        self.assertEqual([(e["t"], e["d"], e["h"], e["v"], e["c"]) for e in got],
-                         [("Open Mic", "2026-12-24", "20:30", "Comedy Café Amsterdam", "comedy"), ("House Night", "2027-01-04", "23:00", "Supperclub", "club")])
 
     def test_museumnl(self):
         tile = '<a class="tmpl-tile" href="/en/x"><p class="tile_label">{k}</p><h3>{t}</h3><p class="tile_attribute">{w}</p></a>'

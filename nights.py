@@ -43,7 +43,7 @@ def true_type(e):
     return "club"
 
 
-GUESSED = {"jamr", "podiuminfo", "iamsterdam"}        # they file nearly every night with music under concerts
+GUESSED = {"jamr", "iamsterdam"}        # they file nearly every night with music under concerts
 CONCERT = re.compile(r"\b(?:live|concert\w*|band|orkest|orchestra|sessions?|jam|festival|album|tour|unplugged)\b", re.I)
 
 

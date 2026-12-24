@@ -104,9 +104,5 @@ def parse(text, today):
         others = [h for h in times[e["d"], e["t"].lower(), e["v"]] if h and h != e.get("h")]
         return bool(others) and (not e.get("h") or any(0 < _mins(e["h"]) - _mins(h) <= 60 for h in others))
     out = [e for e in out if not twice(e)]
-    return no_house_nights(out)
-
-
-def no_house_nights(events):
-    often = Counter((e["t"].lower(), e["v"]) for e in events if e["c"] in ("live", "club"))
-    return [e for e in events if often[e["t"].lower(), e["v"]] < HOUSE]
+    often = Counter((e["t"].lower(), e["v"]) for e in out if e["c"] in ("live", "club"))
+    return [e for e in out if often[e["t"].lower(), e["v"]] < HOUSE]

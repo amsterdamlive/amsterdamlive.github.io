@@ -14,7 +14,6 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
     "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
-    "podiuminfo": ("Podiuminfo", "https://www.podiuminfo.nl/concertagenda/noord-holland/amsterdam/", "backup for concert halls, clubs, comedy and cabaret"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
 }
 VENUES = {      # one venue, read from its own agenda with its own parser: ranks as the venue itself
@@ -22,7 +21,7 @@ VENUES = {      # one venue, read from its own agenda with its own parser: ranks
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }
 READERS = {**AGENDAS, **VENUES}
-LAST = {"museumnl", "podiuminfo", "jamr"}                                # only used where no other source has the show
+LAST = {"museumnl", "jamr"}                                # only used where no other source has the show
 MANY = 12                                      # a venue whose own reader lists this many events ahead is taken as complete
 NEAR = 45                                      # minutes between two start times that can still be the same show
 
