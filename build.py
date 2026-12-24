@@ -718,8 +718,14 @@ def failing_since(path=SINCE):
     try: return json.load(open(path))["since"]
     except Exception: return {}
 
-def too_old(first, today):
-    return (today - datetime.date.fromisoformat(first)).days >= KEEP_DAYS
+def keep_old(k, previous, since, today):
+    """A failed source: (first day of the failing stretch, its old events still to show, or None after KEEP_DAYS days)."""
+    first = since.get(k) or today.isoformat()
+    if (today - datetime.date.fromisoformat(first)).days >= KEEP_DAYS: return first, None
+    evs = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
+    for e in evs:
+        for f in ("la", "lo", "ar", "a"): e.pop(f, None)
+    return first, evs
 
 def main():
     """python3 build.py [--out public] [--previous URL-or-path-of-events.json]"""
@@ -756,12 +762,9 @@ def main():
             if sees: spare[k] = {"sees": sees, "used": len(found)}
             if found: per[k] = [clean(e) for e in found]; continue
         if not evs and (old.get(k) or k in since) and k not in EMPTY:
-            failing[k] = since.get(k) or today.isoformat()
-            if too_old(failing[k], today): gone.add(k); continue
-            per[k] = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
-            for e in per[k]:
-                for f in ("la", "lo", "ar", "a"): e.pop(f, None)
-            kept.append(k)
+            failing[k], still = keep_old(k, previous, since, today)
+            if still is None: gone.add(k); continue
+            per[k] = still; kept.append(k)
     try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
         import backups
         readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
