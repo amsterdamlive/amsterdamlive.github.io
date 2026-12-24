@@ -802,7 +802,8 @@ body.mapopen #totop{display:none}
 .zd .zst span::before{content:"";border-left:13px solid var(--hred);border-top:8px solid transparent;border-bottom:8px solid transparent}
 .zd .zst:hover span{background:var(--hred);color:#fff}.zd .zst:hover span::before{border-left-color:#fff}
 .ev .lu{display:block;margin-top:4px;font:700 12.5px/1.4 var(--body);color:var(--soft)}
-.ev .lu .ln{display:inline-block;margin-right:11px}.ev .det .lu a.ln{color:inherit;text-decoration:underline;text-decoration-color:#B9B1A6;text-underline-offset:3px;padding:3px 0}.ev .det .lu a.ln:hover{color:var(--hred);text-decoration-color:currentColor}
+.ev .lu .ln{display:inline-block;margin-right:11px}.ev .det .lu a.ln{color:inherit;text-decoration:none;padding:3px 0}.ev .det .lu a.ln:hover{color:var(--hred);text-decoration:underline;text-underline-offset:3px}
+.ev .det .lu.dj{font-size:14px;line-height:1.75;color:var(--ink);max-width:68ch}.ev .det .lu.dj .ln{margin-right:0;padding:2px 0}.lu.dj .ln+.ln::before{content:"·";display:inline-block;margin:0 7px;color:var(--tc);text-decoration:none}
 .ev .det .snd{margin:0 0 2px;font:600 12.5px/1.4 var(--body);color:var(--tc)}
 /* club nights: the edge and the sound bars share one fade, the row has a soft glow, and two colours take turns (wine and plum); the bars move only while the club is open */
 .clb{--c1:126,48,64;--c2:207,143,152;--clb:linear-gradient(rgb(var(--c2)),rgb(var(--c1)))}
@@ -1804,7 +1805,7 @@ function amsToUtc(dateIso, hm){
 const z = d => d.toISOString().slice(0,19)+"Z";
 function calItem(e){   // one thing for a calendar: title, place, text, start and end (whole days when there is no time)
   const src=SOURCES[e.s];
-  const o={t:e.t, v:e.v?`${e.v}, Amsterdam`:"Amsterdam", u:e.u||src?.url||"", x:[e.b||e.x, e.p?`Price: ${e.p}`:"", `More info: ${e.u||src?.url||""}`].filter(Boolean).join("\n")};
+  const o={t:e.t, v:e.v?`${e.v}, Amsterdam`:"Amsterdam", u:e.u||src?.url||"", x:[e.c==="club"&&e.dj?.length?`Line-up: ${e.dj.map(x=>x[0]).join(", ")}`:e.b||e.x, e.p?`Price: ${e.p}`:"", `More info: ${e.u||src?.url||""}`].filter(Boolean).join("\n")};
   if(e.h && !span(e)){
     const d=e.nd?iso(new Date(parse(e.d).getFullYear(),parse(e.d).getMonth(),parse(e.d).getDate()+1)):e.d, s=amsToUtc(d,e.h);
     let en = e.eh ? amsToUtc(d,e.eh) : new Date(s.getTime()+(e.du?e.du*60e3:2*3600e3));
@@ -1897,8 +1898,8 @@ const TG_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const tgH = '<button type="button" class="ib tg" aria-expanded="false" title="Details" aria-label="Details">'+TG_ICON+'</button>';
 function detH(e,acts){
   const names=lineup(e), txt=e.b||e.x||"", rep=names.length?"":repH(e);
-  const d=names.length&&names.reduce((t,[n])=>t.replace(n.replace(/\s*\([^)]*\)$/,""),""),txt).replace(/[^\p{L}]/gu,"").length<40?"":txt;   // a text that only sums up the line-up is not repeated
-  return `<div class="det" hidden>${tailH(e)}${e.c==="club"&&e.g?.length?`<p class="snd">${esc(e.g.join(", "))}</p>`:""}${names.length?`<p class="lu">${repH(e)}${names.map(djH).join("")}</p>`:""}${d||rep?`<p class="bl">${rep}${rep&&d?" ":""}${esc(d||"")}</p>`:""}<div class="dacts">${acts}</div></div>`;
+  const d=e.c==="club"&&names.length?"":names.length&&names.reduce((t,[n])=>t.replace(n.replace(/\s*\([^)]*\)$/,""),""),txt).replace(/[^\p{L}]/gu,"").length<40?"":txt;   // a text that only sums up the line-up is not repeated
+  return `<div class="det" hidden>${tailH(e)}${e.c==="club"&&e.g?.length?`<p class="snd">${esc(e.g.join(", "))}</p>`:""}${names.length?`<p class="lu${e.c==="club"?" dj":""}">${repH(e)}${names.map(djH).join("")}</p>`:""}${d||rep?`<p class="bl">${rep}${rep&&d?" ":""}${esc(d||"")}</p>`:""}<div class="dacts">${acts}</div></div>`;
 }
 document.addEventListener("click",ev=>{   // the arrow, or anywhere on the row that is not a link or button
   const r=ev.target.closest?.(".ev"), b=r&&r.querySelector(".tg"); if(!b) return;

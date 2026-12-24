@@ -11,6 +11,8 @@ gets the same link, also when Resident Advisor does not list that night. A name 
 """
 import datetime, json, os, re, unicodedata
 
+import lineups
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "djs.json")
 KEEP = 20000                       # names remembered; the oldest go first
@@ -21,7 +23,7 @@ NOT_CLUB = [(re.compile(rx, re.I), c) for rx, c in [
     (r"\bbook ?club\b|\bboekenclub\b", "talk"),
     (r"\bshibari\b|\brope (?:bondage|art)\b|\bmovement (?:exploration|session)\b", "workshop"),
     (r"\bmunch\b", "community"),
-    (r"^cinemanita\b", "community")]]
+    (r"^cinemanita\b|\bchess club\b|\bschaakclub\b", "community")]]
 CONCERT_HALL = re.compile(r"^bimhuis|^muziekgebouw", re.I)
 PARTY = re.compile(r"\b(?:club|party|feest\w*|dj'?s?|dance|dans\w*|rave|afterparty|all (?:day|night) long|carnaval|hits|disco|techno|house|vroeg\w*)\b", re.I)
 
@@ -136,6 +138,9 @@ def names_in(e):
     text = (e.get("b") or "").strip()
     if e["s"] == "melkweg":                                                              # 'Weekly Junglistics. Jessee / Tamza. Jungle, Club night'
         for part in re.split(r"[.!?]\s+(?=[^a-z])", text):
+            if re.search(r", more tba\b", part, re.I):                                       # 'Alignment, Yasmin Gardezi, More TBA'
+                names = [p.strip() for p in part.split(",")]
+                if all(len(p) <= 40 for p in names): return [p for p in names if not NO_NAME.search(p)]
             if " / " not in part: continue
             names = [re.sub(r"^(?:a-z|host|hosted by|with|w/):?\s+", "", p.strip(" ."), flags=re.I) for p in re.split(r"\s+(?://?|b2b)\s+", part, flags=re.I)]
             if len(names) > 1 and all(0 < len(p) <= 40 and p.lower() not in SOUNDS for p in names): return [p for p in names if not NO_NAME.search(p)]
@@ -166,7 +171,45 @@ def learn(events, known):
     return known
 
 
-def apply(events, path=CACHE):
+SEARCHED = os.path.join(HERE, "djpages.json")        # {name: [link or "", day we asked]}: DJs looked up by name on Resident Advisor
+ASK_MAX, ASK_AGAIN = int(os.environ.get("DJ_LOOKUPS_MAX", "400")), 45
+
+
+def look_up(events, known, path=SEARCHED, find=None, today=None):
+    """Links for the names that have none yet, the soonest nights first."""
+    if find is None: from ra import find
+    today = today or datetime.date.today()
+    cache, before = load(path), (today - datetime.timedelta(days=ASK_AGAIN)).isoformat()
+    bare = [(e, i, norm(d[0])) for e in sorted(events, key=lambda e: e["d"]) for i, d in enumerate(e.get("dj") or []) if not d[1]]
+    ask = {}
+    for e, i, k in bare:
+        if k and k not in known and (k not in cache or not cache[k][0] and cache[k][1] < before): ask.setdefault(k, e["dj"][i][0])      # in known without a link: two DJs with one name
+    ask = dict(list(ask.items())[:ASK_MAX])
+    got = find(list(ask.values())) if ask else {}
+    for k, n in ask.items():
+        if n in got: cache[k] = [got[n], today.isoformat()]
+    n = 0
+    for e, i, k in bare:
+        if k not in known and cache.get(k, [""])[0]: e["dj"][i][1] = cache[k][0]; n += 1
+    with open(path, "w") as f: json.dump(dict(list(cache.items())[-KEEP:]), f, ensure_ascii=False, indent=0)
+    return len(got), n
+
+
+def line_up(e, known):
+    """One line-up out of everything: what Resident Advisor lists, the club's own page, the title and the text. Every name written the same way."""
+    knows = lambda n: bool(known.get(norm(n)))
+    found = [[n, ""] for n in names_in(e)]
+    try: found += [[n, ""] for n in lineups.names(e, knows)]
+    except Exception as ex: print(f"  !! line-up of {e.get('t')!r}: {ex}")
+    e.pop("_lu", None); e.pop("_ln", None)
+    links = {}
+    for n, u in (e.get("dj") or []): links.setdefault(lineups.pretty(n), u)
+    all_names = lineups.unique([lineups.pretty(n) for n, _ in (e.get("dj") or []) + found])
+    if all_names: e["dj"] = [[n, links.get(n) or known.get(norm(n), "")] for n in all_names][:60]
+    else: e.pop("dj", None)
+
+
+def apply(events, path=CACHE, searched=SEARCHED, find=None):
     known = learn(events, load(path))
     st = {"club": 0, "late party": 0, "other type": 0, "end times": 0, "prices": 0, "line-up": 0, "names": 0, "linked": 0, "sound": 0}
     for e in events:
@@ -181,13 +224,14 @@ def apply(events, path=CACHE):
             c = true_type(e)
             if c != "club": e["c"] = c; st["other type"] += 1
         if e.get("c") != "club":
-            e.pop("dj", None); e.pop("g", None); continue
+            e.pop("dj", None); e.pop("g", None); e.pop("_lu", None); e.pop("_ln", None); continue
         st["club"] += 1
-        if not e.get("dj"):
-            names = names_in(e)
-            if names: e["dj"] = [[n, known.get(norm(n), "")] for n in names]
+        line_up(e, known)
         g = e.get("g") or sounds_in(e.get("b"))
         if g: e["g"] = g; st["sound"] += 1
-        if e.get("dj"): st["line-up"] += 1; st["names"] += len(e["dj"]); st["linked"] += sum(bool(l) for _, l in e["dj"])
+    clubs = [e for e in events if e.get("c") == "club" and e.get("dj")]
+    try: st["looked up"], st["found by name"] = look_up(clubs, known, searched, find)
+    except Exception as ex: print(f"  !! looking up DJs skipped ({ex})")
+    for e in clubs: st["line-up"] += 1; st["names"] += len(e["dj"]); st["linked"] += sum(bool(l) for _, l in e["dj"])
     with open(path, "w") as f: json.dump(known, f, ensure_ascii=False, indent=0)
     return st

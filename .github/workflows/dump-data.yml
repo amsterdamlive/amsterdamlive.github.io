@@ -140,27 +140,23 @@ jobs:
         if: ${{ inputs.test_build }}
         run: for f in events films; do gzip -9c public/$f.json | base64 -w 4000 | sed "s/^/BUILT $f /"; done
 
-      - name: Probe line-ups
-        if: ${{ inputs.only_probes && !inputs.check_tools }}
-        run: python -u probe_djs.py
-
       - name: Live check of the price readers
-        if: false
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u live_check.py
 
       - name: Live check of the ticket shop second hop
-        if: false
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u live_check_tickets.py
 
       - name: Probe Paradiso ticket pages
-        if: false
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u probe_paradiso.py
 
       - name: Time the production price step
-        if: false
+        if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u perf_check.py
 

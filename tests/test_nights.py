@@ -9,11 +9,11 @@ import build, nights, ra
 def ev(s="ra", t="Night", c="club", **kw): return {"s": s, "t": t, "v": "Shelter Amsterdam", "c": c, "d": "2027-01-16", "u": "https://example.org", "h": "23:00", **kw}
 
 
-def run(*events, known=None):
+def run(*events, known=None, find=None):
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "djs.json")
         if known: json.dump(known, open(p, "w"))
-        nights.apply(list(events), p)
+        nights.apply(list(events), p, os.path.join(d, "djpages.json"), find or (lambda names: {}))
         return json.load(open(p))
 
 
@@ -38,7 +38,7 @@ class Links(unittest.TestCase):
     def test_club_line_up_gets_remembered_links(self):
         e = ev("shelter", b="Hunee, Eileen (NL), TBA")
         run(e, known={"hunee": "https://soundcloud.com/hunee"})
-        self.assertEqual(e["dj"], [["Hunee", "https://soundcloud.com/hunee"], ["Eileen (NL)", ""]])
+        self.assertEqual(e["dj"], [["Hunee", "https://soundcloud.com/hunee"], ["Eileen", ""]])               # every name is written the same way: no country behind it
 
 
 class Texts(unittest.TestCase):
