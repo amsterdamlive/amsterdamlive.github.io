@@ -711,6 +711,16 @@ def check_size(events, previous, today):
     if len(ahead) >= 500 and len(events) < 0.5 * len(ahead) and os.environ.get("ALLOW_DROP") != "1":
         sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
+KEEP_DAYS = 7       # a source that keeps failing keeps its old events this long, then they leave the site
+SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}}, saved between refreshes
+
+def failing_since(path=SINCE):
+    try: return json.load(open(path))["since"]
+    except Exception: return {}
+
+def too_old(first, today):
+    return (today - datetime.date.fromisoformat(first)).days >= KEEP_DAYS
+
 def main():
     """python3 build.py [--out public] [--previous URL-or-path-of-events.json]"""
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "public")
@@ -732,6 +742,7 @@ def main():
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
     kept, spare = [], {}
+    since, failing, gone = failing_since(), {}, set()
     fs = importlib.import_module("festivals")
     for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
         f = os.path.join(DATA, f"venue_{k}.json")
@@ -744,7 +755,9 @@ def main():
             found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
             if sees: spare[k] = {"sees": sees, "used": len(found)}
             if found: per[k] = [clean(e) for e in found]; continue
-        if not evs and old.get(k) and k not in EMPTY:
+        if not evs and (old.get(k) or k in since) and k not in EMPTY:
+            failing[k] = since.get(k) or today.isoformat()
+            if too_old(failing[k], today): gone.add(k); continue
             per[k] = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
             for e in per[k]:
                 for f in ("la", "lo", "ar", "a"): e.pop(f, None)
@@ -902,7 +915,7 @@ def main():
     warn = []
     for k in sorted(per):
         n, o = len(per[k]), old.get(k)
-        flag = "  <-- kept previous data" if k in kept else ""
+        flag = f"  <-- kept previous data since {failing[k]}" if k in kept else f"  <-- fails since {failing[k]}: old events taken off" if k in gone else ""
         if k in spare: flag += f"  <-- own reader finds nothing, the spare reader sees {spare[k]['sees']} events" + (" and stands in" if spare[k]["used"] else "")
         if k in EMPTY: print(f"{k:22} {n:6} {final.get(k,0):8} {o if o is not None else '-':>9}  (venue lists nothing now)"); continue
         if not flag and n == 0: flag = "  <-- nothing parsed"
@@ -915,11 +928,13 @@ def main():
     print(f"\n{len(events)} events, {placed} on the map, {areas} with an area; {looked} new venue lookups")
     if warn: print("Check these sources:", ", ".join(warn))
     # For health.py (the health report)
-    status = {k: {"n": len(v), "kept": k in kept, "empty": k in EMPTY, "final": final.get(k, 0),
+    status = {k: {"n": len(v), "kept": k in kept or k in gone, "empty": k in EMPTY, "final": final.get(k, 0),
                   "last": max((e.get("ed") or e["d"] for e in v), default=""), **({"spare": spare[k]} if k in spare else {})} for k, v in per.items()}
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
+        if not os.environ.get("QUICK_REFRESH"):      # the quick refresh leaves most sources unread on purpose: it starts no clock
+            json.dump({"since": failing}, open(SINCE, "w"), sort_keys=True)
         json.dump({"day": today.isoformat(), "quick": bool(os.environ.get("QUICK_REFRESH")), "names": {k: v[0] for k, v in SOURCES.items()},
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
