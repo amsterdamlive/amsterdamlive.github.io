@@ -15,9 +15,9 @@ sys.path.insert(0, os.path.join(HERE, "parsers"))
 
 CINEMA_KEYS = ["eye", "rialto", "uitkijk", "themovies", "studiok", "ketelhuis", "hyena", "filmhallen", "cinecenter",
                "melkwegcinema", "amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios", "filmladder"]
-AGG = {"radar", "offbeat", "amsterdamalternative", "iamsterdam", "luma", "amsterdamcal", "activismeagenda", "aktieagenda", "jazzin"}
+AGG = {"radar", "amsterdamalternative", "iamsterdam", "luma", "amsterdamcal", "activismeagenda", "aktieagenda", "jazzin"}
 # Page keys whose markdown feeds a parser of the same name
-MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "offbeat", "garagenoord", "deceuvel",
+MD_KEYS = ["mezrab", "vrankrijk", "aralez", "desering", "amsterdamalternative", "garagenoord", "deceuvel",
            "nieuweanita", "verzetsmuseum", "wereldmuseum", "ot301", "ccamstel", "volkshotel", "lab111",
            "tolhuistuin", "schooloflife", "verbroederij", "radion", "parallel", "opsolder", "grachten",
            "dehallen", "waterkant", "brecht", "iisg", "frascati", "amsterdammuseum", "marineterrein",
@@ -30,7 +30,6 @@ SOURCES = {
     "aralez": ("Stichting Aralez", "https://stichtingaralez.com/events/"),
     "desering": ("De Sering", "https://desering.org/events"),
     "amsterdamalternative": ("Amsterdam Alternative", "https://www.amsterdamalternative.nl/agenda"),
-    "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/"),
     "vondelbunker": ("Vondelbunker", "https://www.hiddenagenda.nl/venues/vondelbunker"),
     "garagenoord": ("Garage Noord", "https://www.garagenoord.com/club/9-lives-of-garage-noord"),
     "deceuvel": ("De Ceuvel", "https://deceuvel.nl/en/events/"),

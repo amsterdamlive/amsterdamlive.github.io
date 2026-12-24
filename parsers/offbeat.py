@@ -1,29 +1,18 @@
-"""Parser for offbeat.amsterdam (alternative Amsterdam agenda aggregator)."""
-import re
-import datetime
+"""offbeat amsterdam (offbeat.amsterdam): agenda of small, alternative and community places, about 75 of them.
 
-BASE_URL = "https://offbeat.amsterdam"
+The site runs on Gancio, open agenda software with a public list of all events ahead (/api/events, one request). The front
+page shows only the first week of it. settle() in agendas.py takes out what a venue's own site already lists.
+"""
+import datetime, json, re
+from zoneinfo import ZoneInfo
 
-MONTH_MAP = {
-    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
-}
+try: import _net
+except ImportError: from parsers import _net
 
-ONGOING_RE = re.compile(
-    r'\[([^\]]+)\]\((/event/[^)]+)\)\s*\n'
-    r'Until (\w+), (\w+) (\d{1,2})(?:, (\d{4}))?\s*\n\n'
-    r'\[([^\]]+)\]\(/place/'
-)
-
-DATE_LINE_RE = re.compile(
-    r'^(\w+), (\w+) (\d{1,2})(?:, (\d{4}))?, '
-    r'(\d{1,2}:\d{2} [AP]M)(?:-(\d{1,2}:\d{2} [AP]M))?\s*$'
-)
-SECOND_LINE_RE = re.compile(
-    r'^\s*\w+ (\d{1,2}) (\w+) (\d{2}:\d{2})\s*$'
-)
-VENUE_RE = re.compile(r'\[([^\]]+)\]\(/place/')
-TAG_RE = re.compile(r'\[([\w&\'-]+)\]\(/tag/')
+SITE = "https://offbeat.amsterdam"
+AMS = ZoneInfo("Europe/Amsterdam")
+DAYS = 240
+NAMES = {"MKZ": "MKZ (Binnenpret)"}      # the name we use elsewhere, so the same evening from two sources is one event
 
 # Priority-ordered keyword -> category. Checked against title first, then tags.
 CATEGORY_RULES = [
@@ -59,147 +48,41 @@ def _classify(title: str, tags: list[str]) -> str:
     return "other"
 
 
-_LEADING_EMOJI_RE = re.compile(r'^[\U0001F000-\U0001FFFF☀-➿]+\s*')
+def fetch(out, today=None):
+    day = datetime.datetime.combine(today or datetime.date.today(), datetime.time(), AMS)
+    text = _net.get(f"{SITE}/api/events?start={int(day.timestamp())}", timeout=90)[0]
+    n = len(json.loads(text))
+    if n < 20: raise RuntimeError(f"only {n} events in the list")
+    with open(out, "w") as f: f.write(text)
+    return n
 
 
-def _clean_title(title: str) -> str:
-    title = title.strip()
-    title = _LEADING_EMOJI_RE.sub('', title)
-    title = re.sub(r'[:\s]*0000-00-00\s*$', '', title)
-    return title.strip()
+def _title(t):
+    t = re.sub(r"^[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F\s]+", "", t.strip())
+    return re.sub(r"[:\s]*0000-00-00\s*$", "", t).strip()
 
 
-def _year_for(month: int, today: datetime.date) -> int:
-    if month < today.month - 2:
-        return today.year + 1
-    return today.year
-
-
-def _to_24h(t: str) -> str:
-    # t like "09:00 AM" or "05:00 PM"
-    dt = datetime.datetime.strptime(t, "%I:%M %p")
-    return dt.strftime("%H:%M")
-
-
-def parse(text: str, today: datetime.date) -> list[dict]:
-    window_end = today + datetime.timedelta(days=120)
-    events = []
-
-    # --- Ongoing (exhibition-style, running through some end date) ---
-    ongoing_start = text.find("## Ongoing")
-    main_start = text.find("\n[## ")
-    if ongoing_start != -1 and main_start != -1 and main_start > ongoing_start:
-        ongoing_text = text[ongoing_start:main_start]
-        for m in ONGOING_RE.finditer(ongoing_text):
-            raw_title, path, _wd, mon_s, day_s, year_s, venue = m.groups()
-            mon = MONTH_MAP.get(mon_s.lower()[:3])
-            if mon is None:
-                continue
-            try:
-                day = int(day_s)
-            except ValueError:
-                continue
-            year = int(year_s) if year_s else _year_for(mon, today)
-            try:
-                end_date = datetime.date(year, mon, day)
-            except ValueError:
-                continue
-            if end_date < today:
-                continue  # already ended
-            if today > window_end:
-                continue
-            title = _clean_title(raw_title)
-            events.append({
-                "t": title,
-                "d": today.isoformat(),
-                "ed": end_date.isoformat(),
-                "v": venue.strip(),
-                "u": BASE_URL + path,
-                "c": "exhibition",
-                "s": "offbeat",
-            })
-
-    # --- Main day-by-day listing ---
-    if main_start == -1:
-        return events
-
-    blocks = text[main_start:].split("\n[## ")[1:]
-    for block in blocks:
-        m = re.match(r'(.+?)\]\((/event/[^)]+)\)\s*\n', block)
-        if not m:
-            continue
-        raw_title = m.group(1)
-        path = m.group(2)
-        rest = block[m.end():]
-
-        lines = rest.split("\n")
-        # Find first non-empty line: the date line.
-        idx = 0
-        while idx < len(lines) and not lines[idx].strip():
-            idx += 1
-        if idx >= len(lines):
-            continue
-        dm = DATE_LINE_RE.match(lines[idx].strip())
-        if not dm:
-            continue
-        _wd, mon_s, day_s, year_s, start_t, end_t = dm.groups()
-        mon = MONTH_MAP.get(mon_s.lower()[:3])
-        if mon is None:
-            continue
-        try:
-            day = int(day_s)
-        except ValueError:
-            continue
-        year = int(year_s) if year_s else _year_for(mon, today)
-        try:
-            date = datetime.date(year, mon, day)
-        except ValueError:
-            continue
-
-        idx += 1
-        second_line_date = None
-        if idx < len(lines) and SECOND_LINE_RE.match(lines[idx]):
-            sm = SECOND_LINE_RE.match(lines[idx])
-            sec_day, sec_mon_s, _sec_time = sm.groups()
-            sec_mon = MONTH_MAP.get(sec_mon_s.lower()[:3])
-            if sec_mon is not None:
-                try:
-                    sec_year = year if sec_mon >= mon else _year_for(sec_mon, today)
-                    second_line_date = datetime.date(sec_year, sec_mon, int(sec_day))
-                except ValueError:
-                    second_line_date = None
-            idx += 1
-
-        if not (today <= date <= window_end):
-            # allow if it's a multi-day span overlapping the window via second date
-            if not (second_line_date and today <= second_line_date <= window_end and date <= window_end):
-                continue
-
-        venue_m = VENUE_RE.search(rest)
-        venue = venue_m.group(1).strip() if venue_m else ""
-
-        tags = TAG_RE.findall(rest)
-        title = _clean_title(raw_title)
-
-        event = {
-            "t": title,
-            "d": date.isoformat(),
-            "v": venue,
-            "u": BASE_URL + path,
-            "c": _classify(title, tags),
-            "s": "offbeat",
-            "tags": [t.lower() for t in tags],
-        }
-
-        all_day = (start_t == "12:00 AM" and end_t == "11:59 PM")
-        if all_day:
-            if second_line_date and second_line_date != date:
-                event["ed"] = second_line_date.isoformat()
-        else:
-            event["h"] = _to_24h(start_t)
-            if end_t:
-                event["eh"] = _to_24h(end_t)
-
-        events.append(event)
-
-    return events
+def parse(text, today):
+    out, seen = [], set()
+    last = today + datetime.timedelta(days=DAYS)
+    for x in json.loads(text):
+        place, tags = x.get("place") or {}, [t.lower() for t in x.get("tags") or []]
+        start = datetime.datetime.fromtimestamp(x["start_datetime"], AMS)
+        end = datetime.datetime.fromtimestamp(x["end_datetime"], AMS) if x.get("end_datetime") else None
+        run = bool(end) and end - start > datetime.timedelta(hours=24)          # an exhibition or festival, not one long night
+        day = start.date()
+        if day > last or (end.date() if run else day) < today: continue
+        e = {"t": _title(x["title"]), "d": day.isoformat(), "v": NAMES.get(place.get("name"), place.get("name") or ""), "u": f"{SITE}/event/{x['slug']}",
+             "c": _classify(x["title"], tags), "s": "offbeat", "tags": tags}
+        if run:
+            e["ed"] = end.date().isoformat()
+            if "exhibition" in tags: e["c"] = "exhibition"
+        elif start.strftime("%H:%M") != "00:00" or (end and end.strftime("%H:%M") != "23:59"):      # midnight without an end = no time given
+            e["h"] = start.strftime("%H:%M")
+            if end and end > start: e["eh"] = end.strftime("%H:%M")
+        if "free" in tags: e["p"] = "Free"
+        elif "donation-based" in tags: e["p"] = "Donation"
+        if place.get("latitude") and place.get("longitude"): e["la"], e["lo"] = round(float(place["latitude"]), 5), round(float(place["longitude"]), 5)
+        k = (e["t"], e["d"], e.get("h"), e["v"])
+        if e["t"] and k not in seen: seen.add(k); out.append(e)
+    return out

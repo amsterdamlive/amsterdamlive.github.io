@@ -29,7 +29,6 @@ PAGES = {
     "vrankrijk": "https://vrankrijk.org/events/",
     "desering": "https://desering.org/events",
     "amsterdamalternative": "https://www.amsterdamalternative.nl/agenda",
-    "offbeat": "https://offbeat.amsterdam/",
     "garagenoord": "https://www.garagenoord.com/club/9-lives-of-garage-noord",
     "deceuvel": "https://deceuvel.nl/en/events/",
     "nieuweanita": "https://denieuweanita.nl/",
