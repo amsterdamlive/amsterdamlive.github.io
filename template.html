@@ -1389,7 +1389,7 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .lrow .seg,.lrow .pqk{display:flex;flex-wrap:wrap;gap:4px;border:0;background:none}
   .lrow :is(.pk,.seg button,.pqk button,.mph .ddb){border:0!important;background:transparent;height:30px;padding:0 9px;font:600 13.5px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;border-radius:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .pk em{font:500 12px/1 var(--body);color:#57524C}.lrow .pk.z{color:#77716A}.pk.z em{color:inherit}
-  .lrow :is(.pk,.seg button,.pqk button,.mph .ddb):hover{background:#BDB6A9}
+  .lrow :is(.pk,.seg button,.pqk button,.mph .ddb):not(.on,[aria-pressed=true]):hover{background:#BDB6A9}
   .lrow :is(.pk.on,.seg button[aria-pressed=true],.pqk button.on){background:#E3DFD8;color:#A3241C;font-weight:700}.lrow .pk.on em{color:inherit}   /* what you picked: light and red, no black */
   .lrow :is(button,input,a):focus-visible{outline:2px solid var(--hred);outline-offset:1px}
   .pk[hidden],.lv:not(.q,.all) .pk.x,.lv:not(.q) .pk.z:not(.on),.lv.q .mv{display:none!important}
@@ -1399,7 +1399,7 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .lrow .mv{padding:0 9px;height:30px;justify-self:start;font:600 13px var(--body);color:var(--ink)}
   .lrow .prr{width:210px;flex:none;margin:0 4px 0 12px}.lrow .prt{display:none}.lrow .prbig{display:inline;font:700 13px var(--body);min-width:74px;color:var(--ink)}.lrow:has(.pqk button.on) .prbig{display:none}
   .lrow .mypass{flex:1 0 100%;margin:0}.lrow .mph .ddb b{color:#fff}.lrow .mph{font-size:13px}.lrow .mpl{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;margin:2px 0 0;padding:0 9px;border:0;background:none}.lrow .mpl .opt{display:flex;border-bottom:0;padding:5px 0;background:none}.lrow .mpl .opt em{margin:0;text-align:left;background:none;padding:0;color:#57524C}.lrow .mpl .opt a{padding:4px 5px}
-  .lrow .pn{font:500 13px var(--body);color:#57524C;padding:0 9px}.lrow .pn a{color:var(--ink)}
+  .lrow .pn{flex:1 1 0;min-width:0;font:500 13px/1.35 var(--body);color:#57524C;padding:0 9px}.lrow[data-g=pass-row]{flex-wrap:nowrap}.lrow[data-g=pass-row] .seg{flex:none}.lrow .pn a{color:var(--ink)}
   #view-agenda.up:not(.pick) .dayhead:has(.one){margin-top:14px}
 }
 /* rows */
@@ -2648,7 +2648,7 @@ const CINEMA_RX = /cinema|film|kino|lab111|kriterion|rialto|\beye\b|uitkijk|stud
 // Cineville pass: Amsterdam partner cinemas (list supplied by Gil)
 const CINEVILLE_RX = /bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the pulse|de balie|omval|uitkijk|\beye\b|hyena|filmhallen|cavia|documentaire paviljoen|ketelhuis|kriterion|lab111|melkweg cinema|rialto|studio\/?k|the movies|ventilator/i;
 /* Passes people may have. rx: the cinemas where the pass works, by name */
-const CPASS={cv:{n:"Cineville",d:"Monthly pass: unlimited films at the independent member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
+const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
   pathe:{n:"Pathé Unlimited",d:"Pathé's monthly pass, for Pathé cinemas",u:"https://www.pathe.nl",l:"pathe.nl",rx:/^path[eé]/i},
   vue:{n:"Vue Movie Pass",d:"Vue's own pass, for Vue cinemas",u:"https://www.vuecinemas.nl",l:"vuecinemas.nl",rx:/^vue\b/i}};
 const passSelH=(a,cur)=>`<label class="passsel"><span>My pass</span><select data-a="${a}" class="${cur?"on":""}" aria-label="Only cinemas where my pass works"><option value="">No pass</option>${Object.entries(CPASS).map(([k,p])=>`<option value="${k}"${cur===k?" selected":""}>${p.n}</option>`).join("")}</select></label>`;

@@ -420,7 +420,7 @@ const AREAS=["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Wee
 // Cineville pass: Amsterdam partner cinemas (same list as the Cinema tab)
 const CINEVILLE_RX=/bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the pulse|de balie|omval|uitkijk|\beye\b|hyena|filmhallen|cavia|documentaire paviljoen|ketelhuis|kriterion|lab111|melkweg cinema|rialto|studio\/?k|the movies|ventilator/i;
 /* Passes people may have. rx: the cinemas where the pass works, by name */
-const CPASS={cv:{n:"Cineville",d:"Monthly pass: unlimited films at the independent member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
+const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
   pathe:{n:"Pathé Unlimited",d:"Pathé's monthly pass, for Pathé cinemas",u:"https://www.pathe.nl",l:"pathe.nl",rx:/^path[eé]/i},
   vue:{n:"Vue Movie Pass",d:"Vue's own pass, for Vue cinemas",u:"https://www.vuecinemas.nl",l:"vuecinemas.nl",rx:/^vue\b/i}};
 const passSelH=(a,cur)=>`<label class="passsel"><span>My pass</span><select data-a="${a}" class="${cur?"on":""}" aria-label="Only cinemas where my pass works"><option value="">No pass</option>${Object.entries(CPASS).map(([k,p])=>`<option value="${k}"${cur===k?" selected":""}>${p.n}</option>`).join("")}</select></label>`;

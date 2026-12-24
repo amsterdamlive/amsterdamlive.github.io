@@ -203,7 +203,7 @@
  "Want your event here? Send it to me through the": "Wil je je evenement hier? Stuur het me via het",
  "contact form": "contactformulier",
  "About these passes": "Over deze passen",
- "Monthly pass: unlimited films at the independent member cinemas": "Maandpas: onbeperkt films in de aangesloten filmhuizen",
+ "Cineville's monthly pass, for its member cinemas": "De maandpas van Cineville, voor de aangesloten bioscopen",
  "Pathé's monthly pass, for Pathé cinemas": "Maandpas van Pathé, voor Pathé-bioscopen",
  "Vue's own pass, for Vue cinemas": "Eigen pas van Vue, voor Vue-bioscopen",
  "Culture card, up to 30": "Cultuurpas, tot 30 jaar",
