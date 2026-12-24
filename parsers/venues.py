@@ -11,6 +11,7 @@ Options for V(...), only when the plain line does not give a clean list:
     kind    "ics"    iCal feed
             "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
+            "abc"   the American Book Center: the public feed its events page is built from
     more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01), for this month and the next months=N
     paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
     look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
@@ -146,6 +147,12 @@ VENUES = {
                        cats=[(r"feest|party|dj set", "club"), (r"jazz|concert|live muziek|live music", "live"), (r"debat|gesprek|lezing|talk", "talk"), (r"comedy", "comedy"), (r"quiz|bingo", "community")], look=True),   # films: studiok.py
     "geelvinck": V("Geelvinck Pianola Museum", "https://geelvinck.nl/wp-json/wp/v2/concerten-en-events", "classical", None, kind="geelvinck", page="https://geelvinck.nl/concerten-en-events/"),
     "cloud": V("Cloud", "https://www.cloudamsterdam.com/events-cge1I", "community", "Prinsengracht 276"),
+    # bookshops
+    "abc": V("American Book Center", "https://abc.nl/api/events_overview", "talk", "Spui 12", kind="abc", page="https://abc.nl/events", guess=False,
+             skip=r"early bird sale", cats=[(r"dungeons|game night|sale\b|party", "community"), (r"workshop|course", "workshop")]),
+    **{k: V(n, "https://athenaeumscheltema.nl/agenda-" + page, "talk", addr, item=".news-article", title=".news-article-title", date=".news-article-event-information", guess=False,
+            empty=r'class="news-title">\s*Agenda', cats=[(r"workshop|schrijfcursus|academie voor schrijven", "workshop"), (r"kinder|voorlees", "kids")])      # often nothing listed
+       for k, n, page, addr in (("athenaeum", "Athenaeum Boekhandel", "spui", "Spui 14-16"), ("scheltema", "Boekhandel Scheltema", "scheltema", "Rokin 9"))},
     # art spaces and galleries
     "rijksmuseum": V("Rijksmuseum", "https://www.rijksmuseum.nl/nl/zien-en-doen", "exhibition", "Museumstraat 1", item="a.block-link", skip=r"vakantie"),
     "vangogh": V("Van Gogh Museum", "https://www.vangoghmuseum.nl/nl/bezoek/tentoonstellingen", "exhibition", "Museumplein 6", link=r"/tentoonstellingen/.", tpl=True),
@@ -504,7 +511,35 @@ def _one(fn):
     return lambda cfg, pages, today: (e for _, text in pages for e in fn(cfg, text, today))
 
 
-KINDS = {None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
+def _abc(cfg, text, today):
+    for x in json.loads(text)["events_overview"]:
+        title = _t(x.get("event_title"))
+        if re.search(cfg.get("skip") or r"$^", title, re.I) or re.search(r"cancel", x.get("status") or "", re.I): continue
+        here = None                                            # ABC also has shops in The Hague and Leidschendam
+        for line in re.split(r"<br\s*/?>", x.get("event_overview_locations") or ""):
+            line = _t(line)
+            if line.startswith("ABC Amsterdam"): here = cfg["name"]
+            elif line.startswith("On Location:") and re.search(r"\bAmsterdam\s*$", line): here = line[len("On Location:"):].split(",")[0].strip()
+        days = []
+        for mon, day in re.findall(r"\b([A-Z][a-z]{2})[a-z]* (\d{1,2})\b", x.get("dates") or ""):
+            d = _auto._year(int(day), _auto.MON[mon.lower()], today, None) if mon.lower() in _auto.MON else None
+            if d: days.append(d)
+        if not here or not days: continue
+        e = {"t": title, "d": days[0].isoformat(), "v": here, "u": f"https://abc.nl/events/event-details/{x['event_slug']}/{x['eventid']}",
+             "c": _cat(cfg, title + " " + (x.get("event_type") or ""))}
+        if len(days) > 1 and days[-1] > days[0]: e["ed"] = days[-1].isoformat()
+        hours = re.findall(r"\b\d\d:\d\d\b", x.get("times") or "")
+        if hours: e["h"] = hours[0]
+        if len(hours) > 1: e["eh"] = hours[1]
+        fee = _t(x.get("fee"))
+        price = "Free" if fee.lower().startswith("free") else clean_price(fee)
+        if price: e["p"] = price
+        blurb = re.sub(r"\s*(?:\.\.\.)?\s*more$", "", _t(x.get("blurbshort")))
+        if blurb: e["b"] = _short(blurb)
+        yield e
+
+
+KINDS = {"abc": _one(_abc), None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
 
 
 def _add_facts(e, fact, alone=True):
