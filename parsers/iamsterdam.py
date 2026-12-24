@@ -1,10 +1,12 @@
 """I amsterdam Uitagenda: server-rendered listing pages (?page=N), 16 cards each.
 Keeps dated events inside Amsterdam; drops the wider metro area (tags 'ama*'), restaurants/shops,
-and recurring non-exhibition items that only show an end date ('t/m')."""
+and non-exhibition items that only show an end date ('t/m'). A run of more than a week with a first and last day
+gets the mark "rn": runs.py reads its real dates."""
 import datetime, re
 from bs4 import BeautifulSoup
 MON={'jan':1,'feb':2,'mrt':3,'apr':4,'mei':5,'jun':6,'jul':7,'aug':8,'sep':9,'okt':10,'nov':11,'dec':12}
 SKIPT={'restaurant','accommodation','hotels','shops','shopping'}
+NO_RUN={'online','guidedtours','excursions'}      # open most days, for visitors: not worth a page each
 def cat(tags):
     T=set(tags)
     for keys,c in [({'clubbing','djs','dancemusic','housemusic','electro','techno'},'club'),({'comedy'},'comedy'),({'filmevent','film','cinema','filmfestival','documentaryfilm'},'film'),({'reading','debate'},'talk'),({'workshop'},'workshop'),({'exhibition','historicalexhibition','museum'},'exhibition'),({'theatreproduction','performingarts','dance','musical','opera'},'theatre'),({'music','livemusic','classicalmusic','poprock','musicevent','jazz'},'music'),({'kids'},'kids')]:
@@ -73,6 +75,9 @@ def parse_pages(pages, today):
                     for x in on_its_day(title,[d+datetime.timedelta(n) for n in range((d2-d).days+1)]):
                         if today<=x<=end: out.append({**e,'d':x.isoformat(),'tags':list(tags)})
                     continue
+                elif c!='film' and d2>=today and d<=end and not set(tags)&NO_RUN:
+                    # weekly or monthly: the listing gives only the first and last day. "rn" = runs.py must find the dates on the event's page, else it goes
+                    e['d']=max(d,today).isoformat(); e['ed']=d2.isoformat(); e['rn']=1
                 else: continue
             else:
                 if d<today or d>end: continue

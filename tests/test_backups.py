@@ -20,6 +20,11 @@ class Backups(unittest.TestCase):
         self.assertEqual(k["Het Concertgebouw"]["agendas"], {"iamsterdam": "2026-12-23"})
         self.assertEqual(len(k), 2)
 
+    def test_an_agendas_other_name_for_a_place(self):
+        k = backups.update({"arcam": [ev("arcam", "Arcam")], "iamsterdam": [ev("iamsterdam", "Arcam, het Architectuurcentrum")]}, {"iamsterdam"}, (), TODAY, self.path,
+                           names={"arcam, het architectuurcentrum": "Arcam"})
+        self.assertEqual({n: list(x["agendas"]) for n, x in k.items()}, {"Arcam": ["iamsterdam"]})
+
     def test_rooms_films_protests_and_vague_places(self):
         k = self.run_it({"ot301": [ev("ot301", "OT301 · Studio")], "radar": [ev("radar", "Dam", "protest"), ev("radar", "Diverse locaties"), ev("radar", "OT301")],
                          "eye": [ev("eye", "Eye", "film")]})

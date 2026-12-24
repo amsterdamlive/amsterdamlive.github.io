@@ -43,6 +43,18 @@ class Runs(unittest.TestCase):
     def test_page_down_keeps_the_run(self):
         e = {"t": "Fair", "d": "2027-01-01", "ed": "2027-01-05", "u": "https://example.org/f", "c": "other"}
         self.assertEqual(runs.expand([e], TODAY, fetcher=lambda u: None), ([e], 0))
+    def test_weekly_event_without_its_dates_goes(self):
+        e = {"t": "Jam", "d": "2027-01-01", "ed": "2027-03-05", "u": "https://example.org/f", "c": "music", "rn": 1}
+        self.assertEqual(runs.expand([e], TODAY, fetcher=lambda u: None), ([], 0))
+    def test_many_shows_a_day_become_one_line(self):
+        data = {"dates": [{"from": f"2027-01-{d}T{h}:00:00", "until": f"2027-01-{d}T{h}:15:00"} for d in ("07", "14") for h in (19, 20, 21)]}
+        got = runs.split({"t": "Short show", "d": "2027-01-07", "ed": "2027-01-14", "rn": 1}, data, TODAY)
+        self.assertEqual([(e["d"], e["h"], e["eh"]) for e in got], [("2027-01-07", "19:00", "21:15"), ("2027-01-14", "19:00", "21:15")])
+    def test_the_bands_name_beats_jazz_on_sunday(self):
+        jam = lambda day: {"t": "Sunday jazz", "d": day, "h": "16:30", "v": "De Engelbewaarder", "s": "iamsterdam", "c": "music", "rn": 1}
+        per = {"iamsterdam": [jam("2027-01-03"), jam("2027-01-10")], "jazzin": [{"t": "Una Bergin", "d": "2027-01-03", "h": "16:30", "v": "Café De Engelbewaarder", "s": "jazzin", "c": "music"}]}
+        runs.settle(per, build.same_venue)
+        self.assertEqual([(e["d"], "rn" in e) for e in per["iamsterdam"]], [("2027-01-10", False)])
 
 
 class Types(unittest.TestCase):

@@ -30,8 +30,9 @@ def _same(a, b):
     return x in y and len(x) >= 0.55 * len(y) or f"{a} ".startswith(f"{b} ") or f"{b} ".startswith(f"{a} ")
 
 
-def update(per, agendas, readable=(), today=None, path=FILE):
-    """per: {source: events} before the merge. agendas: sources that list many venues. readable: own sources the shared reader can read too."""
+def update(per, agendas, readable=(), today=None, path=FILE, names=None):
+    """per: {source: events} before the merge. agendas: sources that list many venues. readable: own sources the shared reader can read too.
+    names: {an agenda's name for a place, lower case: ours}."""
     day = (today or datetime.date.today()).isoformat()
     agendas = set(agendas) | AGENDAS
     try: known = json.load(open(path))
@@ -52,6 +53,7 @@ def update(per, agendas, readable=(), today=None, path=FILE):
             share = Counter((e.get("v") or "").split(" · ")[0].strip() for e in evs)
             for e in evs:
                 v = (e.get("v") or "").strip()
+                v = (names or {}).get(v.lower(), v)
                 if not v or NO_VENUE.fullmatch(v) or e.get("c") in ("film", "protest"): continue
                 if own and share[v.split(" · ")[0]] < max(2, HOUSE * len(evs)) and len(evs) > 4: continue      # a night elsewhere: that is not the venue's own site
                 x = line(v)
