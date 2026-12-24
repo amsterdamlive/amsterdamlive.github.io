@@ -543,7 +543,7 @@ def merge_exhibitions(events):
         e = events[i]; w = words(e)
         for x, xw in kept:
             both = w & xw
-            if x["s"] == e["s"] or x["d"] > e["ed"] or e["d"] > x["ed"] or not both or len(both) < 0.6 * min(len(w), len(xw)) or len(both) == 1 and len(next(iter(both))) < 4: continue
+            if x["s"] == e["s"] and (x["u"], x["t"]) != (e["u"], e["t"]) or x["d"] > e["ed"] or e["d"] > x["ed"] or not both or len(both) < 0.6 * min(len(w), len(xw)) or len(both) == 1 and len(next(iter(both))) < 4: continue
             if same_venue(x, e) != 2: continue
             fill_gaps(x, e); x["d"] = min(x["d"], e["d"])                       # a page that only says 'until' has no first day
             gone.add(i); break
@@ -847,11 +847,20 @@ def main():
     looked = geo.enrich(events)
     events = merge_same_night(events)
     events = merge_exhibitions(events)
+    import saved
+    names = saved.fixes("names")                     # one short name per museum, after the pins are looked up
+    for e in events:
+        if e.get("v") in names: e["v"] = names[e["v"]]
     try:                                             # a short description from each event's own page, read once (blurbs.json)
         import blurbs
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
     except Exception as ex: print(f"  !! descriptions skipped ({ex})")
+    try:                                             # a picture for every exhibition (pics.py, pics.json)
+        import pics
+        st = pics.fill(events, today)
+        print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without")
+    except Exception as ex: print(f"  !! exhibition pictures skipped ({ex})")
     try:                                             # spoken language per event (spoken.py)
         import spoken
         st = spoken.fill(events, lang_tags, today)

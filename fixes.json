@@ -1,5 +1,5 @@
 {
- "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. films: the title in small letters without punctuation, as in filmmeta.json.",
+ "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. names: a long venue name and the short one to show. films: the title in small letters without punctuation, as in filmmeta.json.",
  "venues": {
   "ARTIS Amsterdam Royal Zoo": {
    "lat": 52.36696,
@@ -242,5 +242,18 @@
    "tried": "2026-12-08",
    "v": 4
   }
+ },
+ "names": {
+  "STRAAT Museum – Street art en graffiti in Amsterdam": "STRAAT Museum",
+  "Het Scheepvaartmuseum Amsterdam": "Het Scheepvaartmuseum",
+  "Stedelijk Museum - Modern and Contemporary Art and Design": "Stedelijk Museum",
+  "Arcam, het Architectuurcentrum van Amsterdam": "Arcam",
+  "Huis Marseille, Museum voor Fotografie": "Huis Marseille",
+  "Foam Fotografiemuseum Amsterdam": "Foam",
+  "Stadsarchief Amsterdam - De Bazel": "Stadsarchief Amsterdam",
+  "Joods Museum + junior": "Joods Museum",
+  "Grachtenmuseum Amsterdam": "Museum of the Canals",
+  "Vincent Hall | Playmobil Exhibition | Amsterdam": "Vincent Hall",
+  "Stopera (Centrale hal van het Stadsloket Centrum)": "Stopera"
  }
 }
