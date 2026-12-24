@@ -481,6 +481,14 @@ def _span(e):
     else: x = s + (420 if e.get("c") == "club" else 120)
     return s, x
 
+def nameless(e):
+    """A title that only says where: 'Party@DeTrut', 'De Trut Party', 'Club Night at Melkweg'."""
+    where = "".join(w for w in re.findall(r"[a-z0-9]+", _plain(e.get("v", "").split(" · ")[0])) if w not in ("de", "het", "the", "club", "cafe"))
+    title = _plain(e["t"]).replace("@", " ")
+    if len(where) < 4 or where not in re.sub(r"[^a-z0-9]", "", title): return False
+    title = re.sub("[^a-z0-9]*".join(where), " ", title)          # the name, however it is spaced: 'De Trut', 'DeTrut'
+    return not [w for w in re.findall(r"[a-z0-9]+", title) if w not in NIGHT_NOISE and w not in ("de", "het", "the", "at")]
+
 def night_match(a, b):
     """0 = different events, else a score (higher = surer)."""
     if a["d"] != b["d"]: return 0
@@ -509,6 +517,7 @@ def night_match(a, b):
     wa, wb = _night_words(a["t"]), _night_words(b["t"])
     common = wa & wb
     if both and sv == 2 and min(len(ta), len(tb)) >= 8 and difflib.SequenceMatcher(None, re.sub(r"[^a-z0-9]", "", _plain(a["t"])), re.sub(r"[^a-z0-9]", "", _plain(b["t"]))).ratio() >= 0.88: return 5     # spelled differently: 'Fata Morganisch', 'FataMorganisch'
+    if both and sv == 2 and gap <= 30 and (nameless(a) or nameless(b)) and "club" in (a.get("c"), b.get("c")): return 4      # 'De Trut Party' and 'Party@DeTrut'
     if not common:                                               # the club says 'Club Night', RA names the DJs: one night in one club
         return 1 if both and gap <= 30 and sv == 2 and a.get("c") == b.get("c") == "club" and {source_rank(a["s"]), source_rank(b["s"])} == {0, 1} else 0
     small = wa if len(wa) <= len(wb) else wb
@@ -532,7 +541,7 @@ def merge_same_night(events):
             by_day.setdefault(e["d"], []).append(e); continue
         gone.add(i); n += 1
         fill_gaps(best, e)
-        if e.get("c") == "club" and not _night_words(best["t"]) and _night_words(e["t"]): best["t"] = e["t"]       # who plays says more than 'Club Night'
+        if e.get("c") == "club" and _night_words(e["t"]) and not nameless(e) and (nameless(best) or not _night_words(best["t"])): best["t"] = e["t"]       # who plays says more than 'Club Night'
     if n: print(f"  merged {n} events listed twice (same day and venue, overlapping times, the same title)")
     return [e for i, e in enumerate(events) if i not in gone]
 

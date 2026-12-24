@@ -65,6 +65,16 @@ class SecondRound(unittest.TestCase):
     def test_from_stays(self): self.assertEqual([pageprices.clean(x) for x in ("from €14.5", "vanaf 12,50", "€14.5")], ["from €14,50", "from €12,50", "€14,50"])
 
 
+class Nameless(unittest.TestCase):
+    def test_title_that_only_says_where(self):
+        yes = [("Party@DeTrut", "De Trut"), ("De Trut Party", "De Trut"), ("Club Night at Melkweg", "Melkweg"), ("Paradiso", "Paradiso · Upstairs Room")]
+        no = [("Party@DeTrut - Trutterbury tales", "De Trut"), ("Melkweg Sound: Aria", "Melkweg"), ("Sunday Jazz", "De Trut"), ("Party", "LAB")]
+        self.assertEqual([build.nameless({"t": t, "v": v}) for t, v in yes + no], [True] * 4 + [False] * 4)
+    def test_one_party_two_agendas(self):
+        a, b = (dict(ev(t, s=s, v="De Trut", h="22:00"), c="club") for t, s in (("De Trut Party", "offbeat"), ("Party@DeTrut", "queerkalender")))
+        self.assertTrue(build.night_match(a, b)); self.assertFalse(build.night_match(a, dict(b, h="16:00")))
+
+
 class Pins(unittest.TestCase):
     LD = '{"address":{"@type":"PostalAddress","streetAddress":"%s","postalCode":"%s","addressLocality":"Amsterdam"},"geo":{"latitude":%s,"longitude":%s}}'
     def test_page(self):
