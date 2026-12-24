@@ -387,7 +387,7 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest", "qr"):
+    for f in ("nl", "ef", "fest", "qr", "dj", "g"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
     pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
     if pa: keep["pa"] = pa
@@ -627,6 +627,26 @@ def same_place(a, b):
     if VAGUE_VENUE.fullmatch(va) or VAGUE_VENUE.fullmatch(vb) or norm(va) == norm(vb) or same_venue(a, b): return True
     return a.get("c") == b.get("c") == "protest" and (not a.get("h") or not b.get("h") or a["h"] == b["h"])
 
+# One place, two names in the agendas -> the name we use
+PLACE_NAMES = {"vereniging de trut": "De Trut", "club panama amsterdam": "Panama", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
+               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
+               "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk"}
+
+def merge_standing(events):
+    """A standing night typed in by hand (parsers/weekly.py) makes way for the venue's real listing of that evening."""
+    real, out, n = {}, [], 0
+    for e in events:
+        if e["s"] != "weekly" and e.get("c") != "film" and e.get("h"): real.setdefault(e["d"], []).append(e)
+    for e in events:
+        hit = e["s"] == "weekly" and e.get("h") and next((x for x in real.get(e["d"], []) if same_venue(x, e) == 2 and abs(_mins(x["h"]) - _mins(e["h"])) <= 30), None)
+        if hit:
+            fill_gaps(hit, e); n += 1
+            hit["a"] = [s for s in hit["a"] if s != "weekly"]
+            if not hit["a"]: del hit["a"]
+        else: out.append(e)
+    if n: print(f"  {n} standing nights replaced by the venue's own listing")
+    return out
+
 def merge(per):
     allev = [e for k in per for e in per[k]]
     for e in allev:
@@ -637,6 +657,7 @@ def merge(per):
         elif e["s"] == "deceuvel": e["v"] = "De Ceuvel"
         e["v"] = re.sub(r"^OT301-", "OT301 · ", e.get("v", ""))
         if re.fullmatch(r"(?i)de nieuwe anita", e["v"]): e["v"] = "De Nieuwe Anita"
+        e["v"] = PLACE_NAMES.get(e["v"].lower(), e["v"])
     allev.sort(key=lambda e: source_rank(e["s"]))
     seen, out = {}, []
     for e in allev:
@@ -647,7 +668,7 @@ def merge(per):
             fill_gaps(min(same, key=far), e)
             continue
         seen.setdefault(k, []).append(e); out.append(e)
-    out = merge_doubles(out)
+    out = merge_standing(merge_doubles(out))
     for e in out:                                   # films: English signals in the title when the cinema gives no language data
         if e.get("c") == "film" and not e.get("ef") and not e.get("nl") and re.search(r"eng(?:lish)?\.? ?subs?|english sub|\bOV\b|english spoken", e["t"], re.I): e["ef"] = 1
         if e.get("c") == "film" and not e.get("sb") and re.search(r"eng(?:lish)?\.? ?subs?|english sub", e["t"], re.I): e["sb"] = ["en"]
@@ -852,6 +873,10 @@ def main():
         st = blurbs.fill(events, today)
         print(f"  descriptions: {st['applied']} of {st['wanted']} events without one, {st['read']} pages read")
     except Exception as ex: print(f"  !! descriptions skipped ({ex})")
+    try:                                             # club nights: line-up with links, sound, end time (nights.py)
+        import nights
+        print(f"  club nights: {nights.apply(events)}")
+    except Exception as ex: print(f"  !! club nights skipped ({ex})")
     try:                                             # spoken language per event (spoken.py)
         import spoken
         st = spoken.fill(events, lang_tags, today)
