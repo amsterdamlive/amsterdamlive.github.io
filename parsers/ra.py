@@ -9,6 +9,9 @@ try:
     from _price import clean as clean_price
 except ImportError:
     from parsers._price import clean as clean_price
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from nights import tidy_sounds
 
 URL = "https://ra.co/graphql"
 AREA_AMSTERDAM = 29
@@ -19,6 +22,8 @@ QUERY = ("query GET_EVENT_LISTINGS($filters: FilterInputDtoInput, $filterOptions
          "event { id title date startTime endTime contentUrl isTicketed cost tickets(queryType: AVAILABLE) { title priceRetail validType } venue { id name area { name } } "
          "artists { name } genres { name } } } totalResults } }")
 QUERY_ADDR = QUERY.replace("venue { id name area { name } }", "venue { id name address area { name } }")   # address: for map pins
+QUERY_FULL = QUERY_ADDR.replace("artists { name }", "artists { name contentUrl soundcloud website }")   # links: for the line-up
+AWAY = re.compile(r"\b(haarlem|alkmaar|beverwijk|hoorn|purmerend|hilversum|utrecht|bloemendaal|zandvoort|ijmuiden)\b", re.I)   # RA's Amsterdam area reaches this far
 LIVE = re.compile(r"\b(live|concert|orchestra|choir|recital)\b", re.I)
 
 
@@ -40,12 +45,12 @@ def _refused(path):
     return bool(d.get("errors")) and not ((d.get("data") or {}).get("eventListings") or {}).get("data")
 
 
-def fetch(out_dir, today, days=60, page_size=100, max_pages=30):
+def fetch(out_dir, today, days=120, page_size=100, max_pages=30):
     """Download the next `days` days of Amsterdam listings, one page per second. Returns the number of listings."""
     os.makedirs(out_dir, exist_ok=True)
     for f in os.listdir(out_dir): os.remove(os.path.join(out_dir, f))
     to = today + datetime.timedelta(days=days)
-    n, query = 0, QUERY_ADDR
+    n, query = 0, QUERY_FULL
     for p in range(1, max_pages + 1):
         payload = {"operationName": "GET_EVENT_LISTINGS", "query": query, "variables": {
             "filters": {"areas": {"eq": AREA_AMSTERDAM},
@@ -55,8 +60,9 @@ def fetch(out_dir, today, days=60, page_size=100, max_pages=30):
                      "titleKeyword": {"order": "ASCENDING"}}}}
         out = os.path.join(out_dir, f"p{p:03d}.json")
         code = _post(payload, out)
-        if query is QUERY_ADDR and _refused(out):   # RA no longer knows the address field: carry on without it
-            query = payload["query"] = QUERY; code = _post(payload, out)
+        for simpler in (QUERY_ADDR, QUERY):         # RA no longer knows one of the extra fields: carry on without them
+            if query is simpler or query is QUERY or not _refused(out): continue
+            query = payload["query"] = simpler; code = _post(payload, out)
         if code != "200": raise RuntimeError(f"RA returned {code} on page {p}")
         try: items = json.load(open(out))["data"]["eventListings"]["data"]
         except Exception: raise RuntimeError(f"RA page {p} was not valid data")
@@ -65,6 +71,21 @@ def fetch(out_dir, today, days=60, page_size=100, max_pages=30):
         if len(items) < page_size: break
         time.sleep(1.0)
     return n
+
+
+def own_link(a):
+    """A DJ's own SoundCloud, else their website, else their page on RA. Badly typed links on RA are repaired or skipped."""
+    sc = a.get("soundcloud") or ""
+    while True:
+        cut = re.sub(r"^(?:https?:/*|(?:www\.|m\.)?soundcloud\.com/+)", "", sc.strip(), flags=re.I)
+        if cut == sc: break
+        sc = cut
+    sc = re.split(r"[/?#]", sc)[0]
+    if re.fullmatch(r"[\w-]{2,60}", sc, re.A) and sc.lower() not in ("discover", "you", "search"): return "https://soundcloud.com/" + sc.lower()
+    web = (a.get("website") or "").strip()
+    if re.fullmatch(r"https?://(?:[\w-]+\.)+[a-z]{2,}(?:/[\w./~%+-]*)?", web, re.I | re.A): return web
+    page = a.get("contentUrl") or ""
+    return "https://ra.co" + page if re.fullmatch(r"/dj/[^\s\"'<>]+", page) else ""
 
 
 def parse_pages(pages, today):
@@ -103,9 +124,14 @@ def parse_pages(pages, today):
                 else: price = fmt(lo) if hi == lo else "from " + fmt(lo)
             if not price: price = clean_price(v.get("cost"))
             if price: ev["p"] = price
+            line = [[re.sub(r"\s*\(\d+\)$", "", re.sub(r"\s+", " ", a["name"]).strip()), own_link(a)] for a in v.get("artists") or [] if (a.get("name") or "").strip()]
+            if line: ev["dj"] = line[:40]
+            sounds = tidy_sounds(g.get("name") for g in v.get("genres") or [])
+            if sounds: ev["g"] = sounds
             artists = [a["name"] for a in v.get("artists") or [] if a.get("name")]
             if artists: ev["b"] = ", ".join(artists[:4])[:120]
             addr = re.sub(r"\s+", " ", (v.get("venue") or {}).get("address") or "").strip(" ,;")
+            if AWAY.search(" ".join((addr, ev["v"]))) and not re.search(r"(?i)\bamsterdam\b", addr): continue
             if addr and not re.search(r"(?i)\b(tba|tbc|secret|announced)\b", addr): ev["addr"] = addr
             out.append(ev)
     return out

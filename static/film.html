@@ -302,12 +302,12 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .amap text.n{font-size:21px}
 .amap .ar path{stroke-width:1.4}
 /* pass chooser: one small dropdown instead of a switch per pass */
-.passsel{display:inline-flex;align-items:center;gap:6px;position:relative}
+.passsel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .passsel span{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.passsel select{appearance:none;-webkit-appearance:none;font:700 13px var(--body);color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23151213'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--ctlb,#BDB6AC);border-radius:0;padding:6px 30px 6px 10px;cursor:pointer}
-.passsel select:hover{border-color:var(--ink)}
-.passsel select:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
-.passsel select.on{background-color:#FFD500;border-color:var(--ink)}
+.passsel button{font:700 13px/1 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--ctlb,#BDB6AC);border-radius:0;height:32px;padding:0 10px;cursor:pointer}
+.passsel button:hover{border-color:var(--ink)}
+.passsel button:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.passsel button.on{color:#A3241C;border-color:#A3241C;background:#F3E9E4}
 #cvinfo,.pinfo.pass{grid-template-columns:auto 1fr auto}
 #cvinfo{display:grid;gap:4px 12px;align-items:baseline}#cvinfo>span:nth-child(3n+1){font-weight:800;color:var(--ink)}
 .pnb:has(.amap),.ddp.on:has(.amap){max-height:none;overflow:visible}
@@ -420,10 +420,11 @@ const AREAS=["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Wee
 // Cineville pass: Amsterdam partner cinemas (same list as the Cinema tab)
 const CINEVILLE_RX=/bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the pulse|de balie|omval|uitkijk|\beye\b|hyena|filmhallen|cavia|documentaire paviljoen|ketelhuis|kriterion|lab111|melkweg cinema|rialto|studio\/?k|the movies|ventilator/i;
 /* Passes people may have. rx: the cinemas where the pass works, by name */
-const CPASS={cv:{n:"Cineville",d:"Monthly pass: unlimited films at the independent member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
+const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
   pathe:{n:"Pathé Unlimited",d:"Pathé's monthly pass, for Pathé cinemas",u:"https://www.pathe.nl",l:"pathe.nl",rx:/^path[eé]/i},
   vue:{n:"Vue Movie Pass",d:"Vue's own pass, for Vue cinemas",u:"https://www.vuecinemas.nl",l:"vuecinemas.nl",rx:/^vue\b/i}};
-const passSelH=(a,cur)=>`<label class="passsel"><span>My pass</span><select data-a="${a}" class="${cur?"on":""}" aria-label="Only cinemas where my pass works"><option value="">No pass</option>${Object.entries(CPASS).map(([k,p])=>`<option value="${k}"${cur===k?" selected":""}>${p.n}</option>`).join("")}</select></label>`;
+const passHit=(set,v)=>!set.size||[...set].some(k=>CPASS[k].rx.test(v||""));   // with several passes: a cinema counts when one of them works there
+const passSelH=(a,set)=>`<div class="passsel" role="group" aria-label="Only cinemas where my pass works"><span>My pass</span>${Object.entries(CPASS).map(([k,p])=>`<button type="button" data-a="${a}" data-v="${k}" class="${set.has(k)?"on":""}" aria-pressed="${set.has(k)}">${p.n}</button>`).join("")}</div>`;
 const passInfoH=()=>Object.values(CPASS).map(p=>`<span>${p.n}</span><span>${p.d}</span><span><a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join("");
 const ddH = (a,key,label,n,open) => `<button class="ddb${open?" on":""}${n?" has":""}" data-a="${a}" data-v="${key}" aria-expanded="${open}">${label}${n?` <span class="cnt">${n}</span>`:""}</button>`;
 const pnH = (title,sub,clearA,body,foot) => `<div class="ddp on" role="dialog" aria-label="${esc(title)}"><div class="pnh"><b>${esc(title)}</b>${sub?`<span>${sub}</span>`:""}${clearA?`<button type="button" data-a="${clearA}">Clear</button>`:""}</div><div class="pnb">${body}</div>${foot?`<div class="pnf">${foot}</div>`:""}</div>`;
@@ -488,9 +489,9 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     b.onclick=()=>{ const l=get(), n=l.filter(w=>w.k!==id); if(n.length===l.length) n.push({k:id,y:'f',t:title,v:'',u:'film.html#'+encodeURIComponent(KEY),d:today,ed:(up[up.length-1]||{}).d||today}); try{ localStorage.setItem('agenda-want',JSON.stringify(n)); }catch(e){} show(); }; show(); }
   const trb=$('#trb'); if(trb) trb.onclick=()=>{ let t=$('#trailer'); if(t){ t.remove(); trb.textContent='Watch the trailer'; return; } t=document.createElement('div'); t.id='trailer'; t.innerHTML=/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(info.tr)?`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<video controls autoplay playsinline src="${esc(info.tr)}"></video>`; hero.appendChild(t); trb.textContent='Close the trailer'; };
   // screenings, by day, then cinema
-  let en=false, cv='', panel=false, cvi=false; const OPEN=new Set(), AR=new Set();   // days start folded: you see when it is on, tap a day for the times
+  let en=false, cv=new Set(), panel=false, cvi=false; const OPEN=new Set(), AR=new Set();   // days start folded: you see when it is on, tap a day for the times
   const draw=()=>{
-    const base=up.filter(e=>(!en||!e.nl)&&(!cv||CPASS[cv].rx.test(e.v||'')));   // same rules as the Cinema tab
+    const base=up.filter(e=>(!en||!e.nl)&&passHit(cv,e.v));   // same rules as the Cinema tab
     const list=base.filter(e=>!AR.size||AR.has(e.ar||''));
     const ac={}; base.forEach(e=>{ if(e.ar) ac[e.ar]=(ac[e.ar]||0)+1; });
     if(!up.length){ $('#main').innerHTML=`<h3 class="sh">Screenings</h3><div class="empty">No more screenings in the current listings.</div>`; return; }
@@ -511,10 +512,9 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     h+=`<p class="legend"><b>NL subs, EN subs:</b> subtitles as the cinema lists them. <b>NL dub:</b> dubbed into Dutch. No label: the cinema does not say. <b>English-friendly only:</b> hides screenings we know have no English (not spoken in English, no English subtitles). The calendar button saves the screening with the film's length${up.some(e=>e.ch)?' (plus about 20 minutes of ads at Pathé and Vue)':''}.</p>`;
     $('#main').innerHTML=h; { const cb=$('#calb'); if(cb) cb.onclick=()=>saveCal(nx,title,pick('du')); }
     $('#enf').onchange=ev=>{ en=ev.target.checked; draw(); };
-    { const ps=document.querySelector('select[data-a="f.pass"]'); if(ps) ps.onchange=ev=>{ cv=ev.target.value; draw(); }; }
     document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; OPEN.has(d)?OPEN.delete(d):OPEN.add(d); const y=b.getBoundingClientRect().top; draw(); const nb=document.querySelector(`.dbtn[data-d="${d}"]`); if(nb) window.scrollBy(0,nb.getBoundingClientRect().top-y); });
   };
-  const ACT={"f.panel":()=>{ panel=!panel; draw(); },"f.area":v=>{ AR.has(v)?AR.delete(v):AR.add(v); draw(); },"f.clrarea":()=>{ AR.clear(); draw(); },"f.cvinfo":()=>{ cvi=!cvi; draw(); }};
+  const ACT={"f.pass":v=>{ if(!cv.delete(v)) cv.add(v); draw(); },"f.panel":()=>{ panel=!panel; draw(); },"f.area":v=>{ AR.has(v)?AR.delete(v):AR.add(v); draw(); },"f.clrarea":()=>{ AR.clear(); draw(); },"f.cvinfo":()=>{ cvi=!cvi; draw(); }};
   $('#main').addEventListener('click',ev=>{ const t=ev.target.closest('[data-a]'); if(t&&ACT[t.dataset.a]){ ev.preventDefault(); ACT[t.dataset.a](t.dataset.v); } });
   $('#main').addEventListener('keydown',ev=>{ const g=ev.target.closest&&ev.target.closest('svg.amap g[data-a]'); if(g&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); ACT[g.dataset.a](g.dataset.v); } });
   draw();
