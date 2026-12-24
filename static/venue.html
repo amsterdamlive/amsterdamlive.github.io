@@ -164,6 +164,14 @@ const today=iso(new Date()), yday=iso(new Date(Date.now()-864e5)), stillOn=e=>!!
 const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
 const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(Date.now()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
+// small coloured words in a shade that reads easily, the same as on the main page
+const DEEP = {};
+const lumOf = c => c.map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
+function deep(c){
+  if(DEEP[c]) return DEEP[c];
+  let x=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); while((lumOf([223,219,213])+.05)/(lumOf(x.map(Math.round))+.05)<4.52) x=x.map(v=>v*.985);
+  return DEEP[c]=`rgb(${x.map(Math.round).join(" ")})`;
+}
 // the same type colours as the main page
 const TY={music:['Live music','#A8504B'],live:['Live music','#A8504B'],classical:['Classical','#8C3F5E'],club:['Club night','#6E3458'],theatre:['Stage','#46698F'],stage:['Stage','#46698F'],dance:['Stage','#46698F'],comedy:['Comedy','#9A7B00'],talk:['Talk','#A06A32'],workshop:['Workshop','#4F7A68'],class:['Workshop','#4F7A68'],community:['Community','#7A6A3F'],food:['Community','#7A6A3F'],kids:['Community','#7A6A3F'],other:['Community','#7A6A3F'],protest:['! Protest','#B3261E'],exhibition:['Exhibition','#7A6A3F'],film:['Film','#46698F'],queer:['Community','#7A6A3F'],sport:['Sport','#6E6962']};
 const STAGE_DANCE=/delamar|nationale opera|frascati|cc amstel|theater|meervaart|kleine komedie|lab111|schouwburg|bellevue/i;
@@ -194,7 +202,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   const mix={}; here.forEach(e=>{ const [l,c]=ty(e); if(!l) return; mix[l]=mix[l]||[c,0]; mix[l][1]++; });
   const tot=here.length||1, mx=Object.entries(mix).sort((a,b)=>b[1][1]-a[1][1]);
   $('#mix').innerHTML=mx.map(([l,[c,n]])=>`<i title="${esc(l)} ${n}" style="width:${n/tot*100}%;background:${c}"></i>`).join('');
-  $('#mixk').innerHTML=mx.slice(0,5).map(([l,[c,n]])=>`<span style="color:${c}"><i style="background:${c}"></i>${esc(l)} ${n}</span>`).join('');
+  $('#mixk').innerHTML=mx.slice(0,5).map(([l,[c,n]])=>`<span style="color:${deep(c)}"><i style="background:${c}"></i>${esc(l)} ${n}</span>`).join('');
   if(!mx.length){ $('#mix').remove(); $('#mixk').remove(); }
   // buttons
   const site=(i&&i.url)||((D.sources||{})[any.s]||{}).url||'';
@@ -213,7 +221,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   const main=$('#main'); let html='', clubs=0;
   const row=e=>{ const [l,c]=ty(e), club=l==='Club night'; const t=e.h?e.h+(e.eh&&!span(e)?`<small>to ${e.eh}</small>`:''):(span(e)?`<small>until</small>${fmt(e.ed)}`:'<small>No time listed</small>');
     const sub=e.v!==BASE&&e.v.includes(' · ')?e.v.split(' · ')[1]:'';
-    return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c}"><div class="t">${t}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${c}">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}${esc(l)}</span>${sub?`<span class="sep">·</span>${esc(sub)}`:''}${e.so?'<span class="sep">·</span><b style="color:var(--hred)">Sold out</b>':''}</p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
+    return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c}"><div class="t">${t}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${deep(c)}">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}${esc(l)}</span>${sub?`<span class="sep">·</span>${esc(sub)}`:''}${e.so?'<span class="sep">·</span><b style="color:var(--hred)">Sold out</b>':''}</p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
   if(events.length){
     const by={}; events.forEach(e=>{ const k=span(e)&&e.d<today?today:e.d; (by[k]=by[k]||[]).push(e); });
     const days=Object.keys(by).sort();
@@ -225,7 +233,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
     const fd=[...new Set(films.map(e=>e.d))].slice(0,7);
     html+=`<h3 class="sh">Films here <small>${films.length} ${films.length===1?'screening':'screenings'}</small></h3><div class="seg" id="fseg" role="group" aria-label="Day">${fd.map((d,j)=>`<button type="button" data-d="${d}" aria-pressed="${j===0}">${d===today?'Today':DW[pd(d).getDay()]+' '+pd(d).getDate()}</button>`).join('')}</div><div class="evl" id="flist" style="margin-top:8px"></div>`;
   }
-  if(exh.length) html+=`<h3 class="sh">Exhibitions <small>${exh.length} on now or soon</small></h3><div class="evl">${exh.map(e=>`<div class="ev" style="--tc:#7A6A3F"><div class="t"><small>${e.d>today?'from':'until'}</small>${fmt(e.d>today?e.d:e.ed)}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:#7A6A3F">Exhibition</span></p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`).join('')}</div>`;
+  if(exh.length) html+=`<h3 class="sh">Exhibitions <small>${exh.length} on now or soon</small></h3><div class="evl">${exh.map(e=>`<div class="ev" style="--tc:#7A6A3F"><div class="t"><small>${e.d>today?'from':'until'}</small>${fmt(e.d>today?e.d:e.ed)}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${deep('#7A6A3F')}">Exhibition</span></p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`).join('')}</div>`;
   if(!html) html=`<div class="empty">Nothing coming up here in our sources right now. ${site?`<a href="${esc(site)}" target="_blank" rel="noopener" style="font-weight:800">Check the venue's own site</a>.`:''}</div>`;
   main.innerHTML=html;
   const mb=$('#morebtn'); if(mb) mb.onclick=()=>{ main.querySelectorAll('.dgrp.later').forEach(x=>x.hidden=false); mb.remove(); };

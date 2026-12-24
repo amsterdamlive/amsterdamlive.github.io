@@ -318,6 +318,14 @@ const dayLabel=s=>{ if(s===today) return 'Today'; if(s===iso(new Date(Date.now()
 const LN=(()=>{ try{ return new Intl.DisplayNames(['en'],{type:'language'}); }catch(e){ return null; } })();
 const langNames=a=>a.map(c=>{ try{ return (LN&&LN.of(c))||c; }catch(e){ return c; } }).join(', ');
 const GMAP={"Drama":"Drama","Comedy":"Comedy","Horror":"Horror","Thriller":"Thriller","Crime":"Thriller","Mystery":"Thriller","Documentary":"Documentary","Animation":"Animation","Family":"Family","Science Fiction":"Sci-fi","Fantasy":"Sci-fi","Romance":"Romance","Music":"Music","War":"History","History":"History","Action":"Action","Adventure":"Action","Western":"Action"};
+// small coloured words in a shade that reads easily, the same as on the main page
+const DEEP = {};
+const lumOf = c => c.map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
+function deep(c){
+  if(DEEP[c]) return DEEP[c];
+  let x=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); while((lumOf([223,219,213])+.05)/(lumOf(x.map(Math.round))+.05)<4.52) x=x.map(v=>v*.985);
+  return DEEP[c]=`rgb(${x.map(Math.round).join(" ")})`;
+}
 const GCOL={"Drama":"#775A8E","Comedy":"#4F7A68","Horror":"#A8504B","Thriller":"#55524F","Documentary":"#46698F","Animation":"#A06A32","Family":"#45808A","Sci-fi":"#A04A6C","Romance":"#C0687A","Music":"#8A4B6B","History":"#7A6A3F","Queer":"#8E4C8A","Action":"#B0763C"};
 const imgUrl=(u,w)=>!u?'':/imgix\.net/.test(u)?`${u}?w=${w}&auto=format,compress`:u;
 const LOOK='copy';   // pictures in photocopy look (decided 2 Dec)
@@ -396,7 +404,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>
     pics+=`<div class="poster pic own"><span class="np${still?' ns':''}" style="--gc:${GCOL[gn[0]]||'#C23A35'}">${still?`<img src="${esc(imgUrl(still,600))}" alt="">`:'<i class="npd"></i>'}<span class="npb">${esc(pick('dr')?'A film by '+pick('dr'):(gn[0]||'Film'))}</span><span class="npt" style="--fs:${fs}">${esc(title)}</span><span class="npm">${esc([gn[0],pick('yr')].filter(Boolean).join(' · '))}</span></span></div>`; }
   hero.innerHTML=pics+`<div class="hl"><div class="hh"><h2 id="fn">${$('#fn').innerHTML}</h2>
     ${meta.length?`<div class="fm">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
-    ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${GCOL[x]||'#8A857F'}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
+    ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${deep(GCOL[x]||'#8A857F')}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
     ${facts.length?`<dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
     ${syn?`<p class="syn">${esc(syn)}</p>`:''}
     <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>

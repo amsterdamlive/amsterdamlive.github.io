@@ -821,7 +821,7 @@ body.mapopen #totop{display:none}
 .zt h3{margin:0;font:800 14px/1.25 var(--body)}
 .zt h3 a{color:inherit;text-decoration:none}.zt h3 a:hover{text-decoration:underline}
 .zt .zm{margin:0;font:600 11.5px/1.35 var(--body);color:var(--soft)}
-.zt .zm b{color:var(--gc);font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase}
+.zt .zm b{color:var(--gt);font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase}
 .np::before{position:absolute;inset:auto 0 0 0;height:38%;background:radial-gradient(rgba(21,18,19,.5) 1px,transparent 1.3px) 0 0/5px 5px;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 .np img{position:relative;display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1) contrast(1.5) brightness(1.08);border-bottom:1.5px solid var(--ink)}
 .np .npt{font:400 calc(var(--fs)*1cqw)/.9 var(--display);padding:0 7cqw;hyphens:auto}
@@ -837,7 +837,7 @@ body.mapopen #totop{display:none}
 .zd h3 a{color:inherit;text-decoration:none}.zd h3 a:hover{color:var(--hred)}
 .zd h3 .rt{font:700 12px var(--body);color:var(--soft);margin-left:8px;vertical-align:middle}
 .zd .zdm{margin:0 0 8px;font:600 12.5px/1.4 var(--body);color:var(--mute)}
-.zd .zdm b{color:var(--gc);font:800 10.5px var(--body);letter-spacing:.06em;text-transform:uppercase}
+.zd .zdm b{color:var(--gt);font:800 10.5px var(--body);letter-spacing:.06em;text-transform:uppercase}
 .zd .syn{display:block;margin:0;font:500 14px/1.55 var(--body);color:#4f4a45}
 .zd .zds{min-width:0}
 .zd .zds .shows2{margin:0}
@@ -1426,6 +1426,14 @@ const EVENTS = EVENTS0.filter(e=>!HIDDEN.has(e) && !(isRun(e) && e.c!=="exhibiti
 const PRES = new Set(EVENTS.flatMap(keysOf));
 
 /* ---------- small UI pieces ---------- */
+/* Small coloured words (type, genre, festival) in a shade just dark enough to read on the page colour (contrast 4.5). The hue stays. The filter chips keep their own colours. */
+const DEEP = {};
+const lumOf = c => c.map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
+function deep(c){
+  if(DEEP[c]) return DEEP[c];
+  let x=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); while((lumOf([223,219,213])+.05)/(lumOf(x.map(Math.round))+.05)<4.52) x=x.map(v=>v*.985);
+  return DEEP[c]=`rgb(${x.map(Math.round).join(" ")})`;
+}
 const chipH = (label,on,a,v,color,none) => v==="xmas" ? `<button class="chip xmas${on?" on":""}${none?" none":""}" style="--c:${color}" data-a="${a}" data-v="xmas" aria-pressed="${on}"${none?' disabled title="Nothing Christmassy on this day"':""}><b>&#10052;</b>Christmas</button>` : none ? `<button class="chip none" style="--c:${color}" disabled aria-disabled="true" title="Nothing with this tag on this day">${esc(label)}</button>` : `<button class="chip${on?" on":""}" style="--c:${color}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
 const allNoneH = (a,allOn) => `<button class="mini tg" data-a="${a}">${allOn?"None":"All"}</button>`;
 matchMedia("(min-width:701px)").addEventListener("change",()=>{ if(FTAB[CUR]) showTab(CUR); });   // the filters are drawn differently on phones
@@ -1817,10 +1825,10 @@ const passMark = e => (e.pa||[]).filter(k=>MYPASS.has(k)).map(k=>{ const n=PASSE
 function metaLine(e,tl,tc){
   const [,who]=myPrice(e);
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
-  const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${c[2]}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${KIDS[1]}"><i></i>Kids</span>`:"");
-  const head=(!tl?"":e.c==="sport"?`<button type="button" class="fest ty" data-fest="Sport" style="--fc:${tc};margin-left:0" title="Show only sport">${esc(tl)}</button>`:`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`+"<wbr>")+labels+langH(e)+passMark(e);
+  const labels=labelsOf(e).filter(k=>k!=="protest").map(k=>{ const c=LABELS.find(x=>x[0]===k); return `<span class="lb2${k==="queer"?" tq":k==="xmas"?" xm":""}" style="--lc:${deep(c[2])}">${k==="xmas"?"<b>&#10052;</b>":"<i></i>"}${esc(c[1])}</span>`; }).join("") + (e.c==="kids"?`<span class="lb2" style="--lc:${deep(KIDS[1])}"><i></i>Kids</span>`:"");
+  const head=(!tl?"":e.c==="sport"?`<button type="button" class="fest ty" data-fest="Sport" style="--fc:${deep(tc)};margin-left:0" title="Show only sport">${esc(tl)}</button>`:`<span class="ty" style="color:${deep(tc)}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`+"<wbr>")+labels+langH(e)+passMark(e);
   const bits=[head, venueLink(e.v), areaLink(e.ar)].filter(Boolean);
-  return bits.join(SEP) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${festCol(e.fest)}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
+  return bits.join(SEP) + (who==="stadspas"&&e.spu?` <a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`:"") + (e.fest?`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${deep(festCol(e.fest))}" title="Show only ${esc(e.fest)}"><i></i>${esc(e.fest.replace(/\s+festival$/i,""))}</button>`:"");
 }
 function doorStill(f){   // every opened film starts with its still (or poster), linking to the film page
   const info=FI[f.k]||{}, pic=info.st||info.ps;
@@ -2009,7 +2017,7 @@ function festBar(){
   const all=EVENTS.filter(inFest), ven=new Set(all.map(e=>e.v));
   const today=EVENTS.some(e=>inFest(e)&&onDay(e,state.day));
   const nx=all.filter(e=>e.d>state.day).map(e=>e.d).sort()[0], nd=nx?parse(nx):null;
-  return `<div class="fnow" style="--fc:${festCol(state.fest)}">Showing only <b>${esc(state.fest)}</b> · ${all.length} event${all.length===1?"":"s"} across ${ven.size} venue${ven.size===1?"":"s"}${!today&&nd?` · next on ${DW[nd.getDay()]} ${nd.getDate()} ${MON[nd.getMonth()]}`:""} · <button type="button" class="fnowx">Show everything</button></div>`;
+  return `<div class="fnow" style="--fc:${deep(festCol(state.fest))}">Showing only <b>${esc(state.fest)}</b> · ${all.length} event${all.length===1?"":"s"} across ${ven.size} venue${ven.size===1?"":"s"}${!today&&nd?` · next on ${DW[nd.getDay()]} ${nd.getDate()} ${MON[nd.getMonth()]}`:""} · <button type="button" class="fnowx">Show everything</button></div>`;
 }
 function render(){
   VISIBLE=[]; mapOff(); drawRail(false); drawSw();
@@ -2308,7 +2316,7 @@ function follow(){
   if(MAPV.me&&MAPV.near) rows.sort((a,b)=>kmTo(MAPV.me,[a.x.la,a.x.lo])-kmTo(MAPV.me,[b.x.la,b.x.lo]));
   const noun=rows.length===1?"event":"events", ws=WS();
   const tm=e=>e.h||(span(e)?`<small>until</small>${fmt(e.ed)}`:"–");
-  const typeWord=e=>{ const [t,c]=tagFor(e); return t?`<span class="mty" style="color:${c}">${esc(t)}</span> · `:""; };
+  const typeWord=e=>{ const [t,c]=tagFor(e); return t?`<span class="mty" style="color:${deep(c)}">${esc(t)}</span> · `:""; };
   MV.list.innerHTML=`<div class="mlh"><b>${rows.length}</b> ${noun} ${MV.ready?"in view":"with a place"}${MAPV.now?" · on now or soon":""}${MAPV.me?`<span class="mls"><button type="button" data-m="sort" data-v="time" class="${MAPV.near?"":"on"}">By time</button><button type="button" data-m="sort" data-v="near" class="${MAPV.near?"on":""}">Nearest first</button></span>`:""}${MV.noLoc&&!MAPV.now?`<small>${MV.noLoc} without a place are only in the list view</small>`:""}</div>`+
     (rows.length?`<ul>${rows.slice(0,120).map(r=>{ const [pt]=priceBits(r.e); const mine=ws.has(wkey(r.e)); return `<li data-i="${r.x.i}" class="${isNow(r.e)?"now":past(r.e)?"past":""}"><b>${tm(r.e)}</b><span><a href="${esc(r.e.u||"#")}" target="_blank" rel="noopener">${mine?'<i class="bm" title="Saved"></i>':""}${esc(r.e.t)}</a><small>${typeWord(r.e)}<button type="button" class="mv" data-m="venue">${esc(r.x.venue)}</button>${tripH(r.x.la,r.x.lo)}${pt?` · ${esc(pt)}`:""}</small></span></li>`; }).join("")}</ul>${rows.length>120?`<div class="mlh"><small>Zoom in to see the rest.</small></div>`:""}`
     :`<div class="mlh"><small>${MAPV.now?"Nothing on right now in this part of the map.":"Nothing in this part of the map. Zoom out or move it."}</small></div>`);
@@ -2322,7 +2330,7 @@ function cardHtml(x){
     <a class="vcn" href="venue.html#${encodeURIComponent(x.full)}">${esc(x.venue)}</a>
     <div class="vcm">${tripH(x.la,x.lo,true)}${x.ar?`${esc(x.ar)} · `:""}${x.evs.length} ${x.evs.length===1?"event":"events"}</div>
     <ul class="vcl">${x.evs.map(e=>{ const [pt]=priceBits(e), [t,c]=tagFor(e), mine=ws.has(wkey(e));
-      return `<li class="${isNow(e)?"now":past(e)?"past":""}"><b>${tm(e)}</b><span><a href="${esc(e.u||"#")}" target="_blank" rel="noopener">${mine?'<i class="bm" title="Saved"></i>':""}${esc(e.t)}</a><small>${t?`<span class="mty" style="color:${c}">${esc(t)}</span>`:""}${pt?` · ${esc(pt)}`:""}${isNow(e)?' · <em>on now</em>':""}</small></span></li>`; }).join("")}</ul>
+      return `<li class="${isNow(e)?"now":past(e)?"past":""}"><b>${tm(e)}</b><span><a href="${esc(e.u||"#")}" target="_blank" rel="noopener">${mine?'<i class="bm" title="Saved"></i>':""}${esc(e.t)}</a><small>${t?`<span class="mty" style="color:${deep(c)}">${esc(t)}</span>`:""}${pt?` · ${esc(pt)}`:""}${isNow(e)?' · <em>on now</em>':""}</small></span></li>`; }).join("")}</ul>
     <div class="vcf"><a href="venue.html#${encodeURIComponent(x.full)}">Venue page</a><a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a></div></div>`;
 }
 function showVenue(x,fromPin,quiet){
@@ -2564,7 +2572,7 @@ function npH(f,info,gs){   // a photocopied poster we print ourselves: genre ban
 function filmZine(f){
   const {gs}=factsOf(f), info=FI[f.k]||{}, nx=nextOf(f), on=cinState.open.has(f.k);
   const nv=new Set(f.s.map(e=>e.v)).size, n=f.s.length;
-  return `<article class="zt${on?" on":""}" data-k="${esc(f.k)}" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><button type="button" class="zp" data-a="cin.zopen" data-v="${esc(f.k)}" aria-expanded="${on}" aria-label="${esc(f.t)}: times and cinemas">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,360))}" alt="">`:npH(f,info,gs)}${nx?`<span class="zn">${tmC(nx)}</span>`:""}</button>
+  return `<article class="zt${on?" on":""}" data-k="${esc(f.k)}" style="--gc:${GCOL[gs[0]]||"#8A857F"};--gt:${deep(GCOL[gs[0]]||"#8A857F")}"><button type="button" class="zp" data-a="cin.zopen" data-v="${esc(f.k)}" aria-expanded="${on}" aria-label="${esc(f.t)}: times and cinemas">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,360))}" alt="">`:npH(f,info,gs)}${nx?`<span class="zn">${tmC(nx)}</span>`:""}</button>
     ${named(`<div class="zh"><h3><a href="${filmUrl(f.k)}">${esc(f.t)}</a></h3><button type="button" class="ib bmf${WS().has("film|"+f.k)?" saved":""}" data-a="my.film" data-v="${esc(f.k)}" data-t="${esc(f.t)}" aria-pressed="${WS().has("film|"+f.k)}" title="${WS().has("film|"+f.k)?"Saved":"Save"}" aria-label="${WS().has("film|"+f.k)?"Saved":"Save"}">${VIEW_ICONS.mine}</button></div>`)}
     <p class="zm">${gs[0]?`<b>${esc(gs[0])}</b> · `:""}${n} ${n===1?"time":"times"}${nv>1?`, ${nv} cinemas`:""}</p></article>`;
 }
@@ -2572,7 +2580,7 @@ function zDrawer(f){
   const {gs,line}=factsOf(f);
   const had=cinState.exp.has(f.k); cinState.exp.add(f.k); const sh=showsH(f); if(!had) cinState.exp.delete(f.k);   // the drawer lists every cinema
   const nv=new Set(f.s.map(e=>e.v)).size;
-  return `<div class="zd${nv>3?" many":""}" style="--gc:${GCOL[gs[0]]||"#8A857F"}"><button type="button" class="zx" data-a="cin.zclose" aria-label="Close">&times;</button>
+  return `<div class="zd${nv>3?" many":""}" style="--gc:${GCOL[gs[0]]||"#8A857F"};--gt:${deep(GCOL[gs[0]]||"#8A857F")}"><button type="button" class="zx" data-a="cin.zclose" aria-label="Close">&times;</button>
     ${doorStill(f)}<div class="zdh"><h3><a href="${filmUrl(f.k)}">${esc(f.t)}</a>${f.rt?`<span class="rt">${f.rt}</span>`:""}</h3>
     <p class="zdm">${gs.length?`<b>${esc(gs.join(" / "))}</b>`:""}${line?` ${esc(line)}`:""}${f.dr?` · ${esc(f.dr)}`:""}</p>
     ${f.sy?`<p class="syn">${esc(sent(f.sy))}</p>`:""}</div>
@@ -2721,7 +2729,7 @@ function exCard(e){   // the opened exhibition
   const dates=e.d>todayIso?`${fmt(e.d)} to ${fmt(e.ed)}`:`Until ${fmt(e.ed)}`, more=xLeft.filter(x=>x.v===e.v&&x!==e);
   return `<div class="xd3${e.im?"":" nopic"}" data-t="${esc(exTitle(e))}" style="--r:${e.im?Math.min(2,Math.max(.75,e.im[1])):1.5}">${e.im?picH(e,"",true):""}
     <div class="ev xr xdb"><h3><a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener">${esc(exTitle(e))}</a></h3>
-    <p class="xdm"><b>${dates}</b>${SEP}<span>${leftH(leftText(e),e.ed)}</span>${SEP}${venueLink(e.v)}${e.ar?SEP+areaLink(e.ar,"ex.pickarea"):""}${pt?`${SEP}<b>${esc(pt)}</b>`:""}${SEP}<span style="color:${tc};font-weight:800">${esc(tl)}</span></p>
+    <p class="xdm"><b>${dates}</b>${SEP}<span>${leftH(leftText(e),e.ed)}</span>${SEP}${venueLink(e.v)}${e.ar?SEP+areaLink(e.ar,"ex.pickarea"):""}${pt?`${SEP}<b>${esc(pt)}</b>`:""}${SEP}<span style="color:${deep(tc)};font-weight:800">${esc(tl)}</span></p>
     ${tail||d?`<p class="xdt${xMore?"":" cut"}">${esc([tail,d].filter(Boolean).join(". "))}</p><button type="button" class="xdr" data-a="ex.more" aria-expanded="${xMore}">${xMore?"less":"more"}</button>`:""}
     <div class="dacts">${bmH(saved,i)}<button type="button" class="xcal" data-i="${i}">${CAL_ICON}<span>Add to calendar</span></button><button type="button" class="seenb" data-i="${i}" aria-pressed="false">${SEEN_IN}</button></div>
     ${more.length?`<p class="xmo">Also here: ${more.slice(0,5).map(x=>`<button type="button" data-a="ex.go" data-v="${esc(keyOf(x))}">${esc(exTitle(x))}</button>`).join(", ")}</p>`:""}</div>
@@ -2802,7 +2810,7 @@ function mineRow(o){
   const w=o.w, e=o.ev||{t:o.t,v:o.v,u:o.u,d:w.d,ed:w.ed,c:o.x?"exhibition":"other",h:o.h,eh:o.eh}, i=VISIBLE.push(o.x?{...e,t:o.t}:{...e,t:o.t,...(o.day?{d:o.day,ed:undefined}:{})})-1;
   const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["! Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
   const time = o.past ? `<div class="t nt">over</div>` : o.h ? `<div class="t">${o.h}${o.eh?`<small>to ${o.eh}</small>`:""}</div>` : o.day ? `<div class="t nt">${o.x?"any time":o.sc?"time?":"No time"}</div>` : o.x ? `<div class="xd"><small>until</small>${fmt(o.ed)}</div>` : `<div class="t nt">${o.sc.length} ${o.sc.length===1?"time":"times"}</div>`;
-  const club=tl==="Club night", bits=[tl?`<span class="ty" style="color:${tc}">${club?eqH(o.past?{}:{...o.ev,d:o.day||w.d,h:o.h,eh:o.eh}):""}${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
+  const club=tl==="Club night", bits=[tl?`<span class="ty" style="color:${deep(tc)}">${club?eqH(o.past?{}:{...o.ev,d:o.day||w.d,h:o.h,eh:o.eh}):""}${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
   const acts = mineUI.sel ? `<label class="pickc"><input type="checkbox" data-a="my.tick" data-v="${esc(w.k)}" aria-label="${esc(o.t)}"${mineUI.sel.has(w.k)?" checked":""}></label>`
     : `<button type="button" class="ib saved" data-a="my.rm" data-v="${esc(w.k)}" title="Remove from saved" aria-label="Remove from saved">${VIEW_ICONS.mine}</button>`
       +(o.past?"":o.x?`<button type="button" class="ib cal xcal" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</button>`:ready(o)?`<a class="ib cal" href="#" data-i="${i}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</a>`:"")
@@ -2816,7 +2824,7 @@ function placesH(){   // saved venues: what is on there next, all together or on
   const one=mineUI.pf, L=one?[one]:PLACES, at=e=>L.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
   const next=EVENTS.concat(CIN).filter((e,i,a)=>!span(e)&&e.d>=todayIso&&!e.q&&!gone(e,e.c==="film")&&at(e)&&a.indexOf(e)===i).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99")));
   const row=e=>{ const film=e.c==="film", i=VISIBLE.push(e)-1, [tl,tc]=film?["Film","#46698F"]:tagFor(e), d=parse(e.d), day=e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}${d.getMonth()===parse(todayIso).getMonth()?"":" "+MON[d.getMonth()]}`;
-    return named(`<div role="listitem" class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${tc}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`); };
+    return named(`<div role="listitem" class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${deep(tc)}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`); };
   const pick=PLACES.length>1?`<select class="plan" data-a="my.pf" aria-label="Choose a place"><option value="">All my places (${PLACES.length})</option>${[...PLACES].sort((a,b)=>a.localeCompare(b)).map(p=>`<option value="${esc(p)}"${p===one?" selected":""}>${esc(p)}</option>`).join("")}</select>`:"", v=one||(PLACES.length===1?PLACES[0]:"");
   return `<details class="seend plcs"${mineUI.pl?" open":""}><summary>My places (<span>${PLACES.length}</span>)</summary><div class="plc">${pick}${v?`<a class="act" href="venue.html#${encodeURIComponent(v)}">${pick?"Venue page":esc(v)}</a><button type="button" class="linkbtn" data-a="my.place" data-v="${esc(v)}" aria-label="Remove ${esc(v)} from my places">Remove</button>`:""}</div>`
     +(next.length?`<div class="evl" role="list">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
