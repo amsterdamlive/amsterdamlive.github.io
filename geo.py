@@ -7,7 +7,7 @@ MAX_LOOKUPS per run and one request per second. A found place is never looked up
 correct one by hand, add it under "venues" in fixes.json. A name that could not be placed and
 has not been on the agenda for 30 days is forgotten.
 """
-import datetime, json, os, re, subprocess, time, urllib.parse
+import datetime, json, os, re, subprocess, time, unicodedata, urllib.parse
 import saved
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +35,7 @@ STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý
 # check a pin that was only found by name (on 24 Dec 2026 about 1 in 10 of those pointed at another place with a similar name).
 PAGES = re.compile(r"^https://www\.(?:iamsterdam\.com/|jamr\.live/event/|qmeet\.nl/in/)")
 PAGES_MAX, PAGES_BUDGET, PAGES_AGAIN = int(os.environ.get("PLACE_PAGES_MAX", "90")), 150, 90     # pages and seconds per run; days before a page is asked again
-WEAK = re.compile(r"^(?:name|text|not found)")          # a guess, which a real address or spot may replace
+WEAK = re.compile(r"^(?:(?:own )?name|text|not found)")          # a guess, which a real address or spot may replace
 
 
 def _inside(lon, lat, ring):
@@ -57,7 +57,24 @@ def base_name(v):
     return re.split(r"\s+·\s+", v)[0].strip()
 
 def _norm(s):
-    return set(re.findall(r"[a-z0-9]{3,}", s.lower())) - {"amsterdam", "the", "het", "theater", "zaal"}
+    s = "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))
+    return set(re.findall(r"[a-z0-9]{3,}", s)) - {"amsterdam", "the", "het", "theater", "zaal"}
+
+# words that say what a place is, not which one: "Club Royal" is not any other club
+KIND = {"club", "cafe", "eetcafe", "bar", "restaurant", "gallery", "galerie", "art", "museum", "studio", "studios", "hotel", "cinema", "bioscoop", "kerk", "huis", "buurthuis",
+        "buurtkamer", "buurtcentrum", "house", "place", "podium", "station", "schip", "boot", "van", "aan", "and", "voor", "oba", "weesp", "amstelveen", "noord", "oost", "zuid", "west",
+        "zuidoost", "centrum", "stichting", "vereniging", "school", "sporthal", "social", "grand"}
+def _own(s):
+    """The words of a name that tell it apart; all its words when it has no others ("Amsterdam Museum")."""
+    return _norm(s) - KIND or _norm(s)
+
+def clashes(venues, names):
+    """Names on one and the same spot that share no word of their own ("Club Noir" and "Club Royal"): found by the word "club" alone."""
+    spots = {}
+    for n in names:
+        v = venues.get(n) or {}
+        if v.get("q") == "name": spots.setdefault((v["lat"], v["lon"]), []).append(n)
+    return [n for group in spots.values() for n in group if any(not _own(n) & _own(o) for o in group)]
 
 def _photon(q):
     url = "https://photon.komoot.io/api/?" + urllib.parse.urlencode({"q": q, "limit": 3, "bbox": ",".join(map(str, BBOX))})
@@ -89,7 +106,7 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
     tries = []
     if addr: tries.append(("addr", f"{addr}, Amsterdam", None))
     if not only_addr: tries.append(("name", f"{name} Amsterdam", None))
-    want = _norm(name)
+    want = _own(name)
     for how, q, _ in ([] if text_only else tries):
         feats = _photon(q); time.sleep(1.1)
         for f in feats:
@@ -99,10 +116,10 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
             if how == "name":
                 # only accept a place whose own name shares a real word with the venue name
                 if not want or not (want & _norm(p.get("name", ""))): continue
-            return {"lat": round(lat, 5), "lon": round(lon, 5), "q": how}
+            return {"lat": round(lat, 5), "lon": round(lon, 5), "q": "own name" if how == "name" else how}
     if only_addr: return None
     for seg in _segments(name):                       # last try: the street and number, or the place name, from free text
-        hit = _try(f"{seg} Amsterdam", _norm(seg), True); time.sleep(1.1)
+        hit = _try(f"{seg} Amsterdam", _own(seg), True); time.sleep(1.1)
         if hit: hit["q"] = "text"; return hit
     return None
 
@@ -167,6 +184,7 @@ def enrich(events):
     names = sorted(count, key=lambda n: -count[n])
     weak = lambda v: not v or bool(WEAK.match(v.get("q") or "")) or v.get("skip")
     def pin(n, at, q): venues[n] = {"lat": round(at[0], 5), "lon": round(at[1], 5), "q": q, "area": area_of(at[0], at[1])}
+    for n in clashes(venues, names): del venues[n]          # looked up again below, by a word of their own
     for n in names:
         if n in pin_hint and weak(venues.get(n)): pin(n, pin_hint[n], "pin of the source")
     fresh = lambda v: (v or {}).get("pg", "") > (today - datetime.timedelta(days=PAGES_AGAIN)).isoformat()

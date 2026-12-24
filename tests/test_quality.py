@@ -88,6 +88,11 @@ class Pins(unittest.TestCase):
     def test_square_in_free_text(self):
         e = ev("A", v="op het Spuiplein (het Lieverdje)"); self.enrich([e], {}, found={"Spui, Amsterdam": [52.3689, 4.8892]})
         self.assertEqual(e["la"], 52.3689)
+    def test_kind_of_place_is_no_name(self):
+        known = {n: {"lat": 52.40137, "lon": 4.7382, "q": "name"} for n in ("Club Royal", "Club Noir Amsterdam")}; known |= {n: {"lat": 52.359, "lon": 4.913, "q": "name"} for n in ("Badhuistheater", "Mike's Badhuistheater")}
+        self.assertEqual(sorted(geo.clashes(known, list(known))), ["Club Noir Amsterdam", "Club Royal"])
+        with mock.patch.object(geo, "_photon", lambda q: [{"geometry": {"coordinates": [4.87373, 52.39049]}, "properties": {"name": "Museum Het Schip"}}]), mock.patch.object(geo.time, "sleep", lambda s: None):
+            self.assertIsNone(geo.lookup("Veronica Schip")); self.assertEqual(geo.lookup("Het Schip")["q"], "own name")
     def test_street_without_number_is_no_pin(self): self.assertIsNone(geo.STREET.search("ergens op de Prinsengracht"))
     def test_gallery_map(self):
         got = amsterdamart.spots('{"latitude":"52.3659444","longitude":"4.9033427","name":"Galerie Fleur &amp; Wouter"}')
