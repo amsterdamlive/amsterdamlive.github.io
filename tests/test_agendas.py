@@ -1,11 +1,11 @@
 """The agendas that list many venues (parsers/agendas.py): one small sample per reader, and what settle() takes out."""
 import datetime, json, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
-import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw
+import agendas, nachtpas, nightskate, jamr, qmeet, queerkalender, wearepublic, amsterdamart, concertgebouw, museumnl
 
 TODAY = datetime.date(2026, 12, 23)
 same = lambda a, b: a["v"].lower() == b["v"].lower()
-rank = lambda s: 2 if s in agendas.AGENDAS and s != "jamr" else 3.5 if s == "jamr" else 3 if s == "iamsterdam" else 0
+rank = lambda s: 2 if s in agendas.AGENDAS and s not in agendas.LAST else 3.5 if s in agendas.LAST else 3 if s == "iamsterdam" else 0
 
 
 def fill(keep, copy):
@@ -24,6 +24,19 @@ class Readers(unittest.TestCase):
         got = jamr.parse(json.dumps(list(jamr.rows(html))), TODAY)
         self.assertEqual([(e["t"], e["d"], e.get("h"), e["v"]) for e in got],
                          [("Gilla Band", "2027-01-23", "20:30", "Tolhuistuin"), ("Duo - One", "2027-01-24", None, "De KHL")])
+
+    def test_museumnl(self):
+        tile = '<a class="tmpl-tile" href="/en/x"><p class="tile_label">{k}</p><h3>{t}</h3><p class="tile_attribute">{w}</p></a>'
+        tiles = [tile.format(k="Exhibition", t="Now", w="Until 3 January 2027 from 10:00 to 15:00"), tile.format(k="Exhibition", t="Next", w="From 10:00 to 19:00 from 20 February 2027 until 22 August 2027"),
+                 tile.format(k="Exhibition", t="Always", w="Until 31 December 2028"), tile.format(k="Permanent collections", t="Old", w="")]
+        got = museumnl.parse(json.dumps({"museum-van-loon": tiles}), TODAY)
+        self.assertEqual([(e["t"], e["d"], e["ed"], e["v"]) for e in got], [("Now", "2026-12-23", "2027-01-03", "Museum Van Loon"), ("Next", "2027-02-20", "2027-08-22", "Museum Van Loon")])
+
+    def test_museumnl_only_where_nothing_else_lists_a_show(self):
+        show = lambda s, t, v: {"s": s, "t": t, "d": "2026-12-23", "ed": "2027-07-04", "v": v, "c": "exhibition", "u": "x"}
+        per = {"allardpierson": [show("allardpierson", "Wit speelt zwart", "Allard Pierson")], "museumnl": [show("museumnl", "White Plays Black", "Allard Pierson"), show("museumnl", "Studio", "Groote Museum")]}
+        agendas.settle(per, set(), rank, same, fill)
+        self.assertEqual([e["t"] for e in per["museumnl"]], ["Studio"])
 
     def test_qmeet(self):
         art = ('<article class="post" data-tags="{tags}"><h4><a href="/in/amsterdam/1/x">{t}</a></h4>'

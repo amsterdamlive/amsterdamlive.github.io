@@ -449,7 +449,7 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -653,7 +653,9 @@ def drop_misplaced(events):
 # One place, two names in the agendas -> the name we use
 PLACE_NAMES = {"vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
                "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
-               "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk"}
+               "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
+               "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
+               "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse"}
 
 def merge_standing(events):
     """A standing night typed in by hand (parsers/weekly.py) makes way for the venue's real listing of that evening."""
@@ -759,6 +761,7 @@ def check_size(events, previous, today):
         sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
 KEEP_DAYS = 7       # a source that keeps failing keeps its old events this long, then they leave the site
+KEEP_LONGER = {"comedycafe": 30, "bijlmerparktheater": 30}      # their sites refuse the refresh and no other agenda covers them
 SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}}, saved between refreshes
 
 def failing_since(path=SINCE):
@@ -768,7 +771,7 @@ def failing_since(path=SINCE):
 def keep_old(k, previous, since, today):
     """A failed source: (first day of the failing stretch, its old events still to show, or None after KEEP_DAYS days)."""
     first = since.get(k) or today.isoformat()
-    if (today - datetime.date.fromisoformat(first)).days >= KEEP_DAYS: return first, None
+    if (today - datetime.date.fromisoformat(first)).days >= KEEP_LONGER.get(k, KEEP_DAYS): return first, None
     evs = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
     for e in evs:
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)
@@ -785,7 +788,9 @@ def main():
         import runs
         per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
         if n_runs: print(f"  long runs: {n_runs} now show their own dates")
-    except Exception as ex: print(f"  !! long runs skipped ({ex})")
+    except Exception as ex:
+        print(f"  !! long runs skipped ({ex})")
+        per["iamsterdam"] = [e for e in per.get("iamsterdam") or [] if not e.get("rn")]
     try: lang_tags = importlib.import_module("spoken").collect(per)
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
@@ -816,7 +821,7 @@ def main():
         import backups
         readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
                     and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
-        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today)
+        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today, names=PLACE_NAMES)
     except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
@@ -849,6 +854,8 @@ def main():
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
     AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
+    try: runs.settle(per, same_venue)
+    except Exception as ex: print(f"  !! long runs not compared with other sources ({ex})")
     events = merge(per)
     try:
         import translate

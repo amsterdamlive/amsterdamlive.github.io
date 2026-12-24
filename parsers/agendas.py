@@ -13,6 +13,7 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, on view now and coming up"),
     "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
     "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
+    "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
 }
 VENUES = {      # one venue, read from its own agenda with its own parser: ranks as the venue itself
@@ -20,7 +21,7 @@ VENUES = {      # one venue, read from its own agenda with its own parser: ranks
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }
 READERS = {**AGENDAS, **VENUES}
-LAST = {"jamr"}                                # only used where no other source has the show
+LAST = {"museumnl", "jamr"}                                # only used where no other source has the show
 MANY = 12                                      # a venue whose own reader lists this many events ahead is taken as complete
 NEAR = 45                                      # minutes between two start times that can still be the same show
 
@@ -81,6 +82,7 @@ def settle(per, stale, rank, same_venue, fill_gaps):
             here = at(e.get("v") or "")
             if e.get("c") == "exhibition" or e.get("ed"):
                 hit = next((x for x in here if x.get("ed") and x["d"] <= e.get("ed", e["d"]) and x["ed"] >= e["d"] and alike(x["t"], e["t"])), None)
+                if not hit and key == "museumnl" and any(x.get("ed") and x.get("c") == "exhibition" for x in here): out += 1; continue      # the museum's shows are there already, in Dutch perhaps
                 if hit: _pass_on(hit, {**e, "ed": None, "h": None}, fill_gaps); out += 1
                 else: left.append(e)
                 continue
