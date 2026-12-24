@@ -57,6 +57,14 @@ class Pages(unittest.TestCase):
                 e = ev(); lineups.fill([e], day, path, get)
                 self.assertEqual((len(asked), e["_lu"]), (n, ["Hunee"]), day)
 
+    def test_names_stay_when_a_page_gives_none_any_more(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "l.json")
+            lineups.fill([ev()], DAY, path, lambda u: "<p>Line-up:</p><p>Hunee</p>")
+            e = ev(); lineups.fill([e], DAY + datetime.timedelta(1), path, lambda u: "<p>New site</p>")
+            e = ev(); lineups.fill([e], DAY + datetime.timedelta(5), path, lambda u: "<p>New site</p>")
+            self.assertEqual(e["_lu"], ["Hunee"])
+
 
 class Written(unittest.TestCase):
     def test_every_name_looks_the_same(self):

@@ -266,7 +266,11 @@ def fill(events, today, path=CACHE, fetcher=None):
 
     read = 0
     with cf.ThreadPoolExecutor(12) as ex:
-        for got in ex.map(site, queue.values()): cache.update(got); read += len(got)
+        for got in ex.map(site, queue.values()):
+            lost = [u for u, v in got.items() if not v[0] and cache.get(u, [[]])[0]]
+            for u in lost: got[u][0] = cache[u][0]                                  # a line-up rarely goes away: more likely the page changed or did not load well
+            if len(lost) > 2: print(f"  !! line-ups: pages of {urlsplit(lost[0]).netloc} give no names any more ({len(lost)} pages, earlier names kept)")
+            cache.update(got); read += len(got)
     n = 0
     for e in want:
         hit = cache.get(page_of[id(e)] or "")
