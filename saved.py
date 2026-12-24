@@ -127,7 +127,7 @@ def tidy_main(root, files):
 
 
 def fixes(kind, path=os.path.join(HERE, "fixes.json")):
-    """Corrections made by hand: {"venues": {name: pin}, "films": {title: facts}}."""
+    """Corrections made by hand: {"venues": {name: pin}, "films": {title: facts}, "names": {long: short}}."""
     try: return json.load(open(path)).get(kind, {})
     except FileNotFoundError: return {}
 

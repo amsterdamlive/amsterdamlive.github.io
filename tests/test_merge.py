@@ -28,6 +28,11 @@ class Merge(unittest.TestCase):
                                        ex("iamsterdam", "Yoshitoshi", "2026-10-01", "2027-01-04"), ex("iamsterdam", "Whistler", "2026-10-16", "2027-01-10", "Rijksmuseum")])
         self.assertEqual(sorted((e["s"], e["t"][:9], e["d"]) for e in out), [("iamsterdam", "Whistler", "2026-10-16"), ("iamsterdam", "Yoshitosh", "2026-10-01"), ("vangogh", "Whistler.", "2026-10-16")])
 
+    def test_one_page_listed_twice_by_its_own_source(self):
+        ex = lambda d: {"s": "dehallen", "t": "Colour beyond the Grey", "d": d, "ed": "2027-02-26", "c": "exhibition", "v": "De Hallen", "u": "https://x.nl/grey"}
+        out = build.merge_exhibitions([ex("2027-01-07"), ex("2027-01-10")])
+        self.assertEqual([e["d"] for e in out], ["2027-01-07"])
+
     def test_same_title_other_venue_stays(self):
         out = merge(ev("cinetol", "Jam Session", "Cinetol", "20:00"), ev("ra", "Jam Session", "Skatecafe", "20:00"),
                     ev("iamsterdam", "Jam Session", "Bimhuis", "21:00"))

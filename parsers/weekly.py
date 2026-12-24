@@ -28,7 +28,7 @@ RULES = [
     {"title": "Live jazz and blues", "venue": "Jazz Café Alto", "days": [4, 5], "h": "21:30", "eh": "02:30",
      "c": "music", "u": "https://www.jazzcafealto.nl/", "nth": None, "b": "Doors 20:30. Different musicians every night, check the venue for who plays"},
     # trutfonds.nl: party every Sunday night since 1985
-    {"title": "Sunday night party", "venue": "Vereniging De Trut", "days": [6], "h": "22:00", "eh": "03:00", "c": "club",
+    {"title": "Sunday night party", "venue": "De Trut", "days": [6], "h": "22:00", "eh": "03:00", "c": "club",
      "u": "http://www.trutfonds.nl/", "nth": None},
     # MKZ Community Kitchen (Binnenpret): vegan three-course dinner every Thursday, EUR 5, doors 19:00. Active on Instagram only.
     {"title": "MKZ vegan community dinner", "venue": "MKZ (Binnenpret)", "days": [3], "h": "19:00", "c": "food",
