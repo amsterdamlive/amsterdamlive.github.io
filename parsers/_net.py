@@ -28,6 +28,14 @@ class Refused(RuntimeError):
 _lock, _sites, _state = threading.Lock(), {}, None
 
 
+def _words(raw):
+    """Text of a page: UTF-8, or for an old page what it says it is written in."""
+    try: return raw.decode("utf-8")
+    except UnicodeDecodeError: pass
+    m = re.search(rb"charset=[\"']?((?:iso-8859|windows-125)[\w-]*)", raw[:3000], re.I)
+    return raw.decode("cp1252" if m and m.group(1).lower() == b"iso-8859-1" else m.group(1).decode(), "replace") if m else raw.decode("utf-8", "replace")
+
+
 def _load():
     global _state
     if _state is None:
@@ -55,7 +63,7 @@ def _curl(url, timeout, extra=()):
         r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-redirs", "6", "-m", str(timeout), "--max-filesize", "12000000", "-A", AGENT,
                             *extra, "-o", tmp, "-w", "%{http_code} %{url_effective}", "--", url], capture_output=True, text=True)
         code, _, final = r.stdout.strip().partition(" ")
-        with open(tmp, "rb") as f: body = f.read().decode("utf-8", "replace")
+        with open(tmp, "rb") as f: body = _words(f.read())
         return int(code) if code.isdigit() else 0, body, final or url, r.returncode
     finally:
         os.remove(tmp)

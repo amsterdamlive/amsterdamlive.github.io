@@ -32,6 +32,11 @@ on:
         type: string
         default: ""
 
+      only:
+        description: "Look at these sources only, separated by spaces (look.py): a few minutes, no build"
+        type: string
+        default: ""
+
 permissions:
   actions: read
   contents: write        # only used to commit reader samples to the branch this runs on, never to main
@@ -57,12 +62,21 @@ jobs:
         if: ${{ !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now' || inputs.read_pages) }}
         run: python -m playwright install --with-deps chromium
 
+      - name: Look at a few sources
+        if: ${{ inputs.only != '' }}
+        env:
+          TZ: Europe/Amsterdam
+          ONLY: ${{ inputs.only }}
+        run: |
+          python -u fetch.py $ONLY || true
+          python -u look.py $ONLY
+
       - name: Fetch listings
-        if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
+        if: ${{ inputs.only == '' && !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         run: python fetch.py
 
       - name: Probe Resident Advisor for a price field
-        if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
+        if: ${{ inputs.only == '' && !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         continue-on-error: true
         run: |
           mkdir -p _data/probe

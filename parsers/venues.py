@@ -123,6 +123,19 @@ VENUES = {
                 cats=[(r"exhibition", "exhibition"), (r"draw|drawing", "workshop"), (r"listening|concert|live set", "live")]),
     "ndsm": V("NDSM", "https://www.ndsm.nl/", "community", "NDSM-Plein 85", link=r"/(?:kunst|agenda|tentoonstellingen|events)/.", museum=True, guess=False, cats=[(r"\btalk\b", "talk")], skip=r"^theaterlessen|legacy courts", strip=r"^BINNENKORT:\s*",
               at={r"\bSTRAAT\b": "STRAAT Museum", r"\bFuse\b": "NDSM Fuse"}),
+    "tolhuis": V("Het Tolhuis", "https://www.tolhuis.nl/agenda", "live", "Buiksloterweg 7", item="[data-hook=events-card]", title="[data-hook=title]", date="[data-hook=date]", facts=False,
+                 skip=r"^pop.?up restaurant", cats=[(r"salsa|balfolk", "class"), (r"festival|cinema culinair", "community")], empty=r"aankomende evenementen"),
+    "eindevdwereld": V("Einde van de Wereld", "https://www.eindevandewereld.nl/agenda1.php", "live", "Javakade 61", item="font[color='#FFCC99']", title="font[size='5']", facts=False, guess=False,
+                       skip=r"vakantie|schoon schip|nldoet", empty=r"Agenda Einde van de Wereld"),
+    "tempel": V("Tempel", "https://tempel-amsterdam.nl/programma/", "community", None, link=r"/programma/.", museum=True, empty=r"Er zijn geen evenementen gepland"),
+    "kitlive": V("KIT Live", "https://www.kit.nl/live/agenda/", "theatre", "Mauritskade 64", link=r"/live/news/.", only=r"\b20\d\d\b", empty=r"Upcoming shows"),   # the page keeps shows of years ago without a year: only believed with one
+    "surinamemuseum": V("Suriname Museum", "https://surinamemuseum.nl/events/", "community", "Zeeburgerdijk 19A", item=".sm-ag", title="h3", date=".sm-ag-datum", facts=False,
+                        only=r"^(?![\s\S]*programma volgt)", empty=r"sm-agenda-lijst"),   # days without a programme yet are left out until there is one
+    "nemo": V("NEMO Science Museum", "https://www.nemosciencemuseum.nl/nl/activiteiten/", "kids", "Oosterdok 2", link=r"/activiteit/.", skip=r"^(?:kerst|voorjaars|mei|zomer|herfst)vakantie$|amsterdam light festival",
+              look=True, cats=[(r"\b(?:19|2[0-2])[:.][0-5]\d\b[\s\S]*(?:voorstelling|theater|show)", "theatre"), (r"\b(?:19|2[0-2])[:.][0-5]\d\b", "talk")]),   # evenings are for adults
+    "sample": V("SAMPLE", "https://www.thenewamsterdam.nl/", "community", "Hoekenrode 10A", only=r"hoekenrode|\bsample\b", facts=False, empty=r"Aankomende events",
+                cats=[(r"\brave\b|clubna|open deck", "club"), (r"\bjam\b", "live"), (r"workshop", "workshop")]),
+    "sjakoo": V("Boekhandel Fort van Sjakoo", "https://sjakoo.nl/en/events/", "talk", "Jodenbreestraat 24", link=r"/event/.", guess=False, empty=r"Geen Evenementen"),
     "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,
              skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
     "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),

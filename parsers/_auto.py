@@ -47,7 +47,7 @@ ISO = re.compile(r"\b(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)(?!\d)")
 NUM = re.compile(_WD.format("a") + r"(?<![\d.:€/-])(?P<d>\d{1,2})(?P<sep>[-./])(?P<m>\d{1,2})(?:(?P=sep)(?P<y>20\d\d|\d\d))?(?![\d:]|[-./]\d|\s*(?:uur|u\b|h\b|hrs|am\b|pm\b))", re.I)
 LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)
 SPAN1 = re.compile(rf"(?<![\d.:€])(\d{{1,2}})\s*(?:-|–|—|t/m|tot en met|tot|until|till|to)\s*(?=\d{{1,2}}\s+(?:{_M})\b)", re.I)          # "9 - 12 januari"
-TO = re.compile(r"^\s*(?:\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
+TO = re.compile(r"^\s*(?:,?\s*\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
 UNTIL = re.compile(r"(?:\bt/m|\btot en met|\btot|\buntil|\btill|\bon view until|\bthrough|\bclos(?:es|ing)|\bends?)\s*:?\s*(?:\w+\s+)?$", re.I)
 _AP = r"\s*(?P<ap{0}>[ap])\.?m\b\.?"
 TIME = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d|2[0-4])\s?(?:[:.]|u|h)(?P<mi>[0-5]\d)(?![\d%]|[.,/-]\d)(?:\s*(?P<ap>[ap])\.?m\b)?", re.I)
@@ -306,7 +306,9 @@ FROM_TO = re.compile(r"^(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[-–—]\s*(?:[01]?\d|2
 def _title(block, opt, today):
     if opt.get("title"):
         x = block.select_one(opt["title"])
-        return FROM_TO.sub("", text_of(x)) if x else ""
+        t = text_of(x) if x else ""
+        if len(t) > 160: t = next((squash(n) for n in x.stripped_strings), "")       # tags left open: the title holds the whole description too
+        return FROM_TO.sub("", t)
     for name in ("h1", "h2", "h3", "h4", "h5", "h6"):
         for x in block.find_all(name):
             t = _strip_when(text_of(x), today)
@@ -527,6 +529,8 @@ def _dated(block, link, opt, today, heading):
         e = dict(base, d=a, ed=b)
         if (b - a).days <= 3:                                 # a weekend: keep the hours
             h, eh = times_in(when, ds)
+            second = next(x for x in ds if x[3])
+            if h and not eh and times_in(when[:second[0]])[0]: eh = times_in(when[second[1]:])[0]      # "09 jan 2027, 17:00 - 10 jan 2027, 02:30"
             if h: e["h"] = h
             if h and eh and (b - a).days == 1 and eh < h: e.pop("ed"); e["eh"] = eh
         return [e]
