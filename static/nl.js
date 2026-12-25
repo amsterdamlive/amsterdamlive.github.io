@@ -449,6 +449,7 @@
  "no dated events, daily programme": "geen evenementen met datum, dagelijks programma",
  "check site for next event": "check de site voor het volgende evenement",
  "included via radar.squat.net": "via radar.squat.net",
+ "nights its members get into, at six clubs": "nachten waar leden binnenkomen, bij zes clubs",
  "national agenda, Amsterdam entries only, translated to English": "landelijke agenda, alleen Amsterdam, vertaald naar het Engels",
  "their site blocks automatic readers, check their page": "hun site blokkeert automatisch lezen, check hun pagina",
  "their site blocks our automatic reader, check their page": "hun site blokkeert ons automatisch lezen, check hun pagina",
