@@ -52,8 +52,7 @@ summary svg{width:18px;height:18px;justify-self:center;color:#827b73;transition:
 details[open] summary svg{rotate:180deg;color:var(--ink)}
 summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .in{padding:2px 24px 24px 22px;display:grid;grid-template-columns:minmax(0,600px);gap:10px;font-size:15px;line-height:1.6}
-.in h4{font:400 18px/1.2 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--hred);margin:12px 0 -4px}
-.lead{font-weight:800;font-size:16.5px;line-height:1.45}.in p.lead{text-align:left}
+.in h4{font:800 15px/1.3 var(--body);margin:10px 0 -6px}
 .in p{text-align:justify;hyphens:auto}
 @supports(interpolate-size:allow-keywords){@media(prefers-reduced-motion:no-preference){
   :root{interpolate-size:allow-keywords}
@@ -61,36 +60,44 @@ summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-un
   details[open]::details-content{height:auto}
 }}
 main :focus-visible{outline:2px solid var(--hred);outline-offset:2px}summary:focus-visible{outline-offset:-4px}
-/* the form: a slip cut out of a zine, with a dashed line, boxes to cross and lines to write on */
-.slip{position:relative;isolation:isolate;max-width:640px;margin:4px 0 6px;padding:30px 30px 32px;background:#F2DD98;rotate:-.6deg;box-shadow:0 1px 4px #0003}
-.slip::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#DDB23F 1.7px,transparent 2px) 0 0/7px 7px;-webkit-mask:linear-gradient(315deg,#000,transparent 36%);mask:linear-gradient(315deg,#000,transparent 36%)}
-.slip::after{content:"";position:absolute;z-index:-1;inset:11px;border:1.5px dashed #6B5A2B}
-.cut{position:absolute;left:26px;top:0;width:23px;height:23px;background:#F2DD98}
-.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
-.kinds label{cursor:pointer;position:relative;display:grid;align-content:start;padding:7px 0 7px 32px}
-.kinds label b{font:800 15px/1.3 var(--body)}.kinds label span{font-size:13px;line-height:1.35;color:#4A4024}
-.kinds label::before{content:"";position:absolute;left:0;top:7px;width:19px;height:19px;background:#FFFBEF;border:1.5px solid var(--ink)}
-.kinds label:has(input:checked)::after{content:"";position:absolute;left:-4px;top:2px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23C23A35' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 6c5 4 11 10 17 17M23 4C17 10 11 16 4 23'/%3E%3C/svg%3E")}
-.kinds label:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* the form: a photocopied zine page. Paper with printed dots, a red marker over what you pick, and thin lines like the Agenda's lists */
+#contact .in{grid-template-columns:minmax(0,1fr);padding:4px 22px 24px}
+.slip{border:1px solid var(--ink);background:#F1EFEA}
+.kinds{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:4px 26px;padding:17px 18px 18px;border-bottom:1px solid var(--ink)}
+.kinds::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='252' height='14' fill='%23151213'%3E%3Ccircle cx='248.5' cy='10.5' r='3.1'/%3E%3Ccircle cx='241.5' cy='3.5' r='3.0'/%3E%3Ccircle cx='234.5' cy='10.5' r='3.0'/%3E%3Ccircle cx='227.5' cy='3.5' r='2.9'/%3E%3Ccircle cx='220.5' cy='10.5' r='2.8'/%3E%3Ccircle cx='213.5' cy='3.5' r='2.8'/%3E%3Ccircle cx='206.5' cy='10.5' r='2.7'/%3E%3Ccircle cx='199.5' cy='3.5' r='2.6'/%3E%3Ccircle cx='192.5' cy='10.5' r='2.5'/%3E%3Ccircle cx='185.5' cy='3.5' r='2.5'/%3E%3Ccircle cx='178.5' cy='10.5' r='2.4'/%3E%3Ccircle cx='171.5' cy='3.5' r='2.3'/%3E%3Ccircle cx='164.5' cy='10.5' r='2.2'/%3E%3Ccircle cx='157.5' cy='3.5' r='2.2'/%3E%3Ccircle cx='150.5' cy='10.5' r='2.1'/%3E%3Ccircle cx='143.5' cy='3.5' r='2.0'/%3E%3Ccircle cx='136.5' cy='10.5' r='1.9'/%3E%3Ccircle cx='129.5' cy='3.5' r='1.9'/%3E%3Ccircle cx='122.5' cy='10.5' r='1.8'/%3E%3Ccircle cx='115.5' cy='3.5' r='1.7'/%3E%3Ccircle cx='108.5' cy='10.5' r='1.6'/%3E%3Ccircle cx='101.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='94.5' cy='10.5' r='1.5'/%3E%3Ccircle cx='87.5' cy='3.5' r='1.4'/%3E%3Ccircle cx='80.5' cy='10.5' r='1.3'/%3E%3Ccircle cx='73.5' cy='3.5' r='1.2'/%3E%3Ccircle cx='66.5' cy='10.5' r='1.1'/%3E%3Ccircle cx='59.5' cy='3.5' r='1.0'/%3E%3Ccircle cx='52.5' cy='10.5' r='0.9'/%3E%3Ccircle cx='45.5' cy='3.5' r='0.8'/%3E%3Ccircle cx='38.5' cy='10.5' r='0.7'/%3E%3Ccircle cx='31.5' cy='3.5' r='0.6'/%3E%3Ccircle cx='24.5' cy='10.5' r='0.5'/%3E%3Ccircle cx='17.5' cy='3.5' r='0.4'/%3E%3C/svg%3E") right top/136px auto repeat-y;opacity:.55}
+.kinds label{cursor:pointer;position:relative;display:flex;align-items:center;min-height:36px}
+.kinds label b{font:400 22px/1.2 var(--display);text-transform:uppercase;letter-spacing:.01em;padding:3px 9px 4px;margin:0 -9px;background:#F1EFEA}
+.kinds label:hover b{color:var(--hred)}
+.kinds label:has(input:checked) b{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none' fill='%23C23A35'%3E%3Cpath d='M2 5L48 3.500l52 .8L152 2l46 1 1.200 15L198 36l-50 1.500-46-.8L50 39 1 38l1-16z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .kinds input{position:absolute;opacity:0}
-.kinds label:has(input:focus-visible){outline:2px solid var(--hred);outline-offset:3px}
-.f{display:grid;gap:16px;margin-top:16px}
-.f label.l{display:grid;gap:4px;font-weight:800;font-size:14px}.f label.l small{font-weight:400;font-size:13px;color:#4A4024}
-#lm{font:400 23px/1.25 var(--display);text-transform:uppercase}
-.f :is(input[type=text],input[type=email],textarea,select){width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:#FFFBEFB3;color:var(--ink);font:16px var(--body);padding:8px 10px}
-.f label.l textarea{min-height:113px;line-height:28px;padding:0 10px;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,#6B5A2B73 27px 28px) local #FFFBEFB3}
-.f :is(input,textarea,select):focus{outline:2px solid var(--ink);outline-offset:0}
-.f ::placeholder{color:#6B5F42}
-.f .btn{justify-self:start;background:var(--hred);color:#fff;border:0;border-radius:0;font:400 20px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 24px;rotate:-1.5deg}.f .btn:hover{background:var(--ink)}
-.sent{display:none;font:400 23px/1.25 var(--display);text-transform:uppercase}
+.kinds label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;background:var(--card)}
+.f label.l{display:grid;align-content:start;font-weight:800;font-size:14px;line-height:1.35;padding:13px 18px 0}.f label.l small{font-weight:400;font-size:13px;color:#57524C}
+#lm{font-size:16px}
+.f label.l:focus-within{box-shadow:inset 0 -3px 0 var(--hred)}
+.f label.l:first-of-type,#fc,.hint,.err{grid-column:1/-1}
+.f label.l~label.l{border-top:1px solid #D8D2C8}
+.f label.l:has(#em){border-left:1px solid #D8D2C8;order:1}
+.f :is(input[type=text],input[type=email],textarea,select){width:100%;border:0;border-radius:0;outline:0;background:none;color:var(--ink);font:16px/1.5 var(--body);padding:5px 0 13px;min-height:44px}
+.f select{margin-left:-4px}
+.f label.l textarea{display:block;min-height:136px;resize:vertical}
+.f ::placeholder{color:#7A736B}
+.f .btn{order:2;background:var(--hred);color:#fff;border:0;border-radius:0;font:400 23px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;min-width:132px;padding:0 26px}.f .btn:hover{background:#A32A26}
+.f .btn:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+#fc{order:-1}.f label.l:first-of-type{order:-2}
+.hint{order:3;border-top:1px solid #D8D2C8;padding:11px 18px;font-size:14px}.err{order:4;border-top:1px solid #D8D2C8;padding:11px 18px}
+.sent{display:none;padding:20px 18px;font:400 23px/1.25 var(--display);text-transform:uppercase}
+@media(max-width:940px){.kinds{display:grid;grid-template-columns:max-content max-content;gap:2px 40px}}
+@media(max-width:700px){#contact .in{padding:2px 14px 20px 18px}.kinds{grid-template-columns:max-content;gap:0;padding:9px 14px 10px}.kinds label{min-height:42px;justify-self:start}
+.f{grid-template-columns:minmax(0,1fr)}.f label.l{padding:12px 14px 0}.f label.l:has(#em){border-left:0}.f .btn{min-height:52px;order:3}.hint{order:2;padding:10px 14px}.err{padding:11px 14px}}
 .crow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 14px;padding:3px 0}
 .crow img.tmdb{height:9px;width:auto;margin-left:3px}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}.tabs2 a{font-size:18px;padding:10px 8px 9px}
 .flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}
 .foot a{display:inline-block;padding:6px 0}main{padding:8px 0 18px}.tour{height:38px}
-summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14px 18px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}.slip{margin-right:4px;padding:28px 24px 28px}}
-@media(max-width:480px){.kinds,.crow{grid-template-columns:minmax(0,1fr)}.crow{padding:4px 0}}
+summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14px 18px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}}
+@media(max-width:480px){.crow{grid-template-columns:minmax(0,1fr)}.crow{padding:4px 0}}
 @media(max-width:480px){.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 </style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -109,12 +116,12 @@ summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14
 <p>Gil</p>
 </div></details>
 <details name="about" id="contact" style="--c:#A06A32"><summary><h3>Get in touch</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<div class="slip"><svg class="cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5.5" cy="6.5" r="3"/><circle cx="5.5" cy="17.5" r="3"/><path d="M8 8.3L22 17M8 15.7L22 7"/></svg>
+<div class="slip">
 <div class="kinds">
-<label><input type="radio" name="k" value="s" checked><b>Something is missing</b><span>An event, venue or website</span></label>
-<label><input type="radio" name="k" value="w"><b>Something is wrong</b><span>Wrong time, price or link, or a duplicate</span></label>
-<label><input type="radio" name="k" value="r"><b>Take something down</b><span>It's mine and I want it off</span></label>
-<label><input type="radio" name="k" value="i"><b>Idea or feedback</b><span>The site, accessibility, AI, anything</span></label></div>
+<label><input type="radio" name="k" value="s" checked><b>Something is missing</b></label>
+<label><input type="radio" name="k" value="w"><b>Something is wrong</b></label>
+<label><input type="radio" name="k" value="r"><b>Take something down</b></label>
+<label><input type="radio" name="k" value="i"><b>Idea or feedback</b></label></div>
 <form class="f" id="ff" novalidate><input type="hidden" name="access_key" value="8b9ec27a-98d1-4dd5-a9d3-956972eb4dd4"><input type="hidden" name="from_name" value="Amsterdam Live form"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
 <label class="l"><span id="lm">What should I add?</span><textarea id="tm" name="message" required placeholder=""></textarea></label>
 <label class="l"><span>Link <small>optional</small></span><input type="text" name="link" placeholder="https://"></label>
@@ -131,7 +138,7 @@ summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14
 <p><span>Is your page on here and you want it off?</span> <a href="#contact">Tell me</a></p>
 </div></details>
 <details name="about" style="--c:#775A8E"><summary><h3>Built with AI</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<p class="lead">I'm skeptical about AI. I still built this whole site with it, because I had no other way to make it.</p>
+<p>I'm skeptical about AI. I still built this whole site with it, because I had no other way.</p>
 <h4>What AI did</h4>
 <p>It wrote all the code. I'm not a programmer or a designer. I decide what the site does and how it looks, and I check the results.</p>
 <p>It also wrote the short lines about venues and the site's own texts, Dutch included. The event texts come from the venues and organisers. Dutch protest texts and some film and venue texts are translated by Opus-MT, a small open model, so none of that goes to an AI company.</p>
