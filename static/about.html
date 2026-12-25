@@ -35,7 +35,7 @@ main a{color:inherit;font-weight:800;text-underline-offset:3px}
 .tabs2 a:first-child{border-left:0}.tabs2 a:hover{background:#383334;color:#fff}
 .foot{border-top:3px solid var(--ink);padding-top:12px;font:500 13px/1.55 var(--body);color:#3b3835;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap}
 .foot span:first-child{max-width:62ch}.foot span+span{display:flex;gap:14px}.foot a{font-weight:800;color:inherit}
-/* the rows look and open like the events on the Agenda: colour edge, red word, title, arrow */
+/* the rows look and open like the events on the Agenda: colour edge, title, arrow */
 main{padding:14px 0 26px;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px}
 h2{font:400 28px/36px var(--display);text-transform:uppercase}
@@ -45,14 +45,13 @@ h2{font:400 28px/36px var(--display);text-transform:uppercase}
 .rows{background:var(--card);border:1px solid var(--ink)}
 details{position:relative}details+details{border-top:1px solid #D8D2C8}
 details::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr) 32px;gap:0 16px;align-items:center;padding:12px 16px 12px 20px}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:0 16px;align-items:center;padding:14px 16px 14px 22px}
 summary::-webkit-details-marker{display:none}
-summary>span{font:400 23px/1.1 var(--display);text-transform:uppercase;color:var(--hred)}
 summary h3{font:800 17px/1.3 var(--body)}
 summary svg{width:18px;height:18px;justify-self:center;color:#827b73;transition:rotate .2s}
 details[open] summary svg{rotate:180deg;color:var(--ink)}
 summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.in{padding:2px 24px 24px 98px;display:grid;grid-template-columns:minmax(0,600px);gap:10px;font-size:15px;line-height:1.6}
+.in{padding:2px 24px 24px 22px;display:grid;grid-template-columns:minmax(0,600px);gap:10px;font-size:15px;line-height:1.6}
 .in h4{font:800 15px/1.3 var(--body);margin:8px 0 0}
 .in :is(p,li){text-align:justify;hyphens:auto}
 .lst{padding-left:18px;display:grid;gap:4px}
@@ -85,7 +84,7 @@ main :focus-visible{outline:2px solid var(--hred);outline-offset:2px}summary:foc
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}.tabs2 a{font-size:18px;padding:10px 8px 9px}
 .flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}
 .foot a{display:inline-block;padding:6px 0}main{padding:8px 0 18px}.tour{height:38px}
-summary{grid-template-columns:50px minmax(0,1fr) 24px;gap:0 12px;padding:13px 12px 13px 18px}summary>span{font-size:21px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}}
+summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14px 18px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}}
 @media(max-width:480px){.kinds,.crow{grid-template-columns:minmax(0,1fr)}.crow{padding:4px 0}}
 @media(max-width:480px){.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
@@ -97,12 +96,13 @@ summary{grid-template-columns:50px minmax(0,1fr) 24px;gap:0 12px;padding:13px 12
 <div class="top"><h2>About</h2><a class="tour" href="index.html#tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Show me around</span></a></div>
 <p class="sub"><span>Everything on in Amsterdam, in one place.</span> <span>Free, no ads, no cookies.</span></p>
 <div class="rows">
-<details name="about" style="--c:#A8504B"><summary><span>Who</span><h3>I'm Gil</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<p>I'm Gil. I kept struggling to find out what's on in Amsterdam. The big agendas are mostly paid placements, and the small independent and community stuff is scattered over dozens of sites, often only in Dutch.</p>
+<details name="about" style="--c:#A8504B"><summary><h3>Who makes this</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<p>I kept struggling to find out what's on in Amsterdam. The big agendas are mostly paid placements, and the small independent and community stuff is scattered over dozens of sites, often only in Dutch.</p>
 <p>So I put it all in one place. It's for everyone, but mostly for people who live here or are here for a while, not tourists. English can be a struggle, so I mark what works in English.</p>
 <p>I have no financial interest in this. No ads, no tickets, nothing sold. I hope you find it useful, and you can always get in touch.</p>
+<p>Gil</p>
 </div></details>
-<details name="about" id="contact" style="--c:#A06A32"><summary><span>Hi</span><h3>Get in touch</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<details name="about" id="contact" style="--c:#A06A32"><summary><h3>Get in touch</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <div class="kinds">
 <label><input type="radio" name="k" value="s" checked><b>Something is missing</b><span>An event, venue or website to add</span></label>
 <label><input type="radio" name="k" value="w"><b>Something is wrong</b><span>Wrong time, price or link, or a duplicate</span></label>
@@ -117,11 +117,11 @@ summary{grid-template-columns:50px minmax(0,1fr) 24px;gap:0 12px;padding:13px 12
 <button class="btn" id="sendb">Send</button><div class="err" id="err" style="display:none;font-weight:800;color:#C23A35"></div></form>
 <div class="sent">Thanks. Your message reached me.</div>
 </div></details>
-<details name="about" style="--c:#46698F"><summary><span>How</span><h3>Where it all comes from</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<details name="about" style="--c:#46698F"><summary><h3>How it works</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <p>Every 3 hours the site checks the public pages of <span class="nsrc">70</span> venues and listing sites and puts what it finds on one page. Nothing is made up. Every event links to where it came from.</p>
 <p>Everything here belongs to the venues and organisers. I just collect it and link back, and I'm not affiliated with any of them. Details can be wrong, so check with the venue. If you run a page and want off, use the form and pick "Take something down".</p>
 </div></details>
-<details name="about" style="--c:#775A8E"><summary><span>AI</span><h3>Why I used it</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<details name="about" style="--c:#775A8E"><summary><h3>Built with AI</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <p>The whole site was built with AI. I direct it, make every choice and check the results. I didn't write the code, and I'm not a programmer or a designer. The keyword lists and rules are mine, written with AI. Nothing you read here is generated, except the English versions of Dutch protest texts and some venue intros. Those come from Opus-MT, a small open translation model that runs during the refresh, so nothing is sent to an AI company. The site is made with AI, and that matters.</p>
 <h4>Why AI is a problem</h4>
 <p>A lot is wrong with it. Among other things:</p>
@@ -133,11 +133,11 @@ summary{grid-template-columns:50px minmax(0,1fr) 24px;gap:0 12px;padding:13px 12
 <ul class="lst"><li>AI builds the tool, never the content. Event texts come from the source.</li><li>I check every choice and result.</li><li>Light on energy: a simple page, updated every 3 hours, no servers running all day.</li><li>Every source is credited and linked.</li><li>Listed and want off? Tell me and it goes.</li><li>No profit, no ads.</li><li>The code is public.</li><li>I'm transparent and open to criticism.</li></ul>
 <p>Thoughts on AI or this site? Let's talk.</p>
 </div></details>
-<details name="about" style="--c:#3E7580"><summary><span>Thx</span><h3>Credits</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<details name="about" style="--c:#3E7580"><summary><h3>Credits</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <div class="cred"><div class="crow"><b>Events</b><span>Public pages of venues, organisers and listing sites. All <span class="nsrc">70</span> are on the Sources page.</span></div><div class="crow"><b>Film info</b><span>Cineville, TMDB, Filmladder and the cinemas' own pages. Trailers from YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB. <img class="tmdb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjczLjQyIDM1LjUyIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iMTcuNzYiIHgyPSIyNzMuNDIiIHkyPSIxNy43NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwY2VhMSIvPjxzdG9wIG9mZnNldD0iMC41NiIgc3RvcC1jb2xvcj0iIzNjYmVjOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYjNlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5Bc3NldCAzPC90aXRsZT48ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIj48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE5MS44NSwzNS4zN2g2My45QTE3LjY3LDE3LjY3LDAsMCwwLDI3My40MiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjU1Ljc1LDBoLTYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTc0LjE4LDE3LjdoMEExNy42NywxNy42NywwLDAsMCwxOTEuODUsMzUuMzdaTTEwLjEsMzUuNDJoNy44VjYuOTJIMjhWMEgwdjYuOUgxMC4xWm0yOC4xLDBINDZWOC4yNWguMUw1NS4wNSwzNS40aDZMNzAuMyw4LjI1aC4xVjM1LjRoNy44VjBINjYuNDVsLTguMiwyMy4xaC0uMUw1MCwwSDM4LjJaTTg5LjE0LjEyaDExLjdhMzMuNTYsMzMuNTYsMCwwLDEsOC4wOCwxLDE4LjUyLDE4LjUyLDAsMCwxLDYuNjcsMy4wOCwxNS4wOSwxNS4wOSwwLDAsMSw0LjUzLDUuNTIsMTguNSwxOC41LDAsMCwxLDEuNjcsOC4yNSwxNi45MSwxNi45MSwwLDAsMS0xLjYyLDcuNTgsMTYuMywxNi4zLDAsMCwxLTQuMzgsNS41LDE5LjI0LDE5LjI0LDAsMCwxLTYuMzUsMy4zNywyNC41MywyNC41MywwLDAsMS03LjU1LDEuMTVIODkuMTRabTcuOCwyOC4yaDRhMjEuNjYsMjEuNjYsMCwwLDAsNS0uNTVBMTAuNTgsMTAuNTgsMCwwLDAsMTEwLDI2YTguNzMsOC43MywwLDAsMCwyLjY4LTMuMzUsMTEuOSwxMS45LDAsMCwwLDEtNS4wOCw5Ljg3LDkuODcsMCwwLDAtMS00LjUyLDkuMTcsOS4xNywwLDAsMC0yLjYzLTMuMThBMTEuNjEsMTEuNjEsMCwwLDAsMTA2LjIyLDhhMTcuMDYsMTcuMDYsMCwwLDAtNC42OC0uNjNoLTQuNlpNMTMzLjA5LjEyaDEzLjJhMzIuODcsMzIuODcsMCwwLDEsNC42My4zMywxMi42NiwxMi42NiwwLDAsMSw0LjE3LDEuMyw3Ljk0LDcuOTQsMCwwLDEsMywyLjcyLDguMzQsOC4zNCwwLDAsMSwxLjE1LDQuNjUsNy40OCw3LjQ4LDAsMCwxLTEuNjcsNSw5LjEzLDkuMTMsMCwwLDEtNC40MywyLjgyVjE3YTEwLjI4LDEwLjI4LDAsMCwxLDMuMTgsMSw4LjUxLDguNTEsMCwwLDEsMi40NSwxLjg1LDcuNzksNy43OSwwLDAsMSwxLjU3LDIuNjIsOS4xNiw5LjE2LDAsMCwxLC41NSwzLjIsOC41Miw4LjUyLDAsMCwxLTEuMiw0LjY4LDkuMzIsOS4zMiwwLDAsMS0zLjEsM0ExMy4zOCwxMy4zOCwwLDAsMSwxNTIuMzIsMzVhMjIuNSwyMi41LDAsMCwxLTQuNzMuNWgtMTQuNVptNy44LDE0LjE1aDUuNjVhNy42NSw3LjY1LDAsMCwwLDEuNzgtLjIsNC43OCw0Ljc4LDAsMCwwLDEuNTctLjY1LDMuNDMsMy40MywwLDAsMCwxLjEzLTEuMiwzLjYzLDMuNjMsMCwwLDAsLjQyLTEuOEEzLjMsMy4zLDAsMCwwLDE1MSw4LjZhMy40MiwzLjQyLDAsMCwwLTEuMjMtMS4xM0E2LjA3LDYuMDcsMCwwLDAsMTQ4LDYuOWE5LjksOS45LDAsMCwwLTEuODUtLjE4aC01LjNabTAsMTQuNjVoN2E4LjI3LDguMjcsMCwwLDAsMS44My0uMiw0LjY3LDQuNjcsMCwwLDAsMS42Ny0uNywzLjkzLDMuOTMsMCwwLDAsMS4yMy0xLjMsMy44LDMuOCwwLDAsMCwuNDctMS45NSwzLjE2LDMuMTYsMCwwLDAtLjYyLTIsNCw0LDAsMCwwLTEuNTgtMS4xOCw4LjIzLDguMjMsMCwwLDAtMi0uNTUsMTUuMTIsMTUuMTIsMCwwLDAtMi4wNS0uMTVoLTUuOVoiLz48L2c+PC9nPjwvc3ZnPg==" alt="TMDB" width="77" height="10"></span></div><div class="crow"><b>Translations</b><span>Opus-MT by the University of Helsinki, an open model, for Dutch protest texts and some venue intros.</span></div><div class="crow"><b>Maps</b><span>&copy; OpenStreetMap contributors.</span></div><div class="crow"><b>Forms</b><span>Web3Forms carries the messages from the contact form.</span></div><div class="crow"><b>Fonts</b><span>Anton and Archivo.</span></div><div class="crow"><b>Hosting</b><span>GitHub Pages.</span></div><div class="crow"><b>Built with</b><span>Claude, by Anthropic.</span></div></div>
 <p><a href="index.html#sources">See all sources</a></p>
 </div></details>
-<details name="about" style="--c:#7A6A3F"><summary><span>Shh</span><h3>Privacy</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<details name="about" style="--c:#7A6A3F"><summary><h3>Privacy</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <p>No cookies, no accounts, no tracking of you. I count visits anonymously with GoatCounter (no personal data, nothing shared) to see if the site is worth the upkeep.</p>
 <p>Your filters, the English switch and what you saved stay in your own browser. They never reach me.</p>
 <h4>Services your browser touches</h4>
