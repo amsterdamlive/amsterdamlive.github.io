@@ -853,8 +853,6 @@ def main():
             if not per.get(k) and os.path.exists(f) and fs.nothing_yet(k, open(f, errors="ignore").read(), today, k in old): EMPTY.add(k)
         except Exception as ex: print(f"  !! {k}: {ex}")
     import _spare
-    for k in per:
-        if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     for k, evs in per.items():
         if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
             found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
@@ -864,6 +862,8 @@ def main():
             failing[k], still = keep_old(k, previous, since, today)
             if still is None: gone.add(k); continue
             per[k] = still; kept.append(k)
+    for k in per:
+        if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
         import backups
         readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
