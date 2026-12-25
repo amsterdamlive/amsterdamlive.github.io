@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, datetime, difflib, glob, importlib, json, os, re, sys, time, unicodedata
+import concurrent.futures as cf, copy, datetime, difflib, glob, importlib, json, os, re, sys, time, unicodedata
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -841,6 +841,8 @@ def main():
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
     previous = load_previous(prev) if prev else []
+    quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
+    on_site = copy.deepcopy(previous) if quick else []
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
@@ -868,7 +870,7 @@ def main():
         import backups
         readable = {k for k, evs in per.items() if evs and k in SOURCES and k not in AGG and k not in kept and not k.startswith("ia_")
                     and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
-        if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today, names=PLACE_NAMES)
+        if not quick: backups.update(per, AGG, readable, today, names=PLACE_NAMES)
     except Exception as ex: print(f"  !! backup record skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
@@ -878,8 +880,8 @@ def main():
         last = max(e["d"] for e in own)
         # Own site unreachable this run (events kept from last time): drop only the copies of those kept events,
         # so shows announced since then still come in through I amsterdam or RA.
-        # (The quick refresh keeps most sources on purpose: there the copies are dropped as usual.)
-        stale = src in kept and not os.environ.get("QUICK_REFRESH")
+        # (The quick refresh keeps most sources on purpose: there only the ones that failed at the last full refresh count.)
+        stale = src in kept and (not quick or src in since)
         by_day = {}
         if stale:
             for x in own: by_day.setdefault(x["d"], []).append(x["t"])
@@ -900,7 +902,7 @@ def main():
                             hits[0]["h"] = e["h"]
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
-    AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
+    AGENDAS.settle(per, set(kept) & set(since) if quick else set(kept), source_rank, same_venue, fill_gaps)
     try: runs.settle(per, same_venue)
     except Exception as ex: print(f"  !! long runs not compared with other sources ({ex})")
     events = merge(per)
@@ -977,7 +979,7 @@ def main():
         print(f"  club nights still on: {len(running)}")
     def prices():                                    # prices for what is still without: the venue's own page, then the agendas
         import pageprices
-        st = pageprices.fill_own(events, today, 0 if os.environ.get("NO_PAGE_PRICES") else None)
+        st = pageprices.fill_own(events, today, 0 if quick or os.environ.get("NO_PAGE_PRICES") else None)
         print(f"  prices, second round: {st['venue']} events from the venue's page, {st['jamr']} from Jamr, {sum(st[k] for k in pageprices.LATE)} from other agendas; "
               f"{st['read']} of {st['wanted']} pages read, {st['found']} with a price\n    "
               + ", ".join(f"{h} {n[1]}/{n[0]}" for h, n in sorted(st["sites"].items(), key=lambda x: -x[1][0])[:25]))
@@ -994,7 +996,7 @@ def main():
         st = lineups.fill(events, today)
         print(f"  line-ups: {st['with names']} of {st['wanted']} club nights have names on their page, {st['read']} pages read")
     took("map pins and doubles")
-    side_by_side(prices, descriptions, pictures, players)     # mostly waiting for websites, and each fills its own fields
+    side_by_side(prices, descriptions, *([] if quick else [pictures]), players)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
     took("prices, descriptions, pictures")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
@@ -1016,6 +1018,11 @@ def main():
     import reading
     took("languages, access")
     print(f"  pages used twice instead of read twice: {reading.again}")
+    if quick:
+        import quick as halves
+        events = halves.settle(events, on_site, {k for k, evs in per.items() if evs and k not in kept}, today,
+                               lambda a, b: bool(night_match(a, b)) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
+                               lambda e: nights.still_on(e, datetime.datetime.now()))
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -1072,9 +1079,9 @@ def main():
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
-        if not os.environ.get("QUICK_REFRESH"):      # the quick refresh leaves most sources unread on purpose: it starts no clock
+        if not quick:      # the quick refresh leaves most sources unread on purpose: it starts no clock
             json.dump({"since": failing}, open(SINCE, "w"), sort_keys=True)
-        json.dump({"day": today.isoformat(), "quick": bool(os.environ.get("QUICK_REFRESH")), "names": {k: v[0] for k, v in SOURCES.items()},
+        json.dump({"day": today.isoformat(), "quick": quick, "names": {k: v[0] for k, v in SOURCES.items()},
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
