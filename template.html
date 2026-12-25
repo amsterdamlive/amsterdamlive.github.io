@@ -954,7 +954,6 @@ button.mon:focus-visible{outline:3px solid var(--hred);outline-offset:-3px}
 .also{margin:4px 0 10px;font:600 13.5px var(--body);color:var(--mute)}.also .linkbtn{font-weight:800;margin-left:8px}
 .empty .nxt{display:block;margin-top:8px}.empty .nxt .linkbtn{font-weight:800}
 .morea{display:block;margin:16px auto 0}
-.ev p.mt{color:var(--ink);font-weight:600}.ev p.mt a{font-weight:800;text-underline-offset:3px;text-decoration-color:#CFC8BD}.ev p.mt a:hover{text-decoration-color:var(--ink)}.ev p.mt a.so{text-decoration:line-through;color:var(--soft)}
 .ev .sep{margin:0 2px 0 5px}
 .ev.soldout{opacity:.72}
 .wantcnt{font:800 11px/1 var(--body);font-style:normal;background:var(--hred);color:#fff;padding:3px 5px}.wantcnt:empty{display:none}
@@ -987,10 +986,16 @@ button.mon:focus-visible{outline:3px solid var(--hred);outline-offset:-3px}
 #view-mine .seend{margin:26px 0 0}.plcs summary{color:var(--ink)}
 /* films: the bookmark sits beside the title */
 .zh{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:4px;align-items:start}.zh .ib{width:24px;height:22px;border:0;color:#827B73;opacity:1}.zh .ib svg{width:16px;height:16px}.zh .ib:hover{background:none;color:var(--ink)}.zh .ib.saved{color:var(--hred)}
-/* hours beside the day, only where a laptop has empty margin */
+/* where you are in the day, only where a laptop has empty margin: a red mark for the hour you are at, three above and below it; point at them for the hours, click to go there */
 #rail{display:none}
-@media(min-width:1180px){#rail.on{position:fixed;z-index:4;top:50%;transform:translateY(-50%);display:grid;justify-items:end;gap:0;opacity:0;pointer-events:none;transition:opacity .2s}#rail.on.in{opacity:1;pointer-events:auto}
-#rail button{all:unset;cursor:pointer;font:600 13px/1 var(--body);font-variant-numeric:tabular-nums;color:#6b655d;padding:clamp(5px,1.25vh,11px) 12px clamp(5px,1.25vh,11px) 18px;border-right:2px solid #BDB6AC}#rail button.gap{margin-top:clamp(8px,2vh,18px)}#rail button:hover{color:var(--ink);border-right-color:var(--ink)}#rail button.on{color:var(--hred);font-weight:800;border-right-color:var(--hred)}#rail button:focus-visible{outline:2px solid var(--hred)}}
+@media(min-width:1180px){
+  #rail.on{position:fixed;z-index:4;top:50%;display:grid;justify-items:end;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}#rail.on.in{opacity:1}
+  #rail button{all:unset;box-sizing:border-box;cursor:pointer;height:20px;padding-left:9px;display:grid;grid-template-columns:auto 16px;align-items:center;gap:6px;font:400 14.5px/1 var(--display);letter-spacing:.035em;color:#5F5952;transition:opacity .2s}
+  #rail button::after{content:"";justify-self:end;width:8px;height:2px;background:#8F877D;transition:width .15s}#rail .vis{color:var(--ink)}#rail .vis::after{width:14px;background:var(--ink)}#rail .on{color:var(--hred)}#rail .on::after{width:16px;height:4px;background:var(--hred)}
+  #rail span{opacity:0;transition:opacity .15s}#rail:hover span,#rail:focus-within span{opacity:1}#rail button:hover{color:var(--hred)}#rail button:focus-visible{outline:2px solid var(--hred)}
+  #rail.in button:not(.far){pointer-events:auto}#rail:hover button:not(.far){opacity:1!important}
+}
+@media(prefers-reduced-motion:reduce){#rail,#rail *{transition:none!important}}
 /* only Queer on: rainbow lines around the header */
 html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33.3%,#F2C230 0 50%,#3E9B57 0 66.6%,#3566B0 0 83.3%,#7D4A9E 0)}
 .tfrom input{width:88px}
@@ -1016,7 +1021,7 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   .ev .xacts,.ev.xr .xacts{flex-direction:column;gap:4px;align-self:start;justify-self:end}
   .ev.isseen .seenb{width:32px;padding:0;font-size:10.5px;white-space:normal;text-align:center;line-height:1.1}
   .dayhead h2{flex:0 1 auto}.hr .n{order:1}.hr input[type=search],.hr input[type=search]:focus{order:2;flex:1 1 55%;width:0}
-  #minelist .ev{grid-template-columns:60px minmax(0,1fr) 32px}.plan{height:38px;font-size:13px}
+  .plan{height:38px;font-size:13px}
   .dayhead .viewsw{height:auto;border:0;border-top:2px solid var(--ink)}
   .flag .bsr{gap:12px}
   .plc .act{height:38px}#minebar{gap:12px;margin-left:2px}
@@ -1073,6 +1078,62 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
 .dacts svg{width:16px;height:16px;flex:none}
 .ev.op .pr,.ev.op .xacts{align-self:start}@media(min-width:701px){.ev.op .pr{margin-top:9px}.ev.op .xacts{margin-top:3px}}
 @media(prefers-reduced-motion:reduce){.ev .tg svg{transition:none}}
+/* ===== The list (25 Dec 2026), on the Agenda, in Saved and on the venue pages (venue.html has its own copy) =====
+   A white block per hour. Every event has its own start time: red where a new time starts, grey and a little to the right where it repeats.
+   The colour of the type stands in the line and fades into the row from both sides, the middle stays white; a club night has two colours, a bit stronger.
+   --tw = width of the time, --le = where the fade at the left ends, --ga and --gb = the colours, --s, --s2 and --sl = how strong: right edge, halfway, left. */
+.evl.rw{--tw:72px;--le:calc(var(--tw) + 190px);--tt:#423B37;border:0;background:none;display:grid;gap:12px}
+.evl.rw.nt{--tw:0px}
+.hg{background:var(--card);border:1.5px solid var(--ink)}
+.rw .ev.st{grid-template-columns:76px minmax(0,1fr) 176px 100px auto;grid-template-areas:"t mid k pr ib";gap:0 14px;padding:11px 10px 12px 0;border:0;--ga:var(--tc);--gb:var(--tc);--s:17%;--s2:7%;--sl:13%;background:linear-gradient(90deg,var(--card) var(--tw),transparent var(--tw)),linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent) var(--tw),transparent var(--le)),linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),color-mix(in srgb,var(--gb) var(--s2),transparent) 24%,transparent 48%),var(--card)}
+.rw .ev.st.clb{--ga:rgb(var(--c1));--gb:rgb(var(--c2));--s:27%;--s2:13%;--sl:30%}
+.rw .ev.st+.ev.st{border-top:1px solid #EEE9E0}
+.rw .ev.st::before{left:var(--tw);width:4px}.rw .ev.st+.ev.st::before{top:-1px}
+.rw .t{font:400 16px/1.15 var(--display);letter-spacing:.035em;color:#6F6860;padding:1px 0 0 23px;white-space:nowrap}
+.rw .t.nw{font-size:18px;padding:0 0 0 14px;color:var(--hred)}
+.rw .t.wd,.rw .t.wd.nw{font:600 12px/1.3 var(--body);letter-spacing:0;color:var(--soft);padding:3px 7px 0 14px;white-space:normal}
+.rw .t small{margin-top:2px;font:500 11.5px/1.3 var(--body);letter-spacing:-.01em;text-transform:none;color:#6B645C}.rw .t.nw small{font-size:12px;letter-spacing:0}
+.rw.nt .t{display:none}.rw.nt .ev.st{grid-template-columns:minmax(0,1fr) 176px 100px auto;grid-template-areas:"mid k pr ib";padding-left:18px}
+.rw .ev .tt,.rw .ev:has(.tg) .tt{font:700 16px/1.3 var(--body);color:var(--tt)}.rw .ev .tt.up{font-size:14.5px;letter-spacing:.01em}
+.rw .ev .tt::after{opacity:0;transition:opacity .12s}
+/* venue, area and the rest: a dot between them, cut off at the start of a line so none is left hanging */
+.rw .m{display:flex;flex-wrap:wrap;margin:3px 0 0 -15px;clip-path:inset(-4px -4px -4px 11px);font:500 13px/1.45 var(--body);color:var(--soft)}
+.rw .m>span{position:relative;padding-left:15px;min-width:0}.rw .m>span::before{content:"";position:absolute;left:6px;top:.68em;width:2px;height:2px;background:#8F877D}
+.rw .m .alink{padding:0;margin:0}.rw .m .x{white-space:nowrap}
+.rw .ev .vlink{font-weight:650;color:#85502B;background:linear-gradient(transparent 70%,#EADFC8 70%);padding:0 3px;margin-left:-3px}.rw .ev.clb .vlink{background:linear-gradient(transparent 70%,rgba(var(--c1),.2) 70%)}
+.rw .ev .vlink:hover{color:var(--hred)}
+.rw .m a:not(.vlink){color:var(--ink);font-weight:600;text-underline-offset:3px;text-decoration-color:#BDB6AC}.rw .m a.so{text-decoration:line-through;color:var(--soft)}
+/* the type, in a column of its own; on a phone on the last line, with the price */
+.rw .k7{grid-area:k;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.rw .tyn{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--tc) 14%,transparent);padding:3px 8px 4px;white-space:nowrap}
+.rw .ev .ty{all:unset;font:700 12px/1.25 var(--body);color:color-mix(in srgb,var(--td) 88%,#000)}.rw button.ty{cursor:pointer}.rw button.ty:hover{text-decoration:underline;text-underline-offset:3px}.rw button.ty:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+.rw .eq{width:15px;height:10px;gap:1.5px;margin-right:6px}.rw .eq b{background:var(--td)}
+.rw .lwn{font:700 12px/1.25 var(--body);white-space:nowrap}.rw .nl{margin:0;padding:2px 4px;font:700 10.5px/1 var(--body);letter-spacing:.04em;border-color:#BDB6AC}
+.rw .ev .pmk{font-size:10.5px}.rw .m .fest{margin:0;border:0;font:inherit}.rw .lbl{margin:0;font-size:10px}
+.rw .sold{border:0;padding:0;margin-left:6px;font:700 12px var(--body);text-transform:none;letter-spacing:0}
+.rw .ev .pr{font:600 14px/1.25 var(--body);color:var(--tt);min-width:0;white-space:normal}.rw .ev .pr.fr0{font-weight:700;color:#24593A}
+.rw .ev.op>:is(.k7,.pr){align-self:start;margin-top:6px}.rw .ev.op>.xacts{margin-top:0}
+.rw .det{margin:6px 0 4px}.rw .det[hidden]{display:none}
+/* Saved has no price: its icons get the room */
+.rw.my .ev.st{grid-template-columns:76px minmax(0,1fr) 130px 104px;grid-template-areas:"t mid k ib"}
+.seend .rw .ev.st{opacity:1}.seend:not(.plcs) .rw .hg{opacity:.72}
+@media(min-width:701px) and (max-width:1000px){.rw .ev.st{grid-template-columns:78px minmax(0,1fr) 124px 92px auto;gap:0 10px}.rw.nt .ev.st{grid-template-columns:minmax(0,1fr) 124px 92px auto}.rw.my .ev.st{grid-template-columns:78px minmax(0,1fr) 124px 104px}}
+@media(hover:hover) and (min-width:701px){.rw .ev:hover .tt::after,.rw .ev .tt:focus-visible::after{opacity:1}}
+@media(max-width:700px){
+  .evl.rw{--tw:59px;--le:calc(var(--tw) + 110px);gap:10px}
+  .rw .ev.st{grid-template-columns:67px minmax(min-content,1fr) minmax(0,auto) 32px;grid-template-areas:"t th th ib" "t m m ib" "t k pr pr" "t det det det";gap:0 6px;padding:10px 8px 11px 0}
+  .rw.nt .ev.st{grid-template-columns:minmax(min-content,1fr) minmax(0,auto) 32px;grid-template-areas:"th th ib" "m m ib" "k pr pr" "det det det";padding-left:13px}
+  .rw.my .ev.st{grid-template-columns:67px minmax(0,1fr) 32px;grid-template-areas:"t th ib" "t m ib" "t k ib" "t det ib"}
+  .rw .t{font-size:15px;letter-spacing:.02em;padding:2px 0 0 15px}.rw .t.nw{font-size:16.5px;padding:1px 0 0 9px}.rw .t.wd,.rw .t.wd.nw{padding:3px 11px 0 9px;font-size:11.5px}
+  .rw .t small{font-size:10.5px;letter-spacing:-.02em}.rw .t.nw small{font-size:11px;letter-spacing:-.02em}
+  .rw .mid{display:contents}.rw .th{grid-area:th}.rw .m{grid-area:m}.rw :is(.det,.plans){grid-area:det}.rw .det{margin:10px 0 2px}
+  .rw .ev .tt,.rw .ev:has(.tg) .tt{font-size:15.5px}.rw .ev .tt.up{font-size:14px}
+  .rw .ev.st>:is(.k7,.pr){margin-top:7px}.rw .ev .pr{display:block;font-size:13.5px;padding-right:6px}
+}
+@media(max-width:700px),(hover:none){   /* a tap on the row opens it; the button stays for screen readers and keyboards */
+  .rw .ev .tt::after{content:none}.rw .ev .ib.want{color:#8A8279}.rw .ev .ib.saved{color:var(--hred)}
+  .rw .ev .tg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rw .ev:has(.tg:focus-visible){outline:2px solid var(--hred);outline-offset:-2px}
+}
 /* saved: where to find it */
 #savednote{white-space:nowrap;position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:470;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;font:600 14px/1 var(--body);padding:0 16px;opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}
 #savednote.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#savednote button{all:unset;cursor:pointer;padding:14px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}#savednote button:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -1966,8 +2027,7 @@ function sessions(list){
   list.forEach(e=>{ const k=e.h&&!span(e)?plain(e.t)+"|"+e.v:""; const f=k&&by.get(k); if(f) f.more.push(e); else { const x={e,more:[]}; if(k) by.set(k,x); out.push(x); } });
   return out;
 }
-const rowsH = list => sessions(list).map(x=>rowEv(x.e,x.more)).join("");
-const moreH = more => more?.length ? `<p class="mt">Also at ${more.map(e=>`<a href="${esc(e.u||SOURCES[e.s]?.url||"#")}" target="_blank" rel="noopener"${e.so?' class="so"':""}>${e.h}</a>`).join(", ")}</p>` : "";
+const moreH = more => more?.length ? `Also at ${more.map(e=>`<a href="${esc(e.u||SOURCES[e.s]?.url||"#")}" target="_blank" rel="noopener"${e.so?' class="so"':""}>${e.h}</a>`).join(", ")}` : "";
 /* A title that also holds the line-up or a whole sentence: the row shows the first part big, the rest in one small line under it. */
 const CUTS=[/\s+(?=(?:w\/|ft\.?|feat\.?|featuring|invites:?|presents:?)\s)/ig,/\s+[|/]\s+/g,/[.!?;]\s+(?=\p{Lu})/gu,/:\s+/g,/\s+[\u2013\u2014-]\s+/g,/\s+\+\s+/g,/,\s+/g];
 function headTail(t){
@@ -1981,14 +2041,38 @@ const bmH = (on,i) => `<button type="button" class="ib want${on?" saved":""}" da
 /* The icon buttons in a row say what they belong to ("Save", then the title), for screen readers and voice control. */
 let NID=0;
 const named = h => { const n="n"+(++NID); let k=0; return h.replace(/<a (?=class="tt|href="film)/,`<a id="${n}" `).replace(/<(button|a) (?=[^>]*class="ib)/g,(m,t)=>`<${t} id="${n}b${++k}" aria-labelledby="${n}b${k} ${n}" `); };
-function rowEv(e,more){
+function rowEv(e){   // the ADE tab keeps its own look: these rows are only drawn there
   const i=VISIBLE.push(e)-1; const src=SOURCES[e.s];
   let tm = e.h ? `${e.h}${e.eh&&!span(e)?`<small>to ${e.eh}</small>`:(!span(e)&&typeOf(e)==="club"?`<small>to late</small>`:"")}` : (e.ad ? `<small>All day</small>` : `<small>No time listed</small>`);
   if(span(e) && !e.h) tm=`<small>until</small>${fmt(e.ed)}`;
   else if(span(e)) tm+=`<small>until ${fmt(e.ed)}</small>`;
   const pr=labelsOf(e).includes("protest"), [tl,tc]=pr?["! Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e);   // protests show as Protest, like their tag
   const [pt,pn,pc]=priceBits(e);
-  return named(`<div role="listitem" class="ev st${e.so?" soldout":""}${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${moreH(more)}${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`);
+  return named(`<div role="listitem" class="ev st${e.so?" soldout":""}${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t${span(e)&&!e.h?" sp":""}">${tm}${pt?`<span class="pp${pc}">${esc(pt)}</span>`:""}</div><div class="mid">${ttH(e,src)}${e.so?'<span class="sold">Sold out</span>':""}<p>${metaLine(e,tl,tc)}${e.lb?` <span class="lbl">${esc(e.lb)}</span>`:""}</p>${detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`)}</div><div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):(state.price!==null?'<span class="np">No price</span>':"")}</div><span class="xacts">${bmH(WS().has(wkey(e)),i)}${tgH}</span></div>`);
+}
+/* ---------- The list: blocks of rows, the same on the Agenda and in Saved ----------
+   A row is an object: tc colour of the type, club, at the start time, wd true when that is a word ("All day"), end under it, then the pieces of html. */
+const shouty = t => t.length>9&&t===t.toUpperCase()&&/[A-Z]{4}/.test(t);   // a title in capitals is drawn a touch smaller
+const tyH = (tl,club) => tl?`<span class="tyn">${club||""}<span class="ty">${esc(tl)}</span></span>`:"";
+const upH = (h,t) => shouty(t)?h.replace('class="tt','class="tt up'):h;
+function blockH(rows){
+  return `<div class="hg" role="none">${rows.map((r,i)=>named(`<div role="listitem" class="ev st${r.club?" clb":""}${r.cls||""}"${r.i===undefined?"":` data-i="${r.i}"`} style="--tc:${r.tc};--td:${deep(r.tc)}"><div class="t${r.at!==rows[i-1]?.at?" nw":""}${r.wd?" wd":""}">${r.at}${r.end?`<small>${r.end}</small>`:""}</div><div class="mid"><div class="th">${r.th}</div><div class="m">${r.m.filter(Boolean).map(x=>`<span>${x}</span>`).join(" ")}</div>${r.det||""}</div><div class="k7">${r.k}</div>${r.pr||""}<span class="xacts">${r.acts}</span></div>`)).join("")}</div>`;
+}
+const tillH = k => `until<br>${fmt(k)}`;
+function eventRow(e,more,nt){   // nt: under a heading that already says "All day" or "No time listed"
+  const i=VISIBLE.push(e)-1, L=labelsOf(e), [tl,tc]=L.includes("protest")?["Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e), club=tl==="Club night", [pt,pn,pc]=priceBits(e), till=span(e)?`until ${fmt(e.ed)}`:"";   // protests show as Protest, like their tag
+  const labs=[...L.filter(k=>k!=="protest").map(k=>LABELS.find(x=>x[0]===k)),...(e.c==="kids"?[["kids",...KIDS]]:[])].filter(x=>x[1]!==tl).map(([,l,c])=>`<span class="lwn" style="color:${deep(c)}">${esc(l)}</span>`).join("");
+  const type=e.c==="sport"&&tl!=="Protest"?`<span class="tyn"><button type="button" class="fest ty" data-fest="Sport" title="Show only sport">${esc(tl)}</button></span>`:tyH(tl,club&&eqH(e));
+  return {tc,club,cls:e.so?" soldout":"", at:e.h||till&&tillH(e.ed)||(e.ad?"All day":"No time"), wd:!e.h, end:!e.h?"":till||(e.eh?`to ${e.eh}`:typeOf(e)==="club"?"to late":""),
+    th:upH(ttH(e,SOURCES[e.s]),e.t)+(e.so?'<span class="sold">Sold out</span>':""),
+    m:[venueLink(e.v),areaLink(e.ar),nt&&till,moreH(more),e.lb&&`<span class="lbl">${esc(e.lb)}</span>`,e.fest&&`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${deep(festCol(e.fest))}" title="Show only ${esc(e.fest)}">${esc(e.fest.replace(/\s+festival$/i,""))}</button>`,
+      myPrice(e)[1]==="stadspas"&&e.spu&&`<a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`],
+    k:type+labs+langH(e)+passMark(e), pr:`<div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):state.price!==null?'<span class="np">No price</span>':""}</div>`,
+    det:detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`), acts:bmH(WS().has(wkey(e)),i)+tgH};
+}
+function listH(list,o={}){   // o.nt: no time column, o.day: the list of one date among others, where a few events share one block
+  const G=[]; sessions(list).forEach(({e,more})=>{ const k=o.day&&list.length<8?"":(e.h||"").slice(0,2); if(!G.length||G.at(-1).k!==k) G.push({k,r:[]}); G.at(-1).r.push(eventRow(e,more,o.nt)); });
+  return `<div class="evl rw${o.nt?" nt":""}${o.cls||""}" role="list">${G.map(g=>blockH(g.r)).join("")}</div>`;
 }
 const daysLeft = (endIso) => Math.round((parse(endIso)-parse(todayIso))/864e5);
 function leftText(e){
@@ -2057,7 +2141,7 @@ function renderList(){
   }
   const by={}, cap=sq?state.more:evs.length; evs.slice(0,cap).forEach(e=>(by[key(e)]=by[key(e)]||[]).push(e));
   let html="";
-  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),"",by[k].length,sq)+`<div class="evl" role="list">${rowsH(by[k])}</div>`; }
+  for(const k of Object.keys(by).sort()){ html+=grpH(dayName(k),"",by[k].length,sq)+listH(by[k],{day:1}); }
   if(evs.length>cap) html+=`<button type="button" class="act morea" data-a="ag.more">Show more</button>`;
   if(!evs.length) html=sq?`<div class="empty">No events found on any day.${clrS("ag")}</div>`:`<div class="empty">Nothing coming up in the next 4 weeks. Try clearing the search or switching some filters back on.${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html;
@@ -2136,9 +2220,9 @@ function render(){
   }
   const by={}; shown.forEach(e=>{ const k=isStill(e)?"still":many?at(e):todOf(e); (by[k]=by[k]||[]).push(e); });
   let html="";
-  if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close",by.still.length)+`<div class="evl still">${rowsH(by.still)}</div>`;
-  if(many) for(const k of R) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+`<div class="evl" role="list">${rowsH(by[k])}</div>`;
-  if(!many) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+`<div class="evl" role="list">${rowsH(list)}</div>`; }
+  if(by.still) html+=grpH(`Still ${DWL[parse(clock().y).getDay()]} night`,"until they close",by.still.length)+listH(by.still,{day:1,cls:" still"});
+  if(many) for(const k of R) if(by[k]) html+=grpH(dayName(k),"",by[k].length)+listH(by[k],{day:1});
+  if(!many) for(const [k,label,hours] of GROUPS){ const list=by[k]; if(list?.length) html+=grpH(label,hours,list.length,state.tod!=="all")+listH(list,{nt:k==="allday"||k==="notime"}); }
   if(!shown.length) html=`<div class="empty">${many?"Nothing matches on these days.":"Nothing matches on this day."}${nextH(hitDays(),R.at(-1),"ag.day")}${clrS("ag")}</div>`;
   $("#aglist").innerHTML=fbar+html; drawRail(!many&&shown.length>=12);
   route(false);
@@ -2527,7 +2611,7 @@ function renderAde(){
   const by={}; list.forEach(e=>{ const k=adeTod(e); (by[k]=by[k]||[]).push(e); });
   let html="";
   for(const [k,label,hours] of [["daytime","Daytime","until 17:00"],["evening","Evening","17:00 – 22:00"],["late","Late night","from 22:00"],["allday","All day",""],["notime","No time listed",""]]){
-    if(by[k]?.length) html+=grpH(label,hours,by[k].length)+`<div class="evl" role="list">${by[k].map(rowEv).join("")}</div>`;
+    if(by[k]?.length) html+=grpH(label,hours,by[k].length)+`<div class="evl" role="list">${by[k].map(e=>rowEv(e)).join("")}</div>`;
   }
   $("#adelist").innerHTML=html||`<div class="empty">Nothing matches.${clrS("ade")}</div>`;
   scrollDay("#adedays");
@@ -2621,7 +2705,7 @@ function cinPicks(arr, weekCount){
   const take=(label,f)=>{ if(f && !used.has(f.k)){ used.add(f.k); picks.push({label,f}); } };
   const wk=f=>weekCount.get(f.k)||0;
   take("Film of the week",[...arr].sort((a,b)=>wk(b)-wk(a)||(b.rt||0)-(a.rt||0)||a.t.localeCompare(b.t))[0]);
-  take("Only screening this week",[...arr].filter(f=>!used.has(f.k)&&wk(f)===1).sort((a,b)=>(b.rt||0)-(a.rt||0)||a.s[0].h.localeCompare(b.s[0].h))[0]);
+  take("Only screening this week",[...arr].filter(f=>!used.has(f.k)&&wk(f)===1).sort((a,b)=>(b.rt||0)-(a.rt||0)||(a.s[0].h||"99").localeCompare(b.s[0].h||"99"))[0]);
   const rated=[...arr].filter(f=>!used.has(f.k)&&f.rt>=7).sort((a,b)=>b.rt-a.rt)[0];
   if(rated){ const tonight=!(cinState.n>1) && cinState.day===todayIso && rated.s.some(e=>e.h&&e.h>="17:00"); take(`Rated ${rated.rt}${tonight?" and showing tonight":""}`,rated); }
   return picks;
@@ -2897,26 +2981,28 @@ function addToCal(L){
 const kindOf=o=>o.w.y==="f"?"cin":o.w.y==="e"?"agenda":"exh", mineShown=()=>mineAll().filter(o=>mineUI.k==="all"||kindOf(o)===mineUI.k);
 function mineRow(o){
   const w=o.w, e=o.ev||{t:o.t,v:o.v,u:o.u,d:w.d,ed:w.ed,c:o.x?"exhibition":"other",h:o.h,eh:o.eh}, i=VISIBLE.push(o.x?{...e,t:o.t}:{...e,t:o.t,...(o.day?{d:o.day,ed:undefined}:{})})-1;
-  const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["! Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
-  const time = o.past ? `<div class="t nt">over</div>` : o.h ? `<div class="t">${o.h}${o.eh?`<small>to ${o.eh}</small>`:""}</div>` : o.day ? `<div class="t nt">${o.x?"any time":o.sc?"time?":"No time"}</div>` : o.x ? `<div class="xd"><small>until</small>${fmt(o.ed)}</div>` : `<div class="t nt">${o.sc.length} ${o.sc.length===1?"time":"times"}</div>`;
-  const club=tl==="Club night", bits=[tl?`<span class="ty" style="color:${deep(tc)}">${club?eqH(o.past?{}:{...o.ev,d:o.day||w.d,h:o.h,eh:o.eh}):""}${esc(tl)}</span>`:"", venueLink(o.v), o.ev&&!o.sc?esc(o.ev.ar||""):"", o.x&&!o.past&&daysLeft(o.ed)<=14?leftH(leftText({d:w.d,ed:o.ed}),o.ed):""].filter(Boolean);
+  const [tl,tc]=o.sc?["Film","#46698F"]:o.x?["Exhibition","#7A6A3F"]:o.ev?(labelsOf(o.ev).includes("protest")?["Protest","#B3261E"]:tagFor(o.ev)):["","#8A857F"];
+  const club=tl==="Club night", at=o.past?"over":o.h||(o.day?(o.x?"any time":o.sc?"time?":"No time"):o.x?tillH(o.ed):`${o.sc.length} ${o.sc.length===1?"time":"times"}`);
   const acts = mineUI.sel ? `<label class="pickc"><input type="checkbox" data-a="my.tick" data-v="${esc(w.k)}" aria-label="${esc(o.t)}"${mineUI.sel.has(w.k)?" checked":""}></label>`
     : `<button type="button" class="ib saved" data-a="my.rm" data-v="${esc(w.k)}" title="Remove from saved" aria-label="Remove from saved">${VIEW_ICONS.mine}</button>`
       +(o.past?"":o.x?`<button type="button" class="ib cal xcal" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</button>`:ready(o)?`<a class="ib cal" href="#" data-i="${i}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar">${CAL_ICON}</a>`:"")
       +(o.x?`<button type="button" class="ib" data-a="ex.seen" data-v="${esc(w.k)}" title="Seen it" aria-label="Seen it">${EYE_ICON}</button>`:"");
   const film=o.sc?`<a class="tt in" href="${esc(o.u)}">${esc(o.t)}</a>`:ttH({...e,t:o.t,u:o.u});
-  return named(`<div role="listitem" class="ev st${o.x?" xr":""}${club?" clb":""}" data-i="${i}" style="--tc:${tc}">${time}<div class="mid">${film}${o.ev?.so?'<span class="sold">Sold out</span>':""}<p>${bits.join(SEP)}${o.tk?`${SEP}<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`:""}</p>${o.past?"":(o.sc||o.x)&&!mineUI.sel?planH(o):""}</div><span class="xacts">${acts}</span></div>`);
+  return {tc,club,i,cls:o.x?" xr":"", at, wd:o.past||!o.h, end:!o.past&&o.h&&o.eh?`to ${o.eh}`:"", th:upH(film,o.t)+(o.ev?.so?'<span class="sold">Sold out</span>':""),
+    m:[venueLink(o.v),o.ev&&!o.sc&&esc(o.ev.ar||""),o.x&&!o.past&&daysLeft(o.ed)<=14&&leftH(leftText({d:w.d,ed:o.ed}),o.ed),o.tk&&`<a href="${esc(o.tk)}" target="_blank" rel="noopener">Tickets</a>`],
+    k:tyH(tl,club&&eqH(o.past?{}:{...o.ev,d:o.day||w.d,h:o.h,eh:o.eh})), det:o.past||!(o.sc||o.x)||mineUI.sel?"":planH(o), acts};
 }
+const mineH = rows => `<div class="evl rw my" role="list">${blockH(rows)}</div>`;
 function placesH(){   // saved venues: what is on there next, all together or one at a time
   if(!PLACES.length) return "";
   if(!PLACES.includes(mineUI.pf)) mineUI.pf="";
   const one=mineUI.pf, L=one?[one]:PLACES, at=e=>L.some(p=>e.v===p||(e.v||"").split(" · ")[0]===p);
   const next=EVENTS.concat(CIN).filter((e,i,a)=>!span(e)&&e.d>=todayIso&&!e.q&&!gone(e,e.c==="film")&&at(e)&&a.indexOf(e)===i).sort((a,b)=>(a.d+(a.h||"99")).localeCompare(b.d+(b.h||"99")));
   const row=e=>{ const film=e.c==="film", i=VISIBLE.push(e)-1, [tl,tc]=film?["Film","#46698F"]:tagFor(e), d=parse(e.d), day=e.d===todayIso?"Today":`${DW[d.getDay()]} ${d.getDate()}${d.getMonth()===parse(todayIso).getMonth()?"":" "+MON[d.getMonth()]}`;
-    return named(`<div role="listitem" class="ev st${tl==="Club night"?" clb":""}" style="--tc:${tc}"><div class="t sp">${day}${e.h?`<small>${e.h}</small>`:""}</div><div class="mid">${film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:ttH(e,SOURCES[e.s])}<p>${[tl?`<span class="ty" style="color:${deep(tc)}">${tl==="Club night"?eqH(e):""}${esc(tl)}</span>`:"",one&&e.v===one?"":venueLink(e.v)].filter(Boolean).join(SEP)}</p></div><span class="xacts">${film?"":bmH(WS().has(wkey(e)),i)}</span></div>`); };
+    return {tc,club:tl==="Club night", at:day, wd:1, end:e.h, th:film?`<a class="tt in" href="${filmUrl(fk(e))}">${esc(e.t)}</a>`:upH(ttH(e,SOURCES[e.s]),e.t), m:[one&&e.v===one?"":venueLink(e.v)], k:tyH(tl,tl==="Club night"&&eqH(e)), acts:film?"":bmH(WS().has(wkey(e)),i)}; };
   const pick=PLACES.length>1?`<select class="plan" data-a="my.pf" aria-label="Choose a place"><option value="">All my places (${PLACES.length})</option>${[...PLACES].sort((a,b)=>a.localeCompare(b)).map(p=>`<option value="${esc(p)}"${p===one?" selected":""}>${esc(p)}</option>`).join("")}</select>`:"", v=one||(PLACES.length===1?PLACES[0]:"");
   return `<details class="seend plcs"${mineUI.pl?" open":""}><summary>My places (<span>${PLACES.length}</span>)</summary><div class="plc">${pick}${v?`<a class="act" href="venue.html#${encodeURIComponent(v)}">${pick?"Venue page":esc(v)}</a><button type="button" class="linkbtn" data-a="my.place" data-v="${esc(v)}" aria-label="Remove ${esc(v)} from my places">Remove</button>`:""}</div>`
-    +(next.length?`<div class="evl" role="list">${next.slice(0,mineUI.pn).map(row).join("")}</div>${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
+    +(next.length?`${mineH(next.slice(0,mineUI.pn).map(row))}${next.length>mineUI.pn?`<button type="button" class="act morea" data-a="my.pmore">Show more</button>`:""}`:`<div class="empty">Nothing coming up here right now.</div>`)+"</details>";
 }
 function renderMine(){
   VISIBLE=[]; mapOff();
@@ -2926,34 +3012,33 @@ function renderMine(){
   if(mineUI.sel) mineUI.sel=new Set([...mineUI.sel].filter(k=>all.some(o=>o.w.k===k)));
   const by={}; dated.sort((a,b)=>(a.day+(a.h||"99")).localeCompare(b.day+(b.h||"99"))).forEach(o=>(by[o.day]=by[o.day]||[]).push(o));
   todo.sort((a,b)=>(a.x?a.ed:"9")<(b.x?b.ed:"9")?-1:1);
-  const grp=(t,l)=>l.length?grpH(t,"",l.length)+`<div class="evl" role="list">${l.map(mineRow).join("")}</div>`:"", n=mineUI.sel?.size;
+  const grp=(t,l)=>l.length?grpH(t,"",l.length)+mineH(l.map(mineRow)):"", n=mineUI.sel?.size;
   const can=open.filter(ready).length, add=mineUI.sel?open.filter(o=>mineUI.sel.has(o.w.k)&&ready(o)).length:0, lk=(a,t)=>`<button type="button" class="linkbtn" data-a="${a}">${t}</button>`;
   $("#minebar").innerHTML=mineUI.sel
     ? (n?(add?`<button type="button" class="act pri" data-a="my.ics" title="Add to calendar">${CAL_ICON}<span>Add ${add}</span></button>`:"")+lk("my.del",`Remove ${n}`):lk("my.pall","Select all"))+lk("my.pick","Cancel")
     : (can?`<button type="button" class="act" data-a="my.all">${CAL_ICON}<span>${can>1?"Add all to calendar":"Add to calendar"}</span></button>`:"")+(all.length>1?lk("my.pick","Select"):"")+(mineUI.gone?lk("my.undo","Undo remove"):"");
   const loose=[...new Set(todo.map(o=>o.sc?1:0))], looseT=loose.length>1?"Exhibitions & cinema":loose[0]?"Cinema":"Exhibitions";
   const seen=SEEN.map(w=>({...w,end:parse(w.ed)})).sort((a,b)=>a.t.localeCompare(b.t));
-  const srow=w=>`<div class="ev st xr" style="--tc:#7A6A3F"><div class="xd"><small>until</small>${fmt(w.ed)}</div><div class="mid"><a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a><p>${esc(w.v||"")}</p></div><span class="xacts"><button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button></span></div>`;
-  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet",todo.length)+`<div class="evl" role="list">${todo.map(mineRow).join("")}</div>`:""))
+  const srow=w=>({tc:"#7A6A3F", at:tillH(w.ed), wd:1, th:`<a class="tt" href="${esc(w.u||"#")}" target="_blank" rel="noopener">${esc(w.t)}</a>`, m:[esc(w.v||"")], k:"", acts:`<button type="button" class="act" data-a="ex.seen" data-v="${esc(w.k)}">Undo</button>`});
+  $("#minelist").innerHTML = (open.length ? Object.keys(by).sort().map(k=>grp(longDay(k),by[k])).join("") + ((todo.length?grpH(looseT,"no day chosen yet",todo.length)+mineH(todo.map(mineRow)):""))
        : `<div class="empty">${nn?"Nothing saved here yet.":"Nothing saved yet."} Tap the bookmark on any event, film or exhibition.</div>`)
-    + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary><div class="evl" role="list">${past.map(mineRow).join("")}</div></details>`:"")
+    + (past.length?`<details class="seend"${mineUI.sel?" open":""}><summary>Over (<span>${past.length}</span>)</summary>${mineH(past.map(mineRow))}</details>`:"")
     + (mineUI.sel?"":placesH()
-    + (seen.length?`<details class="seend"${mineUI.seen?" open":""}><summary>Seen (<span>${seen.length}</span>)</summary><div class="evl" role="list">${seen.map(srow).join("")}</div></details>`:"")
+    + (seen.length?`<details class="seend"${mineUI.seen?" open":""}><summary>Seen (<span>${seen.length}</span>)</summary>${mineH(seen.map(srow))}</details>`:"")
     + `<details class="mmove"${mineUI.move?" open":""}><summary>Use this list on another phone or laptop</summary>What you save stays in this browser only. Copy the code here and paste it on the other device.
       <div class="row"><button type="button" class="act" data-a="ex.copy">Copy list code</button><input type="text" id="pastecode" placeholder="Paste a list code here" aria-label="Paste list code"><button type="button" class="act" data-a="ex.load">Add to saved</button></div>
       <div id="movemsg" class="hint" style="margin-top:6px" role="status"></div></details>`);
   document.querySelectorAll("#minelist .seend").forEach(d=>d.addEventListener("toggle",()=>{ if(d.matches(".plcs")) mineUI.pl=d.open; else if(d.querySelector('[data-a="ex.seen"]')) mineUI.seen=d.open; }));
 }
 window.__mine=()=>{ if(CUR!=="mine") showTab("mine"); scrollTo({top:0}); };
-/* the hours of the day beside the list: tap one to go there */
+/* the hours of the day beside the list, as small marks: click one to go there */
 const rail=document.createElement("nav"); rail.id="rail"; rail.setAttribute("aria-label","Hours"); document.body.append(rail);
 let railRows=[], railOn=false;
 let railHold="";   // the hour just tapped: it stays the red one until you scroll yourself
 function drawRail(on){
   railOn=on; railRows=[]; railHold=""; if(on){ const seen=new Set(); document.querySelectorAll("#aglist .xh:not(.shut)+.evl:not(.still) .ev").forEach(r=>{ const h=(r.querySelector(".t")?.firstChild?.data||"").match(/^(\d\d):/)?.[1]; if(h&&!seen.has(h)){ seen.add(h); railRows.push([h,r]); } }); }
   rail.classList.toggle("on",railRows.length>=5); if(railRows.length<5){ rail.innerHTML=""; return; }
-  const part=h=>h<"06"||h>="22"?3:h>="17"?2:h>="12"?1:0;
-  rail.innerHTML=railRows.map(([h],i)=>`<button type="button" data-h="${h}"${i&&part(h)!==part(railRows[i-1][0])?' class="gap"':""}>${h}:00</button>`).join(""); railAt();
+  rail.innerHTML=railRows.map(([h])=>`<button type="button" data-h="${h}" aria-label="${h}:00"><span>${h}:00</span></button>`).join(""); railAt();
 }
 rail.addEventListener("click",ev=>{ const b=ev.target.closest("button"); if(!b) return; const r=railRows.find(x=>x[0]===b.dataset.h)?.[1]; if(!r) return;
   const over=document.querySelector("nav.tabs").offsetHeight+$("#aglist .xh").offsetHeight;   // the tabs and the header stay in view
@@ -2965,7 +3050,9 @@ function railAt(){
   rail.classList.toggle("in",L.top<innerHeight*.75&&L.bottom>innerHeight*.4);
   let cur=railRows[0][0]; for(const [h,r] of railRows) if(r.getBoundingClientRect().top<=130) cur=h;
   if(railHold) cur=railHold;
-  rail.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.h===cur));
+  const at=railRows.findIndex(x=>x[0]===cur), tops=railRows.map(x=>x[1].getBoundingClientRect().top);   // the hour you are at stays in the middle, with three marks above and below it
+  [...rail.children].forEach((b,i)=>{ const n=Math.abs(i-at); b.classList.toggle("on",!n); b.classList.toggle("vis",tops[i]<innerHeight-40&&(tops[i+1]??L.bottom)>120); b.classList.toggle("far",n>3); b.tabIndex=n>3?-1:0; b.style.opacity=[1,.9,.6,.3][n]??0; });
+  rail.style.transform=`translateY(-${(at+.5)*20}px)`;
 }
 addEventListener("scroll",()=>{ if(railRows.length&&!railAt.t) railAt.t=requestAnimationFrame(()=>{ railAt.t=0; railAt(); }); },{passive:true}); addEventListener("resize",railAt);
 $("#exq").addEventListener("input",e=>{ exState.q=e.target.value.trim(); renderExh(); route(false); });
@@ -3579,7 +3666,7 @@ const STEPS=[
  {c:0,t:'Hide what you don’t like',x:'Try it: tap a type to hide it. Tap again and it comes back.',ok:()=>'That’s it. The list follows right away, and everything comes back when you go on.',on:()=>{ ag(true); had=Object.fromEntries(chips().map(c=>[c.dataset.v,c.getAttribute('aria-pressed')])); },off:chipsBack,el:()=>row('agfilters','type')},
  {c:0,t:'Morning, evening, night',x:'Only have the evening? Pick a part of the day.',on:()=>ag(true),el:()=>row('agfilters','time')},
  {c:0,t:'Where, and how much',x:'Choose areas on a small map, pick your venues, or set a top price. English-friendly keeps what works without Dutch.',on:()=>ag(true),off:()=>sheet('agfilters',false),el:()=>phone()?all('#agfilters .row').find(r=>r.querySelector('.ddb')):$('#agone')},
- {c:0,ev:1,t:'Open an event',x:'The arrow shows what it is and puts it in your calendar. The title goes to the venue’s own page.',on:()=>{ ag(false); fold(true); },off:()=>fold(false),el:first},
+ {c:0,ev:1,t:'Open an event',x:'Tap anywhere on a row to see what it is and put it in your calendar. The title goes to the venue’s own page.',on:()=>{ ag(false); fold(true); },off:()=>fold(false),el:first},
  {c:0,ev:1,t:'Everything at one venue',x:'Tap the name of a place for its whole programme, address and access information.',on:()=>ag(false),el:()=>first()?.querySelector('.vlink')},
  {c:1,t:'Every film in town',x:'Tap a film for the trailer and all its showtimes, from the small cinemas to Pathé.',on:()=>tab('cin','list'),el:()=>shown($('#cinpicks'))||$('#cinlist')},
  {c:1,t:'Your cinema pass',x:'Have Cineville or another pass? Pick it, and you only see where it works.',on:()=>{ tab('cin','list'); sheet('cinfilters',true); },off:()=>sheet('cinfilters',false),el:()=>phone()?row('cinfilters','pass'):$('#cinone')},

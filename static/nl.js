@@ -391,7 +391,7 @@
  "Where, and how much": "Waar, en voor hoeveel",
  "Choose areas on a small map, pick your venues, or set a top price. English-friendly keeps what works without Dutch.": "Kies buurten op een kleine kaart, kies je locaties of stel een maximumprijs in. Met Engelstalig zie je alleen wat ook zonder Nederlands werkt.",
  "Open an event": "Open een evenement",
- "The arrow shows what it is and puts it in your calendar. The title goes to the venue’s own page.": "Met de pijl zie je wat het is en zet je het in je agenda. De titel gaat naar de eigen pagina van de locatie.",
+ "Tap anywhere on a row to see what it is and put it in your calendar. The title goes to the venue’s own page.": "Tik ergens op een rij om te zien wat het is en het in je agenda te zetten. De titel gaat naar de eigen pagina van de locatie.",
  "Everything at one venue": "Alles op één locatie",
  "Tap the name of a place for its whole programme, address and access information.": "Tik op de naam van een plek voor het hele programma, het adres en de toegankelijkheid.",
  "Every film in town": "Elke film in de stad",
