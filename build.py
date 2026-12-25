@@ -1023,6 +1023,12 @@ def main():
         events = halves.settle(events, on_site, {k for k, evs in per.items() if evs and k not in kept}, today,
                                lambda a, b: bool(night_match(a, b)) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
                                lambda e: nights.still_on(e, datetime.datetime.now()))
+    elif os.environ.get("SAME_DAY_DEALS"):           # off until launch, see refresh.yml; a quick refresh leaves the marks as they are
+        try:
+            import deals
+            print(f"  same-day deals: {deals.fill(events, today)} events")
+        except Exception as ex: print(f"  !! same-day deals skipped ({ex})")
+    for e in events: e.pop("_hall", None)
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")

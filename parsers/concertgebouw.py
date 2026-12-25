@@ -52,6 +52,8 @@ def parse(text, today):
         title, body = re.sub(r"\s+", " ", h3.get_text(" ")).strip(), re.sub(r"\s+", " ", c.get_text(" "))
         e = {"t": title, "d": start.date().isoformat(), "h": start.strftime("%H:%M"), "v": VENUE, "addr": ADDR, "u": SITE + a["href"], "s": "concertgebouw",
              "c": "kids" if KIDS.search(title) else "live" if LIVE.search(title) else "classical"}
+        hall = re.search(r"\b(?:Grote|Kleine) Zaal\b", body)
+        if hall: e["_hall"] = hall[0]                 # the same-day tickets have a price per hall (deals.py)
         ends = re.findall(r"(\d\d)\.(\d\d)", tm.get_text())
         if len(ends) == 2 and ends[1] != ends[0]: e["eh"] = ":".join(ends[1])
         m = re.search(r"(vanaf )?€ ?(\d+(?:,\d\d)?)", body)

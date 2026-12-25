@@ -141,6 +141,7 @@ jobs:
           BLURBS_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '400' }}
           ALLOW_DROP: ${{ vars.ALLOW_DROP }}
           QUICK_REFRESH: ${{ steps.mode.outputs.quick == 'true' && '1' || '' }}
+          SAME_DAY_DEALS: ${{ needs.gate.outputs.prelaunch == 'false' && '1' || '' }}     # deals.py, off until launch
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           REPO="${GITHUB_REPOSITORY#*/}"
