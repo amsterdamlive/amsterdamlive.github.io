@@ -69,13 +69,21 @@ class Pics(unittest.TestCase):
         self.assertIsNone(pics.smaller(page, "https://m.nl/x", big, d, lambda u: [1024, 512, 800_000]))        # hardly lighter
         self.assertIsNone(pics.smaller(page, "https://m.nl/x", big, [2400, 1200, 100_000], lambda u: self.fail("light already")))
 
-    def test_too_heavy(self):
-        sizes = {"https://m.nl/a.jpg": [3000, 2000, 2_000_000], "https://m.nl/other.jpg": [900, 600, 50_000], "https://m.nl/house.jpg": [900, 600, 50_000]}
+    def test_a_heavy_picture_without_a_smaller_version_stays(self):
+        sizes = {"https://m.nl/a.jpg": [3000, 2000, 9_000_000], "https://m.nl/other.jpg": [900, 600, 50_000], "https://m.nl/house.jpg": [900, 600, 50_000]}
         ev = [show("A", "https://m.nl/a")]
         pages = {"https://m.nl/a": OG % "https://m.nl/a.jpg" + '<img src="/other.jpg">', "https://m.nl/": OG % "https://m.nl/house.jpg"}
         n = self.fill(ev, pages, looker=sizes.get)
-        self.assertEqual(ev[0]["im"], ["https://m.nl/house.jpg", 1.5, 1])              # the museum's photo, not another photo from the page
-        self.assertEqual((n["mb"], n["heavy"]), (.1, 0))
+        self.assertEqual(ev[0]["im"], ["https://m.nl/a.jpg", 1.5])
+        self.assertEqual((n["mb"], n["heavy"]), (9.0, 1))
+
+    def test_museum_photo_the_light_one_first(self):
+        front = OG % "https://m.nl/big.jpg" + '<img src="/light.jpg">'
+        for light, want in (50_000, "https://m.nl/light.jpg"), (2_000_000, "https://m.nl/big.jpg"):
+            sizes = {"https://m.nl/big.jpg": [3000, 2000, 2_000_000], "https://m.nl/light.jpg": [900, 600, light]}
+            ev = [show("A", "https://m.nl/a")]
+            self.fill(ev, {"https://m.nl/a": "", "https://m.nl/": front}, looker=sizes.get)
+            self.assertEqual(ev[0]["im"], [want, 1.5, 1])
 
     def test_small_version_on_another_page_of_the_site(self):
         pics.reading.keep("https://t.nl/agenda", '<img src="/thumbs/night-watch.jpg">')

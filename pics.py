@@ -10,8 +10,8 @@
    b. the size in the address (w=2400, width=3840, 1500w), when the address is not signed;
    c. the sizes that WordPress and Webflow make of every picture.
    Every answer is measured: wide enough for our wall, clearly lighter, and the same cut unless only another cut is light.
-5. No smaller version and over TOO_HEAVY: not shown, step 2 and 3 take over (the museum's photo or the tile). Not another
-   photo from the exhibition's page: that is often about another exhibition.
+5. No smaller version: the exhibition keeps its own picture, however heavy (Gil, 25 Dec 2026). Only for a museum's own photo,
+   where any photo will do, one under HEAVY goes first.
 
 Pictures are never copied: the site shows them from the museum's own server, and only where that server allows it
 (no Cross-Origin-Resource-Policy, and it answers a visitor who comes from our site). Events get "im": [address, width / height],
@@ -28,7 +28,7 @@ CACHE = os.path.join(HERE, "pics.json")
 SITE = "https://amsterdamlive.github.io/"
 MAX_FETCH = int(os.environ.get("PICS_MAX", "200"))
 AGAIN, RETRY, MIN_SIDE = 30, 7, 300
-LIGHT, TOO_HEAVY = 150_000, 700_000      # bytes: fine as it is; too slow on weak wifi
+LIGHT, HEAVY = 150_000, 700_000          # bytes: fine as it is; slow on weak wifi
 WIDE, TRIES = 600, 6                       # a smaller version is at least this wide on the wall; addresses tried per picture
 AGENDAS = {"www.iamsterdam.com"}          # their home page says nothing about the museum
 NOT_PHOTO = re.compile(r"\.svg|\.gif|logo|placeholder|icon|loading|sprite|avatar|/flags?/|banner_cookie", re.I)
@@ -135,7 +135,7 @@ def smaller(page, url, big, dims, looker, guess=True):
         s = looker(u)
         if not s or on_wall(s) < min(WIDE, .95 * on_wall(dims)) or s[2] > .7 * n: continue
         d = off(s[0], s[1]); same = d < .04
-        rank = (s[2] > TOO_HEAVY / 2, 0 if same else round(d, 1), s[2])
+        rank = (s[2] > HEAVY / 2, 0 if same else round(d, 1), s[2])
         if (same or n > 2 * LIGHT and d < .4 and s[2] < n / 2) and (not best or rank < best[0]): best = rank, [u, *s]
         if same and s[2] <= LIGHT: break
     return best and best[1]
@@ -224,8 +224,7 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
                     if s[2] > 2 * LIGHT and front and not reading.known(front) and not reading.over(until): fetcher(front)
                     for v, text in reading.of_site(urlsplit(u).netloc):
                         if v != u and (less := smaller(text, v, c, s, looker, False)): break
-                ok = min(s[2], less[3] if less else s[2]) <= TOO_HEAVY
-                return [c, s[0], s[1], iso, s[2], less] if ok else ["", 0, 0, iso, 0, None]
+                return [c, s[0], s[1], iso, s[2], less]
             for u in us:
                 if reading.over(until): break
                 if u in cache and old(u) and (s := looker(cache[u][0])) and s[2] <= LIGHT:      # light enough: no need to visit the page
@@ -238,8 +237,11 @@ def fill(events, today, path=CACHE, fetcher=blurbs.get, looker=look, info=None):
                 else:
                     got[u] = ["", 0, 0, iso, 0, None]
                     for c in candidates(page, u)[:4]:
-                        if s := looker(c): got[u] = best(u, page, c, s)
-                        if got[u][0] or s and not front: break          # on a front page any photo of the museum will do
+                        if not (s := looker(c)): continue
+                        hit = best(u, page, c, s)
+                        light = min(s[2], hit[5][3] if hit[5] else s[2]) <= HEAVY
+                        if light or not got[u][0]: got[u] = hit
+                        if light or not front: break                    # on a front page any photo of the museum will do
                 if fails >= blurbs.HOST_MAX_FAILS: break
             return got
         with cf.ThreadPoolExecutor(12) as ex:
