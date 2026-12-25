@@ -52,39 +52,42 @@ summary svg{width:18px;height:18px;justify-self:center;color:#827b73;transition:
 details[open] summary svg{rotate:180deg;color:var(--ink)}
 summary:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .in{padding:2px 24px 24px 22px;display:grid;grid-template-columns:minmax(0,600px);gap:10px;font-size:15px;line-height:1.6}
-.in h4{font:800 15px/1.3 var(--body);margin:8px 0 0}
-.in :is(p,li){text-align:justify;hyphens:auto}
-.lst{padding-left:18px;display:grid;gap:4px}
+.in p{text-align:justify;hyphens:auto}
 @supports(interpolate-size:allow-keywords){@media(prefers-reduced-motion:no-preference){
   :root{interpolate-size:allow-keywords}
   details::details-content{height:0;overflow:clip;transition:height .22s ease,content-visibility .22s allow-discrete}
   details[open]::details-content{height:auto}
 }}
 main :focus-visible{outline:2px solid var(--hred);outline-offset:2px}summary:focus-visible{outline-offset:-4px}
-/* the form */
-.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.kinds label{cursor:pointer;position:relative;display:grid;gap:2px;align-content:start;padding:11px 32px 12px 13px;border:1px solid #BDB6AC}
-.kinds label b{font:800 14.5px/1.3 var(--body)}.kinds label span{font-size:13px;line-height:1.35;color:#57524C}
-.kinds label::after{content:"";position:absolute;right:12px;top:13px;box-sizing:border-box;width:14px;height:14px;border:1.5px solid #A8A196;border-radius:50%}
-.kinds label:hover{border-color:var(--ink)}
-.kinds label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.kinds label:has(input:checked)::after{border:4px solid var(--hred)}
+/* the form: a slip cut out of a zine, with a dashed line, boxes to cross and lines to write on */
+.slip{position:relative;isolation:isolate;max-width:640px;margin:4px 0 6px;padding:30px 30px 32px;background:#F2DD98;rotate:-.6deg;box-shadow:0 1px 4px #0003}
+.slip::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#DDB23F 1.7px,transparent 2px) 0 0/7px 7px;-webkit-mask:linear-gradient(315deg,#000,transparent 36%);mask:linear-gradient(315deg,#000,transparent 36%)}
+.slip::after{content:"";position:absolute;z-index:-1;inset:11px;border:1.5px dashed #6B5A2B}
+.cut{position:absolute;left:26px;top:0;width:23px;height:23px;background:#F2DD98}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+.kinds label{cursor:pointer;position:relative;display:grid;align-content:start;padding:7px 0 7px 32px}
+.kinds label b{font:800 15px/1.3 var(--body)}.kinds label span{font-size:13px;line-height:1.35;color:#4A4024}
+.kinds label::before{content:"";position:absolute;left:0;top:7px;width:19px;height:19px;background:#FFFBEF;border:1.5px solid var(--ink)}
+.kinds label:has(input:checked)::after{content:"";position:absolute;left:-4px;top:2px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23C23A35' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 6c5 4 11 10 17 17M23 4C17 10 11 16 4 23'/%3E%3C/svg%3E")}
+.kinds label:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .kinds input{position:absolute;opacity:0}
-.kinds label:has(input:focus-visible){outline:2px solid var(--hred);outline-offset:2px}
-.f{display:grid;gap:12px;margin-top:6px}
-.f label.l{display:grid;gap:4px;font-weight:800;font-size:14px}.f label.l small{font-weight:400;font-size:13px;color:#57524C}
-.f :is(input[type=text],input[type=email],textarea,select){width:100%;border-radius:0;background:#fff;color:var(--ink);border:1px solid #A8A196;font:16px var(--body);padding:9px 11px}
-.f :is(input,textarea,select):focus{outline:2px solid var(--ink);outline-offset:-1px}
-.f textarea{min-height:96px;resize:vertical}
-.f .btn{justify-self:start;background:var(--ink);color:#fff;border:0;border-radius:0;font:800 14px var(--body);cursor:pointer;min-height:42px;padding:0 22px}.f .btn:hover{background:var(--hred)}
-.sent{display:none;font-weight:800}
+.kinds label:has(input:focus-visible){outline:2px solid var(--hred);outline-offset:3px}
+.f{display:grid;gap:16px;margin-top:16px}
+.f label.l{display:grid;gap:4px;font-weight:800;font-size:14px}.f label.l small{font-weight:400;font-size:13px;color:#4A4024}
+#lm{font:400 23px/1.25 var(--display);text-transform:uppercase}
+.f :is(input[type=text],input[type=email],textarea,select){width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:#FFFBEFB3;color:var(--ink);font:16px var(--body);padding:8px 10px}
+.f label.l textarea{min-height:113px;line-height:28px;padding:0 10px;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,#6B5A2B73 27px 28px) local #FFFBEFB3}
+.f :is(input,textarea,select):focus{outline:2px solid var(--ink);outline-offset:0}
+.f ::placeholder{color:#6B5F42}
+.f .btn{justify-self:start;background:var(--hred);color:#fff;border:0;border-radius:0;font:400 20px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 24px;rotate:-1.5deg}.f .btn:hover{background:var(--ink)}
+.sent{display:none;font:400 23px/1.25 var(--display);text-transform:uppercase}
 .crow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 14px;padding:3px 0}
 .crow img.tmdb{height:9px;width:auto;margin-left:3px}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
 @media(max-width:700px){body{padding:8px 6px 40px}.wrap{padding:12px 12px 24px}.flag .bs{padding:16px 18px}.tabs2 a{font-size:18px;padding:10px 8px 9px}
 .flag .bsr{gap:12px}.flag .abt{font-size:17px;padding:12px 4px;margin:-12px -4px}.flag .lgl{padding:14px 8px!important;margin:-14px -8px}
 .foot a{display:inline-block;padding:6px 0}main{padding:8px 0 18px}.tour{height:38px}
-summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14px 18px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}}
+summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14px 18px}summary h3{font-size:16px}.in{padding:2px 14px 20px 18px}.slip{margin-right:4px;padding:28px 24px 28px}}
 @media(max-width:480px){.kinds,.crow{grid-template-columns:minmax(0,1fr)}.crow{padding:4px 0}}
 @media(max-width:480px){.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
@@ -98,52 +101,49 @@ summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14
 <div class="rows">
 <details name="about" style="--c:#A8504B"><summary><h3>Who makes this</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
 <p>I kept struggling to find out what's on in Amsterdam. The big agendas are mostly paid placements, and the small independent and community stuff is scattered over dozens of sites, often only in Dutch.</p>
-<p>So I put it all in one place. It's for everyone, but mostly for people who live here or are here for a while, not tourists. English can be a struggle, so I mark what works in English.</p>
-<p>I have no financial interest in this. No ads, no tickets, nothing sold. I hope you find it useful, and you can always get in touch.</p>
+<p>So I put it all in one place, mostly for people who live here or stay a while. I mark what works in English.</p>
+<p>I don't earn anything with this. No ads, no ticket sales.</p>
 <p>Gil</p>
 </div></details>
 <details name="about" id="contact" style="--c:#A06A32"><summary><h3>Get in touch</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
+<div class="slip"><svg class="cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5.5" cy="6.5" r="3"/><circle cx="5.5" cy="17.5" r="3"/><path d="M8 8.3L22 17M8 15.7L22 7"/></svg>
 <div class="kinds">
-<label><input type="radio" name="k" value="s" checked><b>Something is missing</b><span>An event, venue or website to add</span></label>
+<label><input type="radio" name="k" value="s" checked><b>Something is missing</b><span>An event, venue or website</span></label>
 <label><input type="radio" name="k" value="w"><b>Something is wrong</b><span>Wrong time, price or link, or a duplicate</span></label>
-<label><input type="radio" name="k" value="r"><b>Take something down</b><span>I run the page or venue and want it off</span></label>
-<label><input type="radio" name="k" value="i"><b>Idea or feedback</b><span>The site, accessibility, new features, AI use</span></label></div>
+<label><input type="radio" name="k" value="r"><b>Take something down</b><span>It's mine and I want it off</span></label>
+<label><input type="radio" name="k" value="i"><b>Idea or feedback</b><span>The site, accessibility, AI, anything</span></label></div>
 <form class="f" id="ff" novalidate><input type="hidden" name="access_key" value="8b9ec27a-98d1-4dd5-a9d3-956972eb4dd4"><input type="hidden" name="from_name" value="Amsterdam Live form"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
 <label class="l"><span id="lm">What should I add?</span><textarea id="tm" name="message" required placeholder=""></textarea></label>
 <label class="l"><span>Link <small>optional</small></span><input type="text" name="link" placeholder="https://"></label>
 <label class="l" id="fc" style="display:none"><span>Your connection to it</span><select name="connection"><option>I run the venue or organisation</option><option>I am the event organiser</option><option>Someone else, with a concern</option></select></label>
 <label class="l"><span>Your email <small id="el">optional, only if you want a reply</small></span><input type="email" id="em" name="email"></label>
 <div class="hint" id="hh" style="display:none">I'll try to remove it as soon as possible.</div>
-<button class="btn" id="sendb">Send</button><div class="err" id="err" style="display:none;font-weight:800;color:#C23A35"></div></form>
+<button class="btn" id="sendb">Send</button><div class="err" id="err" style="display:none;font-weight:800;color:#A32A26"></div></form>
 <div class="sent">Thanks. Your message reached me.</div>
+</div>
 </div></details>
 <details name="about" style="--c:#46698F"><summary><h3>How it works</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<p>Every 3 hours the site checks the public pages of <span class="nsrc">70</span> venues and listing sites and puts what it finds on one page. Nothing is made up. Every event links to where it came from.</p>
-<p>Everything here belongs to the venues and organisers. I just collect it and link back, and I'm not affiliated with any of them. Details can be wrong, so check with the venue. If you run a page and want off, use the form and pick "Take something down".</p>
+<p>Every day the site reads the public pages of <span class="nsrc">230</span> venues and listing sites and puts what it finds on one page. Every event links to where it came from.</p>
+<p>The events belong to the venues and organisers, and I'm not affiliated with any of them. Details can be wrong or change, so check with the venue before you go.</p>
+<p><span>Is your page on here and you want it off?</span> <a href="#contact">Tell me</a></p>
 </div></details>
 <details name="about" style="--c:#775A8E"><summary><h3>Built with AI</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<p>The whole site was built with AI. I direct it, make every choice and check the results. I didn't write the code, and I'm not a programmer or a designer. The keyword lists and rules are mine, written with AI. Nothing you read here is generated, except the English versions of Dutch protest texts and some venue intros. Those come from Opus-MT, a small open translation model that runs during the refresh, so nothing is sent to an AI company. The site is made with AI, and that matters.</p>
-<h4>Why AI is a problem</h4>
-<p>A lot is wrong with it. Among other things:</p>
-<ul class="lst"><li>It was trained on people's work without asking or paying them.</li><li>It uses a lot of energy and water.</li><li>A few huge companies control it.</li><li>And much more.</li></ul>
-<p>The one closest to home is designers and developers. A site like this is normally made by a designer and a developer, and I used neither, so that's paid work that didn't happen. But it's not only about jobs. These models learned from designers' and developers' work, mostly without their consent, and now they imitate it. They make design and code feel like something anyone can generate, and I can't judge the code or the design the way they could. What comes out also tends to look the same, so more of the web ends up looking alike. The more people do what I'm doing, the more of that there is.</p>
-<h4>Why I use it anyway</h4>
-<p>Amsterdam needs an independent, complete agenda, and I couldn't find one. I can't code or design and can't pay anyone to, so AI was the only way to build it. I'm learning to use it carefully, in the open.</p>
-<h4>What I do about it</h4>
-<ul class="lst"><li>AI builds the tool, never the content. Event texts come from the source.</li><li>I check every choice and result.</li><li>Light on energy: a simple page, updated every 3 hours, no servers running all day.</li><li>Every source is credited and linked.</li><li>Listed and want off? Tell me and it goes.</li><li>No profit, no ads.</li><li>The code is public.</li><li>I'm transparent and open to criticism.</li></ul>
-<p>Thoughts on AI or this site? Let's talk.</p>
+<p>AI wrote all the code of this site. I'm not a programmer or a designer. I decide what the site does, how it looks and how events get sorted, and I check the results.</p>
+<p>The event texts come from the venues and organisers. The short lines about venues and the site's own texts, Dutch included, were written with AI. Dutch protest texts and some film and venue texts are translated by Opus-MT, a small open model that runs during the update, so nothing goes to an AI company.</p>
+<p>There's a lot wrong with AI. It was trained on people's work without asking or paying them, it uses a lot of energy and water, and a few huge companies control it.</p>
+<p>Closest to home are designers and developers. Normally one of each gets paid to make a site like this, and I hired neither. The models learned from their work, mostly without consent, and now imitate it. I can't judge the code or the design the way they could. AI also makes everything look alike, and sites like mine add to that.</p>
+<p>I used it anyway because Amsterdam needs an independent, complete agenda and I couldn't find one. I can't code or design and can't pay anyone to, so this was the only way.</p>
+<p>What I can do is keep the site light (there's no server running all day), credit and link every source, and take off whoever wants off. I make no money with it, and the code is public.</p>
+<p><span>Think I'm wrong about any of this?</span> <a href="#contact">Tell me</a></p>
 </div></details>
 <details name="about" style="--c:#3E7580"><summary><h3>Credits</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<div class="cred"><div class="crow"><b>Events</b><span>Public pages of venues, organisers and listing sites. All <span class="nsrc">70</span> are on the Sources page.</span></div><div class="crow"><b>Film info</b><span>Cineville, TMDB, Filmladder and the cinemas' own pages. Trailers from YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB. <img class="tmdb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjczLjQyIDM1LjUyIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iMTcuNzYiIHgyPSIyNzMuNDIiIHkyPSIxNy43NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwY2VhMSIvPjxzdG9wIG9mZnNldD0iMC41NiIgc3RvcC1jb2xvcj0iIzNjYmVjOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYjNlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5Bc3NldCAzPC90aXRsZT48ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIj48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE5MS44NSwzNS4zN2g2My45QTE3LjY3LDE3LjY3LDAsMCwwLDI3My40MiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjU1Ljc1LDBoLTYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTc0LjE4LDE3LjdoMEExNy42NywxNy42NywwLDAsMCwxOTEuODUsMzUuMzdaTTEwLjEsMzUuNDJoNy44VjYuOTJIMjhWMEgwdjYuOUgxMC4xWm0yOC4xLDBINDZWOC4yNWguMUw1NS4wNSwzNS40aDZMNzAuMyw4LjI1aC4xVjM1LjRoNy44VjBINjYuNDVsLTguMiwyMy4xaC0uMUw1MCwwSDM4LjJaTTg5LjE0LjEyaDExLjdhMzMuNTYsMzMuNTYsMCwwLDEsOC4wOCwxLDE4LjUyLDE4LjUyLDAsMCwxLDYuNjcsMy4wOCwxNS4wOSwxNS4wOSwwLDAsMSw0LjUzLDUuNTIsMTguNSwxOC41LDAsMCwxLDEuNjcsOC4yNSwxNi45MSwxNi45MSwwLDAsMS0xLjYyLDcuNTgsMTYuMywxNi4zLDAsMCwxLTQuMzgsNS41LDE5LjI0LDE5LjI0LDAsMCwxLTYuMzUsMy4zNywyNC41MywyNC41MywwLDAsMS03LjU1LDEuMTVIODkuMTRabTcuOCwyOC4yaDRhMjEuNjYsMjEuNjYsMCwwLDAsNS0uNTVBMTAuNTgsMTAuNTgsMCwwLDAsMTEwLDI2YTguNzMsOC43MywwLDAsMCwyLjY4LTMuMzUsMTEuOSwxMS45LDAsMCwwLDEtNS4wOCw5Ljg3LDkuODcsMCwwLDAtMS00LjUyLDkuMTcsOS4xNywwLDAsMC0yLjYzLTMuMThBMTEuNjEsMTEuNjEsMCwwLDAsMTA2LjIyLDhhMTcuMDYsMTcuMDYsMCwwLDAtNC42OC0uNjNoLTQuNlpNMTMzLjA5LjEyaDEzLjJhMzIuODcsMzIuODcsMCwwLDEsNC42My4zMywxMi42NiwxMi42NiwwLDAsMSw0LjE3LDEuMyw3Ljk0LDcuOTQsMCwwLDEsMywyLjcyLDguMzQsOC4zNCwwLDAsMSwxLjE1LDQuNjUsNy40OCw3LjQ4LDAsMCwxLTEuNjcsNSw5LjEzLDkuMTMsMCwwLDEtNC40MywyLjgyVjE3YTEwLjI4LDEwLjI4LDAsMCwxLDMuMTgsMSw4LjUxLDguNTEsMCwwLDEsMi40NSwxLjg1LDcuNzksNy43OSwwLDAsMSwxLjU3LDIuNjIsOS4xNiw5LjE2LDAsMCwxLC41NSwzLjIsOC41Miw4LjUyLDAsMCwxLTEuMiw0LjY4LDkuMzIsOS4zMiwwLDAsMS0zLjEsM0ExMy4zOCwxMy4zOCwwLDAsMSwxNTIuMzIsMzVhMjIuNSwyMi41LDAsMCwxLTQuNzMuNWgtMTQuNVptNy44LDE0LjE1aDUuNjVhNy42NSw3LjY1LDAsMCwwLDEuNzgtLjIsNC43OCw0Ljc4LDAsMCwwLDEuNTctLjY1LDMuNDMsMy40MywwLDAsMCwxLjEzLTEuMiwzLjYzLDMuNjMsMCwwLDAsLjQyLTEuOEEzLjMsMy4zLDAsMCwwLDE1MSw4LjZhMy40MiwzLjQyLDAsMCwwLTEuMjMtMS4xM0E2LjA3LDYuMDcsMCwwLDAsMTQ4LDYuOWE5LjksOS45LDAsMCwwLTEuODUtLjE4aC01LjNabTAsMTQuNjVoN2E4LjI3LDguMjcsMCwwLDAsMS44My0uMiw0LjY3LDQuNjcsMCwwLDAsMS42Ny0uNywzLjkzLDMuOTMsMCwwLDAsMS4yMy0xLjMsMy44LDMuOCwwLDAsMCwuNDctMS45NSwzLjE2LDMuMTYsMCwwLDAtLjYyLTIsNCw0LDAsMCwwLTEuNTgtMS4xOCw4LjIzLDguMjMsMCwwLDAtMi0uNTUsMTUuMTIsMTUuMTIsMCwwLDAtMi4wNS0uMTVoLTUuOVoiLz48L2c+PC9nPjwvc3ZnPg==" alt="TMDB" width="77" height="10"></span></div><div class="crow"><b>Translations</b><span>Opus-MT by the University of Helsinki, an open model, for Dutch protest texts and some venue intros.</span></div><div class="crow"><b>Maps</b><span>&copy; OpenStreetMap contributors.</span></div><div class="crow"><b>Forms</b><span>Web3Forms carries the messages from the contact form.</span></div><div class="crow"><b>Fonts</b><span>Anton and Archivo.</span></div><div class="crow"><b>Hosting</b><span>GitHub Pages.</span></div><div class="crow"><b>Built with</b><span>Claude, by Anthropic.</span></div></div>
-<p><a href="index.html#sources">See all sources</a></p>
+<div class="cred"><div class="crow"><b>Events</b><span>The public pages of <span class="nsrc">230</span> venues, organisers and listing sites. <a href="index.html#sources">See all sources</a></span></div><div class="crow"><b>Films</b><span>Cineville, TMDB, Filmladder and the cinemas' own pages. Trailers from YouTube. <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span> <img class="tmdb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMjczLjQyIDM1LjUyIj48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iMTcuNzYiIHgyPSIyNzMuNDIiIHkyPSIxNy43NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwY2VhMSIvPjxzdG9wIG9mZnNldD0iMC41NiIgc3RvcC1jb2xvcj0iIzNjYmVjOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwYjNlNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjx0aXRsZT5Bc3NldCAzPC90aXRsZT48ZyBpZD0iTGF5ZXJfMiIgZGF0YS1uYW1lPSJMYXllciAyIj48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE5MS44NSwzNS4zN2g2My45QTE3LjY3LDE3LjY3LDAsMCwwLDI3My40MiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjU1Ljc1LDBoLTYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTc0LjE4LDE3LjdoMEExNy42NywxNy42NywwLDAsMCwxOTEuODUsMzUuMzdaTTEwLjEsMzUuNDJoNy44VjYuOTJIMjhWMEgwdjYuOUgxMC4xWm0yOC4xLDBINDZWOC4yNWguMUw1NS4wNSwzNS40aDZMNzAuMyw4LjI1aC4xVjM1LjRoNy44VjBINjYuNDVsLTguMiwyMy4xaC0uMUw1MCwwSDM4LjJaTTg5LjE0LjEyaDExLjdhMzMuNTYsMzMuNTYsMCwwLDEsOC4wOCwxLDE4LjUyLDE4LjUyLDAsMCwxLDYuNjcsMy4wOCwxNS4wOSwxNS4wOSwwLDAsMSw0LjUzLDUuNTIsMTguNSwxOC41LDAsMCwxLDEuNjcsOC4yNSwxNi45MSwxNi45MSwwLDAsMS0xLjYyLDcuNTgsMTYuMywxNi4zLDAsMCwxLTQuMzgsNS41LDE5LjI0LDE5LjI0LDAsMCwxLTYuMzUsMy4zNywyNC41MywyNC41MywwLDAsMS03LjU1LDEuMTVIODkuMTRabTcuOCwyOC4yaDRhMjEuNjYsMjEuNjYsMCwwLDAsNS0uNTVBMTAuNTgsMTAuNTgsMCwwLDAsMTEwLDI2YTguNzMsOC43MywwLDAsMCwyLjY4LTMuMzUsMTEuOSwxMS45LDAsMCwwLDEtNS4wOCw5Ljg3LDkuODcsMCwwLDAtMS00LjUyLDkuMTcsOS4xNywwLDAsMC0yLjYzLTMuMThBMTEuNjEsMTEuNjEsMCwwLDAsMTA2LjIyLDhhMTcuMDYsMTcuMDYsMCwwLDAtNC42OC0uNjNoLTQuNlpNMTMzLjA5LjEyaDEzLjJhMzIuODcsMzIuODcsMCwwLDEsNC42My4zMywxMi42NiwxMi42NiwwLDAsMSw0LjE3LDEuMyw3Ljk0LDcuOTQsMCwwLDEsMywyLjcyLDguMzQsOC4zNCwwLDAsMSwxLjE1LDQuNjUsNy40OCw3LjQ4LDAsMCwxLTEuNjcsNSw5LjEzLDkuMTMsMCwwLDEtNC40MywyLjgyVjE3YTEwLjI4LDEwLjI4LDAsMCwxLDMuMTgsMSw4LjUxLDguNTEsMCwwLDEsMi40NSwxLjg1LDcuNzksNy43OSwwLDAsMSwxLjU3LDIuNjIsOS4xNiw5LjE2LDAsMCwxLC41NSwzLjIsOC41Miw4LjUyLDAsMCwxLTEuMiw0LjY4LDkuMzIsOS4zMiwwLDAsMS0zLjEsM0ExMy4zOCwxMy4zOCwwLDAsMSwxNTIuMzIsMzVhMjIuNSwyMi41LDAsMCwxLTQuNzMuNWgtMTQuNVptNy44LDE0LjE1aDUuNjVhNy42NSw3LjY1LDAsMCwwLDEuNzgtLjIsNC43OCw0Ljc4LDAsMCwwLDEuNTctLjY1LDMuNDMsMy40MywwLDAsMCwxLjEzLTEuMiwzLjYzLDMuNjMsMCwwLDAsLjQyLTEuOEEzLjMsMy4zLDAsMCwwLDE1MSw4LjZhMy40MiwzLjQyLDAsMCwwLTEuMjMtMS4xM0E2LjA3LDYuMDcsMCwwLDAsMTQ4LDYuOWE5LjksOS45LDAsMCwwLTEuODUtLjE4aC01LjNabTAsMTQuNjVoN2E4LjI3LDguMjcsMCwwLDAsMS44My0uMiw0LjY3LDQuNjcsMCwwLDAsMS42Ny0uNywzLjkzLDMuOTMsMCwwLDAsMS4yMy0xLjMsMy44LDMuOCwwLDAsMCwuNDctMS45NSwzLjE2LDMuMTYsMCwwLDAtLjYyLTIsNCw0LDAsMCwwLTEuNTgtMS4xOCw4LjIzLDguMjMsMCwwLDAtMi0uNTUsMTUuMTIsMTUuMTIsMCwwLDAtMi4wNS0uMTVoLTUuOVoiLz48L2c+PC9nPjwvc3ZnPg==" alt="TMDB" width="77" height="10"></span></div><div class="crow"><b>Pictures</b><span>The museums', galleries' and cinemas' own.</span></div><div class="crow"><b>Maps</b><span>&copy; OpenStreetMap contributors, OpenFreeMap, OpenMapTiles and MapLibre.</span></div><div class="crow"><b>Translations</b><span>Opus-MT by the University of Helsinki.</span></div><div class="crow"><b>Fonts</b><span>Anton and Archivo.</span></div><div class="crow"><b>Runs on</b><span>GitHub Pages, Web3Forms for the form and GoatCounter for counting visits.</span></div><div class="crow"><b>Built with</b><span>Claude, by Anthropic.</span></div></div>
 </div></details>
 <details name="about" style="--c:#7A6A3F"><summary><h3>Privacy</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="in">
-<p>No cookies, no accounts, no tracking of you. I count visits anonymously with GoatCounter (no personal data, nothing shared) to see if the site is worth the upkeep.</p>
-<p>Your filters, the English switch and what you saved stay in your own browser. They never reach me.</p>
-<h4>Services your browser touches</h4>
-<ul class="lst"><li><b>GitHub</b> hosts the site, so it sees your IP address like any host.</li><li><b>OpenStreetMap</b> sends map tiles when you open a map.</li><li><b>Museums and galleries</b> send the pictures on the Exhibitions tab from their own servers.</li><li><b>Web3Forms</b> receives what you type in the contact form, only when you press Send.</li></ul>
-<h4>The form</h4>
-<p>The form uses a small service called <b>Web3Forms</b>. It passes your message, and your email if you add one, to my inbox. I keep messages only as long as I need to reply. Web3Forms has its own <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
+<p>No cookies and no accounts. GoatCounter counts visits and a few clicks, like opening the map, without storing who you are. That tells me if the site is worth the upkeep.</p>
+<p>Your filters, your language and what you saved stay in your own browser. They never reach me.</p>
+<p style="text-align:left">Some things on the page come from elsewhere, and those services see your IP address like any website does. GitHub hosts the site. Maps come from OpenFreeMap, OpenStreetMap, VersaTiles, jsDelivr and Cloudflare. Pictures come straight from the museums, cinemas and film sites. A trailer comes from YouTube once you press play.</p>
+<p><span>The form goes through Web3Forms, which sends your message to my inbox, with your email if you add one. I keep it only as long as I need to reply.</span> <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">Their privacy policy</a></p>
 </div></details>
 </div>
 </main>
@@ -154,6 +154,7 @@ const contact=document.getElementById('contact'), rows=[...document.querySelecto
 // one open at a time (older browsers don't know name=""), and the one just opened stays in sight when a longer one above it closes
 rows.forEach(d=>d.addEventListener('toggle',()=>{ if(!d.open) return; rows.forEach(o=>{ if(o!==d) o.open=false; }); setTimeout(()=>{ if(d.getBoundingClientRect().top<0) d.scrollIntoView(); },240); }));
 const fromHash=()=>{ if(location.hash==='#contact'){ contact.open=true; contact.scrollIntoView({block:'nearest'}); } }; fromHash(); addEventListener('hashchange',fromHash);
+document.querySelectorAll('main a[href="#contact"]').forEach(a=>a.onclick=()=>setTimeout(fromHash));   // also when the address already says #contact
 const T={s:['What should I add?',0],w:['What is wrong, and what should it say?',0],r:['Anything I should know?',1],i:['Your idea or feedback',0]};
 document.querySelectorAll('input[name=k]').forEach(r=>r.onchange=()=>{const t=T[r.value];document.getElementById('lm').textContent=t[0];document.getElementById('fc').style.display=t[1]?'':'none';document.getElementById('hh').style.display=t[1]?'':'none';document.getElementById('el').textContent='optional, only if you want a reply'});
 document.getElementById('ff').onsubmit=async e=>{e.preventDefault();const f=e.target,err=document.getElementById('err');err.style.display='none';
