@@ -253,7 +253,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
     if(near.length) sh+=`<div class="box"><h4>Also nearby</h4><ul class="near">${near.map(([v,d,n])=>`<li><a href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a><small>${d<1?Math.round(d*1000/50)*50+' m':d.toFixed(1)+' km'} · ${n}</small></li>`).join('')}</ul></div>`;
   }
   side.innerHTML=sh; if(!sh) side.remove();
-});
+}).catch(()=>{ $('#main').innerHTML='<div class="empty">Could not load the listings. Try again in a moment.</div>'; });
 addEventListener('hashchange',()=>location.reload());
 })();
 </script><script>langLink(document.querySelector(".flag .bsr"))</script>

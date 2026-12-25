@@ -315,7 +315,7 @@ const gone=e=>{ if(!e.h||e.d!==today) return false; const n=new Date(); return +
 const DWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=s=>{ if(s===today) return 'Today'; if(s===iso(new Date(Date.now()+864e5))) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
-const LN=(()=>{ try{ return new Intl.DisplayNames(['en'],{type:'language'}); }catch(e){ return null; } })();
+const LN=(()=>{ try{ return new Intl.DisplayNames([window.LANG==='nl'?'nl':'en'],{type:'language'}); }catch(e){ return null; } })();
 const langNames=a=>a.map(c=>{ try{ return (LN&&LN.of(c))||c; }catch(e){ return c; } }).join(', ');
 const GMAP={"Drama":"Drama","Comedy":"Comedy","Horror":"Horror","Thriller":"Thriller","Crime":"Thriller","Mystery":"Thriller","Documentary":"Documentary","Animation":"Animation","Family":"Family","Science Fiction":"Sci-fi","Fantasy":"Sci-fi","Romance":"Romance","Music":"Music","War":"History","History":"History","Action":"Action","Adventure":"Action","Western":"Action"};
 // small coloured words in a shade that reads easily, the same as on the main page

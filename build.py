@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, datetime, difflib, glob, importlib, json, os, re, sys, time, unicodedata
+import concurrent.futures as cf, datetime, difflib, glob, html, importlib, json, os, re, sys, time, unicodedata
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -179,6 +179,9 @@ def classify_other(e):
         if re.search(rx, txt, re.I): return c
     return "other"
 def clean(e):
+    tidy = lambda s: re.sub(r"[\u200b\ufeff\u00ad]", "", html.unescape(s))      # 'Wolf&#8217;s Hole', invisible marks
+    if e.get("t"): e["t"] = " ".join(tidy(e["t"]).split())
+    if e.get("v"): e["v"] = "\n".join(" ".join(x.split()) for x in tidy(e["v"]).split("\n"))
     e["t"] = re.sub(r"\]?\s*\((?:/|https?://)[^)]*\)", "", e.get("t", "")).strip().rstrip("]").lstrip("[").strip()
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
     if e.get("v"): e["v"] = re.split(r"\*\*|\n", e["v"])[0].strip()
@@ -680,8 +683,22 @@ def merge_standing(events):
     if n: print(f"  {n} standing nights replaced by the venue's own listing")
     return out
 
+def two_days(events):
+    """The site shows a run from three days on; two days in a row ("6 and 7 January") become an event on each day. A night
+    that ends the next morning is one evening, and so is a concert: halls also write "14 - 15 March" for one that ends after midnight."""
+    out = []
+    for e in events:
+        try: days = (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days if e.get("ed") else 0
+        except ValueError: days = 0
+        if days != 1 or e.get("c") in ("exhibition", "film"): out.append(e); continue
+        last = e.pop("ed")
+        out.append(e)
+        night = e.get("c") == "club" or e.get("h") and (e.get("c") in ("live", "music") or e.get("eh") and e["eh"] < e["h"])
+        if not night: out.append(dict(e, d=last))
+    return out
+
 def merge(per):
-    allev = [e for k in per for e in per[k]]
+    allev = two_days([clean(e) for k in per for e in per[k]])
     for e in allev:
         v = e.get("v", "")
         v = e["v"] = re.sub(r"^(Volkshotel · )+", "Volkshotel · ", v)   # events kept from a failed fetch already carry the room prefix
@@ -965,8 +982,12 @@ def main():
     looked = geo.enrich(events)
     events = merge_same_night(events)
     events = merge_exhibitions(events)
-    import saved
+    import places, saved
     names = saved.fixes("names")                     # one short name per museum, after the pins are looked up
+    try:                                             # one name per place, however an agenda spells it (places.py)
+        one = places.unify(events, [*names, *names.values(), *PLACE_NAMES.values()], previous)
+        if one: print("  one name per place: " + "; ".join(f"{a} = {b}" for a, b in sorted(one.items())))
+    except Exception as ex: print(f"  !! venue names not compared ({ex})")
     for e in events:
         if e.get("v") in names: e["v"] = names[e["v"]]
     import nights
