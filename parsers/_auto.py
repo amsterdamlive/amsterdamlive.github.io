@@ -300,10 +300,13 @@ def _repeats(node, members):
                for c in node.parent.children if getattr(c, "name", None))
 
 
+FROM_TO = re.compile(r"^(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[-–—]\s*(?:[01]?\d|2[0-4])[:.][0-5]\d\s+(?=\S)")      # "12:00–18:00 Opening" -> "Opening"
+
+
 def _title(block, opt, today):
     if opt.get("title"):
         x = block.select_one(opt["title"])
-        return text_of(x) if x else ""
+        return FROM_TO.sub("", text_of(x)) if x else ""
     for name in ("h1", "h2", "h3", "h4", "h5", "h6"):
         for x in block.find_all(name):
             t = _strip_when(text_of(x), today)
@@ -330,7 +333,7 @@ LEAD = re.compile(r"^(?:lees (?:meer|verder)|verder lezen|meer lezen|read more|m
 
 def _strip_when(t, today):
     """A title without the date and time that some sites put in the same heading: 'Vr 9 jan 20:30 | Quartet' -> 'Quartet'."""
-    t = LEAD.sub("", t)
+    t = FROM_TO.sub("", LEAD.sub("", t))
     ds = dates_in(t, today)
     if ds:
         for a, b, *_ in sorted(ds, reverse=True): t = t[:a] + " \u0001 " + t[b:]
@@ -388,6 +391,32 @@ def _machine_dates(block):
             try: out.append((date(int(m[1]), int(m[2]), int(m[3])), f"{m[4]}:{m[5]}" if m[4] and m[4] + m[5] != "0000" else None))
             except ValueError: pass
     return out
+
+
+DAYS_ONLY = re.compile(r"[\s\[\]\"',;]*(?:20\d\d-\d\d-\d\d[\s\[\]\"',;]*)*")
+
+
+def _own_days(block):
+    """Days that an item carries in its code: data-date="2026-12-27" or data-dates='["2027-01-11", "2027-01-25"]'. None when it carries none.
+    De Appel keeps its whole archive as hidden items under the heading of the next open day; only this tells them apart."""
+    for x in [block] + block.find_all(True):
+        for name in ("data-dates", "data-date"):
+            v = x.get(name)
+            if isinstance(v, str) and v.strip() and DAYS_ONLY.fullmatch(v):
+                return sorted({date(*map(int, m)) for m in re.findall(r"(20\d\d)-(\d\d)-(\d\d)", v) if _ok(*map(int, m))})
+    return None
+
+
+def _on_own_days(base, days, when, today, limit):
+    """One event per day still to come; open nearly every day for weeks is one run."""
+    ahead = [d for d in days if d >= today]
+    if len(ahead) > 12 and (ahead[-1] - ahead[0]).days <= 3 * len(ahead):
+        first = ahead[0]
+        for d in reversed(days):                              # back to where this run began
+            if d < first and (first - d).days <= 14: first = d
+        return [dict(base, d=first, ed=ahead[-1])]
+    h, eh = times_in(when)
+    return [dict(base, d=d, **({"h": h} if h else {}), **({"eh": eh} if h and eh else {})) for d in ahead[:limit]]
 
 
 def _day_headings(scope, today, blocks):
@@ -481,6 +510,8 @@ def _dated(block, link, opt, today, heading):
     if not ds and opt.get("recur") and _every(when, today):
         h, eh = times_in(when)
         return [{**base, "d": d, **({"h": h} if h else {}), **({"eh": eh} if h and eh else {})} for d in _every(when, today)]
+    own = None if ds else _own_days(block)
+    if own is not None: return _on_own_days(base, own, when, today, opt.get("dates", 12))
     if not ds:
         if heading is None or any(rx.search(when) for rx in (ISO, DMY, MDY)): return []      # its own date was not believable
         h, eh = times_in(when)
@@ -575,7 +606,7 @@ def read(html, url, today, **opt):
                 opt = dict(opt, when=f"{int(m.group(3))}-{int(m.group(2))}-{m.group(1)}")
             a = b if b.name == "a" and b.get("href") else next((x for x, _ in _links(b, url, opt)), None) or b.find_parent("a", href=True)
             found += _events_from(b, urljoin(url, a["href"]) if a is not None else url, opt, today, heads.get(id(b)))
-        return _dedupe(found)
+        return _outside_runs(_dedupe(found))
     links = _links(scope, url, opt)
     best = _dedupe(_from_links(scope, links, opt, today))
     if not opt.get("link"):                                   # a ticket link next to the event link splits its block: try the site's own links alone, then each family of them
@@ -612,6 +643,14 @@ def _from_links(scope, links, opt, today):
         top = max(size.values()) if size else 0
         good = [(f, e) for f, e in good if size[f] >= max(1, min(3, top // 4))]
     return [e for _, evs in good for e in evs]
+
+
+def _outside_runs(evs):
+    """A page can show the next opening day of a run next to the run itself: that one day is no event of its own."""
+    same = lambda a, b: a["t"] == b["t"] and a["u"] == b["u"]
+    runs = [e for e in evs if e.get("ed") and e.get("d")]
+    lone = [e for e in evs if not e.get("ed") and sum(same(e, x) for x in evs if not x.get("ed")) == 1]
+    return [e for e in evs if not any(e is x for x in lone) or not any(same(r, e) and r["d"] <= e["d"] <= r["ed"] for r in runs)]
 
 
 def _dedupe(evs):

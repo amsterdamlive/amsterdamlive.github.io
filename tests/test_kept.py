@@ -1,5 +1,5 @@
 """A source that fails keeps its old events for a week, then they leave the site."""
-import datetime, os, sys, unittest
+import contextlib, datetime, io, os, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import build
@@ -28,6 +28,20 @@ class Kept(unittest.TestCase):
         kept = lambda since: build.keep_old("comedycafe", [old("2027-02-01", "comedycafe")], {"comedycafe": since}, DAY)[1]
         self.assertEqual(len(kept("2026-12-12")), 1)
         self.assertIsNone(kept("2026-12-11"))
+
+    def test_a_day_nobody_can_believe_keeps_what_was_there(self):
+        ev = lambda t, d="2027-01-12", **x: dict({"s": "a", "v": "Zaal", "c": "talk", "d": d, "t": t}, **x)
+        old_ones, new = [ev(f"Old {i}") for i in range(200)], [ev("Next week", "2027-01-19"), ev("Run", ed="2027-03-01")]
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(build.believable("a", new + old_ones, [ev("Real", la=1), ev("Real", s="b")]), new + [ev("Real")])
+            self.assertEqual(build.believable("a", new + old_ones, old_ones), new)          # the mistake was on the site already
+        self.assertIn("!! a: 200 events at Zaal on 2027-01-12", log.getvalue())
+
+    def test_busy_days_that_are_real_stay(self):
+        for evs in ([{"s": "a", "v": "Zaal", "c": "film", "d": "2027-01-12", "t": f"Film {i}"} for i in range(60)],
+                    [{"s": "a", "v": f"Club {i}", "c": "club", "d": "2027-01-12", "t": f"Night {i}"} for i in range(60)],
+                    [{"s": "a", "v": "Zaal", "c": "talk", "d": "2027-01-12", "t": "Tour", "h": f"{i // 4:02d}:{i % 4 * 15:02d}"} for i in range(60)]):
+            self.assertEqual(build.believable("a", evs, []), evs)
 
 
 if __name__ == "__main__":

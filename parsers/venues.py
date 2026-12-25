@@ -170,7 +170,7 @@ VENUES = {
     "arcam": V("Arcam", "https://arcam.nl/bezoek/agenda/", "community", "Prins Hendrikkade 600", link=r"/events/.", museum=True),
     "arti": V("Arti et Amicitiae", "https://arti.nl/agenda", "community", "Rokin 112", link=r"/agenda/\d", museum=True, only=r"^(?!.*exclusief voor leden)"),
     "w139": V("W139", "https://w139.nl/en/events/?ical=1", "community", "Warmoesstraat 139", kind="ics", page="https://w139.nl/en/events/"),
-    "deappel": V("de Appel", "https://www.deappel.nl/nl/events/", "community", "Tolstraat 160", link=r"/events/\d+-"),
+    "deappel": V("de Appel", "https://www.deappel.nl/nl/events/", "community", "Tolstraat 160", link=r"/events/\d+-", item=".holding__event", title=".holding__event-title"),
     "unknownart": V("UNKnowN Art Gallery", "https://www.unknownartgallery.com/whats-on", "exhibition", "Meeuwenlaan 126"),
     "onrust": V("Galerie Onrust", "https://www.galerieonrust.nl/", "exhibition", "Planciusstraat 7"),
     "upstream": V("Upstream Gallery", "https://www.upstreamgallery.nl/", "exhibition", "Kloveniersburgwal 95", link=r"/exhibitions/\d+"),
