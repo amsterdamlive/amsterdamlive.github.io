@@ -386,7 +386,7 @@ def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
-    for f in ("nl", "ef", "fest", "qr", "dj", "g", "nd"):
+    for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
     j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
     if j and not keep.get("_j"): keep["_j"] = j
@@ -989,8 +989,12 @@ def main():
         import pics
         st = pics.fill(events, today)
         print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without")
+    def players():                                   # who plays on a club night, from its own page (lineups.py, lineups.json)
+        import lineups
+        st = lineups.fill(events, today)
+        print(f"  line-ups: {st['with names']} of {st['wanted']} club nights have names on their page, {st['read']} pages read")
     took("map pins and doubles")
-    side_by_side(prices, descriptions, pictures)     # mostly waiting for websites, and each fills its own fields
+    side_by_side(prices, descriptions, pictures, players)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
     took("prices, descriptions, pictures")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
@@ -1002,7 +1006,7 @@ def main():
         st = spoken.fill(events, lang_tags, today)
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
-    for e in events: e.pop("en", None)
+    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_lu", None); e.pop("_ll", None)
     try:                                             # wheelchair access per venue, for the venue page (access.py)
         import access
         n_acc, n_read = access.update(events, today)
