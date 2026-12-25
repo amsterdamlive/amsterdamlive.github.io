@@ -301,7 +301,7 @@ def fill(events, today, path=CACHE, fetcher=None):
         return got
 
     read = 0
-    with cf.ThreadPoolExecutor(12) as ex:
+    with cf.ThreadPoolExecutor(24) as ex:                        # one thread per site, so a long list (Jamr) does not keep the others waiting
         for got in ex.map(site, queue.values()):
             lost = [u for u, v in got.items() if not v[0] and cache.get(u, [[]])[0]]
             for u in lost: got[u][0], got[u][3] = cache[u][0], (cache[u][3:] or [{}])[0]                                  # a line-up rarely goes away: more likely the page changed or did not load well
