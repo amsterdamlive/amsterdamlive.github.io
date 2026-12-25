@@ -131,7 +131,7 @@ SOURCES = {
     "ia_kleinekomedie": ("De Kleine Komedie (via I amsterdam)", "https://www.iamsterdam.com/uit/agenda/voorstellingen/theater-en-podiumkunsten/de-kleine-komedie"),
     "ia_melkweg": ("Melkweg (via I amsterdam)", "https://www.iamsterdam.com/uit/agenda/nachtleven/clubbing/melkweg"),
     "iamsterdamballet": ("I amsterdam (Dutch National Opera & Ballet nights)", "https://www.iamsterdam.com/en/whats-on/calendar/theatre-and-stage/stage/dutch-national-opera-and-ballet"),
-    "weekly": ("Weekly nights (entered by hand)", "https://github.com/amsterdamlive/amsterdamlive/blob/main/parsers/weekly.py"),
+    "weekly": ("Weekly nights (entered by hand)", "https://github.com/amsterdamlive/amsterdamlive.github.io/blob/main/parsers/weekly.py"),
     "watkanikdoen": ("Wat kan ik doen?", "https://watkanikdoen.nl/acties"),
     "rightsforum": ("The Rights Forum", "https://rightsforum.org/agenda/"),
     "xr": ("Extinction Rebellion NL", "https://extinctionrebellion.nl/events/"),

@@ -25,7 +25,7 @@ SMALL = 3          # sources that never list more than this are often just empty
 # One number per day and source: events read, or one of these
 FAILED, QUIET, ABSENT = -1, -2, None      # could not read it (old events kept) / the venue itself says it lists nothing / not a source yet
 
-# Known and accepted (see the handover): listed at the bottom, never as a problem
+# Known and accepted: listed at the bottom, never as a problem
 KNOWN = {
     "aralez": "blocks automatic readers", "schooloflife": "blocks automatic readers",
     "muziekgebouw": "blocks us, covered through I amsterdam", "bijlmerparktheater": "blocks us, covered through I amsterdam",

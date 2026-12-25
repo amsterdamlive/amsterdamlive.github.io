@@ -9,7 +9,7 @@ Where it looks, in order:
      that the same site gives for two different pages is the site's general blurb, not the film's, and is dropped.
 Trailers are never searched for: a wrong trailer is worse than none.
 
-Language (Gil, 8 Dec 2026): a Dutch text is shown in English (translate.py) only when the film has an English friendly
+Language: a Dutch text is shown in English (translate.py) only when the film has an English friendly
 screening (ef: English spoken or English subtitles). Otherwise the Dutch text stays. English text is shown as is.
 
 Each page is fetched once and kept in filmmeta.json under "_pages" (empty results are tried again after 14 days).
@@ -17,7 +17,7 @@ Each page is fetched once and kept in filmmeta.json under "_pages" (empty result
 import datetime, html as _html, re, subprocess, time
 import saved
 
-UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
+UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 FL = "https://www.filmladder.nl/film/"
 SKIP_URL = re.compile(r"(?i)//tickets?\.|ticketmatic|flow_configs|/kaartjes/|/tickets?/|eventbrite|^https?://[^/]+/?$|"
                       r"/agenda-het-documentaire-paviljoen|/programma/[a-z]+-\d{4}$|radar\.squat\.net")

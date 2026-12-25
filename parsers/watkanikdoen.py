@@ -10,7 +10,7 @@ import datetime, json, os, re, subprocess, time
 from bs4 import BeautifulSoup
 
 API = "https://watkanikdoen.nl/api/v1/acties"
-UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
+UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 MAX_BACK = 8        # list pages to read backwards from the end, at most
 HORIZON = 150       # days ahead to keep
 AMS = re.compile(r"\bamsterdam\b", re.I)

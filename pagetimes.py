@@ -14,7 +14,7 @@ import reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "times.json")
-UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
+UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 SOURCES = ("tolhuistuin", "cinetol", "iamsterdam", "odessa", "marineterrein", "amsterdammuseum", "parallel", "radion", "dehallen",
            "vrankrijk", "likeminds", "westergas", "orgelpark", "amsterdamalternative")
 # sources whose event pages also give an end time: events that already have a start time are read for the end time too

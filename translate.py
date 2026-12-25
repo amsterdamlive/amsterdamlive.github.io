@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "translations.json")
 MAX_CHARS = int(os.environ.get("TRANSLATE_MAX_CHARS", "30000"))   # per run, far below the free 500,000 a month
 BATCH = 40
-UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
+UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 
 
 FORGET_DAYS = 30        # a text that has not been on the agenda for this long is forgotten

@@ -10,7 +10,7 @@
    b. the size in the address (w=2400, width=3840, 1500w), when the address is not signed;
    c. the sizes that WordPress and Webflow make of every picture.
    Every answer is measured: wide enough for our wall, clearly lighter, and the same cut unless only another cut is light.
-5. No smaller version: the exhibition keeps its own picture, however heavy (Gil, 25 Dec 2026). Only for a museum's own photo,
+5. No smaller version: the exhibition keeps its own picture, however heavy. Only for a museum's own photo,
    where any photo will do, one under HEAVY goes first.
 
 Pictures are never copied: the site shows them from the museum's own server, and only where that server allows it

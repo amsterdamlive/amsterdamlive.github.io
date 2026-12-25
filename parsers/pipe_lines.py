@@ -1,5 +1,4 @@
-"""Shared format for sites that block automated browsers (De Zwijger, The School of Life).
-Claude fetches them with WebFetch and saves lines: 'YYYY-MM-DD | HH:MM | title | url'."""
+"""A plain list of events, one per line: 'YYYY-MM-DD | HH:MM | title | url'. For a source that has no page we can read."""
 import datetime
 def parse_lines(text, today, source, venue, cat):
     out=[]; end=today+datetime.timedelta(days=120)

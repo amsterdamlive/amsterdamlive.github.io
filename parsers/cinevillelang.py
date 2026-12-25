@@ -14,7 +14,7 @@ build.py then moves the film-level extras into films.json, one entry per film, s
 import datetime, json, re, subprocess, time
 
 API = "https://api.cineville.nl/events/search"
-UA = "amsterdamlive-agenda (non-commercial hobby site; github.com/amsterdamlive/amsterdamlive)"
+UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 DAYS = 21
 # our venue name -> Cineville venue id (api.cineville.nl/venues)
 VENUES = {

@@ -32,9 +32,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # BEFORE LAUNCH (Gil, 10 Dec 2026): while nobody uses the site yet, refresh once a day to visit the sources less.
+  # BEFORE LAUNCH: while nobody uses the site yet, refresh once a day to visit the sources less.
   # Quick refreshes and the afternoon full refresh are skipped; pushes and "full-now" always run.
-  # At launch set PRELAUNCH to "false" (see the handover).
+  # At launch set PRELAUNCH to "false" (the afternoon and quick refreshes, the health report and the same-day deals start with it).
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -84,7 +84,7 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && [ -n "${{ github.event.before }}" ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")
             echo "$changed"
-            if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '^(template\.html|README\.md|static/[^/]+\.html)$'; then fast=true; fi
+            if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '^(template\.html|README\.md|LICENSE|docs/.*|static/[^/]+\.(html|txt|xml))$'; then fast=true; fi
           fi
           quick=false
           if [ "${{ github.event.schedule }}" = "17 9,12,18,21 * * *" ] || [ "${{ inputs.mode }}" = "quick" ]; then quick=true; fi

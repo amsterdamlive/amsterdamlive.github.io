@@ -1,14 +1,14 @@
 name: Dump source data (manual, for development)
 
 # Runs the same download step as a refresh, but publishes nothing. It saves the raw source pages
-# (_data/) and a few probes as a downloadable artifact, so parsers can be tested against what
+# (_data/) as a downloadable artifact, so parsers can be tested against what
 # GitHub's runner actually sees. Start it with "Run workflow". Files are kept for 3 days.
 
 on:
   workflow_dispatch:
     inputs:
       only_probes:
-        description: "Skip the full source download and run only the probes"
+        description: "Skip the full source download and only check and time the price readers on live event pages"
         type: boolean
         default: false
       check_tools:
@@ -60,17 +60,6 @@ jobs:
       - name: Fetch listings
         if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
         run: python fetch.py
-
-      - name: Probe Resident Advisor for a price field
-        if: ${{ !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
-        continue-on-error: true
-        run: |
-          mkdir -p _data/probe
-          cat > _data/probe/ra_query.json <<'EOF'
-          {"operationName":"GET_EVENT_LISTINGS","query":"query GET_EVENT_LISTINGS($filters: FilterInputDtoInput, $pageSize: Int, $page: Int) { eventListings(filters: $filters, pageSize: $pageSize, page: $page) { data { event { id title cost isTicketed contentUrl } } totalResults } }","variables":{"filters":{"areas":{"eq":29}},"pageSize":5,"page":1}}
-          EOF
-          curl -sS -m 60 -X POST https://ra.co/graphql -H "Content-Type: application/json" -H "Referer: https://ra.co/events/nl/amsterdam" -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36" --data @_data/probe/ra_query.json -o _data/probe/ra_cost.json -w "%{http_code}\n" | tee _data/probe/ra_cost.status
-          head -c 1500 _data/probe/ra_cost.json || true
 
       - name: Get the pages of an earlier run
         if: ${{ inputs.samples != '' && inputs.samples != 'now' }}
@@ -149,11 +138,6 @@ jobs:
         if: ${{ inputs.only_probes && !inputs.check_tools }}
         continue-on-error: true
         run: python -u live_check_tickets.py
-
-      - name: Probe Paradiso ticket pages
-        if: ${{ inputs.only_probes && !inputs.check_tools }}
-        continue-on-error: true
-        run: python -u probe_paradiso.py
 
       - name: Time the production price step
         if: ${{ inputs.only_probes && !inputs.check_tools }}
