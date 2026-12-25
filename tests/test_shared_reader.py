@@ -78,6 +78,28 @@ class Read(unittest.TestCase):
         self.assertEqual((f.get("h"), f.get("eh"), f.get("p")), ("19:30", "23:00", "39"))
 
 
+class OwnDays(unittest.TestCase):
+    """Items that carry their days in the code, the way de Appel keeps its archive under the heading of the next open day."""
+    def block(self, days, words, slug="x", name="data-dates"):
+        return f"<div class=ev {name}='{days}'><div class=name><a href='/events/{slug}'>{words}</a></div></div>"
+    def read(self, *blocks, **opt):
+        return _auto.read("<body><main><div class=day>december 27</div><div>" + "".join(blocks) + "</div></main></body>", "https://x.nl/", T, **opt)
+
+    def test_old_items_do_not_get_the_date_above_them(self):
+        got = self.read(self.block("2026-12-27", "12:00–18:00<br><p>Opening</p>", "1", "data-date"), self.block('["2021-04-29"]', "20:00–21:00<br><p>Interview</p>", "2"),
+                        self.block("[]", "18:00<br><p>Livestream</p>", "3"), link=r"/events/.")
+        self.assertEqual([(e["t"], e["d"], e["h"], e["eh"]) for e in got], [("Opening", D(2026, 12, 27), "12:00", "18:00")])
+
+    def test_only_the_days_to_come(self):
+        got = self.read(self.block('["2026-11-30","2027-01-11","2027-01-25"]', "19:00–21:00<br><p>Koor</p>"), item=".ev", title=".name")
+        self.assertEqual([(e["t"], e["d"], e["h"]) for e in got], [("Koor", D(2027, 1, 11), "19:00"), ("Koor", D(2027, 1, 25), "19:00")])
+
+    def test_open_nearly_every_day_is_one_run(self):
+        days = [str(D(2026, 12, 12) + datetime.timedelta(days=i)) for i in range(40) if i % 7 != 2]
+        got = self.read(self.block("2026-12-27", "12:00–18:00<br><p>Show</p>", name="data-date"), self.block(str(days).replace("'", '"'), "12:00–20:00<br><p>Show</p>"), item=".ev", title=".name")
+        self.assertEqual([(e["t"], e["d"], e.get("ed")) for e in got], [("Show", D(2026, 12, 12), D(2027, 1, 20))])
+
+
 class Spare(unittest.TestCase):
     html = page([item("a", "Trio Alfa", "za 9 januari 20:30"), item("b", "Bert Blom", "zo 10 januari 15:00"), item("c", "Koor Cirkel", "vr 15 januari 20:00"), item("d", "Dans Delta", "za 16 januari 20:00")])
     def old(self, *rows): return [{"t": t, "d": d, "v": "Zaal", "c": "live", "s": "zaal", "u": "https://x.nl", "p": "€10"} for t, d in rows]

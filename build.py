@@ -785,6 +785,28 @@ def keep_old(k, previous, since, today):
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)
     return first, evs
 
+TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
+
+def crowded(evs):
+    """{(place, day): its events} where a source puts more on one day than a place can hold: old events read with today's date."""
+    days = {}
+    for e in evs:
+        if not e.get("ed") and e.get("c") != "film": days.setdefault((e.get("v"), e["d"]), []).append(e)
+    return {k: x for k, x in days.items() if len({e["t"] for e in x}) > TOO_MANY}
+
+def believable(k, evs, previous):
+    """A source's events without the days nobody can believe; those days keep what the site already showed."""
+    bad = crowded(evs)
+    if not bad: return evs
+    before = [e for e in previous if e["s"] == k]
+    wrong, was = {id(e) for x in bad.values() for e in x}, crowded(before)
+    out = [e for e in evs if id(e) not in wrong]
+    for (v, d), x in bad.items():
+        old = [] if (v, d) in was else [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e.get("v"), e["d"]) == (v, d) and not e.get("ed")]
+        print(f"  !! {k}: {len(x)} events at {v} on {d} cannot be right, kept the {len(old)} from before")
+        out += old
+    return out
+
 def side_by_side(*steps):
     """Run steps at the same time. One that fails is left out, like every step of the build that is not essential."""
     def one(step):
@@ -831,6 +853,8 @@ def main():
             if not per.get(k) and os.path.exists(f) and fs.nothing_yet(k, open(f, errors="ignore").read(), today, k in old): EMPTY.add(k)
         except Exception as ex: print(f"  !! {k}: {ex}")
     import _spare
+    for k in per:
+        if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     for k, evs in per.items():
         if not evs and k not in EMPTY and k in SOURCES and not k.startswith("ia_"):     # the page is there but our reader finds nothing: ask the shared reader
             found, sees = _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], [e for e in previous if e["s"] == k], today)
