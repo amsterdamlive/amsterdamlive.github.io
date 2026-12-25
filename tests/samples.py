@@ -4,6 +4,7 @@
     python3 tests/samples.py make _data bimhuis ra   # new samples for these sources (after a site changed its pages), or "all"
     python3 tests/samples.py accept bimhuis          # the reader now reads the old sample differently on purpose: remember the new result
     python3 tests/samples.py trim bimhuis            # make a large sample smaller
+    python3 tests/samples.py clean                   # take e-mail addresses and mobile numbers out of samples that still have them
     python3 tests/samples.py list                    # sources with and without a sample
 
 No list of sources to keep up here: a sample is made for whatever build.collect() can read from the downloaded pages. From a
@@ -96,6 +97,16 @@ def problems(sample):
 
 
 # ------------------------------------------------------------------ making samples
+MAIL = re.compile(r"[\w.+-]+(?:@|%40|&#64;|\\u0040)(?!example\.org)(?:[\w-]+\.)+(?!(?:jpe?g|png|webp|gif|svg|avif|css|js|stop|outside|prevent|self|once)\b)[a-z]{2,}", re.I)
+MOBILE = re.compile(r"(?<![\w/=.-])(?:\+31|0031|0)[ -]?(?:\(0\)[ -]?)?6(?:[ -]?\d){8}(?!\d)")
+HIDDEN = re.compile(r"""(data-cfemail=\\?["']|email-protection#)[0-9a-f]+""")
+
+
+def anonymous(text):
+    """The page without anybody's e-mail address or mobile number: the samples are public."""
+    return HIDDEN.sub(r"\g<1>00", MOBILE.sub("0600000000", MAIL.sub("name@example.org", text)))
+
+
 def group(name):
     """Files that belong together: bimhuis/..., detail/bimhuis/..., bimhuis.md, bimhuis.html, cavia_0.md and cavia_1.md."""
     parts = name.split("/")
@@ -136,13 +147,15 @@ def cut(files, day, need):
     return out
 
 
-def store(name, day, files, per):
+def store(name, day, files, per, facts=None):
+    """facts: the counts and events as they were, when only the pages changed."""
     os.makedirs(STORE, exist_ok=True)
-    raw = json.dumps({"day": day.isoformat(), "count": {k: len(v) for k, v in sorted(per.items())},
-                      "events": {k: [brief(e) for e in v[::(len(v) - 1) // REMEMBER + 1]] for k, v in sorted(per.items())}, "files": files}, ensure_ascii=False).encode()
+    files = {n: anonymous(t) for n, t in files.items()}
+    facts = facts or {"count": {k: len(v) for k, v in sorted(per.items())}, "events": {k: [brief(e) for e in v[::(len(v) - 1) // REMEMBER + 1]] for k, v in sorted(per.items())}}
+    raw = json.dumps({"day": day.isoformat(), "count": facts["count"], "events": facts["events"], "files": files}, ensure_ascii=False).encode()
     with open(path(name), "wb") as f: f.write(gzip.compress(raw, 9, mtime=0))
     kb = os.path.getsize(path(name)) // 1000
-    print(f"  {name:24} {kb:4} kB, {len(files)} pages, " + ", ".join(f"{k} {len(v)}" for k, v in per.items()) + ("   <-- large" if kb > MAX_KB else ""), flush=True)
+    print(f"  {name:24} {kb:4} kB, {len(files)} pages, " + ", ".join(f"{k} {n}" for k, n in facts["count"].items()) + ("   <-- large" if kb > MAX_KB else ""), flush=True)
 
 
 def one(job):
@@ -184,6 +197,21 @@ def trim(only):
         store(name, day, files, {k: v for k, v in collect(files, day)[0].items() if k in s["events"] and v})
 
 
+def cleaned(name):
+    s = load(name); files = {n: anonymous(t) for n, t in s["files"].items()}
+    if files == s["files"]: return name, ""
+    bad = problems({**s, "files": files})
+    if not bad: store(name, datetime.date.fromisoformat(s["day"]), files, {}, s)
+    return name, "; ".join(bad) or "cleaned"
+
+
+def clean(only):
+    import concurrent.futures as cf
+    with cf.ProcessPoolExecutor() as ex:
+        for name, said in ex.map(cleaned, sorted(only) or saved_names()):
+            if said not in ("", "cleaned"): print(f"  {name}: not cleaned, the reader needs what was taken out: {said}")
+
+
 def overview():
     have = {k for n in saved_names() for k in load(n)["events"]}
     hand = always()
@@ -195,5 +223,6 @@ if __name__ == "__main__":
     if cmd == "make" and rest: make(rest[0], set(rest[1:]))
     elif cmd == "accept" and rest: accept(rest)
     elif cmd == "trim" and rest: trim(rest)
+    elif cmd == "clean": clean(rest)
     elif cmd == "list": overview()
     else: sys.exit(__doc__)

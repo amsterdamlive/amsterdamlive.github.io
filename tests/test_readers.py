@@ -13,6 +13,15 @@ class Readers(unittest.TestCase):
                 bad = samples.problems(samples.load(name))
                 self.assertFalse(bad, "\n  " + "\n  ".join(bad) + f"\n  Meant to change? python3 tests/samples.py accept {name}")
 
+    def test_samples_are_anonymous(self):
+        for name in samples.saved_names():
+            for text in samples.load(name)["files"].values():
+                self.assertEqual(text, samples.anonymous(text), f"{name} has an e-mail address or mobile number. Run: python3 tests/samples.py clean")
+
+    def test_anonymous(self):
+        self.assertEqual(samples.anonymous('Mail jan.jansen@gmail.com or 06-12 34 56 78, id 0612345678901, img a@2x.png <a data-cfemail="a1b2">'),
+                         'Mail name@example.org or 0600000000, id 0612345678901, img a@2x.png <a data-cfemail="00">')
+
     def test_the_check_can_fail(self):
         names = samples.saved_names()
         if not names: self.skipTest("no samples yet")
