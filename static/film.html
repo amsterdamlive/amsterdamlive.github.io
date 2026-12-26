@@ -371,7 +371,7 @@ function areaPanelH(open,counts,sel,act="f.area",clr="f.clrarea",unit="screening
 }
 const subH=e=>(e.dub?'<em class="dub">NL dub</em>':(e.sb&&e.sb.length?`<em>${esc(e.sb.map(x=>x.toUpperCase()).join('+'))} subs</em>`:''))+(e.fx||[]).map(x=>`<em class="fx">${esc(x)}</em>`).join('');
 
-Promise.all([fetch('events.json').then(r=>r.json()),fetch('films.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,F])=>{
+Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,F])=>{
   const all=(D.events||D).filter(e=>e.c==='film'&&!span(e)&&e.t&&fk(e)===KEY);
   const up=all.filter(e=>e.d>=today&&!gone(e)).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
   const info=F[KEY]||{}, first=up.find(e=>!e.dub)||up[0]||all[0]||{};

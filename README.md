@@ -87,6 +87,14 @@ ar district, a also listed on.
 Film screenings also carry: lg spoken languages, sb subtitle languages, dub dubbed into Dutch, ef English-friendly
 (English spoken or English subtitles), yr/du/dr/gn/rt/sy year, minutes, director, genres, TMDB score, short synopsis.
 
+## What the pages download
+
+`pagedata.py` cuts `events.json` into the files the pages load, so today shows quickly on a slow connection: `soon.json`
+(yesterday to the day after tomorrow), `agenda.json` (all but film screenings), `cinema.json` (film screenings) and
+`exhibitions.json`. The front page draws from one small part first, then again from everything (`fromData` and `allIn` in
+`template.html`): anything worked out from all listings belongs inside `fromData(...)`. `events.json` itself is read only
+by the next refresh and the check scripts.
+
 ## Film language, pictures and film pages (2 Dec 2026)
 
 - `parsers/cinevillelang.py` reads Cineville's public screenings API for the 21 Amsterdam member cinemas (one request a
