@@ -3,7 +3,7 @@
 fetch() is called by fetch.py and writes _data/ra/pNNN.json; parse_pages() is called by build.py.
 RA times are local Amsterdam time already. Nights that run past midnight keep the start date.
 """
-import datetime, json, os, re, subprocess, tempfile, time
+import datetime, html, json, os, re, subprocess, tempfile, time
 
 try:
     from _price import clean as clean_price
@@ -11,6 +11,7 @@ except ImportError:
     from parsers._price import clean as clean_price
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import lineups
 from nights import tidy_sounds
 
 URL = "https://ra.co/graphql"
@@ -22,7 +23,7 @@ QUERY = ("query GET_EVENT_LISTINGS($filters: FilterInputDtoInput, $filterOptions
          "event { id title date startTime endTime contentUrl isTicketed cost tickets(queryType: AVAILABLE) { title priceRetail validType } venue { id name area { name } } "
          "artists { name } genres { name } } } totalResults } }")
 QUERY_ADDR = QUERY.replace("venue { id name area { name } }", "venue { id name address area { name } }")   # address: for map pins
-QUERY_FULL = QUERY_ADDR.replace("artists { name }", "artists { name contentUrl soundcloud website }")   # links: for the line-up
+QUERY_FULL = QUERY_ADDR.replace("artists { name }", "lineup artists { name contentUrl soundcloud website }")   # links and the line-up as the club wrote it
 AWAY = re.compile(r"\b(haarlem|alkmaar|beverwijk|hoorn|purmerend|hilversum|utrecht|bloemendaal|zandvoort|ijmuiden)\b", re.I)   # RA's Amsterdam area reaches this far
 LIVE = re.compile(r"\b(live|concert|orchestra|choir|recital)\b", re.I)
 
@@ -126,6 +127,11 @@ def parse_pages(pages, today):
             if price: ev["p"] = price
             line = [[re.sub(r"\s*\(\d+\)$", "", re.sub(r"\s+", " ", a["name"]).strip()), own_link(a)] for a in v.get("artists") or [] if (a.get("name") or "").strip()]
             if line: ev["dj"] = line[:40]
+            wrote = v.get("lineup") or ""                  # known artists stand in tags; what is left are the names RA has no page for
+            if re.search(r"\bplease\b|\blocation\b|\b\d{4} ?[A-Z]{2}\b", wrote, re.I) or len(wrote) > 6000: wrote = ""      # an advert with addresses in it
+            wrote = re.sub(r"</artist>([\s\xa0]*[(\[][^()\[\]]*[)\]])?", r"\1\n", re.sub(r"(?<=[\w)\]])[\s\xa0]+(?=<artist)", "\n", wrote))
+            told = lineups.in_list(html.unescape(re.sub(r"</?artist[^>]*>", "", wrote)))
+            if told and [lineups.key(n) for n in told] != [lineups.key(title)]: ev["_ln"] = told[:60]
             sounds = tidy_sounds(g.get("name") for g in v.get("genres") or [])
             if sounds: ev["g"] = sounds
             artists = [a["name"] for a in v.get("artists") or [] if a.get("name")]
@@ -134,4 +140,48 @@ def parse_pages(pages, today):
             if AWAY.search(" ".join((addr, ev["v"]))) and not re.search(r"(?i)\bamsterdam\b", addr): continue
             if addr and not re.search(r"(?i)\b(tba|tbc|secret|announced)\b", addr): ev["addr"] = addr
             out.append(ev)
+    return out
+
+
+# ---------- the page of a DJ, by name ----------
+FIND = "search(searchTerm: %s, limit: 16, indices: [ARTIST], includeNonLive: false) { id value countryName }"
+PAGE = "artist(id: %s) { name contentUrl soundcloud website }"
+HOME = "Netherlands"
+
+
+def _ask(fields):
+    """Several questions in one request. Returns {alias: answer}, or None when RA does not answer."""
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f: out = f.name
+    try:
+        code = _post({"query": "query { " + " ".join(f"{a}: {q}" for a, q in fields.items()) + " }"}, out)
+        d = json.load(open(out)).get("data") if code == "200" else None
+        return d if isinstance(d, dict) else None
+    except Exception: return None
+    finally: os.remove(out)
+
+
+def the_one(name, hits):
+    """The artist with exactly this name. More than one, or a short name from abroad ('Della'): probably somebody else, so nobody."""
+    same = [h for h in hits or [] if lineups.key(re.sub(r"\s*\(\d+\)$", "", h.get("value") or "")) == lineups.key(name)]
+    here = [h for h in same if h.get("countryName") == HOME]
+    if len(here) == 1: return here[0]
+    full = len(re.sub(r"^dj ", "", name.lower()).split()) > 1 and len(lineups.key(name)) > 7
+    return same[0] if len(same) == 1 and (full or re.search(r"\d\d", name)) else None
+
+
+def find(names, ten=10, gap=1.0):
+    """{name: link or ""} for DJs without a link. Names that could not be asked are left out."""
+    out = {}
+    for i in range(0, len(names), ten):
+        some = names[i:i + ten]
+        got = _ask({f"n{k}": FIND % json.dumps(n, ensure_ascii=False) for k, n in enumerate(some)})
+        time.sleep(gap)
+        if got is None: break
+        one = {n: the_one(n, got.get(f"n{k}")) for k, n in enumerate(some)}
+        pages = {}
+        if any(one.values()):
+            pages = _ask({f"n{k}": PAGE % json.dumps(str(one[n]["id"])) for k, n in enumerate(some) if one[n]})
+            time.sleep(gap)
+            if pages is None: break
+        for k, n in enumerate(some): out[n] = own_link(pages.get(f"n{k}") or {})
     return out

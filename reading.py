@@ -40,6 +40,12 @@ def known(url):
     return url in _pages
 
 
+def of_site(host, most=40):
+    """(address, text) of the pages of one site that this run has opened, the last ones first."""
+    for u in [u for u in list(_pages) if urlsplit(u).netloc == host][-most:][::-1]:
+        yield u, zlib.decompress(_pages[u]).decode("utf-8")
+
+
 def page(url, ask, gap=1.0):
     """The page from this run's memory, or else ask(): one request at a time per site, gap seconds apart.
     ask gives the text, or None when the site did not give it; what it raises is passed on. Only a good page is kept."""

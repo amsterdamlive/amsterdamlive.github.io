@@ -57,31 +57,36 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .dh{font:400 20px/1 var(--display);text-transform:uppercase;margin:14px 0 6px;display:flex;gap:8px;align-items:baseline}
 .dh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
-.evl{border:1.5px solid var(--ink);background:var(--card)}
-.ev{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:3px 16px;align-items:center;padding:11px 14px 11px 20px;border-top:1px solid var(--line)}
-.ev:first-child{border-top:0}
-.ev::before{content:"";position:absolute;left:0;top:0;bottom:0;background:var(--tc)}
-.ev .t{font:400 22px/1 var(--display);color:var(--hred);align-self:start;padding-top:2px}
-.ev .t small{display:block;font:700 10px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-top:4px}
-.ev .tt{font:800 16px/1.3 var(--body);text-decoration:none}.ev .tt:hover{text-decoration:underline}
-.ev p{margin:3px 0 0;font:500 13px/1.45 var(--body);color:var(--mute)}
+/* rows: the same as on the agenda (index.html, "The list"), without the venue and the buttons */
+.evl{--tw:72px;--le:calc(var(--tw) + 150px);--tt:#423B37;border:1.5px solid var(--ink);background:var(--card)}
+.ev{--ga:var(--tc);--gb:var(--tc);--s:17%;--s2:7%;--sl:13%;position:relative;display:grid;grid-template-columns:78px minmax(0,1fr) 124px 92px;grid-template-areas:"t mid k pr";gap:0 10px;align-items:center;padding:11px 14px 12px 0;background:linear-gradient(90deg,var(--card) var(--tw),transparent var(--tw)),linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent) var(--tw),transparent var(--le)),linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),color-mix(in srgb,var(--gb) var(--s2),transparent) 24%,transparent 48%),var(--card);background-origin:border-box}
+.ev+.ev{border-top:1px solid #EEE9E0}
+.ev::before{content:"";position:absolute;left:var(--tw);top:0;bottom:0;width:4px;background:var(--tc)}.ev+.ev::before{top:-1px}
+.ev .t{grid-area:t;align-self:start;font:400 16px/1.15 var(--display);letter-spacing:.035em;color:#6F6860;padding:1px 0 0 23px;white-space:nowrap}
+.ev .t.nw{font-size:18px;padding:0 0 0 14px;color:var(--hred)}
+.ev .t.wd{font:600 12px/1.3 var(--body);letter-spacing:0;color:var(--soft);padding:3px 7px 0 14px;white-space:normal}
+.ev .t small{display:block;margin-top:2px;font:500 11.5px/1.3 var(--body);letter-spacing:-.01em;color:#6B645C}.ev .t.nw small{font-size:12px;letter-spacing:0}
+.ev .mid{grid-area:mid}.ev .tt{font:700 16px/1.3 var(--body);color:var(--tt);text-decoration:none;overflow-wrap:anywhere}.ev .tt.up{font-size:14.5px;letter-spacing:.01em}.ev .tt:hover{text-decoration:underline}
+.ev p{margin:3px 0 0;font:500 13px/1.45 var(--body);color:var(--soft)}
+.ev .so{margin-left:6px;font:700 12px var(--body);color:var(--hred)}
+.ev .k7{grid-area:k;display:flex}.ev .tyn{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--tc) 14%,transparent);padding:3px 8px 4px;white-space:nowrap;font:700 12px/1.25 var(--body);color:color-mix(in srgb,var(--td) 88%,#000)}
+.ev .pr{grid-area:pr;font:600 14px/1.25 var(--body);color:var(--tt);text-align:right;font-variant-numeric:tabular-nums}.ev .pr.fr0{font-weight:700;color:#24593A}
 .ty{font:800 11px var(--body);letter-spacing:.07em;text-transform:uppercase}
 /* club nights: the edge and the sound bars share one fade, the row has a soft glow, and two colours take turns; the bars move only while the club is open */
 .clb{--c1:126,48,64;--c2:207,143,152;--clb:linear-gradient(rgb(var(--c2)),rgb(var(--c1)))}
 .clb.two{--c1:110,63,102;--c2:189,151,189}
-.ev.clb{background:radial-gradient(60% 135% at 0% 100%,rgba(var(--c1),.2),transparent 72%),radial-gradient(48% 145% at 100% 0%,rgba(var(--c2),.36),transparent 72%),var(--card)}
-.ev.clb::before{background:var(--clb)}.clb .ty{white-space:nowrap}
-.eq{display:inline-flex;align-items:flex-end;gap:2px;width:18px;height:12px;margin-right:6px;vertical-align:-1px}
-.eq b{width:3px;height:100%;background:var(--clb);transform:scaleY(.45);transform-origin:50% 100%}
+.ev.clb{--ga:rgb(var(--c1));--gb:rgb(var(--c2));--s:27%;--s2:13%;--sl:30%}
+.ev.clb::before{background:var(--clb)}
+.eq{display:inline-flex;align-items:flex-end;gap:1.5px;width:15px;height:10px;margin-right:6px}
+.eq b{width:3px;height:100%;background:var(--td);transform:scaleY(.45);transform-origin:50% 100%}
 .eq b:nth-child(2){transform:scaleY(.95)}.eq b:nth-child(3){transform:scaleY(.65)}.eq b:nth-child(4){transform:scaleY(.35)}
 @keyframes eq{0%{transform:scaleY(.3)}22%{transform:scaleY(.9)}40%{transform:scaleY(.5)}63%{transform:scaleY(1)}82%{transform:scaleY(.4)}100%{transform:scaleY(.3)}}
 @media(prefers-reduced-motion:no-preference){.eq.on b{animation:eq 2.1s ease-in-out infinite}.eq.on b:nth-child(2){animation-duration:1.7s;animation-delay:-.9s}.eq.on b:nth-child(3){animation-duration:2.4s;animation-delay:-1.5s}.eq.on b:nth-child(4){animation-duration:1.9s;animation-delay:-.4s}}
 .sep{color:#aaa39a;margin:0 5px}
-.pr{font:700 14px var(--body);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.pr.fr0{color:#2E6B45}
 .film{padding:11px 14px 12px 20px;border-top:1px solid var(--line);position:relative}
 .film:first-child{border-top:0}
 .film::before{content:"";position:absolute;left:0;top:0;bottom:0;background:#46698F}
-.film b{font:800 16px/1.3 var(--body);display:block}
+.film b{font:700 16px/1.3 var(--body);color:var(--tt);display:block}
 .film .fm{font:500 12.5px var(--body);color:var(--soft)}
 .shows{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .shows a{display:inline-flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 8px 3px;border:1.5px solid var(--ink);background:#fff;font:700 13px/1.15 var(--body);text-decoration:none}
@@ -103,7 +108,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .empty{padding:22px;text-align:center;background:var(--card);border:1.5px dashed var(--ink)}
 .more{all:unset;cursor:pointer;display:block;margin:10px auto 0;font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid var(--ink)}
 @media(max-width:820px){.hero{grid-template-columns:1fr}#vmap{border-left:0;border-top:1.5px solid var(--ink);min-height:200px}.cols{grid-template-columns:1fr}}
-@media(max-width:600px){body{padding:8px 6px 40px}.wrap{padding:12px}.ev{grid-template-columns:54px minmax(0,1fr);padding:11px 10px 11px 15px}}
+@media(max-width:600px){body{padding:8px 6px 40px}.wrap{padding:12px}}
 
 /* header and tabs: exactly the main page's sizes, so nothing jumps between pages */
 .flag h1{font-size:clamp(30px,8vw,58px)}
@@ -118,9 +123,11 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 @media(max-width:700px){.foot a{display:inline-block;padding:6px 0}}
 .foot{margin-top:18px;border-top:3px solid var(--ink);padding-top:12px;font:500 13px var(--body);color:#3b3835;display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap}
 .foot span:first-child{max-width:62ch}.foot span+span{display:flex;gap:14px}.foot a{font-weight:800;color:inherit}
-/* rows: same type and price place as the agenda */
-.ev .tt{font-size:15.5px}.ev::before,.film::before{width:4px}.ev .t .pp{display:none}
-@media(max-width:600px){.ev .pr{grid-column:2;text-align:left;display:none}.ev{align-items:start}.ev .t .pp{display:block;font:700 11px/1.2 var(--body);color:var(--ink);margin-top:6px}.ev .t .pp.fr0{color:#2E6B45}
+/* phones: the type and the price on the last line */
+.film::before{width:4px}
+@media(max-width:600px){.evl{--tw:59px;--le:calc(var(--tw) + 110px)}.ev{grid-template-columns:67px minmax(min-content,1fr) minmax(0,auto);grid-template-areas:"t mid mid" "t k pr";gap:0 6px;padding:10px 12px 11px 0}
+  .ev .t{font-size:15px;letter-spacing:.02em;padding:2px 0 0 15px}.ev .t.nw{font-size:16.5px;padding:1px 0 0 9px}.ev .t.wd{padding:3px 11px 0 9px;font-size:11.5px}.ev .t small{font-size:10.5px;letter-spacing:-.02em}.ev .t.nw small{font-size:11px;letter-spacing:-.02em}
+  .ev .tt{font-size:15.5px}.ev .tt.up{font-size:14px}.ev>:is(.k7,.pr){margin-top:7px}.ev .pr{font-size:13.5px}
   .btns a,.btns button,.seg button{min-height:40px;box-sizing:border-box}.near li{padding:11px 0}}
 .btns [hidden]{display:none!important}.btns .more{height:auto;border:0;background:none;padding:0 6px;text-decoration:underline;text-underline-offset:3px;font-weight:700}.btns .more:hover{background:none;color:var(--hred)}
 /* the header, the same sizes as on the main page at every width */
@@ -219,9 +226,11 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   else $('#vmap').remove();
   // main column
   const main=$('#main'); let html='', clubs=0;
-  const row=e=>{ const [l,c]=ty(e), club=l==='Club night'; const t=e.h?e.h+(e.eh&&!span(e)?`<small>to ${e.eh}</small>`:''):(span(e)?`<small>until</small>${fmt(e.ed)}`:'<small>No time listed</small>');
+  const up=x=>x.length>9&&x===x.toUpperCase()&&/[A-Z]{4}/.test(x);   // a title in capitals is drawn a touch smaller
+  const at=e=>{ const later=e.d>today&&/^(exhibition|film)$/.test(e.c); return e.h||(span(e)?`${later?'from':'until'}<br>${fmt(later?e.d:e.ed)}`:e.ad?'All day':'No time'); };
+  const row=(e,i,l)=>{ let [n,c]=ty(e); n=n.replace('! ',''); const club=n==='Club night', t=at(e), end=!e.h?'':span(e)?`until ${fmt(e.ed)}`:e.eh?`to ${e.eh}`:club?'to late':'';   // red where a new time starts, grey where it repeats
     const sub=e.v!==BASE&&e.v.includes(' · ')?e.v.split(' · ')[1]:'';
-    return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c}"><div class="t">${t}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${deep(c)}">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}${esc(l)}</span>${sub?`<span class="sep">·</span>${esc(sub)}`:''}${e.so?'<span class="sep">·</span><b style="color:var(--hred)">Sold out</b>':''}</p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
+    return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c};--td:${deep(c)}"><div class="t${i&&at(l[i-1])===t?'':' nw'}${e.h?'':' wd'}">${t}${end?`<small>${end}</small>`:''}</div><div class="mid"><a class="tt${up(e.t)?' up':''}" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a>${e.so?'<b class="so">Sold out</b>':''}${sub?`<p>${esc(sub)}</p>`:''}</div><div class="k7"><span class="tyn">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}<span>${esc(n)}</span></span></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
   if(events.length){
     const by={}; events.forEach(e=>{ const k=span(e)&&e.d<today?today:e.d; (by[k]=by[k]||[]).push(e); });
     const days=Object.keys(by).sort();
@@ -233,7 +242,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
     const fd=[...new Set(films.map(e=>e.d))].slice(0,7);
     html+=`<h3 class="sh">Films here <small>${films.length} ${films.length===1?'screening':'screenings'}</small></h3><div class="seg" id="fseg" role="group" aria-label="Day">${fd.map((d,j)=>`<button type="button" data-d="${d}" aria-pressed="${j===0}">${d===today?'Today':DW[pd(d).getDay()]+' '+pd(d).getDate()}</button>`).join('')}</div><div class="evl" id="flist" style="margin-top:8px"></div>`;
   }
-  if(exh.length) html+=`<h3 class="sh">Exhibitions <small>${exh.length} on now or soon</small></h3><div class="evl">${exh.map(e=>`<div class="ev" style="--tc:#7A6A3F"><div class="t"><small>${e.d>today?'from':'until'}</small>${fmt(e.d>today?e.d:e.ed)}${e.p?`<span class="pp${free(e.p)?" fr0":""}">${esc(e.p)}</span>`:""}</div><div><a class="tt" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a><p><span class="ty" style="color:${deep('#7A6A3F')}">Exhibition</span></p></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`).join('')}</div>`;
+  if(exh.length) html+=`<h3 class="sh">Exhibitions <small>${exh.length} on now or soon</small></h3><div class="evl">${exh.map(row).join('')}</div>`;
   if(!html) html=`<div class="empty">Nothing coming up here in our sources right now. ${site?`<a href="${esc(site)}" target="_blank" rel="noopener" style="font-weight:800">Check the venue's own site</a>.`:''}</div>`;
   main.innerHTML=html;
   const mb=$('#morebtn'); if(mb) mb.onclick=()=>{ main.querySelectorAll('.dgrp.later').forEach(x=>x.hidden=false); mb.remove(); };
