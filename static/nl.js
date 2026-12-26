@@ -519,7 +519,6 @@
  "Their privacy policy": "Hun privacybeleid",
  "Built with AI": "Gebouwd met AI",
  "I kept struggling to find out what's on in Amsterdam. The big agendas are mostly paid placements, and the small independent and community stuff is scattered over dozens of sites, often only in Dutch.": "Ik had steeds moeite om te vinden wat er te doen is in Amsterdam. De grote agenda's zijn vooral betaalde plaatsingen, en de kleine onafhankelijke en buurtdingen staan verspreid over tientallen sites, vaak alleen in het Nederlands.",
- "Gil": "Gil",
  "Privacy": "Privacy",
  "See all sources": "Bekijk alle bronnen",
  "Anything I should know?": "Moet ik nog iets weten?",
