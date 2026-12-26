@@ -12,7 +12,7 @@ Options for V(...), only when the plain line does not give a clean list:
             "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
             "abc"   the American Book Center: the public feed its events page is built from
-    more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01), for this month and the next months=N
+    more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01, {yyyymm}: 202701), for span=N months from this one
     paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
     look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
     museum  True: a run longer than ten days is an exhibition
@@ -20,7 +20,7 @@ Options for V(...), only when the plain line does not give a clean list:
     facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
     only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
     show    True: a run of days is a stage run; its separate nights are read from the event page
-    at      {regex: place} when the list says in which hall it is     strip  regex to take out of titles
+    at      {regex: place} when the list says in which hall it is; r"\\1" is the place as the list has it     strip  regex to take out of titles
     evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
     place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
@@ -42,9 +42,10 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FACTS = os.path.join(ROOT, "pages.json")      # {event page: {"h", "eh", "p", "so", "x", "chk"}}, kept in the repository
-FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead
+FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead, further when the hour is not known yet
 FACTS_AGAIN = 21                              # days before a page that did not say it is looked at once more
-READER = 2                                    # raise it when page_facts reads prices differently: pages with a price are then read again
+READER, PRICES = 3, 2                         # raise READER when page_facts reads hours differently: pages without an hour are then read again. PRICES: the first one that
+                                              # reads prices as now; pages with a price from before it are read again
 DAYS = 240
 WP_PAGES = 3                                  # pages of 100, newest post first: enough to reach every date still to come
 
@@ -123,6 +124,29 @@ VENUES = {
                 cats=[(r"exhibition", "exhibition"), (r"draw|drawing", "workshop"), (r"listening|concert|live set", "live")]),
     "ndsm": V("NDSM", "https://www.ndsm.nl/", "community", "NDSM-Plein 85", link=r"/(?:kunst|agenda|tentoonstellingen|events)/.", museum=True, guess=False, cats=[(r"\btalk\b", "talk")], skip=r"^theaterlessen|legacy courts", strip=r"^BINNENKORT:\s*",
               at={r"\bSTRAAT\b": "STRAAT Museum", r"\bFuse\b": "NDSM Fuse"}),
+    "tolhuis": V("Het Tolhuis", "https://www.tolhuis.nl/agenda", "live", "Buiksloterweg 7", item="[data-hook=events-card]", title="[data-hook=title]", date="[data-hook=date]", facts=False,
+                 skip=r"^pop.?up restaurant", cats=[(r"salsa|balfolk", "class"), (r"festival|cinema culinair", "community")], empty=r"aankomende evenementen"),
+    "eindevdwereld": V("Einde van de Wereld", "https://www.eindevandewereld.nl/agenda1.php", "live", "Javakade 61", item="font[color='#FFCC99']", title="font[size='5']", facts=False, guess=False,
+                       skip=r"vakantie|schoon schip|nldoet", empty=r"Agenda Einde van de Wereld"),
+    "tempel": V("Tempel", "https://tempel-amsterdam.nl/programma/", "community", None, link=r"/programma/.", museum=True, empty=r"Er zijn geen evenementen gepland"),
+    "kitlive": V("KIT Live", "https://www.kit.nl/live/agenda/", "theatre", "Mauritskade 64", link=r"/live/news/.", only=r"\b20\d\d\b", empty=r"Upcoming shows"),   # the page keeps shows of years ago without a year: only believed with one
+    "surinamemuseum": V("Suriname Museum", "https://surinamemuseum.nl/events/", "community", "Zeeburgerdijk 19A", item=".sm-ag", title="h3", date=".sm-ag-datum", facts=False,
+                        only=r"^(?![\s\S]*programma volgt)", empty=r"sm-agenda-lijst"),   # days without a programme yet are left out until there is one
+    "nemo": V("NEMO Science Museum", "https://www.nemosciencemuseum.nl/nl/activiteiten/", "kids", "Oosterdok 2", link=r"/activiteit/.", skip=r"^(?:kerst|voorjaars|mei|zomer|herfst)vakantie$|amsterdam light festival",
+              look=True, cats=[(r"\b(?:19|2[0-2])[:.][0-5]\d\b[\s\S]*(?:voorstelling|theater|show)", "theatre"), (r"\b(?:19|2[0-2])[:.][0-5]\d\b", "talk")]),   # evenings are for adults
+    "sample": V("SAMPLE", "https://www.thenewamsterdam.nl/", "community", "Hoekenrode 10A", look=True, guess=False, only=r"hoekenrode|\bsample\b", skip=r"^aankomende events", facts=False, empty=r"Aankomende events",
+                cats=[(r"\brave\b|clubna|open deck", "club"), (r"\bjam\b", "live"), (r"workshop", "workshop")]),
+    "sjakoo": V("Boekhandel Fort van Sjakoo", "https://sjakoo.nl/en/events/", "talk", "Jodenbreestraat 24", link=r"/event/.", guess=False, empty=r"Geen Evenementen"),
+    # sites allowed on 26 December 2026
+    "rodehoed": V("Rode Hoed", "https://rodehoed.nl/programma/", "talk", "Keizersgracht 102", link=r"/programma/.", look=True,
+                  cats=[(r"chanson|\bconcert\b|muziekmiddag", "live"), (r"cabaret|stand-?up", "comedy")]),
+    "johnadams": V("John Adams Institute", "https://www.john-adams.nl/upcoming-events/", "talk", item=".events-table-upcoming", title="h2", date=".postdate", guess=False, facts=False, en=r"\d [ap]m\b",
+                   only=r"[ap]m,[^,]{3,60},[^,]{4,60},\s*Amsterdam\b", at={r"[ap]m,\s*([^,]{3,60}),[^,]{4,60},\s*Amsterdam\b": r"\1"}),
+    "slaa": V("SLAA", "https://slaa.nl/agenda", "talk", link=r"/agenda/(?!year).", at={r"\bOudeschans 15\b": "Oudeschans 15", r"\bDe Balie\b": "De Balie", r"de Richel": "Theater de Richel", r"Zonnehuis": "'t Zonnehuis"}),
+    "erc": V("English Reformed Church", "https://www.erc.amsterdam/concerts", "classical", "Begijnhof 48", item="div[data-sqsp-text-block-content]", title="h3:not(:-soup-contains('Q.Festival'))", date="h4", guess=False),
+    "meneerdewit": V("Meneer de Wit", "https://meneerdewit.com/agenda-kalender/?ical=1", "live", "Baarsjesweg 208", kind="ics", page="https://meneerdewit.com/agenda", cats=[(r"moet lachen|comedy", "comedy")]),
+    "mozesaaron": V("Mozes en Aäronkerk", "https://mozesenaaronkerk.nl/kalender/?ical=1", "live", "Waterlooplein 207", kind="ics", page="https://mozesenaaronkerk.nl/agenda/", only=r"concert|orgel|\bkoor\b|muziek", empty=r"BEGIN:VCALENDAR"),
+    "zone2source": V("Zone2Source", "https://zone2source.net/", "community", "Amstelpark 7", link=r"/(?:event|tentoonstelling)/.", museum=True, strip=r"\s*»$", cats=[(r"performance|geluid", "live")]),
     "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,
              skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
     "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),
@@ -220,19 +244,21 @@ def fetch(path, key, today=None):
     evs = parse(key, json.dumps(out), today, facts=False)
     if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
     if cfg.get("facts", True) and kind is None:
+        import pagetimes
         soon = (today + datetime.timedelta(days=FACTS_AHEAD)).isoformat()
         listing = {u.rstrip("/") for u, _ in out["pages"]}
         asked, nights = 0, {}
         for e in evs: nights.setdefault(e["u"], []).append(e["d"])
-        for e in sorted(evs, key=lambda e: e["d"]):
+        for e in sorted(evs, key=lambda e: (e["d"] > soon, e["d"])):
             u = e["u"]
             if u.rstrip("/") in listing or u in out["facts"] or e.get("c") == "exhibition": continue
             old = cache.get(u)
             if old is not None:
                 out["facts"][u] = old                          # stays when the page is not read again this time
-                older = "p" in old and old.get("r") != READER
-                if not older and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
-            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= cfg.get("open", FACTS_MAX): continue
+                older = "p" in old and old.get("r", 0) < PRICES or "h" not in old and not e.get("h") and old.get("r") != READER
+                moved = "h" in old and not e.get("h") and pagetimes.due(old.get("chk"), e["d"], today)          # the hour may have changed
+                if not older and not moved and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
+            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon and e.get("h") or asked >= cfg.get("open", FACTS_MAX): continue
             asked += 1
             try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))
             except _net.Refused: break
@@ -243,13 +269,13 @@ def fetch(path, key, today=None):
 
 
 def _urls(cfg, today):
-    """The agenda's pages. {ym} stands for a month: this one and the next few."""
+    """The agenda's pages. {ym} and {yyyymm} stand for a month: this one and the next few."""
     out = []
     for u in [cfg["url"], *cfg.get("more", [])]:
-        if "{ym}" not in u: out.append(u); continue
+        if not re.search(r"\{(?:ym|yyyymm)\}", u): out.append(u); continue
         for i in range(cfg.get("span", 4)):
             y, m = divmod(today.year * 12 + today.month - 1 + i, 12)
-            out.append(u.replace("{ym}", f"{y}-{m + 1:02d}"))
+            out.append(u.replace("{ym}", f"{y}-{m + 1:02d}").replace("{yyyymm}", f"{y}{m + 1:02d}"))
     return out
 
 
@@ -383,6 +409,7 @@ def _ics(cfg, text, today):
                 if eh and eh != h: e["eh"] = eh
             if re.search(r"workshop", low): e["c"] = "workshop"
             elif re.search(r"\btalk\b|lecture|lezing", low): e["c"] = "talk"
+            e["c"] = next((c for rx, c in cfg.get("cats", []) if re.search(rx, title + " " + _unesc(f.get("CATEGORIES", "")), re.I)), e["c"])
         price = price_from_text(desc)
         if price: e["p"] = price
         if re.search(r"in english|in het engels|in engels gehouden", desc, re.I): e["en"] = 1
@@ -453,7 +480,7 @@ def _page(cfg, pages, today):
             yield _shape(cfg, x, today)
 
 
-KEEP_CAPS = re.compile(r"DJS?|MCS?|VJ|B[23]B|F2F|UK|USA?|EU|NL|BE|DE|FR|IT|ES|HU|SE|NO|DK|PL|CH|JP|AU|CA|EP|LP|TV|LGBTQ\w*|ADE|NYE|XL|AI|VR|II|III|IV|VI|VII|VIII|IX|OCCII|TBA|TBC|BMW|AAN", re.I)
+KEEP_CAPS = re.compile(r"DJS?|MCS?|VJ|B[23]B|F2F|UK|USA?|EU|NL|BE|DE|FR|IT|ES|HU|SE|NO|DK|PL|CH|JP|AU|CA|EP|LP|TV|LGBTQ\w*|ADE|NYE|XL|AI|VR|II|III|IV|VI|VII|VIII|IX|OCCII|TBA|TBC|BMW|AAN|ABN|AMRO|AA|HIIT|NASA|UNESCO|OBA|EYE|DIY|AMA|IDFA|XOXO", re.I)
 
 
 def _calm(title):
@@ -461,9 +488,9 @@ def _calm(title):
     if not title.isupper() or len(title) <= 12: return title
     def word(m):
         w = m.group(0)
-        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and (w not in ("DE", "DIE", "THE", "HET", "WAT", "AND") or title[m.end():m.end() + 1] in (")", "/")): return w
-        return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
-    return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
+        if not re.search(r"[AEIOUYÀ-Þ]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and (w not in ("DE", "DIE", "THE", "HET", "WAT", "AND", "ALL", "NEW", "DAY") or title[m.end():m.end() + 1] in (")", "/")): return w
+        return w.lower() if len(w) <= 3 and m.start() and not re.search(r"[-–—:|]\s*$", title[:m.start()]) and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
+    return re.sub(r"\b(?:W/|VS\b)", lambda m: m.group(0).lower(), re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title))
 
 
 def _price(raw):
@@ -489,7 +516,8 @@ def _shape(cfg, x, today):
         if not cfg.get("show") and e["c"] not in ("workshop", "kids") and (cfg["c"] == "exhibition" or cfg.get("museum") and (x["ed"] - datetime.date.fromisoformat(e["d"])).days > 10): e["c"] = "exhibition"
     elif cfg["c"] == "exhibition" and e["c"] == "exhibition" and x["d"]: e["c"] = "community"          # one day at a museum: an opening, a talk
     for rx, place in (cfg.get("at") or {}).items():
-        if re.search(rx, txt, re.I): e["v"] = place; break
+        m = re.search(rx, txt, re.I)
+        if m: e["v"] = m.expand(place); break
     if cfg.get("place") and x["t"] in txt:
         place = txt.rsplit(x["t"], 1)[1].strip(" ,·|-")
         if 3 < len(place) < 70 and cfg["name"].lower() not in place.lower(): e["v"] = place

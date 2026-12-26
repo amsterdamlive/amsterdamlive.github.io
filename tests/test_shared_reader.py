@@ -62,6 +62,9 @@ class Times(unittest.TestCase):
     def test_hidden_price_of_zero(self):
         evs = [{"t": "A", "price": "0"}, {"t": "B", "price": "0.00", "txt": "Gratis toegang"}]
         _auto._free(evs); self.assertEqual([e.get("price") for e in evs], [None, "0.00"])
+    def test_open_with_a_dash_are_the_hours(self):
+        self.assertEqual(_auto.times_in("Open: 17:00 - 19:00"), ("17:00", "19:00"))
+        self.assertEqual(_auto.times_in("Doors open: 19:30 - 20:00 start")[0], "20:00")
     def test_doors_come_second(self): self.assertEqual(_auto.times_in("Deuren open 19:00, aanvang 20:00")[0], "20:00")
 
 
@@ -124,10 +127,35 @@ class Venues(unittest.TestCase):
         got = _auto.read(page([item("a", "De Kooning", "t/m 17 januari 2027"), item("b", "Prenten", "t/m 31 mei 2027")]), "https://x.nl/agenda", T)
         self.assertEqual([(e["d"], e["ed"]) for e in got], [(None, D(2027, 1, 17)), (None, D(2027, 5, 31))])
     def test_wide_price(self): self.assertEqual([venues._price(x) for x in ("19.50-250", "10-20")], ["from €19,50", "€10-20"])
+    def test_a_clock_with_seconds_is_not_a_start(self):
+        read = lambda stamp: _auto.read(page([f'<li><a href="/agenda/{x}"><h3>Buurt {x}</h3></a><time datetime="2027-01-0{i}T{stamp}+0000">VR 0{i}|01|2027</time></li>' for i, x in ((8, "koffie"), (9, "feest"))]), "https://x.nl/agenda", T, title="h3")
+        self.assertEqual([e.get("h") for e in read("19:52:28")], [None, None])
+        self.assertEqual([e.get("h") for e in read("19:30:00")], ["19:30", "19:30"])
+    def test_months_in_a_link(self):
+        self.assertEqual(venues._urls({"url": "https://x.nl/?month={yyyymm}", "span": 2}, T), ["https://x.nl/?month=202612", "https://x.nl/?month=202701"])
+    def test_calendar_feed_follows_the_category_rules(self):
+        ics = "BEGIN:VEVENT\nDTSTART;TZID=Europe/Amsterdam:20270106T170000\nDTEND;TZID=Europe/Amsterdam:20270106T190000\nSUMMARY:Buurtkeuken\nCATEGORIES:Koken & Eten\nEND:VEVENT"
+        self.assertEqual([(e["c"], e["h"]) for e in venues._ics({"url": "u", "c": "community", "cats": [(r"eten", "food")]}, ics, T)], [("food", "17:00")])
     def test_table(self):
         for k, c in venues.VENUES.items():
             self.assertTrue(c["name"] and c["url"].startswith("https://") and c["c"], k)
             self.assertIn(c.get("kind"), venues.KINDS, k)
+
+
+class Zaal100(unittest.TestCase):
+    PAGE = ('<article class="agenda-item"><a href="https://z/1"><span class="datum">12</span><span class="maand">01</span><h2 class="titel">Trio Boeren</h2><div class="tijd">21:00</div></a></article>'
+            '<article class="agenda-item"><a href="https://z/2"><span class="datum">19</span><span class="maand">01</span><h2 class="titel">Geen jazz (afgelast)</h2></a></article>'
+            '<article class="agenda-item galerie"><a href="https://z/expo"><h4 class="voor-titel">tot 30 januari:</h4><h2 class="titel">Beeldvondsten</h2></a></article>'
+            '<div class="elkedag"><h5>Elke dinsdag</h5><h4><a href="https://z/jazz">Impro Jazzcafé</a></h4><p>€5 | 21:00</p><hr class="x"/>'
+            '<h5>Elke 3e donderdag</h5><h4>Dichters</h4><hr/><h5>Elke donderdag</h5><h4>Oktopedians</h4><p>luisteren gratis</p><p>meedoen €5 | 20:00</p></div></aside>')
+
+    def test_standing_nights_and_exhibition(self):
+        import zaal100
+        evs = zaal100.parse(self.PAGE, T)
+        self.assertEqual([(e["d"], e["h"], e["p"]) for e in evs if e["t"] == "Impro Jazzcafé"], [("2026-12-29", "21:00", "€5"), ("2027-01-05", "21:00", "€5")])   # 12 and 19 January have their own listing
+        self.assertEqual([(e["d"], e["p"]) for e in evs if e["t"] == "Oktopedians"], [("2027-01-07", "Free"), ("2027-01-14", "Free")])                               # not on 24 and 31 December
+        self.assertEqual([(e["ed"], e["c"]) for e in evs if e["t"] == "Beeldvondsten"], [("2027-01-30", "exhibition")])
+        self.assertFalse([e for e in evs if e["t"] == "Dichters" or "Geen" in e["t"]])
 
 
 if __name__ == "__main__": unittest.main()

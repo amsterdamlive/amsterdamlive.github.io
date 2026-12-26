@@ -20,7 +20,7 @@ RULES = [
      "u": "https://queenshead.nl/events", "nth": 2},
     {"title": "Karaoke", "venue": "The Queen's Head", "days": [4], "h": "22:00", "c": "music",
      "u": "https://queenshead.nl/events", "nth": 1},
-    {"title": "Showdown Monday", "venue": "The Queen's Head", "days": [0], "h": None, "c": "other",
+    {"title": "Showdown Monday", "venue": "The Queen's Head", "days": [0], "h": "20:30", "c": "other",
      "u": "https://queenshead.nl/events", "nth": -1},
     # jazzcafealto.nl: live music every night, doors 20:30 (hours from the venue)
     {"title": "Live jazz and blues", "venue": "Jazz Café Alto", "days": [0, 1, 2, 3, 6], "h": "21:30", "eh": "01:30",

@@ -1,10 +1,11 @@
 """Things I amsterdam lists as one long run ("t/m 28 feb"): the listing gives only the last day, the event's own page gives
 every date and time. A monthly dance afternoon or a five-day fair becomes one event per date on the Agenda. Something open
 (nearly) every day for weeks stays one entry, for the Exhibitions tab under Ongoing. One page per run, no cache.
+A short run ("28 dec - 4 jan", a film that plays on three of those days) is asked in the same way.
 """
 import concurrent.futures as cf, datetime, os, re
 
-MAX_PAGES = int(os.environ.get("RUNS_MAX", "300"))
+MAX_PAGES = int(os.environ.get("RUNS_MAX", "600"))
 NOT_AN_EVENT = re.compile(r"\baanbod\b|zwemles|cursus(?:sen)?\b|rondleiding", re.I)
 MAX_DAYS, MAX_SPAN, MAX_SHARE, HORIZON = 20, 10, 0.6, 120
 
@@ -25,13 +26,17 @@ def sessions(data, today):
     return sorted(got)
 
 
+def found_later(data, today):
+    return any(str(x.get("from"))[:10] >= today.isoformat() for x in data["dates"])
+
+
 def split(e, data, today):
     """The run as one event per date, or None to leave it as it is."""
     from _price import clean
     if data and data.get("cancelled"): return []
     found = sessions(data, today)
-    if not found: return None
-    base = {k: v for k, v in e.items() if k not in ("d", "ed", "h", "eh")}
+    if not found: return [] if e.get("sr") and (data or {}).get("dates") and not found_later(data, today) else None
+    base = {k: v for k, v in e.items() if k not in ("d", "ed", "h", "eh", "sr")}
     if not base.get("p"):
         lo, hi = data.get("lo"), data.get("hi")
         if data.get("free"): base["p"] = "Free"
@@ -60,8 +65,9 @@ def expand(events, today, fetcher=None):
         return page
     fetcher = fetcher or read
     events = [e for e in events if not (e.get("rn") and NOT_AN_EVENT.search(e["t"]))]
-    runs = {e["u"]: e for e in events if e.get("ed") and e["ed"] != e["d"] and e.get("c") not in ("exhibition", "film")}
-    urls = list(runs)[:MAX_PAGES]
+    runs = {e["u"]: e for e in events if e.get("ed") and (e["ed"] != e["d"] and e.get("c") not in ("exhibition", "film") or e.get("sr"))}
+    urls = sorted(runs, key=lambda u: runs[u]["d"])[:MAX_PAGES]
+    if len(runs) > MAX_PAGES: print(f"  !! long runs: {len(runs)} pages wanted, only the first {MAX_PAGES} asked")
     with cf.ThreadPoolExecutor(3) as ex: pages = dict(zip(urls, ex.map(fetcher, urls)))
     done = {}
     for u, page in pages.items():
@@ -69,7 +75,9 @@ def expand(events, today, fetcher=None):
         if got is not None: done[u] = got
     out = []
     for e in events:
-        if runs.get(e["u"]) is e and e["u"] in done: out += done[e["u"]]
+        if runs.get(e["u"]) is e and e["u"] in done:
+            out += [{k: v for k, v in x.items() if k != "rn"} for x in done[e["u"]]] if e.get("sr") else done[e["u"]]
+        elif e.get("sr"): out += [{k: v for k, v in e.items() if k not in ("ed", "rn", "sr")} | {"d": d} for d in e["sr"]]       # its page did not answer
         else: out.append(e)
     return [e for e in out if not (e.get("rn") and e.get("ed"))], len(done)          # "rn": of no use without its dates
 

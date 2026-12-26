@@ -1,8 +1,8 @@
-"""Fill in missing start times by reading each event's own page, once.
+"""Fill in missing start times by reading each event's own page: once, and again when the day comes near (a venue may change it).
 
 Some agenda pages list only a title and a date. For events without a time, from the sources in
 SOURCES below, this opens the event page, reads the start time and saves it in times.json. Later
-runs reuse the saved time, so only new events cost a page visit. If a page has no time, or can't be
+runs reuse the saved time, so mostly new events cost a page visit. If a page has no time, or can't be
 read, the event simply stays without one ("Time to be confirmed" on the site).
 
 Politeness: identifies itself, one request per second, at most MAX_FETCH pages and
@@ -21,6 +21,7 @@ SOURCES = ("tolhuistuin", "cinetol", "iamsterdam", "odessa", "marineterrein", "a
 END_SOURCES = ("radion", "parallel", "cinetol", "tolhuistuin", "dehallen", "amsterdamalternative")
 MAX_FETCH = int(os.environ.get("PAGE_TIMES_MAX", "300"))
 RETRY_AFTER_DAYS = 7
+READER = 2                      # raise it when a reader learns more: pages that gave no time, or not for this day, are then read again
 HM = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
 MON = {"jan": 1, "feb": 2, "mrt": 3, "apr": 4, "mei": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "okt": 10, "nov": 11, "dec": 12}
 
@@ -76,10 +77,24 @@ def read_cinetol(page, today):
     return {"h": start} if start else None
 
 
-def read_iamsterdam(page, today):
-    """Dates and times sit together: 'zo 11 okt' / '19:00' / '-' / '20:30'. Returns {date: {h, eh}}."""
-    lines = _lines(page)
+def _iam_dates(page, today):
+    """Every date in the page's data block, with the first session of the day."""
+    import iamvenues
     out = {}
+    try: dates = sorted((x["from"][:16], (x.get("until") or "")[11:16]) for x in (iamvenues._data(page) or {}).get("dates") or [])
+    except Exception: return {}
+    for a, eh in dates:
+        d, h = a[:10], a[11:]
+        if d >= today.isoformat() and h > "00:00": out.setdefault(d, {"h": h, **({"eh": eh} if eh and eh not in (h, "23:59", "00:00") else {})})
+    return out
+
+
+def read_iamsterdam(page, today):
+    """Dates and times sit together: 'zo 11 okt' / '19:00' / '-' / '20:30'. Returns {date: {h, eh}}.
+    The page shows the first dates only; the data block in it has them all."""
+    out = _iam_dates(page, today)
+    if out: return {"dates": out}
+    lines = _lines(page)
     rx = re.compile(r"^(?:ma|di|wo|do|vr|za|zo) (\d{1,2}) (\w{3})$", re.I)
     for i, l in enumerate(lines):
         m = rx.match(l)
@@ -150,7 +165,7 @@ def _after_label(lines, label):
 
 
 def read_marineterrein(page, today):
-    return _after_label(_lines(page), r"(?:tijden?|time|when)")
+    return _after_label(_lines(page), r"(?:tijd(?:en)?|time|when)")
 
 
 def read_amsterdammuseum(page, today):
@@ -265,6 +280,14 @@ def _fresh_miss(ent, today):
         return False
 
 
+def due(chk, day, today):
+    """Is it time to check a saved hour? Weekly in the last month before the event, daily in the last three days. The New Year's dive
+    moved from 10:00 to 12:00 two weeks before, and we kept the first hour we ever read."""
+    try: age, ahead = (today - datetime.date.fromisoformat(chk)).days, (datetime.date.fromisoformat(day) - today).days
+    except Exception: return True
+    return ahead <= 30 and age >= (1 if ahead <= 3 else 7)
+
+
 def _need(key, e):
     if e.get("ed") or not e.get("u"):
         return False
@@ -288,16 +311,23 @@ def _apply(e, ent):
 def enrich(per, today):
     """per: {source key: [events]}. Adds 'h' (and 'eh') in place where the event page has a time."""
     cache = _load()
-    todo, applied = [], 0
+    todo, again, applied = [], [], 0
     for key in SOURCES:
         for e in per.get(key, []):
             if not _need(key, e):
                 continue
             ent = cache.get(e["u"])
             stale_dates = ent is not None and "dates" in ent and e["d"] not in ent["dates"] and not _fresh_miss({"chk": ent.get("chk")}, today - datetime.timedelta(days=RETRY_AFTER_DAYS - 2))
-            if ent is None or stale_dates or ("none" in ent and not _fresh_miss(ent, today)):
+            older = ent is not None and ent.get("r") != READER and ("none" in ent or "dates" in ent and e["d"] not in ent["dates"])
+            if ent is None or older or stale_dates or ("none" in ent and not _fresh_miss(ent, today)):
                 if e["u"] not in todo:
                     todo.append(e["u"])
+            elif "none" not in ent and due(ent.get("chk"), e["d"], today) and e["u"] not in again:
+                again.append(e["u"])
+    first = {}
+    for key in SOURCES:
+        for e in per.get(key, []): first[e.get("u")] = min(first.get(e.get("u"), "9"), e["d"])
+    todo = sorted(todo, key=first.get) + sorted((u for u in again if u not in todo), key=first.get)          # the soonest first
     fetched = failed = 0
     by_url = {e["u"]: key for key in SOURCES for e in per.get(key, []) if e.get("u")}
     until = reading.end("times")
@@ -308,8 +338,11 @@ def enrich(per, today):
             page = reading.page(url, lambda: _fetch(url))
             got = READERS[key](page, today) if page else None
         except Exception:
-            got = None
-        cache[url] = {**got, "chk": today.isoformat()} if got else {"none": True, "chk": today.isoformat()}
+            page = got = None
+        had = cache.get(url) if "none" not in cache.get(url, {"none": 1}) else None
+        if had and not page: continue                    # no answer now: the saved time stays
+        if had and not got: got = {k: v for k, v in had.items() if k not in ("chk", "r")}          # the page changed its shape: the same
+        cache[url] = {**(got or {"none": True}), "chk": today.isoformat(), "r": READER}
         fetched += 1
         failed += 0 if got else 1
     for key in SOURCES:
@@ -324,7 +357,8 @@ def enrich(per, today):
     def _recent(v):
         try: return (today - datetime.date.fromisoformat(v["chk"])).days <= 30
         except Exception: return False
-    cache = {u: v for u, v in cache.items() if u in live or _recent(v)}
+    if not os.environ.get("QUICK_REFRESH"):          # a quick refresh leaves most sources alone, so it can't tell what is over
+        cache = {u: v for u, v in cache.items() if u in live or _recent(v)}
     json.dump(dict(sorted(cache.items())), open(CACHE, "w"), ensure_ascii=False, indent=0)
     print(f"start times: {applied} filled from event pages ({fetched} pages read this run, {failed} without a time, {len(todo) - fetched} waiting for the next run)")
     return applied
