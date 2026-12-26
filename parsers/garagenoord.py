@@ -1,6 +1,7 @@
 """Parser for garagenoord.com/club/... (markdown dump of the "up next" list)."""
 import re
 import datetime
+from _dates import near
 
 MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
@@ -22,14 +23,7 @@ RANGE_HINT_RE = re.compile(
 
 
 def _resolve_year(month: int, day: int, today: datetime.date) -> int:
-    year = today.year
-    try:
-        candidate = datetime.date(year, month, day)
-    except ValueError:
-        return year
-    if (candidate - today).days < -60:
-        return year + 1
-    return year
+    return (near(day, month, today) or today).year
 
 
 def parse(text: str, today: datetime.date) -> list[dict]:

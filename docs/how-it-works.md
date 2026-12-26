@@ -35,6 +35,10 @@ A push that only changes `template.html`, the pages in `static/` or the texts on
 - **Dutch texts of the site itself:** `static/nl.js`.
 - **By hand:** Actions, Refresh agenda, Run workflow, `full-now`.
 
+## What the pages download
+
+`pagedata.py` cuts `events.json` into the files the pages load, so today shows quickly on a slow connection: `soon.json` (yesterday to the day after tomorrow), `agenda.json` (all but films), `cinema.json` and `exhibitions.json`. The front page draws from one small part first, then again from everything (`fromData` and `allIn` in `template.html`): anything worked out from all listings belongs inside `fromData(...)`. `events.json` itself is read only by the next refresh and the check scripts.
+
 ## What it remembers
 
 Texts, prices, times, film info, pins and translations are kept between refreshes on the branch `data`, one commit that is replaced every time (`saved.py`). The copy before it is on `data-previous`. On another machine or branch: `python3 saved.py load`.

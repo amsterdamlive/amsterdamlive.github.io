@@ -1,6 +1,7 @@
 """Parser for ot301.nl/agenda (markdown dump)."""
 import re
 import datetime
+from _dates import near
 
 MONTHS = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
@@ -22,12 +23,7 @@ EVENT_RE = re.compile(
 
 
 def _resolve_year(month: int, day: int, today: datetime.date) -> int:
-    year = today.year
-    candidate = datetime.date(year, month, day)
-    delta_days = (candidate - today).days
-    if delta_days < -60:
-        candidate = datetime.date(year + 1, month, day)
-    return candidate.year
+    return (near(day, month, today) or today).year
 
 
 def _clean_price(price: str) -> str:

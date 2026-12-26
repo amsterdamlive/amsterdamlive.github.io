@@ -7,6 +7,7 @@ the next 8 weeks, minus any weekday named in an "afwezig op woensdag 21 oktober"
 """
 import datetime, os, re, subprocess, time
 from bs4 import BeautifulSoup
+from _dates import near
 
 try:
     from _price import clean as clean_price
@@ -133,9 +134,7 @@ def parse_pages(pages, details, today):
             else:
                 m = SINGLE.match(" ".join(text.split(" ")[:2]))
                 try:
-                    d = datetime.date(today.year, MON[m.group(2).lower()], int(m.group(1)))
-                    if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-                    dates = [d]
+                    dates = [near(int(m.group(1)), MON[m.group(2).lower()], today) or today - datetime.timedelta(days=1)]
                 except (ValueError, AttributeError): continue
             c = _category(" ".join([info["kind"], title, info["desc"]]))
             p = _price(info["price"])

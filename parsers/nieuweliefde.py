@@ -5,6 +5,7 @@ without year ("zo 13 dec"), a start time and a subtitle. Most programmes are in 
 """
 import datetime, re
 from html import unescape
+from _dates import near
 
 MON = {"jan": 1, "feb": 2, "mrt": 3, "maa": 3, "apr": 4, "mei": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "okt": 10, "nov": 11, "dec": 12}
 ITEM = re.compile(r'<div class="event-list__item".*?(?=<div class="event-list__item"|$)', re.S)
@@ -32,10 +33,8 @@ def parse(text, today):
         title = _txt(a.group(2))
         m = re.search(r"(\d{1,2})\s+([a-z]{3})", d.group(1).lower())
         if not (title and m and m.group(2) in MON): continue
-        try: day = datetime.date(today.year, MON[m.group(2)], int(m.group(1)))
-        except ValueError: continue
-        if day < today - datetime.timedelta(days=60): day = day.replace(year=today.year + 1)
-        if day < today: continue
+        day = near(int(m.group(1)), MON[m.group(2)], today)
+        if not day or day < today: continue
         tm = re.search(r'event-list__time">\s*(\d{1,2}[:.]\d{2})', blk)
         sub = re.search(r'event-list__subtitle">(.*?)</h4>', blk, re.S)
         if re.search(r"geannuleerd|afgelast", _txt(blk), re.I): continue

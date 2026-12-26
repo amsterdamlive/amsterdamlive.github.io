@@ -9,10 +9,10 @@ import datetime, json, os, re
 from bs4 import BeautifulSoup
 try:
     import _net
-    from _dates import MONTHS
+    from _dates import MONTHS, in_order, make_date, near
 except ImportError:
     from parsers import _net
-    from parsers._dates import MONTHS
+    from parsers._dates import MONTHS, in_order, make_date, near
 
 SITE = "https://www.wearepublic.nl"
 SITEMAP, OVERVIEW = SITE + "/__sitemap__/events.xml", SITE + "/disciplines"
@@ -33,10 +33,10 @@ def _day(text, today):
     h = h.group(0) if h else None
     if re.search(r"\bvandaag\b|\bvanavond\b", text, re.I): return today, h
     if re.search(r"\bmorgen\b", text, re.I): return today + datetime.timedelta(days=1), h
-    m = re.search(r"(\d{1,2}) ([a-z]{3})[a-z]*\.?(?: (20\d\d))?", text, re.I)
-    if not m or m.group(2).lower() not in MONTHS: return None, h
-    try: return datetime.date(int(m.group(3) or today.year), MONTHS[m.group(2).lower()], int(m.group(1))), h      # the site leaves the year out when it is this year
-    except ValueError: return None, h
+    m = re.search(r"(?:\b([a-z]+dag) )?(\d{1,2}) ([a-z]{3})[a-z]*\.?(?: (20\d\d))?", text, re.I)
+    if not m or m.group(3).lower() not in MONTHS: return None, h
+    day, month = int(m.group(2)), MONTHS[m.group(3).lower()]
+    return make_date(day, month, m.group(4), today) if m.group(4) else near(day, month, today, m.group(1)), h
 
 
 def _when(text, today):
@@ -46,7 +46,7 @@ def _when(text, today):
     got = {"d": d.isoformat()}
     if sep:
         ed, _ = _day(last, today)
-        if ed and ed < d: got["d"] = d.replace(year=d.year - 1).isoformat()          # 'Zaterdag 5 dec. tot 3 jan. 2027'
+        if ed and ed < d: got["d"] = in_order(d, ed, today, end_sure=True)[0].isoformat()          # 'Zaterdag 5 dec. tot 3 jan. 2027'
         if ed: got["ed"] = ed.isoformat()
     elif h: got["h"] = h
     return got

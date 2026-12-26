@@ -1,6 +1,7 @@
 """Parser for amsterdamalternative.nl/agenda."""
 import re
 import datetime
+from _dates import near
 
 BASE_URL = "https://www.amsterdamalternative.nl"
 
@@ -47,12 +48,6 @@ TITLE_CATEGORY_RULES = [
 ]
 
 
-def _year_for(month: int, today: datetime.date) -> int:
-    if month < today.month - 2:
-        return today.year + 1
-    return today.year
-
-
 def _clean_price(raw: str) -> str | None:
     raw = raw.strip()
     if not raw:
@@ -96,7 +91,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
             day_s, mon_s, year_s = m.groups()
             mon = MONTH_MAP.get(mon_s.lower())
             if mon is not None:
-                year = int(year_s) if year_s else _year_for(mon, today)
+                year = int(year_s) if year_s else (near(int(day_s), mon, today) or today).year
                 try:
                     date = datetime.date(year, mon, int(day_s))
                     day_positions.append((offset, date))

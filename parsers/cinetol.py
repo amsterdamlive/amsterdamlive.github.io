@@ -3,6 +3,7 @@ Each programme card is a .cms_list-item with the date (dd.mm), a hidden year tag
 act name (h2), genres and a /events/<slug> link."""
 import datetime, re
 from bs4 import BeautifulSoup
+from _dates import near
 SRC = "https://www.cinetol.nl/programma"
 def parse(text, today):
     if "<" not in text: return []
@@ -21,7 +22,7 @@ def parse(text, today):
             t = tag.get_text(strip=True)
             if re.fullmatch(r"20\d\d", t): yr = int(t)
         if not yr:
-            yr = today.year + (1 if mon < today.month - 2 else 0)
+            yr = (near(day, mon, today) or today).year
         try: d = datetime.date(yr, mon, day)
         except ValueError: continue
         if d < today or d > today + datetime.timedelta(days=120): continue

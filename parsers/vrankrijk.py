@@ -1,6 +1,7 @@
 """Parser for vrankrijk.org/events/ (markdown dump of the events listing page)."""
 import re
 import datetime
+from _dates import near
 
 MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -24,13 +25,7 @@ TIME_ONE_RE = re.compile(r"(\d{1,2})[.\s](\d{2})")
 
 
 def _resolve_year(month: int, day: int, today: datetime.date) -> int:
-    year = today.year
-    candidate = datetime.date(year, month, day)
-    # if candidate is more than ~2 months in the past, assume next year
-    delta_days = (candidate - today).days
-    if delta_days < -60:
-        candidate = datetime.date(year + 1, month, day)
-    return candidate.year
+    return (near(day, month, today) or today).year
 
 
 def _category(title: str) -> str:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Amsterdam Live</title>
+<title>Amsterdam Live: what's on in Amsterdam</title>
 <script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'EN | NL: switch to English':'EN | NL: Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
 <script>/* The listings, loaded once and shared by everything on the page (files: pagedata.py). SOON: a small first part, so there is something to see quickly: the first days, or all films or exhibitions when the address opens that tab.
    EVJ: everything, right behind it, with one new try when the connection drops. FILMJ: pictures and facts per film. */
@@ -33,7 +33,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="amsterdamlive: everything on, in one place">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Everything on in Amsterdam today, from squats to concert halls, in one agenda. Updated every 3 hours.">
+<meta name="description" content="Everything on in Amsterdam today, from squats to concert halls, in one agenda. Free, no ads.">
+<link rel="canonical" href="https://amsterdamlive.github.io/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Amsterdam Live","url":"https://amsterdamlive.github.io/"}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light;
@@ -657,7 +659,7 @@ nav.tabs button.ade[aria-selected="true"]{background:#151213;color:var(--yel)}
 .viewsw{height:auto}.viewsw button{height:27px;background:transparent;padding:0 12px}
 .viewsw button.on{background:var(--ink);color:#fff}
 
-/* filters, compact (Gil's pick, 29 Nov): type chips on top, every other control on one row after it; no labels, no lines */
+/* filters, compact: type chips on top, every other control on one row after it; no labels, no lines */
 .fpanel>.row{border:0!important;padding:7px 0!important;gap:10px 8px}
 .fpanel>.row .lab{display:none}
 .fpanel>.row:has(.chip){order:-1;width:100%;padding-bottom:12px!important}
@@ -683,7 +685,7 @@ nav.tabs{margin-top:-18px}
 .flag .bs{padding:24px 30px}
 @media(max-width:700px){.flag .bs{padding:16px 18px}}
 
-/* type chips, a touch softer (Gil's pick A): same colours mixed slightly with the page, no edge when on */
+/* type chips, a touch softer: same colours mixed slightly with the page, no edge when on */
 .chip{border-width:1px}
 .chip.on,.row.allon .chip.on{background:color-mix(in srgb,var(--c) 78%,#DFDBD5);border-color:transparent;color:#fff}
 .chip.xmas.on,.row.allon .chip.xmas.on{background:color-mix(in srgb,#7E3040 78%,#DFDBD5);border-color:transparent}
@@ -748,7 +750,7 @@ body.mapopen #totop{display:none}
 @keyframes fsf{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){html.fsin :is(#agfilters,#cinfilters,#exfilters).open .fpanel,html.fsin #fsh-head,html.fsin #fsh-foot,html.fsin #fsh-back{animation:none}}
 
-/* the filter sheet look (Gil picked B, calm paper): small labels, Area, Venue, Price side by side */
+/* the filter sheet look (calm paper): small labels, Area, Venue, Price side by side */
 @media(max-width:700px){
   html #fsh-head{background:var(--card);border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
   html #fsh-head::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;background:#cfc8bd}
@@ -1425,7 +1427,7 @@ body:is(.mapopen,.touring,:has(.mapwrap)) #hs,html.fsopen #hs{display:none}
 
   <section id="view-src" hidden>
     <div class="dayhead"><h2>Sources</h2><span class="hr"><span class="n" id="srccount"></span></span></div>
-    <p class="src-note">Listings are collected automatically every 3 hours from the sources above. Some venues only publish their next few days (Odessa, Volkshotel), so they look thin further out. Always check the venue's own page before you go.</p>
+    <p class="src-note">Listings are collected automatically every day from the sources above. Some venues only publish their next few days (Odessa, Volkshotel), so they look thin further out. Always check the venue's own page before you go.</p>
     <p class="src-note">"Add to calendar" makes a calendar file on your own device. Nothing about you or the event is sent anywhere.</p>
     <p class="src-note" id="contact"></p>
     <p class="src-note">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
@@ -1543,7 +1545,7 @@ const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m
 const DW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DWL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmt = s => { const d=parse(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const fmt = s => { const d=parse(s); return `${d.getDate()} ${MON[d.getMonth()]}${d-amsNow()>3e2*864e5?" "+d.getFullYear():""}`; };   // "until 22 Dec 2027", when that is not this winter
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function load(k,f){ try { const v=localStorage.getItem(k); return v?JSON.parse(v):f; } catch(e){ return f; } }
 function put(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -1919,7 +1921,7 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
     exState.status=one("status",v=>EX_STATUS.some(x=>x[0]===v))||"any"; exState.q=q; $("#exq").value=q;
   }
 }
-/* Your own filters from last time are still on: one line says so, until you change a filter. Not for shared links (Gil: no banner). */
+/* Your own filters from last time are still on: one line says so, until you change a filter. Not for shared links. */
 
 
 
@@ -2697,7 +2699,7 @@ const LN=(()=>{ try{ return new Intl.DisplayNames([window.LANG==="nl"?"nl":"en"]
 const langNames=a=>a.map(c=>{ try{ return (LN&&LN.of(c))||c; }catch(e){ return c; } }).join(", ");
 const filmKey = t => t.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const CINEMA_RX = /cinema|film|kino|lab111|kriterion|rialto|\beye\b|uitkijk|studio\/?k|cavia|ventilator|cinetol|the movies|path[eé]|\bvue\b|bioscoop|movie|bijlmerbios|cinecenter|vlugt|pulse|omval|hyena|ketelhuis|documentaire paviljoen|melkweg cinema/i;
-// Cineville pass: Amsterdam partner cinemas (list supplied by Gil)
+// Cineville pass: Amsterdam partner cinemas
 const CINEVILLE_RX = /bijlmerbios|cinecenter|cinema amstelveen|de vlugt|the pulse|de balie|omval|uitkijk|\beye\b|hyena|filmhallen|cavia|documentaire paviljoen|ketelhuis|kriterion|lab111|melkweg cinema|rialto|studio\/?k|the movies|ventilator/i;
 /* Passes people may have. rx: the cinemas where the pass works, by name */
 const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinemas",u:"https://www.cineville.nl",l:"cineville.nl",rx:CINEVILLE_RX},
@@ -2795,7 +2797,7 @@ const sent = t => { t=(t||"").trim(); if(!/(\.\.\.|…)$/.test(t)) return t; con
 const filmUrl = k => "film.html#"+encodeURIComponent(k);
 const imgUrl = (u,w) => !u ? "" : /imgix\.net/.test(u) ? `${u}?w=${w}&auto=format,compress` : u;
 /* Pictures on the cards. PIC: "" (none), "still" or "poster". LOOK: "copy" (photocopy) or "colour". */
-let PIC="poster", LOOK="copy";   // Gil's pick (2 Dec): poster, photocopy
+let PIC="poster", LOOK="copy";
 function showsH(f){
   const by=new Map(); f.s.forEach(e=>{ const v=e.v||"Unknown"; if(!by.has(v)) by.set(v,[]); by.get(v).push(e); });
   const rows=[...by.entries()];   // already in order of each cinema's first showing
@@ -3380,7 +3382,7 @@ fromData(()=>{
 $("#srccount").textContent=`${Object.keys(SOURCES).length} places`;
 const hh=pad(UPDATED.getHours())+":"+pad(UPDATED.getMinutes());
 const age=Math.round((parse(todayIso)-parse(SNAP))/864e5);
-$("#stamp").textContent=`Updated every 3 hours, last ${age<=0?"today":age===1?"yesterday":fmt(SNAP)} at ${hh}.`;
+$("#stamp").textContent=`Updated every day, last ${age<=0?"today":age===1?"yesterday":fmt(SNAP)} at ${hh}.`;
 if(age>=3) $("#stamp").classList.add("old");
 });
 if(CONTACT_EMAIL && !CONTACT_EMAIL.startsWith("__")){
@@ -3838,7 +3840,7 @@ function srcView(D){
   const rows=Object.entries(S).map(([k,v])=>({k,name:v.name,url:v.url,agg:!!v.agg,note:v.note||'',n:cnt[k]||0,c:cats[k]||{}}));
   const tot=rows.reduce((a,r)=>a+r.n,0), live=rows.filter(r=>r.n).length, direct=rows.filter(r=>!r.agg).length;
   const wrap=document.createElement('div'); wrap.id='srcnew';
-  wrap.innerHTML='<p class="sx-intro">Almost every listing here comes from a public page we read automatically, every 3 hours. The few exceptions are standing weekly nights, which are entered by hand from the venue websites (see Weekly nights). If a venue shows 0, we are working on it or its page has no dated events right now.</p>'+
+  wrap.innerHTML='<p class="sx-intro">Almost every listing here comes from a public page we read automatically, every day. The few exceptions are standing weekly nights, which are entered by hand from the venue websites (see Weekly nights). If a venue shows 0, we are working on it or its page has no dated events right now.</p>'+
     '<p class="sx-intro" style="margin-top:-14px">Want your event here? Send it to me through the <a href="about.html#contact" style="color:inherit;font-weight:800">contact form</a>.</p>'+
    '<div class="sx-top"><div><b>'+rows.length+'</b><span>places we read</span></div><div><b>'+tot.toLocaleString('en')+'</b><span>listings right now</span></div><div><b>'+direct+'</b><span>venues read directly</span></div><div><b>'+(rows.length-live)+'</b><span>with nothing found yet</span></div></div>'+
    '<div class="sx-bar"><input id="sxq" type="search" placeholder="Find a venue or site"><button class="on" data-f="all">All</button><button data-f="direct">Venues</button><button data-f="agg">Listing sites</button><button data-f="zero">Nothing yet</button></div><div id="sxout"></div>'+

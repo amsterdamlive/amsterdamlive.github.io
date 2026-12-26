@@ -6,6 +6,7 @@ setting rather than an event, so it is left out. Kids' afternoons (Ruige Rakkers
 """
 import datetime, os, re, subprocess
 from html import unescape
+from _dates import near
 
 LIST = "https://pllek.nl/agenda/"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -40,10 +41,8 @@ def parse(html, today):
         url, day, mon, h, eh, title, blurb = m.groups()
         title = re.sub(r"\s*\[L:[^\]]+\]\s*", " ", title).strip()
         if not title or SKIP.search(title) or mon not in MON: continue
-        try: d = datetime.date(today.year, MON[mon], int(day))
-        except ValueError: continue
-        if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-        if d < today: continue
+        d = near(int(day), MON[mon], today)
+        if not d or d < today: continue
         k = (title, d, h)
         if k in seen: continue
         seen.add(k)

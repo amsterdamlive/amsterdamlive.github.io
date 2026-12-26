@@ -7,6 +7,7 @@ things with no explicit dates (skipped per spec: no parseable date).
 """
 import re
 from datetime import date, timedelta
+from _dates import near
 
 MONTHS = {
     'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
@@ -25,14 +26,7 @@ def _month_from_str(s):
 
 
 def _infer_year(month, day, today):
-    for y in (today.year, today.year + 1):
-        try:
-            d = date(y, month, day)
-        except ValueError:
-            continue
-        if d >= today - timedelta(days=45):
-            return y
-    return today.year
+    return (near(day, month, today) or today).year
 
 
 def _guess_category(title, venue):

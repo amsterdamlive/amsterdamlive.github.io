@@ -3,8 +3,8 @@
 script, so it is opened in a browser as a visitor would and the list on it is read; no log-in, no pictures."""
 import datetime, json, re
 
-try: from _dates import MONTHS
-except ImportError: from parsers._dates import MONTHS
+try: from _dates import MONTHS, near
+except ImportError: from parsers._dates import MONTHS, near
 
 URL = "https://nachtpas.nl/agenda"
 VENUES = {"Annie": "Club Annie", "Skatecafé": "Skatecafe", "Sissi's": "SISSI'S Amsterdam", "Sissi’s": "SISSI'S Amsterdam"}     # their name -> ours
@@ -37,10 +37,8 @@ def parse(text, today):
         m, t = DATE.match(lines[i]), TIME.match(lines[i + 1])
         if m.group(2).lower() not in MONTHS or not t: continue
         month, day = MONTHS[m.group(2).lower()], int(m.group(1))
-        try: d = datetime.date(today.year, month, day)
-        except ValueError: continue
-        if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)       # the page leaves the year out
-        if d < today: continue
+        d = near(day, month, today, lines[i].split()[0])       # the page leaves the year out
+        if not d or d < today: continue
         e = {"t": lines[i - 1], "d": d.isoformat(), "h": t.group(1), "v": VENUES.get(lines[i + 2], lines[i + 2]), "u": URL, "c": "club", "s": "nachtpas", "pa": ["nachtpas"]}
         if t.group(2): e["eh"] = t.group(2)
         out.append(e)

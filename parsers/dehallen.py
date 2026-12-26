@@ -10,9 +10,9 @@ import re
 from datetime import date, timedelta
 
 try:
-    from _dates import find_dates, lead_days, span
+    from _dates import find_dates, in_order, lead_days, make_date, span
 except ImportError:  # pragma: no cover
-    from parsers._dates import find_dates, lead_days, span
+    from parsers._dates import find_dates, in_order, lead_days, make_date, span
 
 BASE = "https://www.dehallen-amsterdam.nl"
 CARD = re.compile(r"\[([^\n\]]+)\n\s*###\s*([^\n]+)\n\s*([^\n]+)\n\s*,\n\s*([^\n]+)\n(.*?)\]\((/en/agenda/[^)]+)\)", re.S)
@@ -65,11 +65,11 @@ def parse_list(text, today):
     for m in LIST.finditer(text):
         d1, m1, d2, m2, raw_cat, title, space, tm, path, dates = m.groups()
         if SKIP_CAT.match(raw_cat.strip()) or m1.lower() not in MON3 or m2.lower() not in MON3: continue
-        yr = re.search(r"(20\d\d)", dates); y = int(yr.group(1)) if yr else today.year
-        try:
-            start = date(y, MON3[m1.lower()], int(d1)); end = date(y, MON3[m2.lower()], int(d2))
-        except ValueError: continue
-        if end < start: end = end.replace(year=end.year + 1)
+        yr = re.search(r"(20\d\d)", dates); y = yr.group(1) if yr else None
+        start, end = make_date(int(d1), MON3[m1.lower()], y, today), make_date(int(d2), MON3[m2.lower()], y, today)
+        if not start or not end: continue
+        if y and end < start: end = end.replace(year=end.year + 1)
+        start, end = in_order(start, end, today)
         if end < today or start > today + timedelta(days=240): continue
         cat = _category(raw_cat)
         title = title.strip()

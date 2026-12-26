@@ -8,6 +8,7 @@ containing a "MEER→"/"MORE→" link to a dedicated event page.
 """
 import re
 from datetime import date, timedelta
+from _dates import near
 
 MONTHS_NL = {
     'januari': 1, 'februari': 2, 'maart': 3, 'april': 4, 'mei': 5, 'juni': 6,
@@ -34,14 +35,7 @@ def _month_from_str(s):
 
 
 def _infer_year(month, day, today):
-    for y in (today.year, today.year + 1):
-        try:
-            d = date(y, month, day)
-        except ValueError:
-            continue
-        if d >= today - timedelta(days=45):
-            return y
-    return today.year
+    return (near(day, month, today) or today).year
 
 
 def _clean_text(s):

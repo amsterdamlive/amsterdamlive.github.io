@@ -7,6 +7,7 @@ a title, a description with the price and an organiser link. Only entries whose 
 shown as protest and activism, reclassified in build.py like the other protest agendas, and Dutch text is translated.
 """
 import datetime, html, re, subprocess
+from _dates import make_date
 
 URL = "https://www.aktieagenda.nl/bin/"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -27,11 +28,7 @@ def _t(s):
 
 
 def _day(m, today):
-    y = int(m.group(3)) if m.group(3) else today.year
-    try: d = datetime.date(y, MON[m.group(2).lower()], int(m.group(1)))
-    except ValueError: return None
-    if not m.group(3) and d < today - datetime.timedelta(days=60): d = d.replace(year=y + 1)
-    return d
+    return make_date(int(m.group(1)), MON[m.group(2).lower()], m.group(3), today)
 
 
 def parse(text, today):

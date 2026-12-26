@@ -171,7 +171,7 @@ const timing=e=>{ if(!e.h||(e.ed&&e.ed!==e.d)) return ''; const n=amsNow(), y=am
 const gone=e=>timing(e)==='over', running=e=>timing(e)==='on';
 const today=iso(amsNow()), yday=iso(new Date(+amsNow()-864e5)), stillOn=e=>!!e.h&&e.d===yday&&!e.ed&&!gone(e), in28=iso(new Date(+amsNow()+28*864e5));
 const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]+(d-amsNow()>3e2*864e5?' '+d.getFullYear():'')};
 const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(+amsNow()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
 // small coloured words in a shade that reads easily, the same as on the main page
 const DEEP = {};

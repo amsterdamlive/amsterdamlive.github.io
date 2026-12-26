@@ -1,6 +1,7 @@
 """Parser for LAB111 cinema programme (lab111.nl/programma)."""
 import re
 import datetime
+from _dates import near
 
 MONTH_MAP = {
     "jan": 1, "feb": 2, "mrt": 3, "apr": 4, "mei": 5, "jun": 6,
@@ -11,12 +12,6 @@ TITLE_RE = re.compile(r'^## \[(.+?)\]\((https://www\.lab111\.nl/movie/[^)]+)\)')
 ROW_RE = re.compile(
     r'^\| \[\w\w (\d\d?) (\w\w\w) (\d\d):(\d\d)\]\((https://tickets\.lab111\.nl[^)]+)\) \| ([^|]+?) \| '
 )
-
-
-def _year_for(month: int, today: datetime.date) -> int:
-    if month < today.month - 2:
-        return today.year + 1
-    return today.year
 
 
 def parse(text: str, today: datetime.date) -> list[dict]:
@@ -43,10 +38,8 @@ def parse(text: str, today: datetime.date) -> list[dict]:
                 day = int(day_s)
             except ValueError:
                 continue
-            year = _year_for(month, today)
-            try:
-                date = datetime.date(year, month, day)
-            except ValueError:
+            date = near(day, month, today)
+            if not date:
                 continue
             if not (today <= date <= window_end):
                 continue

@@ -1,6 +1,7 @@
 """Parser for De Sering (desering.org/events)."""
 import re
 import datetime
+from _dates import near
 
 BASE_URL = "https://desering.org"
 
@@ -39,13 +40,8 @@ def parse(text: str, today: datetime.date) -> list[dict]:
         except ValueError:
             continue
 
-        # Year inference: month more than ~2 months before today's month -> next year.
-        year = today.year
-        if month < today.month - 2:
-            year += 1
-        try:
-            date = datetime.date(year, month, day)
-        except ValueError:
+        date = near(day, month, today) if 1 <= month <= 12 else None
+        if not date:
             continue
 
         if not (today <= date <= window_end):

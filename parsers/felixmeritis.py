@@ -5,6 +5,7 @@ time and ticket price are on each event's own page, so those are fetched once pe
 """
 import datetime, os, re, subprocess, time
 from bs4 import BeautifulSoup
+from _dates import near
 
 try:
     from _price import clean as clean_price
@@ -82,10 +83,8 @@ def parse_pages(pages, details, today):
             if not m or m.group(2).lower()[:3] not in MON or it["url"] in seen: continue
             seen.add(it["url"])
             mon, day = MON[m.group(2).lower()[:3]], int(m.group(1))
-            try: d = datetime.date(today.year, mon, day)
-            except ValueError: continue
-            if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-            if d < today: continue
+            d = near(day, mon, today)
+            if not d or d < today: continue
             h, prices = _detail(details[_slug(it["url"])]) if _slug(it["url"]) in details else (None, [])
             cats = " ".join(it["cats"]).lower()
             c = next((k for k, rx in CAT if re.search(rx, cats + " " + it["t"].lower())), "other")

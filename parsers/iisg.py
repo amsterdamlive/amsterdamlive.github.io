@@ -7,9 +7,9 @@ import re
 from datetime import timedelta
 
 try:
-    from _dates import MONTHS, make_date, span
+    from _dates import MONTHS, in_order, make_date, span
 except ImportError:  # pragma: no cover
-    from parsers._dates import MONTHS, make_date, span
+    from parsers._dates import MONTHS, in_order, make_date, span
 
 BASE = "https://iisg.amsterdam"
 STAMP = re.compile(r"(\d{1,2})\s+([a-z]+)\s+(20\d\d)\s+(\d{1,2}:\d{2})", re.I)
@@ -25,6 +25,7 @@ def parse(text, today):
         (d1, m1, y1, t1), (d2, m2, y2, t2) = st[0], st[-1]
         start = make_date(int(d1), MONTHS.get(m1.lower(), 0), y1, today)
         end = make_date(int(d2), MONTHS.get(m2.lower(), 0), y2, today)
+        start, end = in_order(start, end, today, y1, y2)
         if not start or not end:
             continue
         url = BASE + path

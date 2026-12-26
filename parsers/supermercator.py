@@ -7,6 +7,7 @@ which only show their text in a browser (fetch.py renders them to markdown).
   shop and a description. Fee €20, with a sliding scale for those who can't afford it.
 """
 import datetime, re
+from _dates import near
 
 VENUE = "Supermercator"
 CINE = "https://www.supermercator.nl/cinemercator"
@@ -15,10 +16,7 @@ EN_MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", 
 
 
 def _date(day, mon, today):
-    try: d = datetime.date(today.year, mon, day)
-    except ValueError: return None
-    if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-    return d
+    return near(day, mon, today)
 
 
 def _clean(s):

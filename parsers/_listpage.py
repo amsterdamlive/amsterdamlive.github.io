@@ -1,6 +1,7 @@
 """Shared helpers for venues read from one server-rendered agenda page (fetch once, parse without detail pages)."""
 import os, re, subprocess
 from html import unescape
+from _dates import near
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 NL_MON = {"jan": 1, "feb": 2, "mrt": 3, "maa": 3, "mar": 3, "apr": 4, "mei": 5, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9,
@@ -25,8 +26,4 @@ def load(dirpath, name="list.html"):
 
 
 def year_for(today, month, day):
-    import datetime
-    try: d = datetime.date(today.year, month, day)
-    except ValueError: return None
-    if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-    return d
+    return near(day, month, today)

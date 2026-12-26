@@ -77,7 +77,7 @@ MON = r"(jan|feb|mrt|maa|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*\
 
 def _near(day, mon, year, since):
     """The date of "28 dec" (no year): the first one from a month before `since`."""
-    for y in ([int(year)] if year else [since.year, since.year + 1]):
+    for y in ([int(year)] if year else [since.year - 1, since.year, since.year + 1]):
         try: d = date(y, MONTHS[mon.lower()[:3]], int(day))
         except ValueError: return None
         if year or d >= since - timedelta(days=31): return d

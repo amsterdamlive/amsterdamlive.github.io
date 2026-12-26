@@ -18,7 +18,7 @@ Use the [form on the site](https://amsterdamlive.github.io/about.html#contact). 
 
 ## How it works
 
-A few times a day a program on GitHub reads the public pages of venues, organisers and listing sites, puts the events in one list and publishes it as a plain web page. There is no server and no database.
+Every day a program on GitHub reads the public pages of venues, organisers and listing sites, puts the events in one list and publishes it as a plain web page. There is no server and no database.
 It opens each site one page at a time, and a venue that wants off gets taken off.
 
 More about the code: [docs/how-it-works.md](docs/how-it-works.md)

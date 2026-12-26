@@ -7,10 +7,10 @@ import datetime, json, re
 from bs4 import BeautifulSoup
 try:
     import _net
-    from _dates import MONTHS
+    from _dates import MONTHS, in_order, make_date
 except ImportError:
     from parsers import _net
-    from parsers._dates import MONTHS
+    from parsers._dates import MONTHS, in_order, make_date
 
 URL = "https://amsterdamart.com/agenda/"
 LISTS = {"now": URL + "?status=now", "upcoming": URL}
@@ -47,14 +47,6 @@ def spots(html):
 def _t(x): return re.sub(r"\s+", " ", x.get_text(" ")).strip() if x else ""
 
 
-def _next(day, month, start):
-    """The first such day on or after start."""
-    for y in (start.year, start.year + 1):
-        try: d = datetime.date(y, month, day)
-        except ValueError: continue
-        if d >= start: return d
-
-
 def _last_day(day, weekday, head, today):
     """'On view now' only shows '9 za' under 'Tot januari': the first 9th that is a Saturday, checked against the month."""
     m = re.search(r"[a-z]+$", head.lower())
@@ -87,9 +79,10 @@ def parse(text, today):
                 else:
                     m = re.match(r"(\d{1,2})(?: ([a-z]{3}))?(?: t/m (\d{1,2}) ([a-z]{3}))?", meta)
                     if not m or not (m.group(2) or m.group(4)): continue
-                    first = _next(int(m.group(1)), MONTHS.get(m.group(2) or m.group(4), 0), today)
-                    last = _next(int(m.group(3)), MONTHS.get(m.group(4), 0), first) if first and m.group(3) else first
-                    if not first or not last: continue
+                    first = make_date(int(m.group(1)), MONTHS.get(m.group(2) or m.group(4)), None, today)
+                    last = make_date(int(m.group(3)), MONTHS.get(m.group(4)), None, today) if m.group(3) else first
+                    first, last = in_order(first, last, today)
+                    if not first or not last or last < today: continue
                 e = {"t": _title(title, venue), "d": first.isoformat(), "v": venue, "u": a["href"], "s": "amsterdamart"}
                 days = (last - first).days
                 if kind == "now" or days > 10: e["c"] = "exhibition"

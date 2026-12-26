@@ -31,9 +31,9 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 try:
-    from _dates import MONTHS, WEEKDAYS
+    from _dates import MONTHS, WEEKDAYS, in_order, near
 except ImportError:
-    from parsers._dates import MONTHS, WEEKDAYS
+    from parsers._dates import MONTHS, WEEKDAYS, in_order, near
 
 MON = dict(MONTHS, mrt=3, maa=3)
 _M = "|".join(sorted(MON, key=len, reverse=True))
@@ -80,15 +80,8 @@ def text_of(node, sep=" "):
 # ---------------------------------------------------------------- dates and times
 def _year(day, month, today, wd):
     """The year for a date without one. A weekday decides; without a weekday a date up to 60 days back is simply past."""
-    best = None
-    for y in (today.year, today.year + 1, today.year - 1, today.year + 2):
-        try: d = date(y, month, day)
-        except ValueError: continue
-        if wd is not None:
-            if d.weekday() == wd and timedelta(days=-120) <= d - today <= timedelta(days=540): return d
-            continue
-        if d >= today - timedelta(days=60) and best is None and y >= today.year: best = d
-    return best
+    d = near(day, month, today, wd)
+    return d if d and (wd is None or d.weekday() == wd) else None
 
 
 def _date(m, today, dayfirst=True):
@@ -129,9 +122,8 @@ def dates_in(txt, today, dayfirst=True):
             y = b[2].year if (a[2].month, a[2].day) <= (b[2].month, b[2].day) else b[2].year - 1
             try: a[2] = a[2].replace(year=y); sure[a[0]] = 2
             except ValueError: pass
-        elif not sure[a[0]] and not sure[b[0]] and b[2] < a[2] and TO.match(txt[a[1]:b[0]]):      # "1 januari - 31 december", read in December
-            try: a[2] = a[2].replace(year=a[2].year - 1)
-            except ValueError: pass
+        elif not sure[a[0]] and not sure[b[0]] and b[2] < a[2] and TO.match(txt[a[1]:b[0]]):      # "1 januari - 31 december", read in December or January
+            a[2], b[2] = in_order(a[2], b[2], today)
     # no year and no weekday to check it by: only believed for the coming months, an old page must not turn into next year's programme
     hits = [x for i, x in enumerate(hits) if sure[x[0]] or x[2] <= today + timedelta(days=FAR) or (i and TO.match(txt[hits[i - 1][1]:x[0]]))]
     for i, h in enumerate(hits):
@@ -470,7 +462,7 @@ def _under_months(scope, today, blocks):
             if nums: out[id(x)] = " - ".join(f"{n} {cur[0]} {cur[1]}" for n in nums[:2])
         elif not x.find(True) or x.name in ("h1", "h2", "h3", "h4"):
             m = MONTH_HEAD.match(text_of(x)) if len(x.get_text()) < 60 else None
-            if m: cur = (m.group(1).lower(), m.group(2) or (today.year if MON[m.group(1).lower()] >= today.month else today.year + 1))
+            if m: cur = (m.group(1).lower(), m.group(2) or _year(15, MON[m.group(1).lower()], today, None).year)
     return out
 
 

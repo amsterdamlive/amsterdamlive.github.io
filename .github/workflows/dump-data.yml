@@ -138,6 +138,12 @@ jobs:
           cp public/events.json backups.json _data/
           echo SOURCELIST $(python tests/venue_counts.py public/events.json)     # read back from the log for the private source list
 
+      - name: Read the same pages as if it were January
+        if: ${{ inputs.test_build }}
+        env:
+          TZ: Europe/Amsterdam
+        run: python -u -W ignore tests/new_year.py _data
+
       # Workspaces cannot download the artifact, only read the log: python3 tests/from_log.py job.log <folder> turns this back into files.
       - name: Print the built events
         if: ${{ inputs.test_build }}

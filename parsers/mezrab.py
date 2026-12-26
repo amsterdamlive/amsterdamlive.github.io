@@ -1,6 +1,7 @@
 """Parser for MEZRAB full program (mezrab.nl/full-program/)."""
 import re
 import datetime
+from _dates import near
 
 ROW_RE = re.compile(
     r'\|\s*\w{3}\s+(\d{1,2})\.(\d{1,2})\s*\|\s*(\d{2}):(\d{2})\s*\|\s*'
@@ -31,12 +32,8 @@ def parse(text: str, today: datetime.date) -> list[dict]:
         except ValueError:
             continue
 
-        year = today.year
-        if month < today.month - 2:
-            year += 1
-        try:
-            date = datetime.date(year, month, day)
-        except ValueError:
+        date = near(day, month, today) if 1 <= month <= 12 else None
+        if not date:
             continue
 
         if not (today <= date <= window_end):

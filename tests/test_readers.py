@@ -1,7 +1,7 @@
-import copy, os, sys, unittest
+import copy, datetime, os, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import samples
+import new_year, samples
 
 
 class Readers(unittest.TestCase):
@@ -12,6 +12,13 @@ class Readers(unittest.TestCase):
             with self.subTest(source=name):
                 bad = samples.problems(samples.load(name))
                 self.assertFalse(bad, "\n  " + "\n  ".join(bad) + f"\n  Meant to change? python3 tests/samples.py accept {name}")
+
+    def test_no_date_changes_year(self):
+        """The same pages read ten days later: for the samples made just before New Year that is January."""
+        for name in samples.saved_names():
+            s = samples.load(name); day = datetime.date.fromisoformat(s["day"])
+            before, after = (samples.collect(s["files"], day + datetime.timedelta(days=n))[0] for n in (0, 10))
+            with self.subTest(source=name): self.assertEqual(new_year.jumps(before, after), [], "use near() in parsers/_dates.py for a date without a year")
 
     def test_samples_are_anonymous(self):
         for name in samples.saved_names():

@@ -6,6 +6,7 @@ Start time, venue and price are on each detail page, fetched once per event (one
 """
 import datetime, os, re, subprocess, time
 from bs4 import BeautifulSoup
+from _dates import near
 
 try:
     from _price import clean as clean_price
@@ -107,9 +108,8 @@ def parse_pages(pages, details, today):
             if not m or m.group(1).lower() not in MONTHS or it["url"] in seen: continue
             seen.add(it["url"])
             mon, day = MONTHS.index(m.group(1).lower()) + 1, int(m.group(2))
-            try: d = datetime.date(today.year, mon, day)
-            except ValueError: continue
-            if d < today: d = d.replace(year=today.year + 1)
+            d = near(day, mon, today)
+            if not d or d < today: continue
             cat = it["cat"].lower()
             c = "music" if "concert" in cat else "other"
             if re.search(r"workshop", cat + " " + it["t"].lower()): c = "workshop"

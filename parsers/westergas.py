@@ -6,6 +6,7 @@ venue) and a link. Date ranges (exhibitions, multi-day festivals) are skipped. T
 """
 import datetime, json, re, subprocess, time
 from bs4 import BeautifulSoup
+from _dates import near
 
 BASE = "https://www.westergas.nl/agenda/"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -73,10 +74,8 @@ def parse(text, today):
             m = DATE.match(parts[0]) if parts else None      # a range like "Vr 23 oktober - Za 24 oktober" does not match
             if not m or m.group(2).lower()[:3] not in MON: continue
             day, mon = int(m.group(1)), MON[m.group(2).lower()[:3]]
-            try: d = datetime.date(today.year, mon, day)
-            except ValueError: continue
-            if d < today - datetime.timedelta(days=60): d = d.replace(year=today.year + 1)
-            if d < today: continue
+            d = near(day, mon, today, parts[0].split()[0])
+            if not d or d < today: continue
             rest = parts[1:]
             tm = TIME.match(rest[0]) if rest else None
             if tm: rest = rest[1:]

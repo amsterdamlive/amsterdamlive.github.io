@@ -1,6 +1,7 @@
 """Parser for ccamstel.nl/programma (markdown dump)."""
 import re
 import datetime
+from _dates import near
 
 MONTHS = {
     "jan": 1, "feb": 2, "mrt": 3, "apr": 4, "mei": 5, "jun": 6,
@@ -57,14 +58,7 @@ def _truncate(s: str, limit: int = 120) -> str:
 
 
 def _resolve_year(month: int, day: int, today: datetime.date) -> int:
-    year = today.year
-    try:
-        candidate = datetime.date(year, month, day)
-    except ValueError:
-        return year
-    if (candidate - today).days < -60:
-        return year + 1
-    return year
+    return (near(day, month, today) or today).year
 
 
 def _clean_title(title: str) -> str:

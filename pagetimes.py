@@ -11,6 +11,8 @@ reading.LIMITS["times"] seconds per run.
 import datetime, html as _html, json, os, re, subprocess
 
 import reading
+try: from _dates import near
+except ImportError: from parsers._dates import near
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "times.json")
@@ -101,11 +103,8 @@ def read_iamsterdam(page, today):
         if not m or m.group(2).lower() not in MON:
             continue
         mo, da = MON[m.group(2).lower()], int(m.group(1))
-        yr = today.year + (1 if mo < today.month - 2 else 0)
-        try:
-            d = datetime.date(yr, mo, da)
-        except ValueError:
-            continue
+        d = near(da, mo, today, l.split()[0])
+        if not d: continue
         nxt = lines[i + 1:i + 4]
         start = _hm(nxt[0]) if nxt and re.fullmatch(r"\d{1,2}:\d{2}", nxt[0]) else None
         if not start:
