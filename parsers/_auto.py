@@ -391,7 +391,8 @@ def _machine_dates(block):
     """<time datetime="2027-01-09T20:30"> says it exactly, when it is there."""
     out = []
     for t in block.find_all("time", datetime=True):
-        m = re.match(r"(20\d\d)-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?", t["datetime"].strip())
+        when = re.sub(r"[T ]\d\d:\d\d:(?!00)\d\d.*", "", t["datetime"].strip())      # "T19:52:28" is the clock of the moment the page was made, nobody starts at 28 seconds past
+        m = re.match(r"(20\d\d)-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?", when)
         if m:
             try: out.append((date(int(m[1]), int(m[2]), int(m[3])), f"{m[4]}:{m[5]}" if m[4] and m[4] + m[5] != "0000" else None))
             except ValueError: pass

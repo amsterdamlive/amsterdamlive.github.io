@@ -662,7 +662,7 @@ def drop_misplaced(events):
     return [e for e in events if stays(e)]
 
 # One place, two names in the agendas -> the name we use
-PLACE_NAMES = {"end of the world": "Einde van de Wereld", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
+PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
                "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
                "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",

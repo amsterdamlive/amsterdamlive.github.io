@@ -127,6 +127,15 @@ class Venues(unittest.TestCase):
         got = _auto.read(page([item("a", "De Kooning", "t/m 17 januari 2027"), item("b", "Prenten", "t/m 31 mei 2027")]), "https://x.nl/agenda", T)
         self.assertEqual([(e["d"], e["ed"]) for e in got], [(None, D(2027, 1, 17)), (None, D(2027, 5, 31))])
     def test_wide_price(self): self.assertEqual([venues._price(x) for x in ("19.50-250", "10-20")], ["from €19,50", "€10-20"])
+    def test_a_clock_with_seconds_is_not_a_start(self):
+        read = lambda stamp: _auto.read(page([f'<li><a href="/agenda/{x}"><h3>Buurt {x}</h3></a><time datetime="2027-01-0{i}T{stamp}+0000">VR 0{i}|01|2027</time></li>' for i, x in ((8, "koffie"), (9, "feest"))]), "https://x.nl/agenda", T, title="h3")
+        self.assertEqual([e.get("h") for e in read("19:52:28")], [None, None])
+        self.assertEqual([e.get("h") for e in read("19:30:00")], ["19:30", "19:30"])
+    def test_months_in_a_link(self):
+        self.assertEqual(venues._urls({"url": "https://x.nl/?month={yyyymm}", "span": 2}, T), ["https://x.nl/?month=202612", "https://x.nl/?month=202701"])
+    def test_calendar_feed_follows_the_category_rules(self):
+        ics = "BEGIN:VEVENT\nDTSTART;TZID=Europe/Amsterdam:20270106T170000\nDTEND;TZID=Europe/Amsterdam:20270106T190000\nSUMMARY:Buurtkeuken\nCATEGORIES:Koken & Eten\nEND:VEVENT"
+        self.assertEqual([(e["c"], e["h"]) for e in venues._ics({"url": "u", "c": "community", "cats": [(r"eten", "food")]}, ics, T)], [("food", "17:00")])
     def test_table(self):
         for k, c in venues.VENUES.items():
             self.assertTrue(c["name"] and c["url"].startswith("https://") and c["c"], k)

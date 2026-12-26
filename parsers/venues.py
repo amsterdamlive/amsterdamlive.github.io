@@ -12,7 +12,7 @@ Options for V(...), only when the plain line does not give a clean list:
             "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
             "abc"   the American Book Center: the public feed its events page is built from
-    more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01), for this month and the next months=N
+    more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01, {yyyymm}: 202701), for span=N months from this one
     paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
     look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
     museum  True: a run longer than ten days is an exhibition
@@ -136,6 +136,18 @@ VENUES = {
     "sample": V("SAMPLE", "https://www.thenewamsterdam.nl/", "community", "Hoekenrode 10A", look=True, guess=False, only=r"hoekenrode|\bsample\b", skip=r"^aankomende events", facts=False, empty=r"Aankomende events",
                 cats=[(r"\brave\b|clubna|open deck", "club"), (r"\bjam\b", "live"), (r"workshop", "workshop")]),
     "sjakoo": V("Boekhandel Fort van Sjakoo", "https://sjakoo.nl/en/events/", "talk", "Jodenbreestraat 24", link=r"/event/.", guess=False, empty=r"Geen Evenementen"),
+    # sites allowed on 26 December 2026
+    "rodehoed": V("Rode Hoed", "https://rodehoed.nl/programma/", "talk", "Keizersgracht 102", link=r"/programma/.", look=True,
+                  cats=[(r"chanson|\bconcert\b|muziekmiddag", "live"), (r"cabaret|stand-?up", "comedy")]),
+    "slaa": V("SLAA", "https://slaa.nl/agenda", "talk", link=r"/agenda/(?!year).", at={r"\bOudeschans 15\b": "Oudeschans 15", r"\bDe Balie\b": "De Balie", r"de Richel": "Theater de Richel", r"Zonnehuis": "'t Zonnehuis"}),
+    "midwest": V("MidWest", "https://www.inmidwest.nl/agenda-overzicht?month={yyyymm}", "community", "Cabralstraat 1", span=3, link=r"/agenda/.", title="a.agenda-overview_link", skip=r"gesloten", look=True,
+                 cats=[(r"kids|kinder", "kids"), (r"samen eten|kantine|diner", "food"), (r"workshop|drink & draw", "workshop"), (r"concert|muziek", "live"), (r"goed gesprek|lezing", "talk")]),
+    "erc": V("English Reformed Church", "https://www.erc.amsterdam/concerts", "classical", "Begijnhof 48", item="div[data-sqsp-text-block-content]", title="h3:not(:-soup-contains('Q.Festival'))", date="h4", guess=False),
+    "meneerdewit": V("Meneer de Wit", "https://meneerdewit.com/agenda-kalender/?ical=1", "live", "Baarsjesweg 208", kind="ics", page="https://meneerdewit.com/agenda", cats=[(r"moet lachen|comedy", "comedy")]),
+    "stadsboerderij": V("Stadsboerderij Osdorp", "https://stadsboerderijosdorp.nl/events/?ical=1", "community", "Botteskerksingel 30b", kind="ics", page="https://stadsboerderijosdorp.nl/agenda-uitgelicht/",
+                        cats=[(r"buurtkeuken|koken|eten", "food"), (r"kind|baby|dreumes", "kids")]),
+    "mozesaaron": V("Mozes en Aäronkerk", "https://mozesenaaronkerk.nl/kalender/?ical=1", "live", "Waterlooplein 207", kind="ics", page="https://mozesenaaronkerk.nl/agenda/", only=r"concert|orgel|\bkoor\b|muziek", empty=r"BEGIN:VCALENDAR"),
+    "zone2source": V("Zone2Source", "https://zone2source.net/", "community", "Amstelpark 7", link=r"/(?:event|tentoonstelling)/.", museum=True, strip=r"\s*»$", cats=[(r"performance|geluid", "live")]),
     "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,
              skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
     "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),
@@ -256,13 +268,13 @@ def fetch(path, key, today=None):
 
 
 def _urls(cfg, today):
-    """The agenda's pages. {ym} stands for a month: this one and the next few."""
+    """The agenda's pages. {ym} and {yyyymm} stand for a month: this one and the next few."""
     out = []
     for u in [cfg["url"], *cfg.get("more", [])]:
-        if "{ym}" not in u: out.append(u); continue
+        if not re.search(r"\{(?:ym|yyyymm)\}", u): out.append(u); continue
         for i in range(cfg.get("span", 4)):
             y, m = divmod(today.year * 12 + today.month - 1 + i, 12)
-            out.append(u.replace("{ym}", f"{y}-{m + 1:02d}"))
+            out.append(u.replace("{ym}", f"{y}-{m + 1:02d}").replace("{yyyymm}", f"{y}{m + 1:02d}"))
     return out
 
 
@@ -396,6 +408,7 @@ def _ics(cfg, text, today):
                 if eh and eh != h: e["eh"] = eh
             if re.search(r"workshop", low): e["c"] = "workshop"
             elif re.search(r"\btalk\b|lecture|lezing", low): e["c"] = "talk"
+            e["c"] = next((c for rx, c in cfg.get("cats", []) if re.search(rx, title + " " + _unesc(f.get("CATEGORIES", "")), re.I)), e["c"])
         price = price_from_text(desc)
         if price: e["p"] = price
         if re.search(r"in english|in het engels|in engels gehouden", desc, re.I): e["en"] = 1
