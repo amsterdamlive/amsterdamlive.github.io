@@ -1448,6 +1448,8 @@ const noData = (boxes="#aglist,#cinlist,#exlist,#minelist") => {
 };
 if(FULL&&!(DATA = await window.EVJ.catch(()=>null))){ noData(); throw new Error("the listings did not load"); }
 /* Everything worked out from the listings sits in fromData(...): it runs now, and once more, in the same order, when all listings are in (allIn, at the end). */
+const SHIFT=(()=>{ try{ const n=new Date(); return Math.round((new Date(n.toLocaleString("en-US",{timeZone:"Europe/Amsterdam"}))-n)/6e4)*6e4; }catch(e){ return 0; } })();
+const amsNow = () => new Date(Date.now()+SHIFT);   // Amsterdam's clock, whatever the device is set to
 const FROM = [], fromData = f => { FROM.push(f); f(); };
 let ALLEV, FILMS, ADEV, EVENTS0, SOURCES, UPDATED, SNAP;
 const isScreening = e => e.c==="film" && !(e.ed && e.ed!==e.d && (new Date(e.ed)-new Date(e.d))/864e5>=2);   // same rule in pagedata.py
@@ -1458,7 +1460,7 @@ FILMS = ALLEV.filter(isScreening);          // single screenings live in the Cin
 ADEV = ALLEV.filter(e=>e.ade && (e.ed||e.d)>=new Date().toISOString().slice(0,10));   // temporary ADE tab
 EVENTS0 = ALLEV.filter(e=>!isScreening(e) && !e.ade);
 SOURCES = DATA.sources||{};
-UPDATED = new Date(DATA.updated.replace("Z",":00Z"));
+UPDATED = new Date(+new Date(DATA.updated.replace("Z",":00Z"))+SHIFT);
 SNAP = `${UPDATED.getFullYear()}-${String(UPDATED.getMonth()+1).padStart(2,"0")}-${String(UPDATED.getDate()).padStart(2,"0")}`;
 });
 const AREAS = ["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Weesp"];
@@ -1545,9 +1547,11 @@ const fmt = s => { const d=parse(s); return `${d.getDate()} ${MON[d.getMonth()]}
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function load(k,f){ try { const v=localStorage.getItem(k); return v?JSON.parse(v):f; } catch(e){ return f; } }
 function put(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-const SHIFT=(()=>{ try{ const n=new Date(); return Math.round((new Date(n.toLocaleString("en-US",{timeZone:"Europe/Amsterdam"}))-n)/6e4)*6e4; }catch(e){ return 0; } })();
-const amsNow = () => new Date(Date.now()+SHIFT);   // Amsterdam's clock, whatever the device is set to
 const todayIso = iso(amsNow());
+/* The site opens on today. A tab from an earlier day that is opened again (phones keep them for weeks) lets go of the day picked back then; a link with a day in it keeps it. */
+const HERE="agenda-here";
+try{ const w=JSON.parse(sessionStorage.getItem(HERE)); if(w&&w.d<todayIso&&w.h===location.hash) history.replaceState(null,"",location.pathname+location.search+location.hash.replace(/\/\d{4}-\d\d-\d\d(\/[23]-days)?/,"")); }catch(e){}
+const here=()=>{ try{ sessionStorage.setItem(HERE,JSON.stringify({d:todayIso,h:location.hash})); }catch(e){} };
 
 /* Rule of thumb: anything you can add to a calendar is an event (Agenda), anything you add to a list is an exhibition.
    Festival umbrella entries are not events, their own shows are; long unexplained runs are hidden for now. */
@@ -1832,9 +1836,25 @@ function reread(){   // saved in another tab, on a film page or a venue page
   const was=JSON.stringify([WANT,SEEN,PLACES]);
   WANT=load("agenda-want",[]); SEEN=load("agenda-seen",[]).filter(w=>w&&w.ed); PLACES=load("agenda-places",[]).filter(p=>typeof p==="string");
   if(JSON.stringify([WANT,SEEN,PLACES])===was) return;
-  updateWantCount(); const y=scrollY; showTab(CUR); scrollTo(0,y);
+  updateWantCount(); const y=scrollY; OVER=overNow(); showTab(CUR); scrollTo(0,y);
 }
-const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) location.reload(); else reread(); };
+const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) location.reload(); else{ reread(); tidy(true); } };
+/* What is over leaves the list by itself, also on a page left open: at once when you come back to it, otherwise when nobody has touched it for a minute. */
+let OVER="", TOUCHED=0;
+const overNow=()=>{ const n=clock(); let k=0; for(const l of [EVENTS,CIN]) for(const e of l) if((e.d===n.d||e.d===n.y)&&gone(e,e.c==="film")) k++; return n.d+k+CUR; };
+function tidy(now){
+  if(document.hidden||!now&&Date.now()-TOUCHED<6e4) return;
+  if(!["agenda","cin","mine"].includes(CUR)) return;
+  const o=overNow(); if(o===OVER) return;
+  if(document.querySelector("#wall,#dock,.mapwrap,html.fsopen,.ev.op,#cinlist .zd,.tg[aria-expanded=true]")||$("#xpop")?.style.display==="grid"||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  OVER=o;
+  const key=x=>x.querySelector(".tt")?.href+"|"+x.querySelector(".tt")?.textContent, rows=()=>[...document.querySelectorAll("#view-"+CUR+" .ev")];
+  const at=rows().find(x=>x.getBoundingClientRect().top>90), k=at&&key(at), top=at?.getBoundingClientRect().top, y=scrollY;
+  showTab(CUR);
+  if(y>300){ const to=rows().find(x=>key(x)===k); scrollTo(0,to?scrollY+to.getBoundingClientRect().top-top:y); }   // the row you were looking at stays where it is
+}
+for(const t of ["pointerdown","wheel","touchmove","keydown"]) addEventListener(t,()=>{ TOUCHED=Date.now(); },{passive:true});
+setInterval(tidy,6e4);
 addEventListener("storage",ev=>{ if(!ev.key||/^agenda-(want|seen|places)$/.test(ev.key)) reread(); });
 addEventListener("pageshow",ev=>{ if(ev.persisted) back2(); });
 document.addEventListener("visibilitychange",back2);
@@ -1907,6 +1927,7 @@ function route(push){
   if(ROUTING) return;
   const h=hashNow(), url=location.pathname+location.search+h;
   if((location.hash||"")!==h){ try{ history[push?"pushState":"replaceState"](null,"",url||location.pathname); }catch(e){} }
+  here();
   document.title = CUR==="agenda" ? "Amsterdam Live: what's on in Amsterdam" : `${TTL[CUR]}, Amsterdam Live`;
 }
 let LATE=false;
