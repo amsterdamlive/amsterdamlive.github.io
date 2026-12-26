@@ -686,14 +686,14 @@ def merge_standing(events):
 def two_days(events):
     """The site shows a run from three days on; two days in a row ("6 and 7 January") become an event on each day. A night
     that ends the next morning is one evening, and so is a concert: halls also write "14 - 15 March" for one that ends after midnight."""
-    out = []
+    out, today = [], datetime.date.today().isoformat()
     for e in events:
         try: days = (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days if e.get("ed") else 0
         except ValueError: days = 0
         if days != 1 or e.get("c") in ("exhibition", "film"): out.append(e); continue
         last = e.pop("ed")
-        out.append(e)
         night = e.get("c") == "club" or e.get("h") and (e.get("c") in ("live", "music") or e.get("eh") and e["eh"] < e["h"])
+        if night or e["d"] >= today: out.append(e)
         if not night: out.append(dict(e, d=last))
     return out
 

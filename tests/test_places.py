@@ -52,6 +52,9 @@ class TwoDays(unittest.TestCase):
         self.assertEqual(self.days(self.ev(h="20:00")), both)
         self.assertEqual(self.days(self.ev(c="community")), both)
 
+    def test_first_day_over(self):
+        self.assertEqual(self.days(self.ev(d="2025-01-06", ed="2025-01-07")), [("2025-01-07", None)])
+
     def test_one_night(self):
         self.assertEqual(self.days(self.ev(c="club", h="21:00", eh="03:00")), [("2027-01-06", None)])
         self.assertEqual(self.days(self.ev(c="live", h="20:00")), [("2027-01-06", None)])
