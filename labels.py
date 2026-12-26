@@ -29,6 +29,13 @@ RETYPE = [
     (STAGE | {"other", "theatre", "community"}, r"\b(?:new year.?s eve|nye|oud (?:en|&) nieuw|oudejaars\w*)\b.*\b(?:party|disco|feest)\b|\b(?:party|disco|feest)\b.*\b(?:new year.?s eve|nye|oud (?:en|&) nieuw)\b", r"kids|kinder|concert", "club"),
     ({"other"}, r"\bbingo\b|\w*beurs(?:zen)?\b|kunstrai|\w*markt\b|\binfo ?caf[eé]\b|\bhangout\b", None, "community"),
     ({"other"}, r"\bherdenking\b", None, "community"),
+    (STAGE, r"^symposium\b|\bsymposium$|\blezing\b|\blecture\b|\bboekpresentatie\b|\bbook launch\b", r"concert|muzikale", "talk"),
+    ({"other", "community"}, r"\bsymposium\b", None, "talk"),
+    ({"other"}, r"\bbook ?club\b|\bboekenclub\b|\breading group\b|\bleesclub\b|\bleeskring\b", None, "talk"),
+    ({"other"}, r"\bmasterclass\b|\blife drawing\b|\b(?:jewell?ery|candle|zine) making\b", None, "workshop"),
+    ({"theatre", "other"}, r"^jazz\b|\bjazz (?:thursday|friday|saturday|sunday|night|avond|sessi?ons?)s?\b|\blive ?(?:muziek|music)\b|\bjam ?session\b|\b(?:EP|album) release\b", r"theater|theatre|musical|dans|dance", "music"),
+    ({"other", "theatre"}, r"\b\w*(?:orkest|philharmoni\w+|strijkkwartet)\b.*(?:bach|beethoven|mozart|strauss|brahms|mahler|prokofj?i?ev|prokofjev|rachmanino\w+|tsjaikovski|tchaikovsky|schubert|vivaldi|dvo[rř][aá]k|ravel|debussy|symfonie|symphony)|\bstring quartet\b", None, "classical"),
+    (STAGE | {"other", "community"}, r"\(\s*(?:[0-8](?:[.,]5)?\s*\+|\d{1,2}(?:[.,]5)?\s*[-–]\s*1?\d\s*(?:jr|jaar)\.?)\s*\)", None, "kids"),
 ]
 RETYPE = [(a, re.compile(rx, re.I), re.compile(no, re.I) if no else None, c) for a, rx, no, c in RETYPE]
 SPORT_FROM = {"community", "other", "workshop", "class", "kids"}

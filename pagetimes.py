@@ -76,10 +76,24 @@ def read_cinetol(page, today):
     return {"h": start} if start else None
 
 
-def read_iamsterdam(page, today):
-    """Dates and times sit together: 'zo 11 okt' / '19:00' / '-' / '20:30'. Returns {date: {h, eh}}."""
-    lines = _lines(page)
+def _iam_dates(page, today):
+    """Every date in the page's data block, with the first session of the day."""
+    import iamvenues
     out = {}
+    try: dates = sorted((x["from"][:16], (x.get("until") or "")[11:16]) for x in (iamvenues._data(page) or {}).get("dates") or [])
+    except Exception: return {}
+    for a, eh in dates:
+        d, h = a[:10], a[11:]
+        if d >= today.isoformat() and h > "00:00": out.setdefault(d, {"h": h, **({"eh": eh} if eh and eh not in (h, "23:59", "00:00") else {})})
+    return out
+
+
+def read_iamsterdam(page, today):
+    """Dates and times sit together: 'zo 11 okt' / '19:00' / '-' / '20:30'. Returns {date: {h, eh}}.
+    The page shows the first dates only; the data block in it has them all."""
+    out = _iam_dates(page, today)
+    if out: return {"dates": out}
+    lines = _lines(page)
     rx = re.compile(r"^(?:ma|di|wo|do|vr|za|zo) (\d{1,2}) (\w{3})$", re.I)
     for i, l in enumerate(lines):
         m = rx.match(l)
