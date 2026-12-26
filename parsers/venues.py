@@ -133,7 +133,7 @@ VENUES = {
                         only=r"^(?![\s\S]*programma volgt)", empty=r"sm-agenda-lijst"),   # days without a programme yet are left out until there is one
     "nemo": V("NEMO Science Museum", "https://www.nemosciencemuseum.nl/nl/activiteiten/", "kids", "Oosterdok 2", link=r"/activiteit/.", skip=r"^(?:kerst|voorjaars|mei|zomer|herfst)vakantie$|amsterdam light festival",
               look=True, cats=[(r"\b(?:19|2[0-2])[:.][0-5]\d\b[\s\S]*(?:voorstelling|theater|show)", "theatre"), (r"\b(?:19|2[0-2])[:.][0-5]\d\b", "talk")]),   # evenings are for adults
-    "sample": V("SAMPLE", "https://www.thenewamsterdam.nl/", "community", "Hoekenrode 10A", only=r"hoekenrode|\bsample\b", facts=False, empty=r"Aankomende events",
+    "sample": V("SAMPLE", "https://www.thenewamsterdam.nl/", "community", "Hoekenrode 10A", look=True, guess=False, only=r"hoekenrode|\bsample\b", skip=r"^aankomende events", facts=False, empty=r"Aankomende events",
                 cats=[(r"\brave\b|clubna|open deck", "club"), (r"\bjam\b", "live"), (r"workshop", "workshop")]),
     "sjakoo": V("Boekhandel Fort van Sjakoo", "https://sjakoo.nl/en/events/", "talk", "Jodenbreestraat 24", link=r"/event/.", guess=False, empty=r"Geen Evenementen"),
     "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,

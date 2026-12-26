@@ -28,12 +28,13 @@ def answer(url):
 def main(keys):
     import venues
     today = datetime.date.today()
-    status = json.load(open(os.path.join(ROOT, "_data", "fetch_status.json"))) if os.path.exists(os.path.join(ROOT, "_data", "fetch_status.json")) else {}
+    p = os.path.join(ROOT, "_data", "fetch_status.json")
+    status = json.load(open(p)).get("status", {}) if os.path.exists(p) else {}
     for k in keys:
         said = str(status.get(k, "not in the download"))
         print(f"\n## {k}: {said}")
-        f = next((p for p in (os.path.join(ROOT, "_data", "venues", k + ".json"), os.path.join(ROOT, "_data", k + ".json")) if os.path.exists(p)), None)
-        if k in venues.VENUES and f:
+        f = os.path.join(ROOT, "_data", f"venue_{k}.json")
+        if k in venues.VENUES and os.path.exists(f):
             evs = venues.parse(k, open(f).read(), today)
             print(f"   {len(evs)} events")
             for e in evs[:8]: print("     ", {a: b for a, b in e.items() if a in ("t", "d", "ed", "h", "eh", "p", "c", "v")})

@@ -55,6 +55,7 @@ TIME12 = re.compile(r"(?<![\d.,:€/-])(?P<h>1[0-2]|0?[1-9])(?P<mi>)\s?(?P<ap>[a
 HOURS = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d(?=\s?u)|2[0-4](?=\s?u)|(?:0?[89]|1\d|2[0-3])(?=\s?h))(?P<mi>)\s?(?:uur|u|h)\b(?P<ap>)", re.I)
 UNTIL_H = re.compile(r"(?<!\d)(?<!\d )(?:until|till|tot)\s*(?:ca\.?\s*|about\s*)?$", re.I)
 DOORS = re.compile(r"(?:doors?(?:\s*open)?|deur(?:en)?(?:\s*open)?|zaal\s*open|inloop|open|walk-?in)\s*:?\s*(?:vanaf|from|at|om)?\s*$", re.I)
+OPEN = re.compile(r"(?<!door )(?<!doors )(?<!deur )(?<!deuren )(?<!zaal )(?<!\w)open\s*:\s*$", re.I)
 DASH = re.compile(r"^\s*(?:uur|u|h|hrs|hours)?\.?\s*(?:-|–|—|→|tot|until|till|to|t/m)\s*(?:ca\.?\s*)?$", re.I)
 CLOSED = re.compile(r"\bgeen (?:film|voorstelling|concert)\b|\b(?:zijn|is|are) (?:wij |we )?(?:gesloten|closed)\b|^\W*(?:gesloten|closed)\b", re.I)
 SOLD = re.compile(r"\b(?:uitverkocht|sold[ -]?out)\b", re.I)
@@ -175,6 +176,8 @@ def times_in(txt, dates=()):
             hits.append((m.start(), m.end(), _hm(m), bool(DOORS.search(txt[max(0, m.start() - 24):m.start()])), bool(UNTIL_H.search(txt[max(0, m.start() - 14):m.start()]))))
     hits.sort()
     if not hits: return None, None
+    for i, x in enumerate(hits[:-1]):                         # "Open: 17:00 - 19:00" are the hours themselves, "Doors open 19:30 - 20:00 start" are not
+        if x[3] and OPEN.search(txt[max(0, x[0] - 30):x[0]]) and DASH.match(txt[x[1]:hits[i + 1][0]]): hits[i] = x[:3] + (False, x[4])
     start = next((i for i, x in enumerate(hits) if not x[3] and not x[4]), next((i for i, x in enumerate(hits) if not x[4]), None))
     if start is None: return None, None                       # only "until 22:00"
     h, eh = hits[start][2], None
