@@ -163,14 +163,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 /* same rule as the agenda: an event drops out once it has ended (no end time: 2 hours, a club night 5; last night's stay until they close), a film once it has started */
-const timing=e=>{ if(!e.h||(e.ed&&e.ed!==e.d)) return ''; const n=new Date(), y=new Date(); y.setDate(y.getDate()-1); if(e.d!==iso(n)&&e.d!==iso(y)) return '';
+const SHIFT=(()=>{ try{ const n=new Date(); return Math.round((new Date(n.toLocaleString('en-US',{timeZone:'Europe/Amsterdam'}))-n)/6e4)*6e4; }catch(e){ return 0; } })(), amsNow=()=>new Date(Date.now()+SHIFT);   // Amsterdam's clock, whatever the device is set to
+const timing=e=>{ if(!e.h||(e.ed&&e.ed!==e.d)) return ''; const n=amsNow(), y=amsNow(); y.setDate(y.getDate()-1); if(e.d!==iso(n)&&e.d!==iso(y)) return '';
   const m=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;}, now=n.getHours()*60+n.getMinutes()+(e.d===iso(n)?0:1440), x=e.nd?1440:0, st=m(e.h)+x;
   if(e.c==='film') return st<now?'over':''; let en=e.eh?m(e.eh)+x:st+(e.c==='club'?300:120); if(en<=st) en+=1440; return now>=en?'over':now>=st?'on':''; };
 const gone=e=>timing(e)==='over', running=e=>timing(e)==='on';
-const today=iso(new Date()), yday=iso(new Date(Date.now()-864e5)), stillOn=e=>!!e.h&&e.d===yday&&!e.ed&&!gone(e), in28=iso(new Date(Date.now()+28*864e5));
+const today=iso(amsNow()), yday=iso(new Date(+amsNow()-864e5)), stillOn=e=>!!e.h&&e.d===yday&&!e.ed&&!gone(e), in28=iso(new Date(+amsNow()+28*864e5));
 const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
-const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(Date.now()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
+const dayLabel=s=>{ if(s===today) return 'Today'; if(s===yday) return `Still ${DWL[pd(s).getDay()]} night`; const t=new Date(+amsNow()+864e5); if(s===iso(t)) return 'Tomorrow'; const d=pd(s); return DWL[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]; };
 // small coloured words in a shade that reads easily, the same as on the main page
 const DEEP = {};
 const lumOf = c => c.map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
@@ -187,7 +188,8 @@ const free=p=>/^\s*(free|gratis)\b/i.test(p||'');
 const span=e=>e.ed&&(pd(e.ed)-pd(e.d))/864e5>=2;
 const mine=e=>e.v&&(e.v===V||e.v.split(' · ')[0]===BASE);
 document.title=BASE+', Amsterdam Live'; $('#vn').textContent=BASE; $('#crumbv').textContent=BASE;
-Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
+const list=f=>fetch(f).then(r=>r.json());
+Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>({...a,events:a.events.concat(c.events)})),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
   const ev=(D.events||D).filter(e=>/[\p{L}\p{N}]/u.test(e.t||''));
   const here=ev.filter(mine).filter(e=>((e.ed||e.d)>=today||stillOn(e)) && !gone(e));
   const films=here.filter(e=>e.c==='film'&&!span(e)).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
@@ -253,7 +255,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
   // side column: opening hours and nearby venues
   const side=$('#side'); let sh='';
   const h=H[V]||H[BASE];
-  if(h){ const keys=['mon','tue','wed','thu','fri','sat','sun'], names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], wd=(new Date().getDay()+6)%7;
+  if(h){ const keys=['mon','tue','wed','thu','fri','sat','sun'], names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], wd=(amsNow().getDay()+6)%7;
     sh+=`<div class="box"><h4>Opening hours</h4><div class="hrs">${keys.map((k,j)=>`<span>${names[j]}</span><span class="${j===wd?'on':''}">${h[k]?(h[k]==='closed'?'Closed':h[k].replace('-',' to ')):'–'}</span>`).join('')}</div>${h.note?`<div class="note">${esc(h.note)}</div>`:''}</div>`; }
   if(any.la){
     const cnt={}, pos={}; ev.forEach(e=>{ if(!e.la||!e.v||(e.ed||e.d)<today||e.d>in28) return; const b=e.v.split(' · ')[0]; if(b===BASE) return; cnt[b]=(cnt[b]||0)+1; pos[b]=pos[b]||[e.la,e.lo]; });
@@ -262,7 +264,7 @@ Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').th
     if(near.length) sh+=`<div class="box"><h4>Also nearby</h4><ul class="near">${near.map(([v,d,n])=>`<li><a href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a><small>${d<1?Math.round(d*1000/50)*50+' m':d.toFixed(1)+' km'} · ${n}</small></li>`).join('')}</ul></div>`;
   }
   side.innerHTML=sh; if(!sh) side.remove();
-});
+}).catch(()=>{ $('#main').innerHTML='<div class="empty">Could not load the listings. Try again in a moment.</div>'; });
 addEventListener('hashchange',()=>location.reload());
 })();
 </script><script>langLink(document.querySelector(".flag .bsr"))</script>
