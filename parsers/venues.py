@@ -20,7 +20,7 @@ Options for V(...), only when the plain line does not give a clean list:
     facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
     only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
     show    True: a run of days is a stage run; its separate nights are read from the event page
-    at      {regex: place} when the list says in which hall it is     strip  regex to take out of titles
+    at      {regex: place} when the list says in which hall it is; r"\1" is the place as the list has it     strip  regex to take out of titles
     evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
     place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
@@ -139,6 +139,8 @@ VENUES = {
     # sites allowed on 26 December 2026
     "rodehoed": V("Rode Hoed", "https://rodehoed.nl/programma/", "talk", "Keizersgracht 102", link=r"/programma/.", look=True,
                   cats=[(r"chanson|\bconcert\b|muziekmiddag", "live"), (r"cabaret|stand-?up", "comedy")]),
+    "johnadams": V("John Adams Institute", "https://www.john-adams.nl/upcoming-events/", "talk", item=".events-table-upcoming", title="h2", date=".postdate", guess=False, facts=False, en=r"\d [ap]m\b",
+                   only=r"[ap]m,[^,]{3,60},[^,]{4,60},\s*Amsterdam\b", at={r"[ap]m,\s*([^,]{3,60}),[^,]{4,60},\s*Amsterdam\b": r"\1"}),
     "slaa": V("SLAA", "https://slaa.nl/agenda", "talk", link=r"/agenda/(?!year).", at={r"\bOudeschans 15\b": "Oudeschans 15", r"\bDe Balie\b": "De Balie", r"de Richel": "Theater de Richel", r"Zonnehuis": "'t Zonnehuis"}),
     "midwest": V("MidWest", "https://www.inmidwest.nl/agenda-overzicht?month={yyyymm}", "community", "Cabralstraat 1", span=3, link=r"/agenda/.", title="a.agenda-overview_link", skip=r"gesloten", look=True,
                  cats=[(r"kids|kinder", "kids"), (r"samen eten|kantine|diner", "food"), (r"workshop|drink & draw", "workshop"), (r"concert|muziek", "live"), (r"goed gesprek|lezing", "talk")]),
@@ -515,7 +517,8 @@ def _shape(cfg, x, today):
         if not cfg.get("show") and e["c"] not in ("workshop", "kids") and (cfg["c"] == "exhibition" or cfg.get("museum") and (x["ed"] - datetime.date.fromisoformat(e["d"])).days > 10): e["c"] = "exhibition"
     elif cfg["c"] == "exhibition" and e["c"] == "exhibition" and x["d"]: e["c"] = "community"          # one day at a museum: an opening, a talk
     for rx, place in (cfg.get("at") or {}).items():
-        if re.search(rx, txt, re.I): e["v"] = place; break
+        m = re.search(rx, txt, re.I)
+        if m: e["v"] = m.expand(place); break
     if cfg.get("place") and x["t"] in txt:
         place = txt.rsplit(x["t"], 1)[1].strip(" ,·|-")
         if 3 < len(place) < 70 and cfg["name"].lower() not in place.lower(): e["v"] = place
