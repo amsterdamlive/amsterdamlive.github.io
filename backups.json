@@ -1,0 +1,3847 @@
+{
+"'Skek": {
+"agendas": {
+"offbeat": "2026-12-26"
+},
+"main": [
+"skek"
+],
+"second_reader": false
+},
+"'t Zonnehuis": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"stadsherstel"
+],
+"second_reader": false
+},
+"@Droog": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"A Lab": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"AFAS Live": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"afaslive"
+],
+"second_reader": false
+},
+"AKINCI": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"ARTIS-Groote Museum": {
+"agendas": {
+"museumnl": "2026-12-26"
+}
+},
+"Academie voor Theater en Dans": {
+"agendas": {},
+"main": [
+"atd"
+],
+"second_reader": false
+},
+"Advocatuur": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Adyen": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Akhnaton": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Allard Pierson": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"allardpierson"
+],
+"second_reader": false
+},
+"Ambassade Art Gallery": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"American Book Center": {
+"agendas": {},
+"main": [
+"abc"
+],
+"second_reader": false
+},
+"Amstel1": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Amstelkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"subbacultcha": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Amsterdam Congress Center at Park Inn": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Amsterdam House of Arts & Crafts": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Amsterdam Museum": {
+"agendas": {
+"museumnl": "2026-12-26"
+},
+"main": [
+"amsterdammuseum"
+],
+"second_reader": false
+},
+"Amsterdam UMC, locatie AMC": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Amsterdams Marionetten Theater": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"marionettentheater"
+],
+"second_reader": false
+},
+"Amsterdams Most Wanted": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Amsterdamse Poort": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"Annet Gelink Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Arcam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"arcam"
+],
+"second_reader": false
+},
+"Arcam, het Architectuurcentrum van Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"Aristohal": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Arti et Amicitiae": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"arti"
+],
+"second_reader": false
+},
+"Atelier K84": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"A’DAM The Loft": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"B Gebouw": {
+"agendas": {
+"amsterdamcal": "2026-12-23"
+}
+},
+"BRET": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Badhuis Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Badhuistheater": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"badhuis"
+],
+"second_reader": false
+},
+"Baggerbeest": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Bajes Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Bar Buka": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"Bar Bukowski": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Bar Restaurant Van de Werf": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Bar Theo": {
+"agendas": {
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Basement Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Bears Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Beeld & Geluid": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Benelux BAR": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Beurs van Berlage": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Bezoekerscentrum Bruggen en Kademuren": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Bibliotheek Amstelveen Stadsplein": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"Bijlmer Parktheater": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"bijlmerparktheater"
+],
+"second_reader": false
+},
+"Bijlmerplein": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Bildhalle": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Bimhuis": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"ra": "2026-12-26",
+"subbacultcha": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"bimhuis"
+],
+"second_reader": true
+},
+"Bitterzoet": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Boedapest (Pesthuislaan)": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Boogieland": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"Boom Chicago": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"boomchicago"
+],
+"second_reader": false
+},
+"Bordello Aperitivo": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Borisov Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Borzo Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Bourbon Street": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"bourbonstreet"
+],
+"second_reader": false
+},
+"Brandt Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Bricks & Robots": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Broedplaats SUP": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Brouwerij Troost (De Pijp)": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Brouwerij en Proeflokaal Breugem Meeting Point": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Bruggebouw Noord (West)": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Bunk Hotel Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Buurtcentrum De Havelaar": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Buurthuis Bonte Kraai": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurthuis De Coenen": {
+"agendas": {
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Buurthuis De Horizon": {
+"agendas": {
+"qmeet": "2026-12-25"
+}
+},
+"Buurthuis Lydia": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurtkamer Corantijn": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurtkamer de Kastanje": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurtsalon Jeltje": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurtteam Rivierenbuurt": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Buurtwerkplaats Noorderhof": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"CBK Zuidoost": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"CC Amstel": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"ccamstel",
+"weeknights"
+],
+"second_reader": true
+},
+"CIMA Rooftop Bar": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"CLUB RAUM": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"clubraum"
+],
+"second_reader": false
+},
+"CREA": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Cafe Het Molenpad": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Cafe Parisius": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Cafe het Pand, Zaandam": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"Café Brecht": {
+"agendas": {},
+"main": [
+"brecht"
+],
+"second_reader": false
+},
+"Café Conrad": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Café Czaar": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Café De Poort Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Café Gilde": {
+"agendas": {},
+"main": [
+"ot301"
+],
+"second_reader": true
+},
+"Café Langereis": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Café Pierewaaier": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Café Quelle": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Café Saarein": {
+"agendas": {
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Café de Ceuvel": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"deceuvel"
+],
+"second_reader": false
+},
+"Café de Engelbewaarder": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Café de Muurbloem": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Café de Pianist": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Camping Zeeburg Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Canvas": {
+"agendas": {
+"jamr": "2026-12-24",
+"ra": "2026-12-24"
+}
+},
+"Casa Rosso": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"qmeet": "2026-12-26"
+}
+},
+"Catcha": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Centraal station": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"Central Station": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Centrale Markthal": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Centre of Attention": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Check Point Charlie": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Chez van Rijn": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Chicago Social Club": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Chin Chin Club": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Chris Scholten Café": {
+"agendas": {},
+"main": [
+"weeknights"
+],
+"second_reader": false
+},
+"Chupitos Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Cinema Amstelveen": {
+"agendas": {},
+"main": [
+"amstelveen"
+],
+"second_reader": false
+},
+"Cinetol": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"cinetol"
+],
+"second_reader": false
+},
+"Circus Zanzara": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Cloud": {
+"agendas": {},
+"main": [
+"cloud"
+],
+"second_reader": false
+},
+"Club Annie": {
+"agendas": {
+"nachtpas": "2026-12-26",
+"queerkalender": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Club Church": {
+"agendas": {
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Club Dauphine": {
+"agendas": {},
+"main": [
+"clubdauphine"
+],
+"second_reader": false
+},
+"Club Leidse": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Club NYX": {
+"agendas": {
+"qmeet": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Club Noir Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Club Panama Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Club Paradise": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Club Royal": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Club Up": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Coco's Outback": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Collectief Groenhoven": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Comedy Café Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"comedycafe"
+],
+"second_reader": false
+},
+"Comedytrain (Toomler)": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"comedytrain",
+"westergas"
+],
+"second_reader": false
+},
+"Concertgemaal": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"concertgemaal"
+],
+"second_reader": false
+},
+"Conscious Place": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Conservatorium van Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"conservatorium"
+],
+"second_reader": false
+},
+"Contra": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"contra"
+],
+"second_reader": false
+},
+"Crowne Plaza Amsterdam South": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Crowne Plaza Amsterdam Zuid": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"CvA": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"DAY tapas bar": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"DB55": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"De Baarsjes": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"De Balie": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"debalie"
+],
+"second_reader": false
+},
+"De Blaffende Vis": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"De Boule De Boule": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"De Duif": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-23",
+"wearepublic": "2026-12-26"
+}
+},
+"De Fik Garden": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"De Groote Weiver": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"De Hallen": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"dehallen"
+],
+"second_reader": false
+},
+"De Heeren van Aemstel": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"heeren"
+],
+"second_reader": false
+},
+"De Hortus": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"hortus"
+],
+"second_reader": false
+},
+"De KHL": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"De Kleine Komedie": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"kleinekomedie"
+],
+"second_reader": false
+},
+"De Klinker": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"De Koperen Knoop": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"De Kroon Café Restaurant": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"De Nieuwe Kerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26",
+"qmeet": "2026-12-26"
+},
+"main": [
+"nieuwekerk"
+],
+"second_reader": false
+},
+"De Nieuwe Schatkamer / DNB": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"De Omval": {
+"agendas": {},
+"main": [
+"omval"
+],
+"second_reader": false
+},
+"De Rietwijker": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"De Roode Bioscoop": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+},
+"main": [
+"roodebioscoop"
+],
+"second_reader": false
+},
+"De Roze Tanker": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"tanker"
+],
+"second_reader": false
+},
+"De Ruijterkade 14": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"De Sering": {
+"agendas": {
+"jazzin": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"desering"
+],
+"second_reader": true
+},
+"De Sloot": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"desloot"
+],
+"second_reader": false
+},
+"De Thomas": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"dethomas"
+],
+"second_reader": false
+},
+"De Trut": {
+"agendas": {
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"De VerbroederIJ": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"verbroederij"
+],
+"second_reader": true
+},
+"De Verdieping (Kaboem)": {
+"agendas": {
+"radar": "2026-12-24"
+}
+},
+"De Vioolkist": {
+"agendas": {
+"iamsterdam": "2026-12-23"
+}
+},
+"De Waalse Kerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"DeLaMar": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+},
+"main": [
+"delamar"
+],
+"second_reader": false
+},
+"Depth of Field": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Dijktheater": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"Dirty Dicks Amsterdam": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Doka": {
+"agendas": {
+"offbeat": "2026-12-24",
+"ra": "2026-12-24"
+},
+"main": [
+"volkshotel"
+],
+"second_reader": true
+},
+"Dokwerker": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Dominicuskerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Dopamine Comedy Club (Cafe de Plakhoek)": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Dorpshuis van Driemond": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"DoubleTree by Hilton Amsterdam Centraal Station": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Dufay Café": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"ENTR": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"EXPO Greater Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Eagle Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Eetcafe ADM Noord": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Eetcafé Edita": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Elsa's Café": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Embassy of the Free Mind": {
+"agendas": {},
+"main": [
+"embassyfreemind"
+],
+"second_reader": false
+},
+"Enari Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"End of the world": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Energy Benders": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Escape": {
+"agendas": {
+"ra": "2026-12-26"
+},
+"main": [
+"escape"
+],
+"second_reader": false
+},
+"Eye Filmmuseum": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"museumnl": "2026-12-26"
+}
+},
+"FC Kraak": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Fabrique des Lumières": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Felix Meritis": {
+"agendas": {
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"felixmeritis"
+],
+"second_reader": true
+},
+"Filmhuis Cavia": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"offbeat": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"Foam Fotografiemuseum Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Football Shirts Pop-up Store Prinsengracht": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Fossil Free Culture NL": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Framer Framed": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"amsterdamart": "2026-12-26",
+"luma": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"framerframed"
+],
+"second_reader": true
+},
+"Frans Halsbuurt": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Frascati": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"frascati"
+],
+"second_reader": false
+},
+"Freddy's Bar": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"GRIMM": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Galerie Bart": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Galerie Fleur & Wouter": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Galerie Onrust": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+},
+"main": [
+"onrust"
+],
+"second_reader": false
+},
+"Galerie Ron Mandos": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Gallery Vriend van Bavink": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Gallery WM": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Garage Noord": {
+"agendas": {
+"jamr": "2026-12-26",
+"nachtpas": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26",
+"subbacultcha": "2026-12-26"
+},
+"main": [
+"garagenoord"
+],
+"second_reader": true
+},
+"Gasfabriek": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Gashouder": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"gashouder",
+"westergas"
+],
+"second_reader": false
+},
+"Geelvinck Pianola Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"geelvinck"
+],
+"second_reader": false
+},
+"Gilde Amsterdam Keizersgracht": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Grachtenmuseum Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"Grand Café Heineken Hoek": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Greene Room": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Griffioen": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Grond": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Gunpowderstudio": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Gwen Park Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"H'ART Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"hart"
+],
+"second_reader": false
+},
+"H7 Warehouse": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Hartwig Proxy": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Heart-Garden Waffles & Coffee": {
+"agendas": {},
+"main": [
+"weeknights"
+],
+"second_reader": false
+},
+"Helicopter": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+}
+},
+"Hemkade 48": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Hemlab": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Heroes Music Bar, Zaandam": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"Het Amsterdams Theaterhuis": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Het Dorp": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Het Groene Veld": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"hetgroeneveld"
+],
+"second_reader": false
+},
+"Het Kinderkunstmuseum": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Het Koninklijk Concertgebouw Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"concertgebouw"
+],
+"second_reader": false
+},
+"Het Machinegebouw": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Het Muizenhuis - Mini museum & winkel": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Het Open Huis": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"qmeet": "2026-12-26"
+}
+},
+"Het Salon": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Het Scheepvaartmuseum": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"scheepvaart"
+],
+"second_reader": false
+},
+"Het Sieraad, Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Het Witte Kerkje": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"wittekerkje"
+],
+"second_reader": false
+},
+"Het Zonnehuis, blauwe zaal": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Hofkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Homecoming Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Hotel Casa Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Hotel Jakarta Amsterdam by westcord": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Houtbaar Haarlem": {
+"agendas": {
+"ra": "2026-12-24"
+}
+},
+"Huis Marseille": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"huismarseille"
+],
+"second_reader": false
+},
+"Huis de Pinto": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+},
+"main": [
+"huisdepinto"
+],
+"second_reader": false
+},
+"Huis van Iemand Anders": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Huis van de Wijk Olympus": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Huiskamer van Hebron": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"ICK Dans Amsterdam": {
+"agendas": {},
+"main": [
+"ick"
+],
+"second_reader": false
+},
+"IHLIA-plein (3e verdieping OBA Oosterdok)": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"IISG": {
+"agendas": {},
+"main": [
+"iisg"
+],
+"second_reader": false
+},
+"IJver | Restaurant & Evenementenlocatie NDSM Amsterdam-Noord": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"IVKO School": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Ijcatcher": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Ijland": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"ijland"
+],
+"second_reader": false
+},
+"Imagine IC": {
+"agendas": {},
+"main": [
+"imagineic"
+],
+"second_reader": false
+},
+"Infokafee Bollox": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Informatiepunt Amstel 1": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Internationaal Theater Amsterdam": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Jantjes Verjaardag": {
+"agendas": {},
+"main": [
+"jantjes"
+],
+"second_reader": false
+},
+"Jaski Gallery": {
+"agendas": {},
+"main": [
+"jaski"
+],
+"second_reader": false
+},
+"Jazz Café Alto": {
+"agendas": {},
+"main": [
+"weekly"
+],
+"second_reader": false
+},
+"Jazzcafé NieuweMeer Aalsmeer": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Jimmy Woo": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"luma": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Joe's Garage": {
+"agendas": {
+"offbeat": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"Johan Cruijff ArenA": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"arena"
+],
+"second_reader": false
+},
+"John Doe": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Joods Museum": {
+"agendas": {
+"museumnl": "2026-12-26"
+}
+},
+"Joods Museum + junior": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Josilda da Conceicao": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"KERSGALLERY": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"KLUP": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Kaap Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Kadinsky Cafe": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Kanarie Club": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+}
+},
+"Kapitein Zeppos": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"zeppos"
+],
+"second_reader": false
+},
+"Kathmandu Kitchen": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Kazerne Reigersbos": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Keizersgrachtkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+}
+},
+"Keriko": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Klezmokum - Greene Room": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Kompaszaal": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"qmeet": "2026-12-26"
+}
+},
+"Koninklijk Theater Carré": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26"
+},
+"main": [
+"carre"
+],
+"second_reader": false
+},
+"Kromhouthal": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Kuuma Sloterplas": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"LAG": {
+"agendas": {
+"offbeat": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"LIMINAL": {
+"agendas": {},
+"main": [
+"playpartners"
+],
+"second_reader": false
+},
+"Labyrinth Cocktail Soul Food & Poetry Bar": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Lagerwal": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Landmarkt": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Le Souterrain": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Lellebel": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"Levenslang Amsterdam": {
+"agendas": {
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Likeminds": {
+"agendas": {},
+"main": [
+"likeminds"
+],
+"second_reader": false
+},
+"Lila Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Lofi": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Lola Lieven": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Lola Lijn": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"Loods6": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"Lotti's Restaurant & Bar": {
+"agendas": {
+"iamsterdam": "2026-12-24",
+"jamr": "2026-12-26"
+}
+},
+"Lumen Travo Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"LuminAir": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Luther Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"luthermuseum"
+],
+"second_reader": false
+},
+"L’École de français": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"MAQAM": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"MKZ": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"MOVE Collective": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"MPS De Ameland": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"MS De Jordaan": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+}
+},
+"Madam Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Maloe Melo": {
+"agendas": {
+"jamr": "2026-12-24",
+"offbeat": "2026-12-24"
+},
+"main": [
+"maloemelo"
+],
+"second_reader": false
+},
+"Marineterrein": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"marineterrein"
+],
+"second_reader": false
+},
+"Markant, centrum voor mantelzorg": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Martin van Zomeren": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Mastercard Hotelnacht": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"MeWe Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Mediamatic": {
+"agendas": {
+"offbeat": "2026-12-26",
+"queerkalender": "2026-12-26"
+},
+"main": [
+"offlineclub",
+"mediamatic"
+],
+"second_reader": true
+},
+"Meervaart": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"meervaart"
+],
+"second_reader": false
+},
+"Melkweg": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"ra": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"melkweg"
+],
+"second_reader": false
+},
+"Meneer de Wit, centrum voor kunst en cultuur": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Mezrab": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"mezrab"
+],
+"second_reader": true
+},
+"MidWest": {
+"agendas": {
+"jamr": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Miniatuur Museum Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Moco Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Molli Chaoot": {
+"agendas": {
+"offbeat": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"Monk bouldergym Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Mooie Boules Amsterdam West": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"luma": "2026-12-26"
+}
+},
+"Moët Bow Atelier": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"Mulligans": {
+"agendas": {},
+"main": [
+"mulligans"
+],
+"second_reader": false
+},
+"Museum Het Rembrandthuis": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"rembrandthuis"
+],
+"second_reader": false
+},
+"Museum Het Schip": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"hetschip"
+],
+"second_reader": false
+},
+"Museum Ons' Lieve Heer op Solder": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"opsolder"
+],
+"second_reader": false
+},
+"Museum Tot Zover": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"totzover"
+],
+"second_reader": false
+},
+"Museum Van Loon": {
+"agendas": {
+"museumnl": "2026-12-26"
+},
+"main": [
+"vanloon"
+],
+"second_reader": false
+},
+"Museum of the Canals": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"qmeet": "2026-12-26"
+},
+"main": [
+"grachten"
+],
+"second_reader": false
+},
+"Museumplein": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"Muziekgebouw aan 't IJ": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"ra": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"muziekgebouw"
+],
+"second_reader": false
+},
+"NDSM": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"ndsm"
+],
+"second_reader": false
+},
+"NDSM Docklands": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"NDSM Fuse": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"NDSM Loods": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"NDSM Warehouse": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"NDSM-werf": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"NEMO Science Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"NEOSEUM Amsterdam (Stopera)": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"NH Collection Barbizon Palace": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Nassaukerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Nationaal Holocaustmuseum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Nationale Opera & Ballet": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"nedpho",
+"iamsterdamballet"
+],
+"second_reader": false
+},
+"Nature Bar – Zeepziederij & duurzame winkel in De Hallen": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Near Westerpark": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"NedPhO-Koepel": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Nieuwland": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"No Man's Art Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Noorderlicht Café": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Nowhere": {
+"agendas": {},
+"main": [
+"nowhere"
+],
+"second_reader": false
+},
+"Nxt Museum": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+},
+"main": [
+"nxt"
+],
+"second_reader": false
+},
+"OBA Javaplein": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"OBA Mercatorplein": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"OBA Oosterdok": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"qmeet": "2026-12-26"
+}
+},
+"OBA Osdorp": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"OBA Postjesweg": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"OBA Roelof Hartplein": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"OBA Staatsliedenbuurt": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"OCCII": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"radar": "2026-12-26"
+},
+"main": [
+"occii"
+],
+"second_reader": false
+},
+"OT301": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26",
+"radar": "2026-12-23"
+}
+},
+"OT301-4bid Gallery": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"OT301-Café Gilde": {
+"agendas": {
+"amsterdamalternative": "2026-12-24"
+}
+},
+"OUT Latin Club Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Odessa Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"odessa"
+],
+"second_reader": false
+},
+"Oedipus Brewing": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Oedipus Craft Space": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Oliva (restaurant & club)": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Olympisch Stadion Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"olympischstadion"
+],
+"second_reader": false
+},
+"Onder Hans": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Oosterkerk": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Orchid House": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"luma": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Orgelpark": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"orgelpark"
+],
+"second_reader": true
+},
+"Ottavi Smaakwinkel | Kookstudio": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Oude Kerk Amsterdam": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"oudekerk"
+],
+"second_reader": false
+},
+"Oudeschans 16": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Overtone Bistro": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"PRIK": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Pacific Amsterdam": {
+"agendas": {},
+"main": [
+"pacific"
+],
+"second_reader": false
+},
+"Pakhuis Wilhelmina-Mezrab": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"Pakhuis de Zwijger": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"dezwijger"
+],
+"second_reader": false
+},
+"Papa Zatarra": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Paradiso": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"paradiso"
+],
+"second_reader": true
+},
+"Parallel": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"parallel"
+],
+"second_reader": false
+},
+"Parochiecentrum de Boom": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Perdu": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"perdu"
+],
+"second_reader": true
+},
+"Pianola Museum": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Pier 14": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Piet Heinkade 99": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Plantage Dok": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"plantagedok"
+],
+"second_reader": false
+},
+"Plein Theater": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+}
+},
+"Pllek": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"pllek"
+],
+"second_reader": true
+},
+"Plofhuis7, Weesp": {
+"agendas": {
+"wearepublic": "2026-12-26"
+}
+},
+"Podium Buiksloterkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"buiksloterkerk"
+],
+"second_reader": false
+},
+"Podium Genieten": {
+"agendas": {
+"amsterdamcal": "2026-12-24"
+}
+},
+"Podium Mozaïek": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Podium deMess": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Polanentheater": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"polanentheater"
+],
+"second_reader": false
+},
+"Pompstation": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Pong Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Poppentheater Koos Kneus": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Portuguese Synagogue": {
+"agendas": {},
+"main": [
+"jck"
+],
+"second_reader": false
+},
+"Posthoornkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"offlineclub",
+"stadsherstel"
+],
+"second_reader": true
+},
+"Project Space on the Inside": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Q-Factory": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-25",
+"ra": "2026-12-26"
+}
+},
+"Queer Gym Oost": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"QueerHub": {
+"agendas": {
+"amsterdamcal": "2026-12-23",
+"offbeat": "2026-12-26",
+"queerkalender": "2026-12-26"
+},
+"main": [
+"pinknieuwwest"
+],
+"second_reader": false
+},
+"RADION": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"radion"
+],
+"second_reader": false
+},
+"RAI Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"rai"
+],
+"second_reader": false
+},
+"RITA Community Center": {
+"agendas": {
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+}
+},
+"ROZENSTRAAT a rose is a rose is a rose": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"offbeat": "2026-12-26"
+}
+},
+"RUSH": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Radio Radio": {
+"agendas": {
+"jamr": "2026-12-26",
+"nachtpas": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Rapenburg 51": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"ReRoll Works": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"Restaurant Cancún Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-23",
+"jamr": "2026-12-26"
+}
+},
+"Restaurant Elixer": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Rijksmuseum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"rijksmuseum"
+],
+"second_reader": false
+},
+"Robin Food Kollektief": {
+"agendas": {},
+"main": [
+"weekly"
+],
+"second_reader": false
+},
+"Rockclub The Cave": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Rode Hoed": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Roode Remise": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"radar": "2026-12-26"
+}
+},
+"RopeTouch Studio (Near Westerpark)": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Royal Theatre Carré": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Ru Paré": {
+"agendas": {},
+"main": [
+"rupare"
+],
+"second_reader": false
+},
+"Ruigoord": {
+"agendas": {},
+"main": [
+"ruigoord"
+],
+"second_reader": false
+},
+"SAC Art Amsterdam": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"SISSI'S Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"nachtpas": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"sissis"
+],
+"second_reader": false
+},
+"SPUI25": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"STEVENSON": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"STRAAT Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"ndsm"
+],
+"second_reader": false
+},
+"Salon de IJzerstaven": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"ijzerstaven"
+],
+"second_reader": false
+},
+"Salonboot Prins van Oranje": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Salsa4Fun": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Scala": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+},
+"main": [
+"scala"
+],
+"second_reader": false
+},
+"Shelter Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"shelter"
+],
+"second_reader": false
+},
+"Singelkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Skatecafe Karin & Yvonne": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"nachtpas": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"skatecafe"
+],
+"second_reader": false
+},
+"Sloterkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Sociëteit De Kring": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Sociëteit Ramses Shaffy Huis": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jazzin": "2026-12-26"
+}
+},
+"Soeverein": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Soop": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Soulkitchen Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Southend Comedy Club": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"comedycafe"
+],
+"second_reader": false
+},
+"Spirit Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Splendor": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"splendor"
+],
+"second_reader": true
+},
+"Sporthal AmstelCampus": {
+"agendas": {
+"amsterdamcal": "2026-12-24"
+}
+},
+"Sporthal Bibian Mentel": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Spuistraat 5": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Stadsarchief Amsterdam": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"Stadscafé Ten Westen": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stadsloket Oost": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Stadsmuseum Weesp": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stadsschouwburg Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"ita"
+],
+"second_reader": false
+},
+"Station Werkplaats": {
+"agendas": {},
+"main": [
+"volkshotel"
+],
+"second_reader": true
+},
+"Station Wildeman": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Stayokay Amsterdam Oost": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stedelijk Museum": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"Steiger 14 (Pier 14)": {
+"agendas": {
+"iamsterdam": "2026-12-23"
+}
+},
+"Stichting Het Kunstgemaal": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Stichting Kunst- en Cultuurhuis Cinetol": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stichting WG Kunst": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stigter Van Doesburg": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Stones Cafe Leidseplein": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Stoom": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Stopera (Centrale hal van het Stadsloket Centrum)": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Studio 3": {
+"agendas": {
+"iamsterdam": "2026-12-23"
+}
+},
+"Studio/K": {
+"agendas": {
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"studiokevents"
+],
+"second_reader": false
+},
+"Studios": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+},
+"main": [
+"ot301"
+],
+"second_reader": true
+},
+"Sugarfactory": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Supermercator": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Supperclub": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"TBA - BA - Beverwijk": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"THE OTHER SIDE": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"othersideclub"
+],
+"second_reader": false
+},
+"TOBACCO Theater": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"tobacco"
+],
+"second_reader": false
+},
+"Takland": {
+"agendas": {
+"radar": "2026-12-26"
+}
+},
+"Teatro Munganga": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"munganga"
+],
+"second_reader": false
+},
+"Tetterode": {
+"agendas": {
+"amsterdamalternative": "2026-12-26"
+}
+},
+"The Anarchist Library": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"The Bulldog Palace": {
+"agendas": {
+"jamr": "2026-12-25"
+}
+},
+"The Cave": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"The Data Lawyers": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"The Dylan Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"The Extra Mile": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"The Famous Boom Chicago Comedy Show": {
+"agendas": {
+"iamsterdam": "2026-12-24"
+}
+},
+"The Hoxton, Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"The Loft Amsterdam": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"The Merchant House": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"The Open Space Contemporary Art Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"The Queen's Head": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+},
+"main": [
+"weekly"
+],
+"second_reader": false
+},
+"The Science Camp": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"The Social Hub Amsterdam City": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"The Tequila Club | Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"The Waterhole": {
+"agendas": {
+"jamr": "2026-12-26"
+},
+"main": [
+"waterhole"
+],
+"second_reader": false
+},
+"Theater Amsterdam": {
+"agendas": {},
+"main": [
+"theateramsterdam"
+],
+"second_reader": false
+},
+"Theater Bellevue": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"bellevue"
+],
+"second_reader": false
+},
+"Theater De Krakeling": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"krakeling"
+],
+"second_reader": false
+},
+"Theater De Landing – nieuwe hotspot Uilenstede": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Theater De Richel": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"richel"
+],
+"second_reader": false
+},
+"Theater Mascini": {
+"agendas": {
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26"
+},
+"main": [
+"mascini"
+],
+"second_reader": false
+},
+"Theater Vrijburcht": {
+"agendas": {},
+"main": [
+"vrijburcht"
+],
+"second_reader": false
+},
+"Theaterschool De Trap": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Thuishaven Festivalterrein": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Toekomstmuziek": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Tolhuistuin": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26"
+},
+"main": [
+"tolhuistuin",
+"paradiso"
+],
+"second_reader": true
+},
+"Torpedo Theater": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Transnatural Art & Design": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Treehouse NDSM": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26"
+},
+"main": [
+"treehouse"
+],
+"second_reader": false
+},
+"Tuinstadhuis": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"UNKnowN Art Gallery": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"unknownart"
+],
+"second_reader": false
+},
+"Uilenburgersjoel": {
+"agendas": {
+"iamsterdam": "2026-12-25",
+"jamr": "2026-12-26",
+"wearepublic": "2026-12-26"
+}
+},
+"Upstream Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+},
+"main": [
+"upstream"
+],
+"second_reader": false
+},
+"Uva FNWI": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"VESSEL": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"VOX-POP": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"VROG Trampoline, Parkour/freerun, Urban Dance": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"VU Art Science Gallery": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"amsterdamcal": "2026-12-26"
+}
+},
+"Van Eesteren Museum": {
+"agendas": {},
+"main": [
+"vaneesteren"
+],
+"second_reader": false
+},
+"Van Fanny Freytag": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Van Gogh Museum": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"vangogh"
+],
+"second_reader": false
+},
+"Van Houtenkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+}
+},
+"Van Puffelen": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Vereniging de Noorderspeeltuin": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Vermeers Wijnkamer": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Veronica Schip": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"Verzetsmuseum Amsterdam": {
+"agendas": {},
+"main": [
+"verzetsmuseum"
+],
+"second_reader": true
+},
+"Vincent Hall | Playmobil Exhibition | Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Vlaams Cultuurhuis de Brakke Grond": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"brakkegrond"
+],
+"second_reader": false
+},
+"Volkshotel": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Vondelbunker": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Vondelpark": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"nightskate"
+],
+"second_reader": false
+},
+"Vrankrijk": {
+"agendas": {
+"offbeat": "2026-12-25",
+"queerkalender": "2026-12-26",
+"radar": "2026-12-26"
+},
+"main": [
+"vrankrijk"
+],
+"second_reader": true
+},
+"W139": {
+"agendas": {
+"amsterdamart": "2026-12-26",
+"offbeat": "2026-12-26",
+"wearepublic": "2026-12-26"
+},
+"main": [
+"w139"
+],
+"second_reader": false
+},
+"WE ARE EDN": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"WERQ": {
+"agendas": {
+"queerkalender": "2026-12-26"
+}
+},
+"WOPL! (World of Play & Learning)": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Waag": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"Waag Futurelab": {
+"agendas": {
+"wearepublic": "2026-12-26"
+},
+"main": [
+"waag"
+],
+"second_reader": true
+},
+"Wanakam": {
+"agendas": {
+"luma": "2026-12-26"
+}
+},
+"Warehouse Elementenstraat": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Waterhouse Studios": {
+"agendas": {
+"jamr": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"Waterkant": {
+"agendas": {},
+"main": [
+"waterkant"
+],
+"second_reader": true
+},
+"We Are Queer": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"Wereldmuseum Amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"museumnl": "2026-12-26"
+},
+"main": [
+"wereldmuseum"
+],
+"second_reader": false
+},
+"Werkcentrum Noord": {
+"agendas": {
+"amsterdamcal": "2026-12-26"
+}
+},
+"Werkgebouw Het Veem": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"West Kleedt Aan": {
+"agendas": {
+"amsterdamcal": "2026-12-26",
+"iamsterdam": "2026-12-26"
+}
+},
+"WestWeelde": {
+"agendas": {
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"westweelde"
+],
+"second_reader": false
+},
+"Westerkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26"
+}
+},
+"Willem de Zwijgerkerk": {
+"agendas": {
+"jamr": "2026-12-26"
+}
+},
+"Woonhuis De Ateliers": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"Yellow House": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"ZID Theater": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"iamsterdam": "2026-12-26"
+},
+"main": [
+"zid"
+],
+"second_reader": false
+},
+"ZOJazz Stage": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"jazzin": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"zojazz"
+],
+"second_reader": false
+},
+"Zena": {
+"agendas": {
+"jazzin": "2026-12-26"
+}
+},
+"Zesde Vogelstraat 40": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"Ziggo Dome": {
+"agendas": {
+"iamsterdam": "2026-12-26",
+"jamr": "2026-12-26",
+"qmeet": "2026-12-26",
+"ra": "2026-12-26"
+},
+"main": [
+"ziggodome"
+],
+"second_reader": false
+},
+"Zoku Amsterdam": {
+"agendas": {
+"jamr": "2026-12-26",
+"luma": "2026-12-26"
+}
+},
+"Zuid-Afrikahuis": {
+"agendas": {},
+"main": [
+"zuidafrikahuis"
+],
+"second_reader": false
+},
+"Zuiderkerk": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"a Sense of Place": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"art’otel amsterdam": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"de Appel": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+},
+"main": [
+"deappel"
+],
+"second_reader": false
+},
+"de Brakke Grond": {
+"agendas": {
+"qmeet": "2026-12-26"
+}
+},
+"de Nieuwe Anita": {
+"agendas": {
+"amsterdamalternative": "2026-12-26",
+"jamr": "2026-12-26",
+"offbeat": "2026-12-26",
+"qmeet": "2026-12-26",
+"queerkalender": "2026-12-26",
+"radar": "2026-12-25"
+},
+"main": [
+"nieuweanita"
+],
+"second_reader": true
+},
+"de Tanker in Noord": {
+"agendas": {
+"offbeat": "2026-12-26"
+}
+},
+"dubble": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"dudokdegroot": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"filth": {
+"agendas": {
+"ra": "2026-12-26",
+"subbacultcha": "2026-12-26"
+}
+},
+"het Rijk van de Keizer": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"ingang": {
+"agendas": {
+"ra": "2026-12-26"
+}
+},
+"kunstRUIM": {
+"agendas": {
+"iamsterdam": "2026-12-26"
+}
+},
+"m.simons": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"murmur": {
+"agendas": {},
+"main": [
+"murmur"
+],
+"second_reader": false
+},
+"nachbar": {
+"agendas": {
+"nachtpas": "2026-12-26",
+"ra": "2026-12-26"
+}
+},
+"raam art space": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+},
+"tegenboschvanvreden": {
+"agendas": {
+"amsterdamart": "2026-12-26"
+}
+}
+}
