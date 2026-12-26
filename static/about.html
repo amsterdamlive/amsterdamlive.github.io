@@ -182,6 +182,6 @@ document.getElementById('ff').onsubmit=async e=>{e.preventDefault();const f=e.ta
   if(j.success){f.style.display='none';document.querySelector('.kinds').style.display='none';document.querySelector('.sent').style.display='block'}
   else throw new Error(j.message||'failed')}
  catch(x){b.disabled=false;b.textContent='Send';err.textContent='That did not send. Please try again in a minute.';err.style.display='block'}};
-fetch('events.json').then(r=>r.json()).then(D=>{const n=Object.keys(D.sources||{}).length;if(n)document.querySelectorAll('.nsrc').forEach(s=>s.textContent=n)}).catch(()=>{});
+fetch('soon.json').then(r=>r.json()).then(D=>{const n=Object.keys(D.sources||{}).length;if(n)document.querySelectorAll('.nsrc').forEach(s=>s.textContent=n)}).catch(()=>{});
 </script><script>langLink(document.querySelector(".flag .bsr"))</script>
 </body></html>

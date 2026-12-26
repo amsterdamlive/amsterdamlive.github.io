@@ -1022,6 +1022,8 @@ def main():
     json.dump({"updated": stamp, "events": events, "sources": src}, open(os.path.join(out, "events.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
     json.dump(films_out, open(os.path.join(out, "films.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    import pagedata                                  # the same listings in the parts the pages load
+    pagedata.write(events, src, stamp, today, out)
     import shutil
     for d in ("fonts", "static"):                    # fonts are served from this site; static/ holds the About and venue pages
         sdir = os.path.join(HERE, d)

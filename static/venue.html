@@ -187,7 +187,8 @@ const free=p=>/^\s*(free|gratis)\b/i.test(p||'');
 const span=e=>e.ed&&(pd(e.ed)-pd(e.d))/864e5>=2;
 const mine=e=>e.v&&(e.v===V||e.v.split(' · ')[0]===BASE);
 document.title=BASE+', Amsterdam Live'; $('#vn').textContent=BASE; $('#crumbv').textContent=BASE;
-Promise.all([fetch('events.json').then(r=>r.json()),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
+const list=f=>fetch(f).then(r=>r.json());
+Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>({...a,events:a.events.concat(c.events)})),fetch('venues_info.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_hours.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('venue_access.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,I,H,AC])=>{
   const ev=(D.events||D).filter(e=>/[\p{L}\p{N}]/u.test(e.t||''));
   const here=ev.filter(mine).filter(e=>((e.ed||e.d)>=today||stillOn(e)) && !gone(e));
   const films=here.filter(e=>e.c==='film'&&!span(e)).sort((a,b)=>(a.d+(a.h||'99')).localeCompare(b.d+(b.h||'99')));
