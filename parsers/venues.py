@@ -20,7 +20,7 @@ Options for V(...), only when the plain line does not give a clean list:
     facts   False: never open event pages        need   regex the event page or list text must match (touring companies: "Amsterdam")
     only    regex on title or text an event must match         cats  [(regex, category)] tried before the general rules
     show    True: a run of days is a stage run; its separate nights are read from the event page
-    at      {regex: place} when the list says in which hall it is; r"\1" is the place as the list has it     strip  regex to take out of titles
+    at      {regex: place} when the list says in which hall it is; r"\\1" is the place as the list has it     strip  regex to take out of titles
     evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
     place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
