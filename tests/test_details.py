@@ -148,6 +148,30 @@ class NoTime(unittest.TestCase):
             got, *_ = details.settle([run, one], TODAY, path=path)
         self.assertEqual([(e["t"], e["d"], e["h"], e.get("ed")) for e in got], [("Show", "2027-01-08", "20:00", None), ("Show", "2027-01-10", "14:00", None), ("Klas", "2027-01-17", "19:30", None)])
 
+    def test_borrowed_hour(self):
+        """The dive: our reader found no hour, another agenda said 10:00, the venue's page says 12:00."""
+        own, other = ev(t="Duik", s="marineterrein", u="https://x.nl/a/duik"), ev(t="Duik", s="jamr", h="10:00", eh="14:30", u="https://j.nl/duik")
+        del own["h"]
+        build.fill_gaps(own, other)
+        self.assertEqual((own["h"], own["_b"]), ("10:00", 1))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.json")
+            details.check([own], TODAY, path=path, get=lambda u: reading.keep(u, "<html><body><p>zondag 17 januari 2027</p><p>Tijd: 12.00 – 14.00 uur</p></body></html>"))
+            got, *_ = details.settle([own], TODAY, path=path)
+        self.assertEqual((got[0]["h"], got[0]["eh"]), ("12:00", "14:00"))
+
+    def test_fair(self):
+        """Other hours every day, as I amsterdam's own page has them."""
+        page = '"eventDates":[{"from":"2027-04-21T16:00:00","until":"2027-04-21T21:00:00"},{"from":"2027-04-22T12:00:00","until":"2027-04-22T21:00:00"}]'
+        e = ev(t="KunstRAI", s="iamsterdam", d="2027-04-21", ed="2027-04-25"); del e["h"]
+        got = details.hours(page, e, TODAY)["days"]
+        self.assertEqual([(x["d"], x["h"], x["eh"]) for x in details._dated(e, got)], [("2027-04-21", "16:00", "21:00"), ("2027-04-22", "12:00", "21:00")])
+
+    def test_run_twice(self):
+        a, b = ev(d="2026-12-03", ed="2027-01-10"), ev(d="2027-01-02", ed="2027-01-10")
+        for e in (a, b): del e["h"]
+        self.assertEqual(details._make_way([b, a], TODAY, lambda x, y: x["t"] == y["t"]), [a])
+
     def test_listed_twice(self):
         run = ev(t="Holiday on Ice", d="2027-01-07", ed="2027-01-10"); del run["h"]
         shows = [ev(t="Holiday on Ice", d="2027-01-08"), ev(t="Holiday on Ice", d="2027-01-09")]

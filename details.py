@@ -4,7 +4,7 @@
                           sold out and cancelled; one evening under two names ("Festival X" next to the shows that play there)
     check(events, today)  while other pages are read: the own page of events in the coming days, for sold out, cancelled and moved
     settle(events)        after that: marks what is sold out, takes out what is cancelled or moved elsewhere, and gives events without a
-                          time the hours their own page names. What has no time there keeps none: nothing is guessed.
+                          time, or with one borrowed from another agenda, the hours their own page names. What has no time there keeps none: nothing is guessed.
 
 Only what is stated plainly about this event on this day counts. A page also says "after a sold-out tour", "early birds: sold out" or
 shows the next show as sold out; those say nothing. What a page said is kept in status.json, so an answer lasts between refreshes.
@@ -193,13 +193,18 @@ def _get(url):
     return reading.page(url, lambda: _net.get(url, timeout=20, tries=1)[0])
 
 
+def _unsure(e):
+    """No hour, or one borrowed from another agenda: the event's own page is asked."""
+    return not e.get("h") or bool(e.get("_b"))
+
+
 def check(events, today, listings=(), path=CACHE, get=_get):
     """Open the own pages of events in the coming days (daily up to SOON, weekly up to LATER, NO_TIME without a time) within the time for 'side by side'."""
     cache, hosts, day = _load(path), collections.defaultdict(dict), lambda n: (today + datetime.timedelta(days=n)).isoformat()
     for e in sorted(_wanted(events, today, listings), key=lambda e: (e["d"] > day(LATER), e["d"])):
         host, ent = urlsplit(e["u"]).netloc.lower(), cache.get(_key(e))
-        if ent and not e.get("h") and len(ent) < 3: ent = None                 # saved before hours were asked
-        if e["d"] > day(LATER if e.get("h") else NO_TIME) or host in NO_VISIT or ent and _age(ent, today) < (1 if day(0) <= e["d"] <= day(SOON) else WEEK): continue
+        if ent and _unsure(e) and len(ent) < 3: ent = None                 # saved before hours were asked
+        if e["d"] > day(NO_TIME if _unsure(e) else LATER) or host in NO_VISIT or ent and _age(ent, today) < (1 if day(0) <= e["d"] <= day(SOON) else WEEK): continue
         if e["u"] in hosts[host] or len(hosts[host]) < HOST_MAX: hosts[host][e["u"]] = 1
     until, read = reading.end("side by side"), [0]
 
@@ -230,8 +235,10 @@ def hours(html, e, today):
     day = datetime.date.fromisoformat
     if e["s"] == "iamsterdam":
         import pagetimes
-        got = ((pagetimes.read_iamsterdam(html, today) or {}).get("dates") or {}).get(e["d"])
-        return got or {}
+        dates = (pagetimes.read_iamsterdam(html, today) or {}).get("dates") or {}
+        if not e.get("ed"): return dates.get(e["d"]) or {}
+        days = [[d, x["h"], x.get("eh")] for d, x in sorted(dates.items()) if e["d"] <= d <= e["ed"] and x.get("h")]          # a fair with other hours every day
+        return {"days": days[:60]} if days else {}
     if e.get("ed"):
         soup = _auto.soup_of(html)
         for t in soup(["script", "style", "noscript", "nav", "header", "footer"]): t.decompose()
@@ -261,7 +268,7 @@ def exhibitions(events, path=CACHE):
 
 def _dated(e, days):
     """A run as one event per performance."""
-    return [{**{k: v for k, v in e.items() if k != "ed"}, "d": d, "h": h} for d, h in days]
+    return [{**{k: v for k, v in e.items() if k != "ed"}, "d": d, "h": h, **({"eh": eh[0]} if eh and eh[0] else {})} for d, h, *eh in days]
 
 
 def _make_way(events, today, same):
@@ -273,7 +280,10 @@ def _make_way(events, today, same):
         elif e.get("h"): by[e["d"]].append(e)
     long = [e for e in events if e.get("ed") and e.get("h")]
     gone, more = set(), []
+    for r in runs:                                     # the venue has the same run twice ('3 dec - 10 jan' and '2 jan - 10 jan'): the longer one
+        if any(x is not r and id(x) not in gone and x["t"] == r["t"] and x.get("v") == r.get("v") and x["d"] <= r["d"] and r["ed"] <= x["ed"] for x in runs): gone.add(id(r))
     for r in runs:
+        if id(r) in gone: continue
         left, a = [], max(day(r["d"]), today)
         while a <= day(r["ed"]):
             d = a.isoformat()
@@ -291,18 +301,21 @@ def _make_way(events, today, same):
 def settle(events, today, listings=(), same=None, path=CACHE):
     """Every page that this refresh opened, by whichever step, says what is sold out or off, and when an event without a time is.
     Returns (events, sold out, taken out)."""
-    cache, sold, off, times, none, split = _load(path), 0, [], 0, set(), {}
+    cache, sold, off, times, other, none, split = _load(path), 0, [], 0, 0, set(), {}
     for e in _wanted(events, today, listings):
         k = _key(e)
         if reading.known(e["u"]):
             try:
                 html = reading.page(e["u"], lambda: None)
                 cache[k] = [page_says(html, e, today) if not e.get("ed") else "", today.isoformat()]
-                if not e.get("h"): cache[k].append(hours(html, e, today))
+                if _unsure(e): cache[k].append(hours(html, e, today))
             except Exception: continue
         ent = cache.get(k) or [""]
         what, when = ent[0], ent[2] if len(ent) > 2 else {}
-        if not e.get("h") and when:
+        if e.get("h") and e.get("_b") and when.get("h") and when["h"] != e["h"]:
+            print(f"    hour: {e['d']} {e['t'][:60]} ({e['s']}): {when['h']} on its own page, {e['h']} in another agenda")
+            e.pop("eh", None); e.update(when); other += 1
+        elif not e.get("h") and when:
             if when.get("h"): e["h"] = when["h"]; times += 1; e.update({"eh": when["eh"]} if when.get("eh") else {})
             elif when.get("days"): split[id(e)] = _dated(e, [x for x in when["days"] if x[0] >= today.isoformat()]); times += 1
             elif when.get("ex"): e["c"] = "exhibition"
@@ -317,7 +330,7 @@ def settle(events, today, listings=(), same=None, path=CACHE):
     json.dump({k: v for k, v in sorted(cache.items()) if v[1] >= first and (k.split("|")[-2] >= today.isoformat() or v[1] >= (today - datetime.timedelta(days=WEEK)).isoformat())}, open(path, "w"), ensure_ascii=False, indent=0)
     events = [x for e in events if id(e) not in ids for x in split.get(id(e), [e])]
     if same: events = _make_way(events, today, same)
-    print(f"  hours: {times} events without a time got theirs from their own page, {len(none)} residencies left out")
+    print(f"  hours: {times} events without a time got theirs from their own page, {other} borrowed ones put right by it, {len(none)} residencies left out")
     return events, sold, len(off)
 
 

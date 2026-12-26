@@ -324,7 +324,10 @@ def enrich(per, today):
                     todo.append(e["u"])
             elif "none" not in ent and due(ent.get("chk"), e["d"], today) and e["u"] not in again:
                 again.append(e["u"])
-    todo += [u for u in again if u not in todo]
+    first = {}
+    for key in SOURCES:
+        for e in per.get(key, []): first[e.get("u")] = min(first.get(e.get("u"), "9"), e["d"])
+    todo = sorted(todo, key=first.get) + sorted((u for u in again if u not in todo), key=first.get)          # the soonest first
     fetched = failed = 0
     by_url = {e["u"]: key for key in SOURCES for e in per.get(key, []) if e.get("u")}
     until = reading.end("times")

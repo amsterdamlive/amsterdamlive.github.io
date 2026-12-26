@@ -5,7 +5,7 @@ A short run ("28 dec - 4 jan", a film that plays on three of those days) is aske
 """
 import concurrent.futures as cf, datetime, os, re
 
-MAX_PAGES = int(os.environ.get("RUNS_MAX", "300"))
+MAX_PAGES = int(os.environ.get("RUNS_MAX", "600"))
 NOT_AN_EVENT = re.compile(r"\baanbod\b|zwemles|cursus(?:sen)?\b|rondleiding", re.I)
 MAX_DAYS, MAX_SPAN, MAX_SHARE, HORIZON = 20, 10, 0.6, 120
 
@@ -67,6 +67,7 @@ def expand(events, today, fetcher=None):
     events = [e for e in events if not (e.get("rn") and NOT_AN_EVENT.search(e["t"]))]
     runs = {e["u"]: e for e in events if e.get("ed") and (e["ed"] != e["d"] and e.get("c") not in ("exhibition", "film") or e.get("sr"))}
     urls = sorted(runs, key=lambda u: runs[u]["d"])[:MAX_PAGES]
+    if len(runs) > MAX_PAGES: print(f"  !! long runs: {len(runs)} pages wanted, only the first {MAX_PAGES} asked")
     with cf.ThreadPoolExecutor(3) as ex: pages = dict(zip(urls, ex.map(fetcher, urls)))
     done = {}
     for u, page in pages.items():

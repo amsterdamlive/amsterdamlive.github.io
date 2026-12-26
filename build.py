@@ -389,6 +389,7 @@ def same_event(t1, t2):
 
 def fill_gaps(keep, copy):
     """Two listings of one event: what the kept one does not say (time, price, text) comes from the one that is dropped."""
+    if copy.get("h") and not keep.get("h"): keep["_b"] = 1              # a borrowed hour: the event's own page may know better (details.py)
     for f in ("h", "eh", "p", "pd", "b", "x", "ed"):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
@@ -922,7 +923,7 @@ def main():
                         unpriced = next((x for x in hits if not x.get("p")), None)
                         if e.get("p") and unpriced: unpriced["p"] = e["p"]
                         if len(hits) == 1 and e.get("h") and not hits[0].get("h"):
-                            hits[0]["h"] = e["h"]
+                            hits[0]["h"] = e["h"]; hits[0]["_b"] = 1
                             if e.get("eh"): hits[0]["eh"] = e["eh"]
                 per[agg] = [e for e in per[agg] if not drop(e)]
     AGENDAS.settle(per, set() if os.environ.get("QUICK_REFRESH") else set(kept), source_rank, same_venue, fill_gaps)
@@ -1046,7 +1047,7 @@ def main():
         st = spoken.fill(events, lang_tags, today)
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
-    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_lu", None); e.pop("_ll", None)
+    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_lu", None); e.pop("_ll", None)
     try:                                             # wheelchair access per venue, for the venue page (access.py)
         import access
         n_acc, n_read = access.update(events, today)
