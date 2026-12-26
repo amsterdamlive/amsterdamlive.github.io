@@ -229,6 +229,12 @@ def _summer(d):
     return last(d.year, 3) <= d < last(d.year, 10)
 
 
+def _all_sold(offers):
+    """Sold out only when no kind of ticket is left: at Meervaart the pass tickets go first."""
+    said = [str(o["availability"]) for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict) and o.get("availability")]
+    return bool(said) and all("SoldOut" in x for x in said)
+
+
 def _from_ld(x, url, utc):
     d, h = _offset(str(x.get("startDate")).strip(), utc)
     ed, eh = _offset(str(x.get("endDate") or "").strip(), utc)
@@ -240,9 +246,9 @@ def _from_ld(x, url, utc):
     if eh and e.get("h") and eh != h and (ed - d).days <= 1: e["eh"] = eh
     if ed and (ed - d).days > 1: e["ed"] = ed
     offers = x.get("offers")
+    if _all_sold(offers): e["so"] = 1
     for o in offers if isinstance(offers, list) else [offers]:
         if isinstance(o, dict):
-            if "SoldOut" in str(o.get("availability")): e["so"] = 1
             p = o.get("lowPrice") or o.get("price")
             if p not in (None, ""): e.setdefault("price", str(p))
     if x.get("isAccessibleForFree") in (True, "true", "True"): e["price"] = "0"; e["free"] = 1
@@ -675,7 +681,7 @@ def _dedupe(evs):
 
 
 # ---------------------------------------------------------------- one event's own page
-START = re.compile(r"(?:aanvang|(?:start|begin)\s*(?:show|voorstelling|concert|programma)?|show|start(?:tijd|s|ing)?|begin(?:t|tijd)?|time|tijd|showtime|van|from|at|om)\s*:?\s*$", re.I)
+START = re.compile(r"(?:aanvang|(?:start|begin)\s*(?:show|voorstelling|concert|programma)?|show|start(?:tijd|s|ing)?|begin(?:t|tijd)?|(?<!opening )(?<!openings)(?:times?|tijd(?:en)?)|showtime|van|from|at|om)\s*:?\s*$", re.I)
 EURO = re.compile(r"(?:€|\beur\b)\s*(\d{1,3}(?:[.,]\d{2})?)(?!\d)", re.I)
 NOT_ENTRY = re.compile(r"lid|member|donateur|vriend|pas\b|servicekosten|service ?fee|transactie|drank|drink|diner|dinner|borg|deposit|kind|child|student|cjp|jaar|per maand|per month|cadeau|gift", re.I)
 FREE = re.compile(r"\b(?:gratis toegang|toegang(?: is)? gratis|entree(?: is)? gratis|gratis entree|vrij(?:e)? (?:entree|toegang)|free entr(?:y|ance)|free admission|admission(?: is)? free|entrance(?: is)? free|entrance:? free|entree:? gratis|toegang:? gratis)\b", re.I)
@@ -751,6 +757,30 @@ def _free_for_all(txt):
                for m in FREE.finditer(txt))
 
 
+SPAN_H = re.compile(r"(?<![\d.,:€/-])(?:[01]?\d|2[0-3])\s?(?:[:.]|u|h)[0-5]\d\s*(?:uur\s*)?(?:[-–—]|tot|to|until|til)\s*(?:[01]?\d|2[0-4])\s?(?:[:.]|u|h)[0-5]\d(?!\d)", re.I)
+FRENCH_H = re.compile(r"(?<![\w.,:€])([01]?\d|2[0-3])H([0-5]\d)?\b")          # '17H30-19H30'
+OPENING = re.compile(r"openingstijden|opening hours|geopend van|open from|dagelijks geopend|open daily", re.I)
+
+
+EACH_WEEK = r"\b(?:every|each|elke|iedere)\s+(?:%s)\w*(?:\W{1,3}(?:vanaf|starting|as of|sinds|since|from)\b[^.!?]{5,25})?\W{1,3}(?:(?:van|from|at|om)\s+)?$"
+DAY_WORDS = ("mon|maandag", "tue|dinsdag", "wed|woensdag", "thu|donderdag", "fri|vrijdag", "sat|zaterdag", "sun|zondag")
+
+
+def _plain_hours(txt, today, day):
+    """Hours that stand on a page without a word: 'Every Thursday 18.00 – 20.00' for an event on a Thursday, or the one range
+    the page names. Not next to another date (last year's edition), and not on a page that gives opening hours."""
+    ds, found = dates_in(txt, today), []
+    for m in SPAN_H.finditer(txt):
+        if any(a < m.end() and m.start() < b for a, b, *_ in ds): continue
+        h, eh = times_in(m.group(0))
+        if not h or not eh: continue
+        if day and re.search(EACH_WEEK % DAY_WORDS[day.weekday()], txt[max(0, m.start() - 70):m.start()], re.I): return {"h": h, "eh": eh}
+        near = [x for x in ds if x[1] <= m.start() and m.start() - x[1] < 40]
+        found.append((h, eh, bool(near and day and day not in [x[2] for x in near])))
+    if len({x[:2] for x in found}) != 1 or any(x[2] for x in found) or OPENING.search(txt): return {}
+    return {"h": found[0][0], "eh": found[0][1]}
+
+
 def page_facts(html, url, today, day=None):
     """What an event's own page says that the agenda left out: {"h", "eh", "p", "so"}. Only what is stated plainly."""
     soup = soup_of(html)
@@ -760,7 +790,8 @@ def page_facts(html, url, today, day=None):
     for t in soup(["script", "style", "noscript", "svg", "iframe", "template", "nav", "header", "footer"]): t.decompose()
     for t in soup("aside"):                                   # "you may also like" goes, a box with this event's hours and price stays
         if len(t.find_all("a")) > 2: t.decompose()
-    txt = text_of(soup.body or soup)[:6000]
+    txt = FRENCH_H.sub(lambda m: f"{m.group(1)}:{m.group(2) or '00'}", text_of(soup.body or soup)[:6000])
+    txt = TIGHT.sub("\\1–", txt)                              # '11:30-17:30' without spaces
     if pick:
         _clock([pick], txt); _free([pick], txt)
         for f in ("h", "eh", "so"):
@@ -783,6 +814,7 @@ def page_facts(html, url, today, day=None):
                     out["h"], eh = times_in(txt[m.start():m.start() + 40])
                     if eh: out["eh"] = eh
                     break
+    if not out.get("h"): out.update(_plain_hours(txt[:2500], today, day))
     if out.get("h") and not out.get("eh"):
         m = re.search(r"(?:einde?(?:\s*(?:show|voorstelling|concert|programma))?|eindtijd|ends?(?:\s*(?:show|time))?|afgelopen|sluit)\s*:?\s*(?:ca\.?\s*|om\s*|at\s*)?((?:[01]?\d|2[0-3])[:.][0-5]\d)(?!\d)", txt, re.I)
         if m and times_in(m.group(1))[0] != out["h"]: out["eh"] = times_in(m.group(1))[0]

@@ -182,7 +182,9 @@ def clean(e):
     tidy = lambda s: re.sub(r"[\u200b\ufeff\u00ad]", "", html.unescape(s))      # 'Wolf&#8217;s Hole', invisible marks
     if e.get("t"): e["t"] = " ".join(tidy(e["t"]).split())
     if e.get("v"): e["v"] = "\n".join(" ".join(x.split()) for x in tidy(e["v"]).split("\n"))
-    e["t"] = re.sub(r"\]?\s*\((?:/|https?://)[^)]*\)", "", e.get("t", "")).strip().rstrip("]").lstrip("[").strip()
+    e["t"] = re.sub(r"\]?\s*\((?:/|https?://)[^)]*\)", "", e.get("t", "")).strip()
+    if e["t"].count("]") > e["t"].count("["): e["t"] = e["t"].rstrip("]").strip()            # only the half that lost its partner: '[PLAYGROUND]' stays
+    elif e["t"].count("[") > e["t"].count("]"): e["t"] = e["t"].lstrip("[").strip()
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
     if e.get("v"): e["v"] = re.split(r"\*\*|\n", e["v"])[0].strip()
     if e.get("p") in ("€0", "€ 0", "€0,-", "0"): e["p"] = "Free"
@@ -391,6 +393,7 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    if copy.get("so") and not (copy.get("h") and keep.get("h") and copy["h"] != keep["h"]): keep["so"] = 1      # one of them knows that it is sold out
     j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
     if j and not keep.get("_j"): keep["_j"] = j
     pa = list(dict.fromkeys(keep.get("pa", []) + copy.get("pa", [])))   # passes that let you in free, set by the reader
@@ -887,6 +890,10 @@ def main():
                     and _spare.look(k, _spare.pages(DATA, k), SOURCES[k][1], evs, today)[0]}
         if not os.environ.get("QUICK_REFRESH"): backups.update(per, AGG, readable, today, names=PLACE_NAMES)
     except Exception as ex: print(f"  !! backup record skipped ({ex})")
+    try:                                             # titles, sold out and cancelled, for every source alike
+        import details
+        details.clean(per, same_venue)
+    except Exception as ex: print(f"  !! details skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
                        ("ziggodome", "Ziggo Dome"), ("afaslive", "AFAS Live"), ("arena", "Johan Cruijff ArenA"), ("carre", "Koninklijk Theater Carré"), ("concertgebouw", "Het Koninklijk Concertgebouw"), ("scala", "Scala")):
@@ -1010,14 +1017,23 @@ def main():
         import pics
         st = pics.fill(events, today)
         print(f"  exhibition pictures: {st.get('own', 0)} of their own, {st.get('backup', 0)} of the museum, {st.get('none', 0)} without")
+    lists = {u.rstrip("/") for _, u in SOURCES.values()}
+    def status():                                    # sold out, cancelled or moved, from the pages of events in the coming days (status.json)
+        import details
+        print(f"  status: {details.check(events, today, lists)} pages of the coming days read")
     def players():                                   # who plays on a club night, from its own page (lineups.py, lineups.json)
         import lineups
         st = lineups.fill(events, today)
         print(f"  line-ups: {st['with names']} of {st['wanted']} club nights have names on their page, {st['read']} pages read")
     took("map pins and doubles")
-    side_by_side(prices, descriptions, pictures, players)     # mostly waiting for websites, and each fills its own fields
+    side_by_side(prices, descriptions, pictures, players, status)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
-    took("prices, descriptions, pictures")
+    try:
+        import details
+        events, n_sold, n_off = details.settle(events, today, lists)
+        print(f"  status: {n_sold} more marked sold out, {n_off} cancelled or moved taken out")
+    except Exception as ex: print(f"  !! status skipped ({ex})")
+    took("prices, descriptions, pictures, status")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
         import nights
         print(f"  club nights: {nights.apply(events)}")

@@ -42,7 +42,7 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FACTS = os.path.join(ROOT, "pages.json")      # {event page: {"h", "eh", "p", "so", "x", "chk"}}, kept in the repository
-FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead
+FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead, further when the hour is not known yet
 FACTS_AGAIN = 21                              # days before a page that did not say it is looked at once more
 READER = 2                                    # raise it when page_facts reads prices differently: pages with a price are then read again
 DAYS = 240
@@ -237,7 +237,7 @@ def fetch(path, key, today=None):
         listing = {u.rstrip("/") for u, _ in out["pages"]}
         asked, nights = 0, {}
         for e in evs: nights.setdefault(e["u"], []).append(e["d"])
-        for e in sorted(evs, key=lambda e: e["d"]):
+        for e in sorted(evs, key=lambda e: (e["d"] > soon, e["d"])):
             u = e["u"]
             if u.rstrip("/") in listing or u in out["facts"] or e.get("c") == "exhibition": continue
             old = cache.get(u)
@@ -245,7 +245,7 @@ def fetch(path, key, today=None):
                 out["facts"][u] = old                          # stays when the page is not read again this time
                 older = "p" in old and old.get("r") != READER
                 if not older and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
-            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon or asked >= cfg.get("open", FACTS_MAX): continue
+            if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon and e.get("h") or asked >= cfg.get("open", FACTS_MAX): continue
             asked += 1
             try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))
             except _net.Refused: break
@@ -466,7 +466,7 @@ def _page(cfg, pages, today):
             yield _shape(cfg, x, today)
 
 
-KEEP_CAPS = re.compile(r"DJS?|MCS?|VJ|B[23]B|F2F|UK|USA?|EU|NL|BE|DE|FR|IT|ES|HU|SE|NO|DK|PL|CH|JP|AU|CA|EP|LP|TV|LGBTQ\w*|ADE|NYE|XL|AI|VR|II|III|IV|VI|VII|VIII|IX|OCCII|TBA|TBC|BMW|AAN", re.I)
+KEEP_CAPS = re.compile(r"DJS?|MCS?|VJ|B[23]B|F2F|UK|USA?|EU|NL|BE|DE|FR|IT|ES|HU|SE|NO|DK|PL|CH|JP|AU|CA|EP|LP|TV|LGBTQ\w*|ADE|NYE|XL|AI|VR|II|III|IV|VI|VII|VIII|IX|OCCII|TBA|TBC|BMW|AAN|ABN|AMRO|AA|HIIT|NASA|UNESCO|OBA|EYE|DIY|AMA|IDFA|XOXO", re.I)
 
 
 def _calm(title):
@@ -474,9 +474,9 @@ def _calm(title):
     if not title.isupper() or len(title) <= 12: return title
     def word(m):
         w = m.group(0)
-        if len(w) <= 2 and not re.search(r"[AEIOUY]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and (w not in ("DE", "DIE", "THE", "HET", "WAT", "AND") or title[m.end():m.end() + 1] in (")", "/")): return w
-        return w.lower() if len(w) <= 3 and m.start() and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
-    return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title)
+        if not re.search(r"[AEIOUYÀ-Þ]", w) or KEEP_CAPS.fullmatch(w) and w not in ("DE", "NO", "IT", "BE", "AAN", "CA", "SE", "ES") or title[max(0, m.start() - 1):m.start()] == "(" and len(w) <= 3 and (w not in ("DE", "DIE", "THE", "HET", "WAT", "AND", "ALL", "NEW", "DAY") or title[m.end():m.end() + 1] in (")", "/")): return w
+        return w.lower() if len(w) <= 3 and m.start() and not re.search(r"[-–—:|]\s*$", title[:m.start()]) and w in ("OF", "THE", "AND", "TO", "IN", "ON", "AT", "VAN", "HET", "DE", "EN", "EEN", "MET", "OP", "FOR", "A", "TE", "DER", "DEN", "DIE", "DAT") else w.capitalize()
+    return re.sub(r"\b(?:W/|VS\b)", lambda m: m.group(0).lower(), re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)*", word, title))
 
 
 def _price(raw):
