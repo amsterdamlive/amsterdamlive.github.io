@@ -44,7 +44,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FACTS = os.path.join(ROOT, "pages.json")      # {event page: {"h", "eh", "p", "so", "x", "chk"}}, kept in the repository
 FACTS_MAX, FACTS_AHEAD = 15, 75               # event pages per venue per run; only events this many days ahead, further when the hour is not known yet
 FACTS_AGAIN = 21                              # days before a page that did not say it is looked at once more
-READER = 2                                    # raise it when page_facts reads prices differently: pages with a price are then read again
+READER, PRICES = 3, 2                         # raise READER when page_facts reads hours differently: pages without an hour are then read again. PRICES: the first one that
+                                              # reads prices as now; pages with a price from before it are read again
 DAYS = 240
 WP_PAGES = 3                                  # pages of 100, newest post first: enough to reach every date still to come
 
@@ -243,6 +244,7 @@ def fetch(path, key, today=None):
     evs = parse(key, json.dumps(out), today, facts=False)
     if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
     if cfg.get("facts", True) and kind is None:
+        import pagetimes
         soon = (today + datetime.timedelta(days=FACTS_AHEAD)).isoformat()
         listing = {u.rstrip("/") for u, _ in out["pages"]}
         asked, nights = 0, {}
@@ -253,8 +255,9 @@ def fetch(path, key, today=None):
             old = cache.get(u)
             if old is not None:
                 out["facts"][u] = old                          # stays when the page is not read again this time
-                older = "p" in old and old.get("r") != READER
-                if not older and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
+                older = "p" in old and old.get("r", 0) < PRICES or "h" not in old and not e.get("h") and old.get("r") != READER
+                moved = "h" in old and not e.get("h") and pagetimes.due(old.get("chk"), e["d"], today)          # the hour may have changed
+                if not older and not moved and not (("h" not in old and not e.get("h") or "p" not in old and not e.get("p")) and _again(old, today)): continue
             if (e.get("ed") and not cfg.get("show")) or (e.get("h") and e.get("p")) or e["d"] > soon and e.get("h") or asked >= cfg.get("open", FACTS_MAX): continue
             asked += 1
             try: page, final = _net.get(u, timeout=30, tries=1, http1=bool(cfg.get("http1")))

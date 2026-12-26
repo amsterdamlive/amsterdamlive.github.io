@@ -1,7 +1,7 @@
 """I amsterdam Uitagenda: server-rendered listing pages (?page=N), 16 cards each.
 Keeps dated events inside Amsterdam; drops the wider metro area (tags 'ama*'), restaurants/shops,
 and non-exhibition items that only show an end date ('t/m'). A run of more than a week with a first and last day
-gets the mark "rn": runs.py reads its real dates."""
+gets the mark "rn": runs.py reads its real dates. So does a short one, with "sr": the days to use when its page does not answer."""
 import datetime, re
 from bs4 import BeautifulSoup
 MON={'jan':1,'feb':2,'mrt':3,'apr':4,'mei':5,'jun':6,'jul':7,'aug':8,'sep':9,'okt':10,'nov':11,'dec':12}
@@ -70,11 +70,11 @@ def parse_pages(pages, today):
                     if d2<today or d>end: continue
                     e['d']=d.isoformat(); e['ed']=d2.isoformat()
                 elif (d2-d).days<=7:
-                    # a short run (camp, theatre run): one entry per day
+                    # a short run (camp, theatre run, film): the days in between are often not on, so its page is asked
                     set_times(p,e)
-                    for x in on_its_day(title,[d+datetime.timedelta(n) for n in range((d2-d).days+1)]):
-                        if today<=x<=end: out.append({**e,'d':x.isoformat(),'tags':list(tags)})
-                    continue
+                    sr=[x.isoformat() for x in on_its_day(title,[d+datetime.timedelta(n) for n in range((d2-d).days+1)]) if today<=x<=end]
+                    if not sr: continue
+                    e.update(d=sr[0],ed=d2.isoformat(),rn=1,sr=sr)
                 elif c!='film' and d2>=today and d<=end and not set(tags)&NO_RUN:
                     # weekly or monthly: the listing gives only the first and last day. "rn" = runs.py must find the dates on the event's page, else it goes
                     e['d']=max(d,today).isoformat(); e['ed']=d2.isoformat(); e['rn']=1

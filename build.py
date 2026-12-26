@@ -855,7 +855,7 @@ def main():
         if n_runs: print(f"  long runs: {n_runs} now show their own dates")
     except Exception as ex:
         print(f"  !! long runs skipped ({ex})")
-        per["iamsterdam"] = [e for e in per.get("iamsterdam") or [] if not e.get("rn")]
+        per["iamsterdam"] = [{k: v for k, v in e.items() if k not in ("ed", "rn", "sr")} if e.get("sr") else e for e in per.get("iamsterdam") or [] if e.get("sr") or not e.get("rn")]
     try: lang_tags = importlib.import_module("spoken").collect(per)
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
@@ -893,6 +893,7 @@ def main():
     try:                                             # titles, sold out and cancelled, for every source alike
         import details
         details.clean(per, same_venue)
+        for evs in per.values(): details.exhibitions(evs)
     except Exception as ex: print(f"  !! details skipped ({ex})")
     # Venues read from their own site: drop the I amsterdam / RA copies for the dates that site covers
     for src, vname in (("melkweg", "Melkweg"), ("paradiso", "Paradiso"), ("bimhuis", "Bimhuis"), ("comedycafe", "Comedy Café"), ("muziekgebouw", "Muziekgebouw"), ("maloemelo", "Maloe Melo"), ("bellevue", "Theater Bellevue"), ("kleinekomedie", "De Kleine Komedie"), ("bijlmerparktheater", "Bijlmer Parktheater"), ("splendor", "Splendor"), ("orgelpark", "Orgelpark"),
@@ -965,11 +966,12 @@ def main():
         print(f"  films.json: {len(films_out)} films, {sum(1 for f in films_out.values() if f.get('st'))} with a still, "
               f"{sum(1 for f in films_out.values() if f.get('ps'))} with a poster, {sum(1 for f in films_out.values() if f.get('im'))} with an IMDb id")
     except Exception as ex: print(f"  !! films.json skipped ({ex})")
-    if films_out:                                    # I amsterdam's run of one film that is already in Cinema: Agenda keeps only series and festivals
+    if films_out:                                    # I amsterdam's copy of a film that is already in Cinema: Agenda keeps only series and festivals
         import filmmeta
         bare = lambda t: filmmeta.norm(re.sub(r"\s*\((re-?release|restored|restauratie|4k)\)\s*$", "", t, flags=re.I))
-        gone = {id(e) for e in events if e.get("s") == "iamsterdam" and e.get("c") == "film" and e.get("ed") and bare(e["t"]) in films_out}
-        if gone: events = [e for e in events if id(e) not in gone]; print(f"  film runs already in Cinema: {len(gone)} dropped from the Agenda")
+        cinemas = {(e["d"], bare(e["t"])) for e in events if e.get("c") == "film" and e.get("s") != "iamsterdam"}
+        gone = {id(e) for e in events if e.get("s") == "iamsterdam" and e.get("c") == "film" and (e.get("ed") and bare(e["t"]) in films_out or (e["d"], bare(e["t"])) in cinemas)}
+        if gone: events = [e for e in events if id(e) not in gone]; print(f"  films already in Cinema: {len(gone)} dropped from the Agenda")
     try:                                             # museum admission for exhibitions that have no price of their own
         mp = importlib.import_module("museumprices")
         n_mp = mp.apply(events, mp.load(os.path.join(DATA, "museumprices.json")))
@@ -1030,8 +1032,9 @@ def main():
     for e in events: e.pop("_j", None)
     try:
         import details
-        events, n_sold, n_off = details.settle(events, today, lists)
+        events, n_sold, n_off = details.settle(events, today, lists, lambda a, b: same_venue(a, b) == 2 and same_event(a["t"], b["t"]))
         print(f"  status: {n_sold} more marked sold out, {n_off} cancelled or moved taken out")
+        print(f"  no time listed: {sum(1 for e in events if not e.get('h') and e.get('c') != 'exhibition')} events besides exhibitions")
     except Exception as ex: print(f"  !! status skipped ({ex})")
     took("prices, descriptions, pictures, status")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)

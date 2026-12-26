@@ -1,6 +1,6 @@
 """Titles, sold out, cancelled, umbrellas: the rules of details.py, with what real pages said."""
 import datetime, os, tempfile, unittest
-import build, details, labels, reading
+import build, details, labels, pagetimes, reading, runs
 import _auto, venues
 
 TODAY = datetime.date(2026, 12, 25)
@@ -115,6 +115,81 @@ class Hours(unittest.TestCase):
         for body in ("Every Thursday 18.00 – 20.00, intro 18.00 – 19.00", "Dance class. 18.00 – 20.00", "TIME: 18:00-20:00", "TIMES: 18H-20H00"):
             self.assertEqual((self.facts(body, thu).get("h"), self.facts(body, thu).get("eh")), ("18:00", "20:00"), body)
         for body in ("Open day vrijdag 14 februari 2020, 9.00-16.00 uur", "Openingstijden 11:00 - 17:00", "A 10:00 - 11:00 B 12:00 - 13:00"): self.assertIsNone(self.facts(body, thu).get("h"), body)
+
+    def test_start_not_doors(self):
+        page = "Datum 7 januari 2027. De deuren openen om 18:00, de show start om 20:30."
+        self.assertEqual(self.facts(page, datetime.date(2027, 1, 7)).get("h"), "20:30")
+        self.assertEqual(self.facts("Deuren open om 18:00", datetime.date(2027, 1, 7)).get("h"), "18:00")          # the only hour there is
+
+
+class NoTime(unittest.TestCase):
+    """An event without a time gets what its own page names, and nothing else."""
+    def hours(self, body, **k): return details.hours("<html><body>" + body + "</body></html>", ev(h=None, **k), TODAY)
+
+    def test_run(self):
+        run = dict(d="2027-02-11", ed="2027-02-13")
+        self.assertEqual(self.hours("Band do 11 feb 2027 - za 13 feb 2027 Rode zaal 20:00", **run), {"h": "20:00"})
+        self.assertEqual(self.hours("Band 11 februari 2027 20:00 12 februari 2027 20:30 13 februari 2027 14:00", **run)["days"], [["2027-02-11", "20:00"], ["2027-02-12", "20:30"], ["2027-02-13", "14:00"]])
+        self.assertEqual(self.hours("Band do 11 feb 2027 - za 13 feb 2027. Tot dan!", **run), {})
+
+    def test_exhibition_and_residency(self):
+        run = dict(d="2026-12-03", ed="2027-01-10")
+        self.assertEqual(self.hours("Deze tentoonstelling toont nieuw werk.", **run), {"ex": 1})
+        self.assertEqual(self.hours("De makers werken in residentie aan een nieuw stuk.", **run), {"no": 1})
+        self.assertEqual(self.hours("Workshop in het museum, bij de tentoonstelling.", **run), {})
+
+    def test_settle(self):
+        run, one = ev(t="Show", d="2027-01-08", ed="2027-01-10", u="https://x.nl/a/show"), ev(t="Klas", u="https://x.nl/a/klas")
+        for e in (run, one): del e["h"]
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.json")
+            day = TODAY.isoformat()
+            details.json.dump({details._key(run): ["", day, {"days": [["2027-01-08", "20:00"], ["2027-01-10", "14:00"]]}], details._key(one): ["", day, {"h": "19:30"}]}, open(path, "w"))
+            got, *_ = details.settle([run, one], TODAY, path=path)
+        self.assertEqual([(e["t"], e["d"], e["h"], e.get("ed")) for e in got], [("Show", "2027-01-08", "20:00", None), ("Show", "2027-01-10", "14:00", None), ("Klas", "2027-01-17", "19:30", None)])
+
+    def test_listed_twice(self):
+        run = ev(t="Holiday on Ice", d="2027-01-07", ed="2027-01-10"); del run["h"]
+        shows = [ev(t="Holiday on Ice", d="2027-01-08"), ev(t="Holiday on Ice", d="2027-01-09")]
+        got = details._make_way([run, *shows], TODAY, lambda a, b: a["t"] == b["t"])
+        self.assertEqual([(e["d"], e.get("ed"), e.get("h")) for e in got], [("2027-01-08", None, "20:00"), ("2027-01-09", None, "20:00"), ("2027-01-07", None, None), ("2027-01-10", None, None)])
+
+
+class ShortRuns(unittest.TestCase):
+    """I amsterdam lists "28 dec - 4 jan" for a film that plays on two of those days."""
+    RUN = dict(t="The Tree of Life", d="2026-12-28", ed="2027-01-04", c="film", s="iamsterdam", u="https://i.nl/tree", rn=1, sr=["2026-12-28", "2026-12-29"])
+
+    def page(self, *days): return '"eventDates":[' + ",".join(f'{{"from":"{d}T{h}:00","until":"{d}T{h}:00"}}' for d, h in days) + "]"
+
+    def expand(self, page): return [(e["d"], e.get("h"), e.get("ed"), "rn" in e, "sr" in e) for e in runs.expand([dict(self.RUN)], TODAY, fetcher=lambda u: page)[0]]
+
+    def test_real_days(self):
+        self.assertEqual(self.expand(self.page(("2026-12-28", "19:00"), ("2027-01-04", "21:15"))), [("2026-12-28", "19:00", None, False, False), ("2027-01-04", "21:15", None, False, False)])
+        self.assertEqual(self.expand(self.page(("2026-12-20", "19:00"))), [])                  # over
+        self.assertEqual(self.expand(None), [("2026-12-28", None, None, False, False), ("2026-12-29", None, None, False, False)])          # no answer: as listed
+
+
+class SavedHours(unittest.TestCase):
+    """A venue may move an event after we read its hour."""
+    URL = "https://marineterrein.nl/agenda/duik"
+
+    def enrich(self, saved, page, day="2027-01-09"):
+        keep, e = (pagetimes.CACHE, pagetimes._fetch), {"t": "Duik", "d": day, "u": self.URL, "s": "marineterrein"}
+        asked = []
+        with tempfile.TemporaryDirectory() as d:
+            pagetimes.CACHE = os.path.join(d, "times.json")
+            details.json.dump({self.URL: saved}, open(pagetimes.CACHE, "w"))
+            pagetimes._fetch = lambda u: asked.append(u) or page
+            try: pagetimes.enrich({"marineterrein": [e]}, TODAY)
+            finally: pagetimes.CACHE, pagetimes._fetch = keep
+        return e.get("h"), len(asked)
+
+    def test_moved(self):
+        old, page = {"h": "10:00", "eh": "14:00", "chk": "2026-11-13"}, "<p>zaterdag 9 januari 2027</p><p>Tijd:</p><p>12.00 – 14.00 uur</p>"
+        self.URL += "1"; self.assertEqual(self.enrich(old, page), ("12:00", 1))
+        self.URL += "2"; self.assertEqual(self.enrich({**old, "chk": "2026-12-24"}, page), ("10:00", 0))          # looked at yesterday
+        self.URL += "3"; self.assertEqual(self.enrich(old, page, "2027-03-09"), ("10:00", 0))                      # far away
+        self.URL += "4"; self.assertEqual(self.enrich(old, None), ("10:00", 1))                                    # no answer: stays
 
 
 if __name__ == "__main__":

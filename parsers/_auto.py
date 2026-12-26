@@ -54,7 +54,7 @@ TIME = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d|2[0-4])\s?(?:[:.]|u|h)(?P<mi>
 TIME12 = re.compile(r"(?<![\d.,:€/-])(?P<h>1[0-2]|0?[1-9])(?P<mi>)\s?(?P<ap>[ap])\.?m\b", re.I)
 HOURS = re.compile(r"(?<![\d.,:€/-])(?P<h>[01]?\d(?=\s?u)|2[0-4](?=\s?u)|(?:0?[89]|1\d|2[0-3])(?=\s?h))(?P<mi>)\s?(?:uur|u|h)\b(?P<ap>)", re.I)
 UNTIL_H = re.compile(r"(?<!\d)(?<!\d )(?:until|till|tot)\s*(?:ca\.?\s*|about\s*)?$", re.I)
-DOORS = re.compile(r"(?:doors?(?:\s*open)?|deur(?:en)?(?:\s*open)?|zaal\s*open|inloop|open|walk-?in)\s*:?\s*(?:vanaf|from|at|om)?\s*$", re.I)
+DOORS = re.compile(r"(?:doors?(?:\s*opens?)?|deur(?:en)?(?:\s*(?:open(?:en)?|gaan open))?|zaal\s*open|inloop|open|walk-?in)\s*:?\s*(?:vanaf|from|at|om)?\s*$", re.I)
 OPEN = re.compile(r"(?<!door )(?<!doors )(?<!deur )(?<!deuren )(?<!zaal )(?<!\w)open\s*:\s*$", re.I)
 DASH = re.compile(r"^\s*(?:uur|u|h|hrs|hours)?\.?\s*(?:-|–|—|→|tot|until|till|to|t/m)\s*(?:ca\.?\s*)?$", re.I)
 CLOSED = re.compile(r"\bgeen (?:film|voorstelling|concert)\b|\b(?:zijn|is|are) (?:wij |we )?(?:gesloten|closed)\b|^\W*(?:gesloten|closed)\b", re.I)
@@ -683,6 +683,7 @@ def _dedupe(evs):
 
 # ---------------------------------------------------------------- one event's own page
 START = re.compile(r"(?:aanvang|(?:start|begin)\s*(?:show|voorstelling|concert|programma)?|show|start(?:tijd|s|ing)?|begin(?:t|tijd)?|(?<!opening )(?<!openings)(?:times?|tijd(?:en)?)|showtime|van|from|at|om)\s*:?\s*$", re.I)
+DOORS_AT = re.compile(r"\b(?:doors?|deur(?:en)?|zaal open|inloop|walk-?in|check-?in|registrati(?:on|e)|inschrijv\w+|aanmelden|omkleden|verzamelen)\b[^.!?|\d]{0,24}$", re.I)
 EURO = re.compile(r"(?:€|\beur\b)\s*(\d{1,3}(?:[.,]\d{2})?)(?!\d)", re.I)
 NOT_ENTRY = re.compile(r"lid|member|donateur|vriend|pas\b|servicekosten|service ?fee|transactie|drank|drink|diner|dinner|borg|deposit|kind|child|student|cjp|jaar|per maand|per month|cadeau|gift", re.I)
 FREE = re.compile(r"\b(?:gratis toegang|toegang(?: is)? gratis|entree(?: is)? gratis|gratis entree|vrij(?:e)? (?:entree|toegang)|free entr(?:y|ance)|free admission|admission(?: is)? free|entrance(?: is)? free|entrance:? free|entree:? gratis|toegang:? gratis)\b", re.I)
@@ -809,12 +810,11 @@ def page_facts(html, url, today, day=None):
                 if eh: out["eh"] = eh
                 break
         else:                                                 # or a time with a word that says what it is
-            for m in TIME.finditer(txt):
-                if any(a < m.end() and m.start() < b for a, b, *_ in ds): continue
-                if START.search(txt[max(0, m.start() - 16):m.start()]):
-                    out["h"], eh = times_in(txt[m.start():m.start() + 40])
-                    if eh: out["eh"] = eh
-                    break
+            said = [m for m in TIME.finditer(txt) if not any(a < m.end() and m.start() < b for a, b, *_ in ds) and START.search(txt[max(0, m.start() - 16):m.start()])]
+            for m in [m for m in said if not DOORS_AT.search(txt[max(0, m.start() - 34):m.start()])] + said:      # 'deuren openen om 18:00, de show start om 20:30'
+                out["h"], eh = times_in(txt[m.start():m.start() + 40])
+                if eh: out["eh"] = eh
+                break
     if not out.get("h"): out.update(_plain_hours(txt[:2500], today, day))
     if out.get("h") and not out.get("eh"):
         m = re.search(r"(?:einde?(?:\s*(?:show|voorstelling|concert|programma))?|eindtijd|ends?(?:\s*(?:show|time))?|afgelopen|sluit)\s*:?\s*(?:ca\.?\s*|om\s*|at\s*)?((?:[01]?\d|2[0-3])[:.][0-5]\d)(?!\d)", txt, re.I)

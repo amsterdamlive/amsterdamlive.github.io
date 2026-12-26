@@ -3,7 +3,8 @@
     clean(per)            before the merge: titles without "SOLD OUT", their own date or the venue's name; what a title or text says about
                           sold out and cancelled; one evening under two names ("Festival X" next to the shows that play there)
     check(events, today)  while other pages are read: the own page of events in the coming days, for sold out, cancelled and moved
-    settle(events)        after that: marks what is sold out, takes out what is cancelled or moved elsewhere
+    settle(events)        after that: marks what is sold out, takes out what is cancelled or moved elsewhere, and gives events without a
+                          time the hours their own page names. What has no time there keeps none: nothing is guessed.
 
 Only what is stated plainly about this event on this day counts. A page also says "after a sold-out tour", "early birds: sold out" or
 shows the next show as sold out; those say nothing. What a page said is kept in status.json, so an answer lasts between refreshes.
@@ -14,8 +15,8 @@ from urllib.parse import urlsplit
 import reading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, "status.json")       # {"page|day|hour": ["so" | "off" | "", day checked]}
-SOON, LATER = 3, 30                             # days ahead: every refresh, once a week
+CACHE = os.path.join(HERE, "status.json")       # {"page|day|hour": ["so" | "off" | "", day checked, {hours, for an event without a time}]}
+SOON, LATER, NO_TIME = 3, 30, 150               # days ahead: every refresh, once a week, once a week for an event without a time
 WEEK, KEEP = 7, 30
 HOST_MAX, THREADS, FAILS = 60, 16, 3
 NO_VISIT = {"ra.co", "www.melkweg.nl", "www.instagram.com", "www.facebook.com"}        # refuse, or have no text without a browser
@@ -180,10 +181,11 @@ def _age(ent, today):
 
 
 def _wanted(events, today, listings=()):
+    """Events with a page of their own. A run without a time ("3 dec - 10 jan") is asked for its days and hours too."""
     iso, titles = today.isoformat(), collections.defaultdict(set)
-    evs = [e for e in events if e.get("c") not in ("film", "exhibition") and not e.get("ed") and e["d"] >= iso and (e.get("u") or "").startswith("http")]
+    evs = [e for e in events if e.get("c") not in ("film", "exhibition") and (e.get("ed") or e["d"]) >= iso and (e.get("u") or "").startswith("http")]
     for e in evs: titles[e["u"]].add(e["t"])
-    return [e for e in evs if len(titles[e["u"]]) == 1 and urlsplit(e["u"]).path.strip("/") and e["u"].rstrip("/") not in listings]
+    return [e for e in evs if len(titles[e["u"]]) == 1 and urlsplit(e["u"]).path.strip("/") and e["u"].rstrip("/") not in listings and not (e.get("ed") and e.get("h"))]
 
 
 def _get(url):
@@ -192,11 +194,12 @@ def _get(url):
 
 
 def check(events, today, listings=(), path=CACHE, get=_get):
-    """Open the own pages of events in the coming days (daily up to SOON, weekly up to LATER) within the time for 'side by side'."""
+    """Open the own pages of events in the coming days (daily up to SOON, weekly up to LATER, NO_TIME without a time) within the time for 'side by side'."""
     cache, hosts, day = _load(path), collections.defaultdict(dict), lambda n: (today + datetime.timedelta(days=n)).isoformat()
-    for e in sorted(_wanted(events, today, listings), key=lambda e: e["d"]):
+    for e in sorted(_wanted(events, today, listings), key=lambda e: (e["d"] > day(LATER), e["d"])):
         host, ent = urlsplit(e["u"]).netloc.lower(), cache.get(_key(e))
-        if e["d"] > day(LATER) or host in NO_VISIT or ent and _age(ent, today) < (1 if e["d"] <= day(SOON) else WEEK): continue
+        if ent and not e.get("h") and len(ent) < 3: ent = None                 # saved before hours were asked
+        if e["d"] > day(LATER if e.get("h") else NO_TIME) or host in NO_VISIT or ent and _age(ent, today) < (1 if day(0) <= e["d"] <= day(SOON) else WEEK): continue
         if e["u"] in hosts[host] or len(hosts[host]) < HOST_MAX: hosts[host][e["u"]] = 1
     until, read = reading.end("side by side"), [0]
 
@@ -213,24 +216,109 @@ def check(events, today, listings=(), path=CACHE, get=_get):
     return read[0]
 
 
-def settle(events, today, listings=(), path=CACHE):
-    """Every page that this refresh opened, by whichever step, says what is sold out or off. Returns (events, sold out, taken out)."""
-    cache, sold, off = _load(path), 0, []
+def _round(h): return bool(h) and h[3:] in ("00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55")      # 11:58 is a clock, not a start
+
+
+SHOWN = re.compile(r"(?<!in )(?<!door )(?<!bij )(?<!through )\b(?:een|deze|this|an|third|final|new|solo|duo|groeps?|group)[ -]?(?:solo|groeps|group|and final )? ?(?:tentoonstelling|expositie|exhibition)\b|\btijdens de (?:tentoonstelling|expositie)\b|\bte bezoeken van\b|[-–] ?tentoonstelling op\b|\bon view\b|(?<=\u0001)(?:expositie|tentoonstelling|exhibition)\b", re.I)
+RESIDENCY = re.compile(r"\b(?:in|tijdens (?:de|deze|haar|zijn|hun)|during (?:the|their|her|his)) (?:residentie|residency|residence)\b", re.I)
+
+
+def hours(html, e, today):
+    """What the event's own page says about when it is: {h, eh}, {days: [[day, hour]]} for the performances in a run,
+    {ex: 1} for a run that is an exhibition, {no: 1} for artists at work there, with nothing to visit."""
+    import _auto
+    day = datetime.date.fromisoformat
+    if e["s"] == "iamsterdam":
+        import pagetimes
+        got = ((pagetimes.read_iamsterdam(html, today) or {}).get("dates") or {}).get(e["d"])
+        return got or {}
+    if e.get("ed"):
+        soup = _auto.soup_of(html)
+        for t in soup(["script", "style", "noscript", "nav", "header", "footer"]): t.decompose()
+        txt = _auto.text_of(soup.body or soup)[:4000]
+        txt = " ".join((e.get("b") or "", e.get("x") or "", re.sub(rf"\b(?=(?:expositie|tentoonstelling|exhibition) {re.escape(e['t'])})", "\u0001", txt, flags=re.I)))     # the label above the title
+        if SHOWN.search(txt) and not re.search(r"workshop|cursus|course|rondleiding|tour\b|festival|wandeling|walk|markt|market", e["t"], re.I): return {"ex": 1}
+        days = [[d.isoformat(), h] for d, h in _auto.page_days(html, today, day(e["d"]), day(e["ed"])) if _round(h)]
+        if {d for d, _ in days} - {e["d"], e["ed"]} or len({d for d, _ in days}) == 2 and (day(e["ed"]) - day(e["d"])).days == 1: return {"days": days[:60]}
+        if RESIDENCY.search(txt): return {"no": 1}
+        ds = _auto.dates_in(txt, today)
+        for x, y in zip(ds, ds[1:]):                   # 'do 11 feb - za 13 feb Rode zaal 20:00': every night at that hour
+            if y[3] and (x[2].isoformat(), y[2].isoformat()) == (e["d"], e["ed"]):
+                h, eh = _auto.times_in(txt[y[1]:y[1] + 30])
+                if h and h[3:] in ("00", "15", "30", "45"): return {"h": h, **({"eh": eh} if eh and eh != h else {})}
+    got = _auto.page_facts(html, e["u"], today, day(e["d"]))
+    if not _round(got.get("h")): return {}
+    return {"h": got["h"], **({"eh": got["eh"]} if _round(got.get("eh")) and got["eh"] != got["h"] else {})}
+
+
+def exhibitions(events, path=CACHE):
+    """What an earlier refresh found to be an exhibition is one from the start, so that it gets a picture and a price as one."""
+    cache = _load(path)
+    for e in events:
+        ent = cache.get(_key(e)) if e.get("ed") and not e.get("h") and e.get("u") else None
+        if ent and len(ent) > 2 and ent[2].get("ex"): e["c"] = "exhibition"
+
+
+def _dated(e, days):
+    """A run as one event per performance."""
+    return [{**{k: v for k, v in e.items() if k != "ed"}, "d": d, "h": h} for d, h in days]
+
+
+def _make_way(events, today, same):
+    """A run without a time makes way for the same show listed with its hours: on those days, or altogether when that is every day left."""
+    day, runs, by = datetime.date.fromisoformat, [], collections.defaultdict(list)
+    for e in events:
+        if e.get("c") in ("film", "exhibition"): continue
+        if e.get("ed") and not e.get("h"): runs.append(e)
+        elif e.get("h"): by[e["d"]].append(e)
+    long = [e for e in events if e.get("ed") and e.get("h")]
+    gone, more = set(), []
+    for r in runs:
+        left, a = [], max(day(r["d"]), today)
+        while a <= day(r["ed"]):
+            d = a.isoformat()
+            left.append((d, any(same(x, r) for x in by[d] + [x for x in long if x["d"] <= d <= x["ed"]])))
+            a += datetime.timedelta(days=1)
+        if not any(taken for _, taken in left): continue
+        gone.add(id(r)); part = []
+        for d, taken in left + [("", True)]:
+            if not taken: part.append(d); continue
+            if part: more.append({**{k: v for k, v in r.items() if k != "ed"}, "d": part[0], **({"ed": part[-1]} if len(part) > 1 else {})})
+            part = []
+    return [e for e in events if id(e) not in gone] + more
+
+
+def settle(events, today, listings=(), same=None, path=CACHE):
+    """Every page that this refresh opened, by whichever step, says what is sold out or off, and when an event without a time is.
+    Returns (events, sold out, taken out)."""
+    cache, sold, off, times, none, split = _load(path), 0, [], 0, set(), {}
     for e in _wanted(events, today, listings):
         k = _key(e)
         if reading.known(e["u"]):
-            try: cache[k] = [page_says(reading.page(e["u"], lambda: None), e, today), today.isoformat()]
+            try:
+                html = reading.page(e["u"], lambda: None)
+                cache[k] = [page_says(html, e, today) if not e.get("ed") else "", today.isoformat()]
+                if not e.get("h"): cache[k].append(hours(html, e, today))
             except Exception: continue
-        what = (cache.get(k) or [""])[0]
+        ent = cache.get(k) or [""]
+        what, when = ent[0], ent[2] if len(ent) > 2 else {}
+        if not e.get("h") and when:
+            if when.get("h"): e["h"] = when["h"]; times += 1; e.update({"eh": when["eh"]} if when.get("eh") else {})
+            elif when.get("days"): split[id(e)] = _dated(e, [x for x in when["days"] if x[0] >= today.isoformat()]); times += 1
+            elif when.get("ex"): e["c"] = "exhibition"
+            elif when.get("no"): none.add(id(e))
         if what == "so" and not e.get("so"): e["so"] = 1; sold += 1
         if what == "off": off.append(e)
     if len(off) > max(20, 0.02 * len(events)):       # never believe that a large part of the city is cancelled
         print(f"  !! {len(off)} events look cancelled; that cannot be right, nothing taken out"); off = []
     for e in off[:12]: print(f"    off: {e['d']} {e['t'][:60]} ({e['s']})")
-    ids = {id(e) for e in off}
+    ids = {id(e) for e in off} | none
     first = (today - datetime.timedelta(days=KEEP)).isoformat()
-    json.dump({k: v for k, v in sorted(cache.items()) if v[1] >= first and k.split("|")[-2] >= today.isoformat()}, open(path, "w"), ensure_ascii=False, indent=0)
-    return [e for e in events if id(e) not in ids], sold, len(off)
+    json.dump({k: v for k, v in sorted(cache.items()) if v[1] >= first and (k.split("|")[-2] >= today.isoformat() or v[1] >= (today - datetime.timedelta(days=WEEK)).isoformat())}, open(path, "w"), ensure_ascii=False, indent=0)
+    events = [x for e in events if id(e) not in ids for x in split.get(id(e), [e])]
+    if same: events = _make_way(events, today, same)
+    print(f"  hours: {times} events without a time got theirs from their own page, {len(none)} residencies left out")
+    return events, sold, len(off)
 
 
 # ---------------------------------------------------------------- before the merge
@@ -253,6 +341,8 @@ def umbrellas(per, same_venue):
             seen[k] += 1; where[k].append(e)
             if any(x["t"] != e["t"] and (x["s"], x["t"], x.get("v")) not in big and abs(mins(x) - mins(e)) <= 5 and same_venue(x, e) == 2 for x in evs): taken[k] += 1
     gone = {id(e) for k, n in seen.items() if n >= 4 and taken[k] >= 0.8 * n for e in where[k]}
+    names = {(k[1], k[2]) for k, n in seen.items() if n >= 4 and taken[k] >= 0.8 * n}
+    gone |= {id(e) for e in per.get("iamsterdam") or [] if (e["t"], e.get("v")) in names}         # the same agenda's general list
     for k in per: per[k] = [e for e in per[k] if id(e) not in gone]
     return len(gone)
 
