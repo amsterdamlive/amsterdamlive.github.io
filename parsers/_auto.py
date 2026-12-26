@@ -683,6 +683,7 @@ def _dedupe(evs):
 
 # ---------------------------------------------------------------- one event's own page
 START = re.compile(r"(?:aanvang|(?:start|begin)\s*(?:show|voorstelling|concert|programma)?|show|start(?:tijd|s|ing)?|begin(?:t|tijd)?|(?<!opening )(?<!openings)(?:times?|tijd(?:en)?)|showtime|van|from|at|om)\s*:?\s*$", re.I)
+SALE_AT = re.compile(r"(?:verkoop|\b(?:pre-?|on |ticket )?sale)\b(?:(?!aanvang|show|deur|door|concert)[^.!?|]){0,60}$", re.I)          # 'de kaartverkoop start vrijdag 5 februari om 10:00'
 DOORS_AT = re.compile(r"\b(?:doors?|deur(?:en)?|zaal open|inloop|walk-?in|check-?in|registrati(?:on|e)|inschrijv\w+|aanmelden|omkleden|verzamelen)\b[^.!?|\d]{0,24}$", re.I)
 EURO = re.compile(r"(?:€|\beur\b)\s*(\d{1,3}(?:[.,]\d{2})?)(?!\d)", re.I)
 NOT_ENTRY = re.compile(r"lid|member|donateur|vriend|pas\b|servicekosten|service ?fee|transactie|drank|drink|diner|dinner|borg|deposit|kind|child|student|cjp|jaar|per maand|per month|cadeau|gift", re.I)
@@ -810,7 +811,7 @@ def page_facts(html, url, today, day=None):
                 if eh: out["eh"] = eh
                 break
         else:                                                 # or a time with a word that says what it is
-            said = [m for m in TIME.finditer(txt) if not any(a < m.end() and m.start() < b for a, b, *_ in ds) and START.search(txt[max(0, m.start() - 16):m.start()])]
+            said = [m for m in TIME.finditer(txt) if not any(a < m.end() and m.start() < b for a, b, *_ in ds) and START.search(txt[max(0, m.start() - 16):m.start()]) and not SALE_AT.search(txt[max(0, m.start() - 80):m.start()])]
             for m in [m for m in said if not DOORS_AT.search(txt[max(0, m.start() - 34):m.start()])] + said:      # 'deuren openen om 18:00, de show start om 20:30'
                 out["h"], eh = times_in(txt[m.start():m.start() + 40])
                 if eh: out["eh"] = eh

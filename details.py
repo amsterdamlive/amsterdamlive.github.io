@@ -198,6 +198,11 @@ def _unsure(e):
     return not e.get("h") or bool(e.get("_b"))
 
 
+def _better(e, when):
+    """Is the page's hour surer than the borrowed one? A range is. A lone hour only when it is later: an earlier one can be the doors or the ticket sale."""
+    return bool(when.get("h")) and when["h"] != e["h"] and (bool(when.get("eh")) or when["h"] > e["h"])
+
+
 def check(events, today, listings=(), path=CACHE, get=_get):
     """Open the own pages of events in the coming days (daily up to SOON, weekly up to LATER, NO_TIME without a time) within the time for 'side by side'."""
     cache, hosts, day = _load(path), collections.defaultdict(dict), lambda n: (today + datetime.timedelta(days=n)).isoformat()
@@ -312,7 +317,7 @@ def settle(events, today, listings=(), same=None, path=CACHE):
             except Exception: continue
         ent = cache.get(k) or [""]
         what, when = ent[0], ent[2] if len(ent) > 2 else {}
-        if e.get("h") and e.get("_b") and when.get("h") and when["h"] != e["h"]:
+        if e.get("h") and e.get("_b") and _better(e, when):
             print(f"    hour: {e['d']} {e['t'][:60]} ({e['s']}): {when['h']} on its own page, {e['h']} in another agenda")
             e.pop("eh", None); e.update(when); other += 1
         elif not e.get("h") and when:

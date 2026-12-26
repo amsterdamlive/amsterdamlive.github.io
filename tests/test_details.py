@@ -160,6 +160,13 @@ class NoTime(unittest.TestCase):
             got, *_ = details.settle([own], TODAY, path=path)
         self.assertEqual((got[0]["h"], got[0]["eh"]), ("12:00", "14:00"))
 
+    def test_not_doors_nor_sale(self):
+        e = {"h": "20:00"}
+        self.assertTrue(details._better(e, {"h": "23:00"}) and details._better(e, {"h": "14:00", "eh": "17:00"}))
+        self.assertFalse(details._better(e, {"h": "18:30"}) or details._better(e, {"h": "20:00", "eh": "23:00"}) or details._better(e, {}))
+        self.assertEqual(self.hours("Eurovision. De kaartverkoop start vrijdag 5 februari 2027 om 10:00."), {})
+        self.assertEqual(self.hours("De kaartverkoop start om 10:00, aanvang show: 20:00."), {"h": "20:00"})
+
     def test_fair(self):
         """Other hours every day, as I amsterdam's own page has them."""
         page = '"eventDates":[{"from":"2027-04-21T16:00:00","until":"2027-04-21T21:00:00"},{"from":"2027-04-22T12:00:00","until":"2027-04-22T21:00:00"}]'
