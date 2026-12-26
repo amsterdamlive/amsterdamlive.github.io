@@ -1199,7 +1199,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
 .xi.house img{filter:grayscale(1) contrast(1.35) brightness(.95)}
 .xi.house .xw::before{background:linear-gradient(180deg,rgba(21,18,19,.1) 25%,rgba(21,18,19,.88) 88%)}
 .xw span{position:relative;font:400 min(12.5cqw,32px,var(--fs,99cqw))/1 var(--display);text-transform:uppercase;margin:8px 10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.xi:has(.xf) .xw{padding-bottom:26px}.xi:has(.xf) .xw span{padding-bottom:4px}
+.xi:has(.xf) .xw{padding-bottom:26px}.xi:has(.xf) .xw span{margin-top:2px;margin-bottom:4px}
 .xf{position:absolute;left:0;bottom:0;background:var(--hred);color:#fff;font:400 15px/1 var(--display);letter-spacing:.02em;padding:6px 8px 4px;z-index:1}
 .xf.nw{background:var(--card);color:var(--ink)}
 .xt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 14.5px/1.25 var(--body);margin-top:7px}
@@ -1516,7 +1516,7 @@ const hm2m = h => { const [a,b]=h.split(":").map(Number); return a*60+b; };
 let CLK=null;
 function clock(){   // now: today's and yesterday's date and the minutes since midnight, looked up once a second at most
   const t=Date.now(); if(CLK&&Math.abs(t-CLK.t)<1000) return CLK;
-  const n=new Date(t), y=new Date(t); y.setDate(y.getDate()-1);
+  const n=new Date(t+SHIFT), y=new Date(t+SHIFT); y.setDate(y.getDate()-1);
   return CLK={t,d:iso(n),y:iso(y),m:n.getHours()*60+n.getMinutes()};
 }
 function hoursOf(e){
@@ -1545,7 +1545,9 @@ const fmt = s => { const d=parse(s); return `${d.getDate()} ${MON[d.getMonth()]}
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function load(k,f){ try { const v=localStorage.getItem(k); return v?JSON.parse(v):f; } catch(e){ return f; } }
 function put(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-const todayIso = iso(new Date());
+const SHIFT=(()=>{ try{ const n=new Date(); return Math.round((new Date(n.toLocaleString("en-US",{timeZone:"Europe/Amsterdam"}))-n)/6e4)*6e4; }catch(e){ return 0; } })();
+const amsNow = () => new Date(Date.now()+SHIFT);   // Amsterdam's clock, whatever the device is set to
+const todayIso = iso(amsNow());
 
 /* Rule of thumb: anything you can add to a calendar is an event (Agenda), anything you add to a list is an exhibition.
    Festival umbrella entries are not events, their own shows are; long unexplained runs are hidden for now. */
@@ -1742,7 +1744,7 @@ const state = {
 const span = e => e.ed && (parse(e.ed)-parse(e.d))/864e5 >= 2;
 const isStill = e => state.day===todayIso && e.d<todayIso && !e.ed && stillOn(e);   // last night's, on today's page
 const onDay = (e,d) => span(e) ? (e.d<=d && e.ed>=d) : e.d===d;
-const nightH = e => !e.h ? "99" : e.h<"06" ? "3"+e.h : e.h;   // in the Late group, after midnight comes after 23:00
+const nightH = e => !e.h ? "99" : e.h<"05" ? "3"+e.h : e.h;   // in the Late group, after midnight comes after 23:00
 let egg=false;   // easter egg (the header turns rainbow): set only by tapping a type chip so Queer is the only one on, never from saved filters
 function todOf(e){
   if(isStill(e)) return "late";
@@ -1826,6 +1828,16 @@ function toggleSeen(w){   // w: {k,t,v,u,d,ed}
   put("agenda-seen",SEEN); saveWant(); return !old;
 }
 function saveWant(){ put("agenda-want",WANT); updateWantCount(); }
+function reread(){   // saved in another tab, on a film page or a venue page
+  const was=JSON.stringify([WANT,SEEN,PLACES]);
+  WANT=load("agenda-want",[]); SEEN=load("agenda-seen",[]).filter(w=>w&&w.ed); PLACES=load("agenda-places",[]).filter(p=>typeof p==="string");
+  if(JSON.stringify([WANT,SEEN,PLACES])===was) return;
+  updateWantCount(); const y=scrollY; showTab(CUR); scrollTo(0,y);
+}
+const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) location.reload(); else reread(); };
+addEventListener("storage",ev=>{ if(!ev.key||/^agenda-(want|seen|places)$/.test(ev.key)) reread(); });
+addEventListener("pageshow",ev=>{ if(ev.persisted) back2(); });
+document.addEventListener("visibilitychange",back2);
 function updateWantCount(){ document.querySelectorAll(".wantcnt").forEach(c=>{ c.textContent=WANT.length||""; }); }
 
 /* ---------- Tabs ---------- */
@@ -2319,7 +2331,7 @@ const mapHtml = id => `<div class="mapslot" data-id="${id}"></div>`;   // the ma
 function mapOff(){ document.body.classList.remove("mapopen"); if(MV){ pulseOff(); MV.wasOn=document.contains(MV.wrap); MV.wrap.classList.remove("mfull"); } }   // called before every list render; drawMap turns full screen back on
 /* "On now": started and not over (hoursOf), or starting within the next 2 hours */
 function nowCheck(){
-  const now=new Date(), todayISO=iso(now), nowHM=pad(now.getHours())+":"+pad(now.getMinutes()), nowM=now.getHours()*60+now.getMinutes();
+  const now=amsNow(), todayISO=iso(now), nowHM=pad(now.getHours())+":"+pad(now.getMinutes()), nowM=now.getHours()*60+now.getMinutes();
   const at=e=>!e.h||e.d!==todayISO&&!stillOn(e)?null:[...hoursOf(e),nowM+(e.d===todayISO?0:1440)];
   const isNow=e=>{ const x=at(e); return !!x&&(x[0]<=x[2]&&x[2]<x[1]||x[0]>x[2]&&x[0]-x[2]<=120); };
   const past=e=>e.d===todayISO&&!e.nd&&e.h&&e.h<nowHM&&!e.ed&&!isNow(e);
@@ -2359,7 +2371,8 @@ function drawMap(list,id="map"){
   if(MV.map||MV.failed) return;
   if(MV.style){ makeMap(MV.style); return; }
   MV.t0=performance.now();
-  loadGL().then(st=>{ if(document.contains(MV.wrap)) makeMap(st); else MV.style=st; }).catch(err=>{ MV.failed=true; MV.msg.hidden=false;
+  MV.wrap.classList.remove("nogl"); MV.msg.hidden=true;
+  loadGL().then(st=>{ if(document.contains(MV.wrap)) makeMap(st); else MV.style=st; }).catch(err=>{ MV.failed=err==="nowebgl"; if(!MV.failed) GL_P=null; MV.msg.hidden=false;
     MV.msg.textContent=err==="nowebgl"?"This browser can't draw the map. Everything with a place is in the list.":"The map could not load. Check your connection. Everything with a place is in the list.";
     MV.wrap.classList.add("nogl"); follow(); });
 }
@@ -2659,7 +2672,7 @@ function renderAde(){
 $("#adeq").addEventListener("input",e=>{ adeState.q=e.target.value.trim(); renderAde(); });
 
 /* ---------- Cinema tab: one day at a time, grouped by film ---------- */
-const LN=(()=>{ try{ return new Intl.DisplayNames(["en"],{type:"language"}); }catch(e){ return null; } })();
+const LN=(()=>{ try{ return new Intl.DisplayNames([window.LANG==="nl"?"nl":"en"],{type:"language"}); }catch(e){ return null; } })();
 const langNames=a=>a.map(c=>{ try{ return (LN&&LN.of(c))||c; }catch(e){ return c; } }).join(", ");
 const filmKey = t => t.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const CINEMA_RX = /cinema|film|kino|lab111|kriterion|rialto|\beye\b|uitkijk|studio\/?k|cavia|ventilator|cinetol|the movies|path[eé]|\bvue\b|bioscoop|movie|bijlmerbios|cinecenter|vlugt|pulse|omval|hyena|ketelhuis|documentaire paviljoen|melkweg cinema/i;
@@ -3114,7 +3127,7 @@ function clrCount(tab){
   if(tab==="ag"){
     const shown=CATS.filter(c=>PRES.has(c[0]));
     if(state.q) n++; if(!shown.every(c=>state.cats.has(c[0]))) n++; if(state.areas.size) n++; if(state.venues.size) n++;
-    if(state.en) n++; if(state.price!==null) n++; if(state.tod!=="all") n++;
+    if(state.en) n++; if(state.price!==null) n++; if(state.tod!=="all") n++; if(state.fest) n++;
   } else if(tab==="cin"){
     if(cinState.q) n++; if(cinState.kind!=="all") n++; if(cinState.venues.size) n++; if(cinState.areas.size) n++; if(cinState.cv.size) n++; if(cinState.en) n++;
     if(cinState.gn) n++; if(cinState.tfrom) n++;
@@ -3132,7 +3145,7 @@ function updateClr(tab){
   const n=clrCount(tab); b.hidden=!n; b.innerHTML=n?`<span class="cl">Clear filters</span><span class="cs">Clear</span> <b>${n}</b>`:"Clear filters"; b.setAttribute("aria-label","Clear filters");
 }
 const CLR = {
-  ag:()=>{ state.q=""; $("#q").value=""; state.cats=new Set(CATS.map(c=>c[0])); state.pm=false; state.areas.clear(); state.venues.clear(); state.en=false; state.price=null; state.tod="all"; state.panel=""; egg=false; save(); render(); },
+  ag:()=>{ state.q=""; $("#q").value=""; state.fest=""; state.cats=new Set(CATS.map(c=>c[0])); state.pm=false; state.areas.clear(); state.venues.clear(); state.en=false; state.price=null; state.tod="all"; state.panel=""; egg=false; save(); render(); },
   cin:()=>{ cinState.q=""; $("#cinq").value=""; cinState.kind="all"; cinState.venues.clear(); cinState.areas.clear(); cinState.cv.clear(); cinState.en=false; cinState.gn=null; cinState.tfrom=0; cinState.panel=""; renderCin(); },
   ex:()=>{ exState.q=""; $("#exq").value=""; exState.status="any"; exState.sub=null; exState.areas.clear(); exState.venues.clear(); exState.price=null; exState.panel=""; renderExh(); route(false); },
   ade:()=>{ adeState.q=""; $("#adeq").value=""; adeState.venues.clear(); adeState.hideSold=false; adeState.tod="all"; adeState.kinds=null; adeState.genres=null; adeState.panel=""; renderAde(); }
@@ -3829,13 +3842,14 @@ function amsUtc(dateIso,hm){ const [y,mo,da]=dateIso.split('-').map(Number); con
 function openX(r,b){
   let p=document.getElementById('xpop'); if(!p){p=document.createElement('div');p.id='xpop';document.body.appendChild(p);document.addEventListener('click',e=>{if(!e.target.closest('#xpop,.xcal'))p.style.display='none'});}
   const link=r.querySelector('.tt'), wi=r.querySelector('[data-i]'), ev=(wi&&window.__evAt&&window.__evAt(wi.dataset.i))||{}, name=ev.t||link.textContent;
-  const days=[]; const base=new Date(); base.setHours(12,0,0,0); for(let i=0;i<7;i++){const d=new Date(base.getTime()+i*864e5);days.push('<option>'+(i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))+'</option>')}
+  const days=[]; const at0=new Date(); at0.setHours(12,0,0,0); const noon=s=>new Date(s+'T12:00'), base=ev.d&&noon(ev.d)>at0?noon(ev.d):at0, ahead=Math.round((base-at0)/864e5); for(let i=0;i<7;i++){const d=new Date(base.getTime()+i*864e5);if(i&&ev.ed&&d>noon(ev.ed)) break;days.push('<option>'+(i+ahead===0?'Today':i+ahead===1?'Tomorrow':d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))+'</option>')}
   const WD=['sun','mon','tue','wed','thu','fri','sat'], vh=VH[ev.v]||null; const hrsFor=i=>{ if(!vh) return null; const d=new Date(base.getTime()+i*864e5), v=vh[WD[d.getDay()]]; return v?(v==='closed'?'Closed on '+d.toLocaleDateString('en-GB',{weekday:'long'})+'s':'Open <b>'+v.replace('-',' to ')+'</b>'):null; };
   const known=(ev.h&&ev.eh)||hrsFor(0); const times=[];for(let h=9;h<=20;h++)['00','30'].forEach(m=>times.push((h<10?'0':'')+h+':'+m));
   const def=(ev.h&&ev.eh)?ev.h.slice(0,5):(vh&&vh[WD[base.getDay()]]&&vh[WD[base.getDay()]]!=='closed'?vh[WD[base.getDay()]].slice(0,5):'14:00');
-  p.innerHTML='<b class="n">'+name+'</b>'+(known?'<div class="hrs">'+((ev.h&&ev.eh)?'Open <b>'+ev.h+' to '+ev.eh+'</b>':hrsFor(0))+'</div>':'<div class="hrs no">Opening hours are not in our sources yet. <a href="'+link.href+'" target="_blank" rel="noopener">Check the listing</a></div>')+
+  p.innerHTML='<b class="n">'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b>'+(known?'<div class="hrs">'+((ev.h&&ev.eh)?'Open <b>'+ev.h+' to '+ev.eh+'</b>':hrsFor(0))+'</div>':'<div class="hrs no">Opening hours are not in our sources yet. <a href="'+link.href+'" target="_blank" rel="noopener">Check the listing</a></div>')+
    '<label>Day<select>'+days.join('')+'</select></label><label>Arrive<select>'+times.map(t=>'<option'+(t===def?' selected':'')+'>'+t+'</option>').join('')+'</select></label><button type="button" class="go">Add to calendar</button>';
   if(!(ev.h&&ev.eh)&&vh){ const hr=p.querySelector('.hrs'), ds=p.querySelector('select'); ds.onchange=()=>{ const t=hrsFor(ds.selectedIndex); hr.className='hrs'+(t?'':' no'); hr.innerHTML=t||'Hours for this day are not listed. <a href="'+(vh.src||link.href)+'" target="_blank" rel="noopener">Check the venue</a>'+(vh.note?'':''); }; }
+  { const ds=p.querySelector('select'); if(vh&&ds.onchange&&!(ev.h&&ev.eh)){ const i=[...ds.options].findIndex((o,i)=>{ const v=vh[WD[new Date(base.getTime()+i*864e5).getDay()]]; return v&&v!=='closed'; }); if(i>0){ ds.selectedIndex=i; ds.onchange(); } } }
   p.querySelector('.go').onclick=()=>{ const sel=p.querySelectorAll('select'); const di=sel[0].selectedIndex, tm=sel[1].value; const d=new Date(base.getTime()+di*864e5); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const s=amsUtc(iso,tm); const dur=ev.eh&&ev.h?Math.max(1,(parseInt(ev.eh)-parseInt(ev.h))):2; const e2=new Date(s.getTime()+Math.min(dur,3)*3600e3); const zz=x=>x.toISOString().slice(0,19)+'Z'; window.__ownCal([{t:name,v:(ev.v?ev.v+', ':'')+'Amsterdam',u:ev.u||link.href,x:'More info: '+(ev.u||link.href),s:zz(s),e:zz(e2)}]); p.style.display='none'; };
   p.style.display='grid'; const q=b.getBoundingClientRect(); let l=Math.min(innerWidth-264,Math.max(8,q.right-256)), t=q.bottom+6; if(t+240>innerHeight) t=Math.max(8,q.top-246); p.style.left=l+'px'; p.style.top=t+'px';
 }

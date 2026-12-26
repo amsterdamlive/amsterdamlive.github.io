@@ -55,6 +55,8 @@ def check(folder):
                 page.wait_for_function("s => document.querySelectorAll(s).length > 0", arg=item, timeout=20000)
                 print(f"  {tab}: {page.locator(item).count()} items")
             except Exception as ex: problems.append(f"tab {tab} shows nothing ({str(ex).splitlines()[0][:100]})")
+        try: page.evaluate("async () => { await window.EVJ; await new Promise(ok => setTimeout(ok, 800)); }")        # the first days come first, all listings right behind them
+        except Exception as ex: problems.append(f"the full listings do not load ({str(ex).splitlines()[0][:100]})")
         problems += errors
         for tab, cells, shown in (("cin", "#cindays", "#cinlist .zt, #cinlist .empty"), ("agenda", "#days", "#aglist .ev, #aglist .empty")):
             if problems: break
