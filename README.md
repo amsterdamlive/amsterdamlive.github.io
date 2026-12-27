@@ -29,3 +29,7 @@ The code was written with AI. [Why and how](https://amsterdamlive.github.io/abou
 
 The events belong to the venues and organisers. Film information comes from Cineville, Filmladder and TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
 Map © OpenStreetMap contributors. District borders: Gemeente Amsterdam open data. Fonts: Anton and Archivo, under the [SIL Open Font License](fonts/OFL.txt).
+
+## Copying
+
+The code is free to use under the [AGPL-3.0](LICENSE): whoever builds a site with it has to publish their code too. The name, the look and the texts stay with Amsterdam Live.
