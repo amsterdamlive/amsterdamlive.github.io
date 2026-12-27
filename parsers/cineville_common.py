@@ -45,7 +45,7 @@ def parse_venue(text, today, venue, key):
     try: d = json.loads(text)
     except Exception: return []
     events = d if isinstance(d, list) else (d.get("_embedded") or {}).get("events", [])
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for e in events:
         if e.get("isHidden"): continue

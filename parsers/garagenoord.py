@@ -42,7 +42,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
     seen = set()
     events: list[dict] = []
     window_start = today
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
 
     for m in EVENT_RE.finditer(text):
         mon = MONTHS.get(m.group("mon").lower())

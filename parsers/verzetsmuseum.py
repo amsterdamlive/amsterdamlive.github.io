@@ -11,7 +11,7 @@ def cat(t):
     if 'herdenking' in t or 'sobibor' in t: return 'community'
     return 'other'
 def parse(text, today):
-    out=[]; end=today+datetime.timedelta(days=120)
+    out=[]; end=today+datetime.timedelta(days=240)
     for m in BLOCK.finditer(text):
         lines=[l.strip() for l in m.group(1).split('\n') if l.strip()]
         di=next((i for i,l in enumerate(lines) if re.fullmatch(r'\d{1,2} [a-z]+ \d{4}', l)), None)

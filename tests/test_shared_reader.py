@@ -1,7 +1,8 @@
-"""The shared reader (_auto), the spare reader (_spare) and the polite fetcher's rules (_net)."""
+"""The shared reader (_auto), the spare reader (_spare), later pages (_pager) and the polite fetcher's rules (_net)."""
 import datetime, os, sys, unittest
+from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "parsers"))
-import _auto, _net, _spare, venues
+import _auto, _net, _pager, _spare, venues
 
 T = datetime.date(2026, 12, 23)
 D = datetime.date
@@ -21,6 +22,62 @@ class Dates(unittest.TestCase):
     def test_two_dates_side_by_side_are_a_run(self):
         got = [e for e in _auto.read(page([item("a", "Vestiges", "17.09.2026 21.03.2027"), item("b", "Kijkdoos", "3 t/m 12 januari 2027")]), "https://x.nl/agenda", T)]
         self.assertEqual([(e["d"], e.get("ed")) for e in got if e["t"] == "Vestiges"], [(D(2026, 9, 17), D(2027, 3, 21))])
+
+
+    def test_dates_written_apart(self):
+        self.assertEqual(self.days("07 / 01 / 2027 - 20:00"), [D(2027, 1, 7)])
+        self.assertEqual(self.days("Sun 10 01 27"), [D(2027, 1, 10)])
+        self.assertEqual(self.days("Sun 11 01 27"), [])                       # a Monday: some other three numbers
+    def test_two_days_in_one_month(self):
+        self.assertEqual(sorted(self.days("May 2 & 3, 2027")), [D(2027, 5, 2), D(2027, 5, 3)])
+        self.assertEqual(self.days("January 9 & 10 am"), [D(2027, 1, 9)])
+        self.assertEqual(_auto._strip_when("Usama Siddiquee \u2022 May 2 & 3, 2027", T), "Usama Siddiquee")
+
+
+class LaterPages(unittest.TestCase):
+    """A list that goes on after page 1. Found by itself, so no source has to be told."""
+    def test_a_link_to_the_next_page(self):
+        for link, want in (('<a href="?pno=2">\u203a</a>', "https://x.nl/agenda?pno={n}"), ('<a href="/agenda/page/2/" class="next">Volgende &raquo;</a>', "https://x.nl/agenda/page/{n}/"),
+                           ('<a href="/agenda?p54_page=2#list">Volgende</a>', "https://x.nl/agenda?p54_page={n}"), ('<link rel="next" href="https://www.x.nl/agenda?paged=2">', "https://www.x.nl/agenda?paged={n}")):
+            self.assertEqual(_pager.pattern(f"<html><body>{link}</body></html>", "https://x.nl/agenda"), want)
+    def test_no_next_page(self):
+        for html in ("<a href='/agenda/2'>Next show</a>", "<a href='/nieuws?page=2'>2</a>", "<a href='https://other.nl/?page=2'>Next</a>", "<a href='/agenda?page=1'>Next</a>", ""):
+            self.assertIsNone(_pager.pattern(html, "https://x.nl/agenda"), html)
+    def test_lists_filled_by_script(self):
+        self.assertEqual(_pager.pattern('<script>window.FWP_JSON = {"prefix":"_","x":{"pager":{"page":1,"total_pages":12}}}</script>', "https://x.nl/tickets/"), "https://x.nl/tickets/?_paged={n}")
+        self.assertIsNone(_pager.pattern('<script>window.FWP_JSON = {"prefix":"_","x":{"pager":{"page":1,"total_pages":1}}}</script>', "https://x.nl/tickets/"))
+        self.assertEqual(_pager.pattern('<span class="pagination-info" data-href="/en/agenda/p" data-total="4"></span>', "https://x.nl/en/agenda"), "https://x.nl/en/agenda/p{n}")
+
+    def read(self, pages):
+        """What fetch() keeps of a site with these pages, and which addresses it asked."""
+        asked = []
+        def get(url, **k):
+            asked.append(url)
+            if url not in pages: raise RuntimeError("HTTP 404")
+            return pages[url], url
+        cfg = venues.V("X", "https://x.nl/agenda", "theatre")
+        got = [["https://x.nl/agenda", pages["https://x.nl/agenda"]]]
+        with mock.patch.object(_net, "get", get): venues._read_on(cfg, got, T, "https://x.nl/agenda?page={n}")
+        return [u for u, _ in got], asked
+
+    def test_stops_where_the_archive_starts(self):
+        first, second = page([item("a", "Hamlet", "za 9 januari 2027"), item("b", "Macbeth", "zo 10 januari 2027")]), page([item("c", "Othello", "za 16 januari 2027"), item("d", "Lear", "zo 17 januari 2027")])
+        old = page([item("e", "Medea", "za 5 september 2026"), item("f", "Elektra", "zo 6 september 2026")])
+        got, asked = self.read({"https://x.nl/agenda": first, "https://x.nl/agenda?page=2": second, "https://x.nl/agenda?page=3": old, "https://x.nl/agenda?page=4": old})
+        self.assertEqual(got, ["https://x.nl/agenda", "https://x.nl/agenda?page=2"])
+        self.assertEqual(len(asked), 2)
+
+
+class Standing(unittest.TestCase):
+    """A house's own weekly shows, which its list names without a date."""
+    def days(self, when):
+        html = f"<html><body><h1>The Show \u2022 Boom</h1><p>Calendar Day: {when} Clock Time: 22:15</p></body></html>"
+        return [(e["d"], e.get("h")) for e in venues._standing({"name": "X", "c": "comedy", "addr": None}, [["https://x.nl/shows/a/", html]], T)]
+    def test_every_friday(self):
+        got = self.days("Fridays and Saturdays")
+        self.assertEqual(got[0], ("2027-01-02", "22:15"))                     # 25 and 26 December and 1 January are left out
+        self.assertEqual({D.fromisoformat(d).weekday() for d, _ in got}, {4, 5})
+    def test_some_fridays_is_not_every_friday(self): self.assertEqual(self.days("Selected Fridays"), [])
 
 
 class Names(unittest.TestCase):

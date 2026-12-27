@@ -10,7 +10,7 @@ except ImportError:
     from parsers._listpage import txt, fetch_to
 
 API = "https://stadsherstel.nl/wp-json/shapi/v1/cultuuragenda"
-DAYS = 120
+DAYS = 240
 OUTSIDE = {"Seinwezen", "Rosenstock-Huessy Huis"}    # its buildings in Haarlem
 
 

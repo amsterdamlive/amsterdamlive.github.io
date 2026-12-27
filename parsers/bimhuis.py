@@ -17,7 +17,7 @@ BASE = "https://www.bimhuis.nl"
 LIST = BASE + "/agenda"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 DAYS = 45
-TILE = re.compile(r'<time class="agenda-tile__dates" dateTime="(\d{4}-\d{2}-\d{2})">[^<]*<span>(\d{1,2}:\d{2})</span></time>'
+TILE = re.compile(r'<time class="agenda-tile__dates" date[Tt]ime="(\d{4}-\d{2}-\d{2})">[^<]*<span>(\d{1,2}:\d{2})</span></time>'
                   r'<div><a class="agenda-tile__link" href="([^"]+)"><h3[^>]*>(.*?)</h3></a>(?:<p[^>]*>(.*?)</p>)?', re.S)
 
 
@@ -46,6 +46,7 @@ def _tiles(html):
 
 
 def fetch(dirpath, today=None):
+    """The plain page (the first 20 concerts) and the concerts' own pages. The rest of the list: SCROLL in fetch.py."""
     today = today or datetime.date.today()
     os.makedirs(os.path.join(dirpath, "detail"), exist_ok=True)
     path = os.path.join(dirpath, "list.html")
@@ -97,6 +98,8 @@ def parse_pages(list_html, details, today):
 def load(dirpath):
     lp = os.path.join(dirpath, "list.html")
     lh = open(lp, errors="ignore").read() if os.path.exists(lp) else ""
+    more = os.path.join(dirpath, "more.html")         # the whole list: fetch.py scrolls down in a browser, as the plain page stops after 20 concerts
+    if os.path.exists(more): lh += open(more, errors="ignore").read()
     dd = os.path.join(dirpath, "detail")
     det = {f[:-5]: open(os.path.join(dd, f), errors="ignore").read() for f in os.listdir(dd) if f.endswith(".html")} if os.path.isdir(dd) else {}
     return lh, det
