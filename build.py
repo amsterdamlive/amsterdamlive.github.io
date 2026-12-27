@@ -502,7 +502,8 @@ def same_venue(a, b):
     if sa & sb: return 2
     if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
-    if a.get("la") and b.get("la") and abs(a["la"] - b["la"]) < 0.0006 and abs(a["lo"] - b["lo"]) < 0.0009: return 1   # same spot, other name
+    pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
+    if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
     return 0
 
 def _mins(h): return int(h[:2]) * 60 + int(h[3:5])

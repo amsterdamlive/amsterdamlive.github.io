@@ -1,7 +1,9 @@
 """The readers of 27 December 2026: Zuidoost.nl, De Toverknol, and rules that small venues needed."""
 import datetime, json, os, sys, unittest
+from unittest import mock
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers"))
-import _auto, toverknol, venues, zuidoost
+import _auto, activismeagenda, build, geo, offbeat, stadsherstel, toverknol, venues, zuidoost
 
 DEC = datetime.date(2026, 12, 27)
 
@@ -61,10 +63,48 @@ class Rules(unittest.TestCase):
         for age in ("8+ vr 29 jan", "Zaal 3, vr 29 jan"): self.assertEqual([x[2].isoformat() for x in _auto.dates_in(age, DEC)], ["2027-01-29"])
         self.assertEqual(_auto._strip_when("dinsdag 29 & woensdag 30 december 20:30 NIET SCHIETEN met Hoogtepunt", DEC), "NIET SCHIETEN met Hoogtepunt")
 
+    def test_a_donation_is_no_ticket(self):
+        offers = lambda *names: {"@type": "AggregateOffer", "lowPrice": "10", "offers": [{"name": n, "price": p} for n, p in names]}
+        page = lambda o: "<script type='application/ld+json'>" + json.dumps({"@type": "Event", "name": "Show", "startDate": "2027-02-05T20:00", "offers": o}) + "</script><p>Show</p>"
+        price = lambda *names: _auto.page_facts(page(offers(*names)), "https://x.nl/a", DEC).get("p")
+        self.assertEqual(float(price(("On the day", "17"), ("Early", "15"), ("Donate to the Scholarship", "10"))), 15)
+        self.assertEqual(float(price(("Early", "15"), ("Student", "10"))), 10)
+
     def test_calendar_titles_without_the_series(self):
         ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Amsterdam:20270123T193000\r\nSUMMARY:Launchpad 18 met The Herons @ Helicopter\r\nURL:https://x.nl/a\r\nEND:VEVENT\r\nEND:VCALENDAR"
         e, = venues.parse("helicopter", json.dumps({"pages": [["https://x.nl", ics]]}), DEC)
         self.assertEqual((e["t"], e["d"], e["h"]), ("Launchpad 18 met The Herons", "2027-01-23", "19:30"))
+
+
+class Older(unittest.TestCase):
+    def test_a_building_in_another_town(self):
+        slot = lambda place: [{"date_str": "30-01-2027", "time_str": "20:00", "eventlocatie": place}]
+        text = json.dumps({"posts": [{"post_title": p + " concert", "permalink": "https://stadsherstel.nl/" + p, "speellijst": slot(p)} for p in ("Kerkje", "De Duif", "Nieuwe Kapel")]})
+        out = stadsherstel.parse(text, DEC, {"Kerkje": ["Camplaan 18", "Heemstede"], "De Duif": ["Prinsengracht 756", "Amsterdam"]})
+        self.assertEqual([(e["v"], e.get("addr")) for e in out], [("De Duif", "Prinsengracht 756"), ("Nieuwe Kapel", None)])
+        self.assertEqual(stadsherstel.MAP.search('<a class="agenda-detail-aside-map" href="https://www.google.nl/maps/place/Camplaan,18,Heemstede" class').groups(), ("Camplaan", "18", "Heemstede"))
+
+    def test_sit_in(self):
+        def read(title, first):
+            e, = activismeagenda.parse(json.dumps([{"id": 1, "title": title, "description": f"<p><strong>{first}</strong> {first}</p>", "url": "u", "start_date": "2027-10-23 14:00:00"}]), DEC)
+            return e["t"], e["v"]
+        self.assertEqual(read("Sit | in- Station Amsterdam CS", "in- Station Amsterdam CS"), ("Sit-in", "Station Amsterdam CS"))
+        self.assertEqual(read("Sit – in- Amsterdam Centraal", "in- Amsterdam Centraal"), ("Sit-in", "Station Amsterdam Centraal"))
+        self.assertEqual(read("Sit – in- | Station Amsterdam Centraal", "Station Amsterdam Centraal"), ("Sit-in", "Station Amsterdam Centraal"))
+        self.assertEqual(read("Sit-in voor vrede – Dam, Amsterdam", "Dam, Amsterdam NL"), ("Sit-in voor vrede", "Dam"))
+
+    def test_a_spot_of_the_source_is_a_pin(self):
+        base = {"title": "Quiz", "start_datetime": 1799863200, "slug": "quiz", "place": {"name": "De Kelder", "latitude": 52.37, "longitude": 4.9}}
+        e, = offbeat.parse(json.dumps([base]), DEC)
+        self.assertEqual((e["pin"], "la" in e), ([52.37, 4.9], False))
+        a, b = {"v": "De Kelder", "pin": [52.37, 4.9]}, {"v": "Souterrain", "pin": [52.3701, 4.9001]}
+        self.assertEqual((build.same_venue(a, b), build.same_venue(a, {"v": "Souterrain", "la": 52.37, "lo": 4.9}), build.same_venue(a, {"v": "Souterrain"})), (1, 1, 0))
+
+    def test_a_pin_without_a_place(self):
+        at = [{"v": "Amsterdam", "pin": [52.3702, 4.8952]}, {"v": "Amsterdam"}, {"v": "De Kelder", "pin": [52.3702, 4.8952]}]
+        with mock.patch.object(geo, "load", lambda: {"De Kelder": {"lat": 52.3, "lon": 4.8, "q": "name"}}), mock.patch.object(geo, "save", lambda v: None), mock.patch.object(geo, "_photon", lambda q: []), \
+                mock.patch.object(geo.time, "sleep", lambda s: None), mock.patch.object(geo, "ask_pages", lambda u: {}): geo.enrich(at)
+        self.assertEqual([e.get("la") for e in at], [52.3702, None, 52.3702]); self.assertEqual(at[0]["ar"], "Centrum")
 
 
 if __name__ == "__main__": unittest.main()

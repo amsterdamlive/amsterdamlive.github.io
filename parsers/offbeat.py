@@ -82,7 +82,7 @@ def parse(text, today):
             if end and end > start: e["eh"] = end.strftime("%H:%M")
         if "free" in tags: e["p"] = "Free"
         elif "donation-based" in tags: e["p"] = "Donation"
-        if place.get("latitude") and place.get("longitude"): e["la"], e["lo"] = round(float(place["latitude"]), 5), round(float(place["longitude"]), 5)
+        if place.get("latitude") and place.get("longitude"): e["pin"] = [round(float(place["latitude"]), 5), round(float(place["longitude"]), 5)]
         k = (e["t"], e["d"], e.get("h"), e["v"])
         if e["t"] and k not in seen: seen.add(k); out.append(e)
     return out

@@ -245,6 +245,15 @@ def _summer(d):
     return last(d.year, 3) <= d < last(d.year, 10)
 
 
+DONATION = re.compile(r"donat|donneer|scholarship|steun", re.I)
+def _tickets(offers):
+    """The tickets themselves: a shop that sums them up ("lowPrice": 10) may count a donation in, which is no way to get in."""
+    each = offers.get("offers") if isinstance(offers, dict) else offers
+    if not isinstance(each, list) or not any(isinstance(o, dict) and DONATION.search(str(o.get("name"))) for o in each): return offers
+    real = [o for o in each if isinstance(o, dict) and not DONATION.search(str(o.get("name"))) and str(o.get("price") or "").replace(".", "").isdigit()]
+    return sorted(real, key=lambda o: float(o["price"])) or offers
+
+
 def _all_sold(offers):
     """Sold out only when no kind of ticket is left: at Meervaart the pass tickets go first."""
     said = [str(o["availability"]) for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict) and o.get("availability")]
@@ -261,7 +270,7 @@ def _from_ld(x, url, utc):
     if h and not (h == "00:00" and (not eh or eh in ("00:00", "23:59"))): e["h"] = h
     if eh and e.get("h") and eh != h and (ed - d).days <= 1: e["eh"] = eh
     if ed and (ed - d).days > 1: e["ed"] = ed
-    offers = x.get("offers")
+    offers = _tickets(x.get("offers"))
     if _all_sold(offers): e["so"] = 1
     for o in offers if isinstance(offers, list) else [offers]:
         if isinstance(o, dict):
