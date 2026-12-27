@@ -58,8 +58,9 @@ class Merge(unittest.TestCase):
 class OurTexts(unittest.TestCase):
     def test_style(self):
         for v, i in json.load(open(os.path.join(ROOT, "static", "venues_info.json"))).items():
-            self.assertTrue(20 < len(i["text"]) < 230 and i["text"].endswith("."), v)
-            self.assertNotRegex(i["text"], r"[—–|]|\b(we|our|you'll|discover)\b", v)
+            for t in (i["text"], i["nl"]):                                       # every venue in English and Dutch
+                self.assertTrue(20 < len(t) < 230 and t.endswith("."), v)
+                self.assertNotRegex(t, r"[—–|]|\b(we|our|you'll|discover|onze|ontdek)\b", v)
             self.assertTrue(i.get("url", "https://").startswith("http"), v)
 
 

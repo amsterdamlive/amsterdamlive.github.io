@@ -1,1054 +1,1328 @@
 {
 "Vrankrijk": {
 "text": "Political café in the city centre, with benefit nights, films, talks and parties for activist causes.",
+"nl": "Politiek café in het centrum, met benefietavonden, films, lezingen en feesten voor activistische doelen.",
 "url": "https://vrankrijk.org/info/"
 },
 "De Sering": {
-"text": "Community space with a vegan people's kitchen, where eating together, culture and activism go side by side.",
+"text": "Community space with a vegan people's kitchen, culture and activism.",
+"nl": "Buurtplek met een veganistische volkskeuken, cultuur en activisme.",
 "url": "https://desering.org/"
 },
 "Garage Noord": {
-"text": "Bar and nightclub in a former car repair garage in Noord, with DJs, food and now and then an exhibition.",
+"text": "Bar and nightclub in a former car repair garage in Noord, with DJs, food and the occasional exhibition.",
+"nl": "Bar en nachtclub in een oude autogarage in Noord, met dj's, eten en af en toe een expositie.",
 "url": "https://www.garagenoord.com/"
 },
 "Wereldmuseum Amsterdam": {
-"text": "Museum of world cultures on the edge of the Oosterpark, in a monumental building from 1926. It used to be called the Tropenmuseum.",
+"text": "Museum of world cultures on the edge of the Oosterpark, in a building from 1926. Formerly the Tropenmuseum.",
+"nl": "Museum over wereldculturen aan de rand van het Oosterpark, in een gebouw uit 1926. Vroeger het Tropenmuseum.",
 "url": "https://amsterdam.wereldmuseum.nl/"
 },
 "Odessa Amsterdam": {
-"text": "Boat in the eastern docklands that hosts ecstatic dances and workshops.",
+"text": "Boat in the Eastern Docklands that hosts ecstatic dances and workshops.",
+"nl": "Boot in het Oostelijk Havengebied met ecstatic dance en workshops.",
 "url": "https://www.odessa.amsterdam/"
 },
 "Cinetol": {
-"text": "Small concert stage in Zuid with live music almost every day, plus work spaces for creatives and a café-bar.",
+"text": "Small concert venue in Zuid with live music almost every day, plus workspaces for creative people and a café-bar.",
+"nl": "Klein poppodium in Zuid met bijna elke dag livemuziek, plus werkplekken voor makers en een café.",
 "url": "https://www.cinetol.nl/"
 },
 "LAB111": {
 "text": "Cinema and restaurant in a former pathology laboratory in Oud-West. Shows arthouse, cult films and classics.",
+"nl": "Bioscoop en restaurant in een voormalig pathologisch laboratorium in Oud-West. Draait arthouse, cultfilms en klassiekers.",
 "url": "https://www.lab111.nl/over-ons/"
 },
 "Rialto De Pijp": {
-"text": "Arthouse cinema on the Ceintuurbaan that also shows many films from outside the West.",
+"text": "Arthouse cinema on the Ceintuurbaan that also shows many non-Western films.",
+"nl": "Filmhuis aan de Ceintuurbaan dat ook veel niet-westerse films draait.",
 "url": "https://depijp.rialtofilm.nl/"
 },
 "De Uitkijk": {
 "text": "The oldest film theatre in the Netherlands, on the Prinsengracht since 1929. One screen, arthouse films.",
+"nl": "Het oudste filmtheater van Nederland, sinds 1929 aan de Prinsengracht. Eén zaal, arthousefilms.",
 "url": "https://www.uitkijk.nl/info"
 },
 "Studio/K": {
 "text": "Cinema, concert and club venue, gallery and café in Oost, run by students.",
+"nl": "Bioscoop, concertzaal, club, galerie en café in Oost, gerund door studenten.",
 "url": "https://studio-k.nu/over-ons/"
 },
 "Het Ketelhuis": {
 "text": "Cinema on the Westergas site with Dutch films, international arthouse and documentaries.",
+"nl": "Bioscoop op het Westergasterrein met Nederlandse films, internationale arthouse en documentaires.",
 "url": "https://www.ketelhuis.nl/"
 },
 "FC Hyena": {
 "text": "Small cinema on the IJ in Noord with its own restaurant.",
+"nl": "Kleine bioscoop aan het IJ in Noord met een eigen restaurant.",
 "url": "https://fchyena.nl/about"
 },
 "Melkweg": {
 "text": "Concert hall near the Leidseplein that also has club nights, films and exhibitions.",
+"nl": "Poppodium bij het Leidseplein, ook met clubavonden, films en exposities.",
 "url": "https://www.melkweg.nl/nl/over-ons/"
 },
 "Melkweg Cinema": {
 "text": "The cinema inside the Melkweg, near the Leidseplein.",
+"nl": "De bioscoop in de Melkweg, bij het Leidseplein.",
 "url": "https://www.melkweg.nl/nl/over-ons/"
 },
 "Melkweg Expo": {
 "text": "The photography and art space of the Melkweg.",
+"nl": "De ruimte voor fotografie en kunst van de Melkweg.",
 "url": "https://www.melkweg.nl/nl/agenda"
 },
 "Het Documentaire Paviljoen": {
 "text": "Home of the documentary festival IDFA, with documentaries on screen all year round.",
+"nl": "Thuisbasis van documentairefestival IDFA, met het hele jaar door documentaires.",
 "url": "https://www.idfa.nl/"
 },
 "Tolhuistuin": {
 "text": "Arts venue with a garden on the north bank of the IJ, with concert halls, art and a restaurant.",
+"nl": "Cultuurplek met een tuin aan de noordoever van het IJ, met concertzalen, kunst en een restaurant.",
 "url": "https://tolhuistuin.nl/"
 },
 "De Balie": {
 "text": "Debates, films and theatre about politics and society, in a former courthouse near the Leidseplein. Also has a café.",
+"nl": "Debatten, films en theater over politiek en samenleving, in een oud gerechtsgebouw bij het Leidseplein. Heeft ook een café.",
 "url": "https://debalie.nl/over-ons/"
 },
 "Waag Futurelab": {
 "text": "Research lab for technology and society on the Nieuwmarkt, where designers, artists and scientists work together.",
+"nl": "Onderzoekslab voor technologie en samenleving op de Nieuwmarkt, waar ontwerpers, kunstenaars en wetenschappers samenwerken.",
 "url": "https://waag.org/en/"
 },
 "Jewish Cultural Quarter": {
-"text": "Four places about Jewish history and culture close together: the Jewish Museum, the Portuguese Synagogue, the Holocaust Museum and the Hollandsche Schouwburg.",
+"text": "Four places about Jewish history and culture: the Jewish Museum, the Portuguese Synagogue, the Holocaust Museum and the Hollandsche Schouwburg.",
+"nl": "Vier plekken over Joodse geschiedenis en cultuur: het Joods Museum, de Portugese Synagoge, het Holocaustmuseum en de Hollandsche Schouwburg.",
 "url": "https://jck.nl/"
 },
 "Allard Pierson": {
 "text": "Museum of the University of Amsterdam, with archaeology from Egypt, Greece and Rome, and old maps and books.",
+"nl": "Museum van de Universiteit van Amsterdam, met archeologie uit Egypte, Griekenland en Rome, en oude kaarten en boeken.",
 "url": "https://www.allardpierson.nl/"
 },
 "Mediamatic": {
-"text": "Art centre near Central Station working with nature, food and science, with exhibitions, workshops and a mostly vegan restaurant.",
+"text": "Art centre near Central Station about nature, food and science, with exhibitions, workshops and a mostly vegan restaurant.",
+"nl": "Kunstcentrum bij het Centraal Station over natuur, eten en wetenschap, met exposities, workshops en een grotendeels veganistisch restaurant.",
 "url": "https://www.mediamatic.net/nl/"
 },
 "Mediamatic Biotoop": {
-"text": "Art centre near Central Station working with nature, food and science, with exhibitions, workshops and a mostly vegan restaurant.",
+"text": "Art centre near Central Station about nature, food and science, with exhibitions, workshops and a mostly vegan restaurant.",
+"nl": "Kunstcentrum bij het Centraal Station over natuur, eten en wetenschap, met exposities, workshops en een grotendeels veganistisch restaurant.",
 "url": "https://www.mediamatic.net/en/about"
 },
 "Bijlmer Parktheater": {
-"text": "City theatre in Zuidoost with theatre, dance, music and comedy from many cultures, and room for new talent.",
+"text": "City theatre in Zuidoost with plays, dance, music and comedy from many cultures, also by new talent.",
+"nl": "Stadstheater in Zuidoost met toneel, dans, muziek en comedy uit veel culturen, ook van nieuw talent.",
 "url": "https://www.bijlmerparktheater.nl/ons-huis-syd2"
 },
 "Ruigoord": {
 "text": "Artists' village in the harbour area, squatted in 1973. Known for its studios, festivals and performances in and around the old church.",
+"nl": "Kunstenaarsdorp in het havengebied, gekraakt in 1973. Bekend om de ateliers, festivals en voorstellingen in en om de oude kerk.",
 "url": "https://ruigoord.nl/"
 },
 "Museum of the Canals": {
 "text": "Museum in a 17th-century canal house on the Herengracht about how the canals were built.",
+"nl": "Museum in een 17e-eeuws grachtenpand aan de Herengracht over hoe de grachten zijn gebouwd.",
 "url": "https://grachten.museum/"
 },
 "De Hallen": {
 "text": "Former tram depot in Oud-West from the early 1900s, now with a cinema, food hall, library, shops and events.",
+"nl": "Voormalige tramremise in Oud-West van begin 20e eeuw, nu met een bioscoop, foodhal, bibliotheek, winkels en evenementen.",
 "url": "https://www.dehallen-amsterdam.nl/en"
 },
 "Waterkant": {
 "text": "Surinamese bar and restaurant with a big terrace on the water, underneath a parking garage.",
+"nl": "Surinaamse bar met restaurant en een groot terras aan het water, onder een parkeergarage.",
 "url": "https://www.waterkantamsterdam.nl/"
 },
 "Frascati": {
-"text": "Theatre on the Nes for new and experimental work, which also produces plays by young makers.",
+"text": "Theatre on the Nes for new and experimental work, which also produces plays by young theatre-makers.",
+"nl": "Theater aan de Nes voor nieuw en experimenteel werk, dat ook stukken van jonge makers produceert.",
 "url": "https://www.frascatitheater.nl/"
 },
 "Amsterdam Museum": {
 "text": "The museum about the history of the city and its people.",
+"nl": "Het museum over de geschiedenis van de stad en de Amsterdammers.",
 "url": "https://www.amsterdammuseum.nl/over-ons"
 },
 "Prik": {
 "text": "Gay bar with cocktails and finger food during the week and DJs at the weekend.",
+"nl": "Gaybar met cocktails en borrelhapjes doordeweeks en dj's in het weekend.",
 "url": "https://www.prikamsterdam.nl/"
 },
 "DeLaMar": {
 "text": "Large theatre near the Leidseplein for musicals, comedy, plays and concerts.",
+"nl": "Groot theater bij het Leidseplein voor musicals, cabaret, toneel en concerten.",
 "url": "https://delamar.nl/en-NL/"
 },
 "Het Koninklijk Concertgebouw Amsterdam": {
-"text": "Concert hall from 1888 on the Museumplein, famous for its acoustics and home of the Concertgebouw Orchestra. Mostly classical music.",
+"text": "Concert hall from 1888 on the Museumplein, known for its acoustics and home of the Concertgebouw Orchestra. Mostly classical music.",
+"nl": "Concertzaal uit 1888 aan het Museumplein, bekend om de akoestiek en thuisbasis van het Concertgebouworkest. Vooral klassieke muziek.",
 "url": "https://www.concertgebouw.nl/en"
 },
 "Theater Bellevue": {
-"text": "Theatre near the Leidseplein with three halls for plays, comedy and dance. Also known for its short lunchtime plays.",
+"text": "Theatre near the Leidseplein with three stages for plays, comedy and dance. Also known for its short lunchtime plays.",
+"nl": "Theater bij het Leidseplein met drie zalen voor toneel, cabaret en dans. Ook bekend van de korte lunchvoorstellingen.",
 "url": "https://www.theaterbellevue.nl/"
 },
 "Paradiso": {
 "text": "Concert hall and club in a former church near the Leidseplein, open since 1968.",
+"nl": "Poppodium en club in een oude kerk bij het Leidseplein, open sinds 1968.",
 "url": "https://www.paradiso.nl/en"
 },
 "De Kleine Komedie": {
 "text": "One of the oldest theatres in the city, more than 200 years old, on the Amstel. Mostly Dutch comedy and music.",
+"nl": "Een van de oudste theaters van de stad, ruim 200 jaar oud, aan de Amstel. Vooral Nederlands cabaret en muziek.",
 "url": "https://www.dekleinekomedie.nl/"
 },
 "De Ceuvel": {
 "text": "Creative workspace on a former shipyard in Noord, built around old houseboats and sustainable ideas. Has a café on the water.",
+"nl": "Creatieve werkplek op een oude scheepswerf in Noord, gebouwd rond oude woonboten en duurzame ideeën. Heeft een café aan het water.",
 "url": "https://deceuvel.nl/en/"
 },
 "Bimhuis": {
 "text": "Concert hall for jazz and improvised music on the IJ, running for more than 50 years.",
+"nl": "Concertzaal voor jazz en geïmproviseerde muziek aan het IJ, bestaat al meer dan 50 jaar.",
 "url": "https://www.bimhuis.nl/en/about-us"
 },
 "Gashouder": {
 "text": "Round former gas tank on the Westergas site, used for club nights, concerts and other large events.",
+"nl": "Ronde oude gashouder op het Westergasterrein, voor clubavonden, concerten en andere grote evenementen.",
 "url": "https://gashouder.nl/"
 },
 "Pakhuis de Zwijger": {
 "text": "Former cold store from 1934 on the IJ, with talks, debates and film evenings about the city and the future.",
+"nl": "Voormalig koelpakhuis uit 1934 aan het IJ, met lezingen, debatten en filmavonden over de stad en de toekomst.",
 "url": "https://dezwijger.nl/over-ons"
 },
 "OCCII": {
 "text": "Independent music venue near the Vondelpark, run by volunteers. Mostly alternative music, and theatre for children.",
+"nl": "Onafhankelijk muziekpodium bij het Vondelpark, gerund door vrijwilligers. Vooral alternatieve muziek, en kindertheater.",
 "url": "https://occii.org/info/"
 },
 "Robin Food Kollektief": {
 "text": "Volunteers who cook cheap, organic vegan meals for anyone who wants to join.",
+"nl": "Vrijwilligers die goedkope, biologische veganistische maaltijden koken voor iedereen die wil aanschuiven.",
 "url": "https://robinfoodkollektief.nl/"
 },
 "The Queen's Head": {
 "text": "Gay bar on the Zeedijk with a view of the canal at the back, known for its drag bingo.",
+"nl": "Gaybar op de Zeedijk met achterin uitzicht op de gracht, bekend van de dragbingo.",
 "url": "https://queenshead.nl/"
 },
 "Theater De Krakeling": {
 "text": "Youth theatre for children and teenagers, with plays, dance, music and puppetry.",
+"nl": "Jeugdtheater voor kinderen en tieners, met toneel, dans, muziek en poppenspel.",
 "url": "https://krakeling.nl/over-ons"
 },
 "Muziekgebouw aan 't IJ": {
 "text": "Concert hall on the IJ for contemporary and classical music, jazz, electronic and global music.",
+"nl": "Concertzaal aan het IJ voor hedendaagse en klassieke muziek, jazz, elektronische muziek en muziek uit de hele wereld.",
 "url": "https://www.muziekgebouw.nl/en"
 },
 "Comedy Café Amsterdam": {
 "text": "Comedy club with stand-up since 1994.",
+"nl": "Comedyclub met stand-up sinds 1994.",
 "url": "https://www.comedycafe.nl/"
 },
 "Southend Comedy Club": {
 "text": "Second stage of the Comedy Café, for stand-up comedy.",
+"nl": "Tweede podium van het Comedy Café, voor stand-up.",
 "url": "https://www.comedycafe.nl/"
 },
 "Pllek": {
 "text": "Restaurant and bar on the water at NDSM with its own beach, live music and yoga.",
+"nl": "Restaurant en bar aan het water op de NDSM met een eigen strand, livemuziek en yoga.",
 "url": "https://pllek.nl/"
 },
 "Felix Meritis": {
-"text": "Monumental building on the Keizersgracht used for talks, concerts and cultural events.",
+"text": "Historic building on the Keizersgracht used for talks, concerts and cultural events.",
+"nl": "Historisch gebouw aan de Keizersgracht voor lezingen, concerten en culturele evenementen.",
 "url": "https://felixmeritis.nl/"
 },
 "Pathé Arena": {
-"text": "Large cinema with 14 screens in Zuidoost, next to the Johan Cruijff ArenA."
+"text": "Large cinema with 14 screens in Zuidoost, next to the Johan Cruijff ArenA.",
+"nl": "Grote bioscoop met 14 zalen in Zuidoost, naast de Johan Cruijff ArenA."
 },
 "Eye Filmmuseum": {
-"text": "Film museum and cinema in a striking white building on the IJ, opposite Central Station. Shows exhibitions, arthouse films and restored classics.",
+"text": "Film museum and cinema in a white building on the IJ, opposite Central Station. Has exhibitions, arthouse films and restored classics.",
+"nl": "Filmmuseum en bioscoop in een wit gebouw aan het IJ, tegenover het Centraal Station. Met exposities, arthousefilms en gerestaureerde klassiekers.",
 "url": "https://www.eyefilm.nl/en"
 },
 "Vue Amsterdam": {
 "text": "Cinema with 15 screens and reclining seats in the Houthavens. Shows blockbusters and arthouse.",
+"nl": "Bioscoop met 15 zalen en ligstoelen in de Houthavens. Draait blockbusters en arthouse.",
 "url": "https://www.vuecinemas.nl/cinema/amsterdam"
 },
 "Pathé de Munt": {
-"text": "Large modern cinema near the Munt, around the corner from Tuschinski."
+"text": "Large modern cinema near the Munt, around the corner from Tuschinski.",
+"nl": "Grote moderne bioscoop bij de Munt, om de hoek van Tuschinski."
 },
 "Pathé Amsterdam Noord": {
-"text": "Modern cinema next to Noord metro station, with a ScreenX hall where the film continues on the side walls."
+"text": "Modern cinema next to Noord metro station, with a ScreenX screen where the film continues on the side walls.",
+"nl": "Moderne bioscoop naast metrostation Noord, met een ScreenX-zaal waar de film doorloopt op de zijmuren."
 },
 "Filmhallen": {
 "text": "Independent cinema with nine screens in De Hallen, a former tram depot. Shows arthouse and the better Hollywood films.",
+"nl": "Onafhankelijke bioscoop met negen zalen in De Hallen, een oude tramremise. Draait arthouse en de betere Hollywoodfilms.",
 "url": "https://filmhallen.nl/"
 },
 "Cinema The Pulse": {
 "text": "Cinema on the Zuidas, close to Station Zuid, with arthouse, classics and mainstream films.",
+"nl": "Bioscoop op de Zuidas, vlak bij Station Zuid, met arthouse, klassiekers en mainstreamfilms.",
 "url": "https://www.cinemathepulse.com/"
 },
 "Pathé City": {
-"text": "Cinema near the Leidseplein, restored in 2010, with popular films and some arthouse."
+"text": "Cinema near the Leidseplein, restored in 2010, with popular films and some arthouse.",
+"nl": "Bioscoop bij het Leidseplein, gerestaureerd in 2010, met populaire films en wat arthouse."
 },
 "Koninklijk Theater Carré": {
 "text": "Large historic theatre on the Amstel for musicals, concerts, comedy and the yearly Christmas circus.",
+"nl": "Groot historisch theater aan de Amstel voor musicals, concerten, cabaret en het jaarlijkse kerstcircus.",
 "url": "https://carre.nl/"
 },
 "Cinecenter": {
 "text": "Independent arthouse cinema near the Leidseplein.",
+"nl": "Onafhankelijk filmhuis bij het Leidseplein.",
 "url": "http://www.cinecenter.nl/"
 },
 "The Movies": {
 "text": "The oldest cinema in Amsterdam. Shows new arthouse, Hollywood films, documentaries and classics.",
+"nl": "De oudste bioscoop van Amsterdam. Draait nieuwe arthouse, Hollywoodfilms, documentaires en klassiekers.",
 "url": "https://themovies.nl/"
 },
 "Pathé Tuschinski": {
-"text": "Cinema palace from 1921 with a lavish Art Deco interior, close to the Rembrandtplein.",
+"text": "Cinema palace from 1921 with an Art Deco interior, close to the Rembrandtplein.",
+"nl": "Bioscooppaleis uit 1921 met een art-deco-interieur, vlak bij het Rembrandtplein.",
 "url": "https://en.pathe.nl/bioscoop/tuschinski"
 },
 "Ziggo Dome": {
-"text": "Concert arena in Zuidoost for up to 17,000 people, where the big international names play.",
+"text": "Concert arena in Zuidoost for up to 17,000 people, with big international acts.",
+"nl": "Concerthal in Zuidoost voor maximaal 17.000 mensen, met grote internationale artiesten.",
 "url": "https://www.ziggodome.nl/en/agenda"
 },
 "AFAS Live": {
 "text": "Large concert hall in Zuidoost for pop concerts and dance events. It used to be called the Heineken Music Hall.",
+"nl": "Grote concertzaal in Zuidoost voor popconcerten en dance. Heette vroeger de Heineken Music Hall.",
 "url": "https://www.afaslive.nl/english"
 },
 "Kriterion": {
 "text": "Cinema and café run by students since 1945, across from the university campus on the Roetersstraat.",
+"nl": "Bioscoop en café, sinds 1945 gerund door studenten, tegenover de universiteit op de Roetersstraat.",
 "url": "https://www.kriterion.nl/"
 },
 "Cinema De Vlugt": {
 "text": "Neighbourhood cinema in Nieuw-West with everything from blockbusters to small international films.",
+"nl": "Buurtbioscoop in Nieuw-West met alles van blockbusters tot kleine internationale films.",
 "url": "https://www.cinemadevlugt.nl/"
 },
 "Stadsschouwburg Amsterdam": {
 "text": "Theatre on the Leidseplein from 1894 and home of Internationaal Theater Amsterdam. Some of the plays have English surtitles.",
+"nl": "Theater aan het Leidseplein uit 1894 en thuisbasis van Internationaal Theater Amsterdam. Sommige stukken hebben Engelse boventiteling.",
 "url": "https://ita.nl/en/"
 },
 "Cinema Amstelveen": {
 "text": "Cinema in Amstelveen with films for children and adults.",
+"nl": "Bioscoop in Amstelveen met films voor kinderen en volwassenen.",
 "url": "https://schouwburgamstelveen.nl/nl/cinema/"
 },
 "Orgelpark": {
-"text": "Concert hall in a former church near the Vondelpark where everything revolves around the organ, from classical to jazz and new music.",
+"text": "Concert hall in a former church near the Vondelpark, all about the organ, from classical to jazz and new music.",
+"nl": "Concertzaal in een oude kerk bij het Vondelpark, helemaal gewijd aan het orgel, van klassiek tot jazz en nieuwe muziek.",
 "url": "https://www.orgelpark.nl/"
 },
 "De Nieuwe Anita": {
-"text": "Living-room style bar and stage in West with mismatched furniture, for small concerts, films and parties.",
+"text": "Bar and stage in West, furnished like a living room, with small concerts, films and parties.",
+"nl": "Bar en podium in West, ingericht als een huiskamer, met kleine concerten, films en feesten.",
 "url": "https://denieuweanita.nl/"
 },
 "Rialto VU Griffioen": {
 "text": "Cinema on the VU campus on the Zuidas, run by the university's cultural centre Griffioen.",
+"nl": "Bioscoop op de VU-campus aan de Zuidas, van het cultuurcentrum Griffioen van de universiteit.",
 "url": "https://rialtofilm.nl/rialto-vu"
 },
 "Griffioen": {
 "text": "Cultural centre of the VU university on the Zuidas, with theatre, comedy, music and courses.",
+"nl": "Cultuurcentrum van de VU aan de Zuidas, met theater, cabaret, muziek en cursussen.",
 "url": "https://griffioen.vu.nl/en"
 },
 "Posthoornkerk": {
 "text": "Former Catholic church on the Haarlemmerstraat by Pierre Cuypers, built in 1863. Used for concerts and events.",
+"nl": "Voormalige katholieke kerk aan de Haarlemmerstraat van Pierre Cuypers, gebouwd in 1863. Nu voor concerten en evenementen.",
 "url": "https://stadsherstel.nl/monumenten/de-posthoornkerk/"
 },
 "CC Amstel": {
-"text": "Small theatre in De Pijp with plays, music and puppetry, and a testing ground for new makers.",
+"text": "Small theatre in De Pijp with plays, music and puppetry, where new theatre-makers try out their work.",
+"nl": "Klein theater in De Pijp met toneel, muziek en poppenspel, waar nieuwe makers hun werk uitproberen.",
 "url": "https://ccamstel.nl/"
 },
 "Bitterzoet": {
-"text": "Bar, club and concert stage in one on the Spuistraat. Hip-hop, soul, funk, reggae and rock.",
+"text": "Bar, club and concert venue on the Spuistraat, with hip-hop, soul, funk, reggae and rock.",
+"nl": "Bar, club en concertzaal aan de Spuistraat, met hiphop, soul, funk, reggae en rock.",
 "url": "https://www.bitterzoet.com/"
 },
 "Meervaart": {
 "text": "Large theatre on the Sloterplas in Nieuw-West with comedy, dance, music and plays.",
+"nl": "Groot theater aan de Sloterplas in Nieuw-West met cabaret, dans, muziek en toneel.",
 "url": "http://www.meervaart.nl/"
 },
 "Filmhuis Cavia": {
 "text": "Volunteer-run cinema started by squatters in 1983. Shows arthouse, documentaries and films you rarely see elsewhere.",
+"nl": "Filmhuis van vrijwilligers, begonnen door krakers in 1983. Draait arthouse, documentaires en films die je elders zelden ziet.",
 "url": "https://www.filmhuiscavia.nl/"
 },
 "Teatro Munganga": {
 "text": "Small theatre in Zuid started by a Brazilian company, with visual theatre, music and puppetry for children and adults.",
+"nl": "Klein theater in Zuid, opgericht door een Braziliaans gezelschap, met beeldend theater, muziek en poppenspel voor kinderen en volwassenen.",
 "url": "https://www.munganga.nl/"
 },
 "Plein Theater": {
 "text": "Small theatre in Oost with modern dance, youth theatre, chamber music and experimental work.",
+"nl": "Klein theater in Oost met moderne dans, jeugdtheater, kamermuziek en experimenteel werk.",
 "url": "https://plein-theater.nl/"
 },
 "Oosterkerk": {
-"text": "Church from 1671 on the Eastern Islands, now used for concerts, talks and other events."
+"text": "Church from 1671 on the Eastern Islands, now used for concerts, talks and other events.",
+"nl": "Kerk uit 1671 op de Oostelijke Eilanden, nu voor concerten, lezingen en andere evenementen."
 },
 "De Duif": {
-"text": "Large church on the Prinsengracht with concerts during the week and a service on Sundays."
+"text": "Large church on the Prinsengracht with concerts during the week and a service on Sundays.",
+"nl": "Grote kerk aan de Prinsengracht met doordeweeks concerten en op zondag een dienst."
 },
 "Splendor": {
-"text": "Stage in a former bathhouse in the centre, with performances by musicians, writers and other artists.",
+"text": "Stage in a former bathhouse in the city centre, with performances by musicians, writers and other artists.",
+"nl": "Podium in een oud badhuis in het centrum, met optredens van musici, schrijvers en andere kunstenaars.",
 "url": "https://www.splendoramsterdam.com/"
 },
 "Madam": {
 "text": "Restaurant and club at the top of the A'DAM Tower, with a view over the IJ and the city.",
+"nl": "Restaurant en club boven in de A'DAM Toren, met uitzicht over het IJ en de stad.",
 "url": "https://www.madamamsterdam.nl/"
 },
 "Scala": {
-"text": "Food bar and theatre in West where you combine dinner with short shows of about 20 minutes.",
+"text": "Food bar and theatre in West, with short shows of about 20 minutes during dinner.",
+"nl": "Foodbar en theater in West, met korte shows van zo'n 20 minuten tijdens het eten.",
 "url": "https://www.scala-amsterdam.nl/"
 },
 "Scala | foodbar en theater": {
-"text": "Food bar and theatre in West where you combine dinner with short shows of about 20 minutes.",
+"text": "Food bar and theatre in West, with short shows of about 20 minutes during dinner.",
+"nl": "Foodbar en theater in West, met korte shows van zo'n 20 minuten tijdens het eten.",
 "url": "https://www.scala-amsterdam.nl/"
 },
 "Amstelkerk": {
-"text": "Wooden church from the 17th century on the Amstelveld, now used for concerts and events."
+"text": "Wooden church from the 17th century on the Amstelveld, now used for concerts and events.",
+"nl": "Houten kerk uit de 17e eeuw op het Amstelveld, nu voor concerten en evenementen."
 },
 "Johan Cruijff ArenA": {
 "text": "Football stadium of Ajax, also used for very large concerts and events.",
+"nl": "Voetbalstadion van Ajax, ook voor heel grote concerten en evenementen.",
 "url": "https://www.johancruijffarena.nl/en/home/"
 },
 "SISSI'S Amsterdam": {
 "text": "Club with its own terrace and radio station, for afternoon drinks and DJ sets that run into the night.",
+"nl": "Club met een eigen terras en radiostation, voor middagborrels en dj-sets tot in de nacht.",
 "url": "https://www.sissisamsterdam.nl/"
 },
 "Lofi": {
-"text": "Club in a former bus garage, with long electronic music nights."
+"text": "Club in a former bus garage, with long electronic music nights.",
+"nl": "Club in een oude busgarage, met lange nachten elektronische muziek."
 },
 "RAI Amsterdam": {
 "text": "The largest conference centre in the city, near Station Zuid. Also has concerts, musicals and fairs.",
+"nl": "Het grootste congrescentrum van de stad, bij Station Zuid. Ook met concerten, musicals en beurzen.",
 "url": "https://www.rai.nl/en/theatre-visit"
 },
 "Shelter Amsterdam": {
 "text": "Underground club below the A'DAM Tower for house and techno.",
+"nl": "Undergroundclub onder de A'DAM Toren voor house en techno.",
 "url": "https://www.shelteramsterdam.nl"
 },
 "RADION": {
-"text": "Club and cultural venue in a former dental school in Nieuw-West, known for techno and long nights.",
+"text": "Club and cultural venue in a former dental school in Nieuw-West, with techno and long nights.",
+"nl": "Club en cultuurplek in de voormalige tandartsopleiding in Nieuw-West, met techno en lange nachten.",
 "url": "https://radion.amsterdam/"
 },
 "Panama": {
-"text": "Club in a historic warehouse on the eastern docks, with DJs until late.",
+"text": "Club in a historic warehouse in the Eastern Docklands, with DJs until late.",
+"nl": "Club in een historisch pakhuis in het Oostelijk Havengebied, met dj's tot laat.",
 "url": "https://www.panama.nl/"
 },
 "Van Houtenkerk": {
-"text": "Church in Weesp from 1906, a gift from the Van Houten cocoa family and nicknamed the Chocolate Church. Now used for concerts and events."
+"text": "Church in Weesp from 1906, a gift from the Van Houten cocoa family and nicknamed the Chocolate Church. Now used for concerts and events.",
+"nl": "Kerk in Weesp uit 1906, geschonken door de cacaofamilie Van Houten en ook wel de Chocoladekerk genoemd. Nu voor concerten en evenementen."
 },
 "Thuishaven": {
 "text": "Festival grounds in the western harbour area with dance events all year, outdoors in summer and in tents in winter.",
+"nl": "Festivalterrein in het westelijk havengebied met het hele jaar dance, 's zomers buiten en 's winters in tenten.",
 "url": "https://thuishaven.nl/"
 },
 "Het Sieraad": {
-"text": "Former trade school on the water in West, now a place for dance events and other parties."
+"text": "Former trade school on the water in West, now a place for dance events and other parties.",
+"nl": "Voormalige ambachtsschool aan het water in West, nu een plek voor dance en andere feesten."
 },
 "Radio Radio": {
 "text": "Small club and radio station on the Westergas site, with DJ sets and food.",
+"nl": "Kleine club en radiostation op het Westergasterrein, met dj-sets en eten.",
 "url": "https://www.radioradio.radio/"
 },
 "Theater De Richel": {
 "text": "Small theatre near Dam Square for comedy, plays and music.",
+"nl": "Klein theater bij de Dam voor comedy, toneel en muziek.",
 "url": "http://www.theaterderichel.nl/"
 },
 "CLUB RAUM": {
-"text": "Queer-run club and cultural space in Westpoort for electronic music.",
+"text": "Queer-run club and cultural venue in Westpoort for electronic music.",
+"nl": "Queer club en cultuurplek in Westpoort voor elektronische muziek.",
 "url": "https://www.clubraum.nl/"
 },
 "Verzetsmuseum Amsterdam": {
 "text": "Museum about the Second World War and the Dutch resistance, told through 100 personal stories.",
+"nl": "Museum over de Tweede Wereldoorlog en het Nederlandse verzet, verteld met 100 persoonlijke verhalen.",
 "url": "http://www.verzetsmuseum.org"
 },
 "Volkshotel": {
-"text": "Hotel in the former offices of the newspaper de Volkskrant on the Wibautstraat, with a club in the basement and a restaurant on the seventh floor.",
+"text": "Hotel on the Wibautstraat, in the old offices of the newspaper de Volkskrant. Club in the basement, restaurant on the seventh floor.",
+"nl": "Hotel aan de Wibautstraat, in het oude kantoor van de Volkskrant. Club in de kelder, restaurant op de zevende verdieping.",
 "url": "https://www.volkshotel.nl/en"
 },
 "Doka": {
 "text": "Club in the basement of the Volkshotel, with DJ nights and other cultural events.",
+"nl": "Club in de kelder van het Volkshotel, met dj-avonden en andere culturele evenementen.",
 "url": "https://www.volkshotel.nl/en/agenda/"
 },
 "Theater De Landing": {
 "text": "Small theatre on the Uilenstede campus, part of Schouwburg Amstelveen.",
+"nl": "Klein theater op campus Uilenstede, onderdeel van Schouwburg Amstelveen.",
 "url": "https://www.schouwburgamstelveen.nl/"
 },
 "Theater De Landing – nieuwe hotspot Uilenstede": {
 "text": "Small theatre on the Uilenstede campus, part of Schouwburg Amstelveen.",
+"nl": "Klein theater op campus Uilenstede, onderdeel van Schouwburg Amstelveen.",
 "url": "https://www.schouwburgamstelveen.nl/"
 },
 "Zonnehuis": {
-"text": "Theatre in Noord in a grand Amsterdam School building, once the clubhouse of the shipyard workers.",
+"text": "Theatre in Noord in an Amsterdam School building, once the clubhouse of the shipyard workers.",
+"nl": "Theater in Noord in een gebouw van de Amsterdamse School, ooit het verenigingsgebouw van de werfarbeiders.",
 "url": "https://stadsherstel.nl/en/eventlocatie/t-zonnehuis/"
 },
 "Poppentheater Koos Kneus": {
-"text": "Puppet theatre for young children in Oost, with a cheerful show on Sundays. Lemonade and face painting included.",
+"text": "Puppet theatre for young children in Oost, with a show on Sundays. Lemonade and face painting included.",
+"nl": "Poppentheater voor jonge kinderen in Oost, met een voorstelling op zondag. Limonade en schminken horen erbij.",
 "url": "http://www.kooskneus.nl"
 },
 "ZOJazz Stage": {
-"text": "Stage and rehearsal place for jazz and world music in Zuidoost, in Het Zandkasteel.",
+"text": "Stage and rehearsal space for jazz and world music in Het Zandkasteel, Zuidoost.",
+"nl": "Podium en oefenruimte voor jazz en wereldmuziek in Het Zandkasteel in Zuidoost.",
 "url": "https://www.zojazzstage.com/"
 },
 "Café de Engelbewaarder": {
 "text": "Literary café on the Kloveniersburgwal, known for its jazz sessions on Sunday afternoon.",
+"nl": "Literair café aan de Kloveniersburgwal, bekend van de jazzsessies op zondagmiddag.",
 "url": "https://cafedeengelbewaarder.nl/exhibitions"
 },
 "Skatecafe": {
-"text": "Café with a large indoor skate ramp in Noord. Food, drinks and DJ nights."
+"text": "Café with a large indoor skate ramp in Noord. Food, drinks and DJ nights.",
+"nl": "Café met een grote skateramp binnen, in Noord. Eten, drinken en dj-avonden."
 },
 "Het Skatecafé": {
 "text": "Café with a large indoor skate ramp in Noord. Food, drinks and DJ nights.",
+"nl": "Café met een grote skateramp binnen, in Noord. Eten, drinken en dj-avonden.",
 "url": "http://www.skatecafe.nl"
 },
 "Framer Framed": {
 "text": "Exhibition space in Oost for contemporary art from different cultures, with talks and debates.",
+"nl": "Expositieruimte in Oost voor hedendaagse kunst uit verschillende culturen, met lezingen en debatten.",
 "url": "https://framerframed.nl/"
 },
 "Framer Framed Noord": {
 "text": "Project space of Framer Framed in Noord, where artists work together with the neighbourhood.",
+"nl": "Projectruimte van Framer Framed in Noord, waar kunstenaars samenwerken met de buurt.",
 "url": "https://framerframed.nl/en/werkplaats-molenwijk/"
 },
 "Sociëteit de Kring": {
 "text": "Private club for artists and scientists near the Leidseplein, about a hundred years old.",
+"nl": "Besloten sociëteit voor kunstenaars en wetenschappers bij het Leidseplein, zo'n honderd jaar oud.",
 "url": "https://www.kring.nl"
 },
 "De VerbroederIJ": {
 "text": "City beach in Noord with a café and a shared vegetable garden, built together with people from the neighbourhood.",
+"nl": "Stadsstrand in Noord met een café en een gedeelde moestuin, samen met de buurt gebouwd.",
 "url": "https://verbroederij.nl/"
 },
 "Lola Lieven": {
-"text": "Organisation in Nieuw-West that sets up cultural and social activities in public space.",
+"text": "Organisation in Nieuw-West that sets up cultural and social activities in public spaces.",
+"nl": "Organisatie in Nieuw-West die culturele en sociale activiteiten opzet in de openbare ruimte.",
 "url": "https://lolalieven.nl/"
 },
 "ZID Theater": {
 "text": "Theatre company in the Kolenkitbuurt in West that makes performances together with people from the city.",
+"nl": "Theatergroep in de Kolenkitbuurt in West die voorstellingen maakt samen met mensen uit de stad.",
 "url": "https://www.zidtheater.nl/"
 },
 "Toekomstmuziek": {
-"text": "Cultural living room in the Houthavens with live music, art, street food and craft beer.",
+"text": "Cultural venue in the Houthavens with live music, art, street food and craft beer.",
+"nl": "Cultuurplek in de Houthavens met livemuziek, kunst, streetfood en speciaalbier.",
 "url": "https://www.toekomstmuziek.com/about/"
 },
 "Perdu": {
 "text": "Poetry bookshop and small theatre for literature, on the Kloveniersburgwal.",
+"nl": "Poëzieboekhandel en klein theater voor literatuur, aan de Kloveniersburgwal.",
 "url": "https://www.perdu.nl/"
 },
 "De Roode Bioscoop": {
-"text": "Intimate theatre of about 110 years old on the Haarlemmerplein, for acoustic music, poetry and music theatre."
+"text": "Theatre on the Haarlemmerplein, about 110 years old, for acoustic music, poetry and music theatre.",
+"nl": "Theater op het Haarlemmerplein, zo'n 110 jaar oud, voor akoestische muziek, poëzie en muziektheater."
 },
 "Yellow House": {
-"text": "Workspace, restaurant and stage in the Houthavens, with small concerts and DJ nights."
+"text": "Workspace, restaurant and stage in the Houthavens, with small concerts and DJ nights.",
+"nl": "Werkplek, restaurant en podium in de Houthavens, met kleine concerten en dj-avonden."
 },
 "Podium Mozaïek": {
-"text": "Theatre and café in a former church in Bos en Lommer, with theatre, music, comedy, dance and spoken word.",
+"text": "Theatre and café in a former church in Bos en Lommer, with plays, music, comedy, dance and spoken word.",
+"nl": "Theater en café in een oude kerk in Bos en Lommer, met toneel, muziek, comedy, dans en spoken word.",
 "url": "https://www.podiummozaiek.nl/programma/agenda/en"
 },
 "Parallel": {
 "text": "Club and concert venue in Noord, next to the Tolhuistuin.",
+"nl": "Club en concertzaal in Noord, naast de Tolhuistuin.",
 "url": "https://parallel.am/"
 },
 "STRAAT Museum": {
 "text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 160 works by artists from all over the world.",
+"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 160 werken van kunstenaars uit de hele wereld.",
 "url": "https://straatmuseum.com/"
 },
 "STRAAT Museum – Street art en graffiti in Amsterdam": {
 "text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 160 works by artists from all over the world.",
+"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 160 werken van kunstenaars uit de hele wereld.",
 "url": "https://straatmuseum.com/"
 },
 "Stadsarchief Amsterdam": {
-"text": "The city archives, in the monumental bank building De Bazel. Has exhibitions about the history of the city.",
+"text": "The city archives, in the historic bank building De Bazel. Has exhibitions about the history of the city.",
+"nl": "Het archief van de stad, in het historische bankgebouw De Bazel. Met exposities over de geschiedenis van de stad.",
 "url": "https://www.amsterdam.nl/stadsarchief/"
 },
 "Stadsarchief Amsterdam - De Bazel": {
-"text": "The city archives, in the monumental bank building De Bazel. Has exhibitions about the history of the city.",
+"text": "The city archives, in the historic bank building De Bazel. Has exhibitions about the history of the city.",
+"nl": "Het archief van de stad, in het historische bankgebouw De Bazel. Met exposities over de geschiedenis van de stad.",
 "url": "https://www.amsterdam.nl/stadsarchief/"
 },
 "MS De Jordaan": {
 "text": "Party boat with Dutch singalong music, music bingo and a buffet. Leaves from behind Central Station.",
+"nl": "Feestboot met Nederlandse meezingers, muziekbingo en een buffet. Vertrekt achter het Centraal Station.",
 "url": "https://www.msdejordaan.nl"
 },
 "THE OTHER SIDE": {
 "text": "Club in Noord for electronic music, art and community events.",
+"nl": "Club in Noord voor elektronische muziek, kunst en community-evenementen.",
 "url": "https://the-other-side.nl/"
 },
 "Cafe Het Molenpad": {
 "text": "Café on the Prinsengracht with a terrace on the water, for beer and simple Dutch food.",
+"nl": "Café aan de Prinsengracht met een terras aan het water, voor bier en eenvoudig Nederlands eten.",
 "url": "http://cafehetmolenpad.nl/"
 },
 "De KHL": {
-"text": "Café-restaurant in the monumental coffee house of a former shipping company on the eastern docks, with concerts and parties."
+"text": "Café-restaurant in the old coffee house of a former shipping company in the Eastern Docklands, with concerts and parties.",
+"nl": "Café-restaurant in het oude koffiehuis van een voormalige rederij in het Oostelijk Havengebied, met concerten en feesten."
 },
 "Sociëteit Ramses Shaffy Huis": {
 "text": "Meeting place and exhibition space in an artists' residence on the Piet Heinkade.",
+"nl": "Ontmoetingsplek en expositieruimte in een kunstenaarswoongebouw aan de Piet Heinkade.",
 "url": "https://kunstenaarshuizen.amsterdam/ramses-shaffy-huis/"
 },
 "Jimmy Woo": {
-"text": "Upmarket club near the Leidseplein with house, techno and hip-hop."
+"text": "Upmarket club near the Leidseplein with house, techno and hip-hop.",
+"nl": "Chique club bij het Leidseplein met house, techno en hiphop."
 },
 "De Sloot": {
-"text": "Theatre workshop near Sloterdijk station, started by the companies BOG. and De Warme Winkel, with a stage and a café.",
+"text": "Theatre workspace near Sloterdijk station, started by theatre companies BOG. and De Warme Winkel, with a stage and a café.",
+"nl": "Theaterwerkplaats bij station Sloterdijk, opgezet door de theatergroepen BOG. en De Warme Winkel, met een podium en een café.",
 "url": "https://desloot.nl/"
 },
 "De Sloot - Theaterbroedplaats": {
-"text": "Theatre workshop near Sloterdijk station, started by the companies BOG. and De Warme Winkel, with a stage and a café.",
+"text": "Theatre workspace near Sloterdijk station, started by theatre companies BOG. and De Warme Winkel, with a stage and a café.",
+"nl": "Theaterwerkplaats bij station Sloterdijk, opgezet door de theatergroepen BOG. en De Warme Winkel, met een podium en een café.",
 "url": "https://desloot.nl/"
 },
 "De Roze Tanker": {
-"text": "Neighbourhood place for creative projects and meetings in Noord.",
+"text": "Place in Noord where neighbours meet and work on creative projects.",
+"nl": "Plek in Noord waar buurtbewoners elkaar ontmoeten en aan creatieve projecten werken.",
 "url": "https://www.detanker.nl/"
 },
 "Rijksmuseum": {
 "text": "The national museum, with 800 years of Dutch art and history, including Rembrandt and Vermeer.",
+"nl": "Het nationale museum, met 800 jaar Nederlandse kunst en geschiedenis, waaronder Rembrandt en Vermeer.",
 "url": "https://www.rijksmuseum.nl/en"
 },
 "Moco Museum": {
-"text": "Private museum for modern and street art on the Museumplein, with artists such as Banksy, Basquiat and Keith Haring.",
+"text": "Private museum for modern and street art on the Museumplein, with work by artists such as Banksy, Basquiat and Keith Haring.",
+"nl": "Particulier museum voor moderne kunst en streetart aan het Museumplein, met werk van onder anderen Banksy, Basquiat en Keith Haring.",
 "url": "https://www.mocomuseum.com/"
 },
 "Museum Ons' Lieve Heer op Solder": {
 "text": "Canal house from the 17th century with a complete hidden church in the attic.",
+"nl": "Grachtenpand uit de 17e eeuw met een complete schuilkerk op zolder.",
 "url": "https://opsolder.nl/en/"
 },
 "Arcam": {
-"text": "The architecture centre of Amsterdam, in a remarkable building on the Oosterdok. Exhibitions about the city and its buildings.",
+"text": "The architecture centre of Amsterdam, on the Oosterdok. Exhibitions about the city and its buildings.",
+"nl": "Het architectuurcentrum van Amsterdam, aan het Oosterdok. Exposities over de stad en haar gebouwen.",
 "url": "http://www.arcam.nl/"
 },
 "Arcam, het Architectuurcentrum van Amsterdam": {
-"text": "The architecture centre of Amsterdam, in a remarkable building on the Oosterdok. Exhibitions about the city and its buildings.",
+"text": "The architecture centre of Amsterdam, on the Oosterdok. Exhibitions about the city and its buildings.",
+"nl": "Het architectuurcentrum van Amsterdam, aan het Oosterdok. Exposities over de stad en haar gebouwen.",
 "url": "http://www.arcam.nl/"
 },
 "Joods Museum": {
 "text": "Museum about Jewish life in the Netherlands, in four old synagogues. Has a special children's museum.",
+"nl": "Museum over het Joodse leven in Nederland, in vier oude synagoges. Heeft een eigen kindermuseum.",
 "url": "https://jck.nl/"
 },
 "Joods Museum + junior": {
 "text": "Museum about Jewish life in the Netherlands, in four old synagogues. Has a special children's museum.",
+"nl": "Museum over het Joodse leven in Nederland, in vier oude synagoges. Heeft een eigen kindermuseum.",
 "url": "https://jck.nl/"
 },
 "NDSM Fuse": {
 "text": "Exhibition space for contemporary art run by artists, inside the NDSM warehouse.",
+"nl": "Expositieruimte voor hedendaagse kunst, gerund door kunstenaars, in de NDSM-loods.",
 "url": "https://www.ndsm-fuse.eu/en/"
 },
 "Huis Marseille": {
 "text": "Photography museum in two 17th-century canal houses on the Keizersgracht.",
+"nl": "Fotografiemuseum in twee 17e-eeuwse grachtenpanden aan de Keizersgracht.",
 "url": "https://huismarseille.nl/"
 },
 "Huis Marseille, Museum voor Fotografie": {
 "text": "Photography museum in two 17th-century canal houses on the Keizersgracht.",
+"nl": "Fotografiemuseum in twee 17e-eeuwse grachtenpanden aan de Keizersgracht.",
 "url": "https://huismarseille.nl/"
 },
 "Westerkerk": {
 "text": "Church from 1631 on the Prinsengracht, where Rembrandt was buried. Concerts and regular services.",
+"nl": "Kerk uit 1631 aan de Prinsengracht, waar Rembrandt is begraven. Concerten en gewone diensten.",
 "url": "http://www.westerkerk.nl"
 },
 "Westerkerk Amsterdam": {
 "text": "Church from 1631 on the Prinsengracht, where Rembrandt was buried. Concerts and regular services.",
+"nl": "Kerk uit 1631 aan de Prinsengracht, waar Rembrandt is begraven. Concerten en gewone diensten.",
 "url": "http://www.westerkerk.nl"
 },
 "De Rietwijker": {
-"text": "Former community centre in Noord, now with small businesses, theatre and music groups.",
+"text": "Former community centre in Noord, now used by small businesses and theatre and music groups.",
+"nl": "Voormalig buurthuis in Noord, nu met kleine bedrijven en theater- en muziekgroepen.",
 "url": "https://urbanresort.nl/de-rietwijker/"
 },
 "Huis de Pinto": {
-"text": "Cultural centre in a grand 17th-century house near the Nieuwmarkt, with films, talks, music and exhibitions.",
+"text": "Cultural centre in a 17th-century house near the Nieuwmarkt, with films, talks, music and exhibitions.",
+"nl": "Cultuurcentrum in een 17e-eeuws huis bij de Nieuwmarkt, met films, lezingen, muziek en exposities.",
 "url": "https://huisdepinto.nl/"
 },
 "Buurtwerkplaats Noorderhof": {
 "text": "Neighbourhood workshop on the Sloterplas where residents, artists and students make things together.",
+"nl": "Buurtwerkplaats aan de Sloterplas waar bewoners, kunstenaars en studenten samen dingen maken.",
 "url": "https://buurtwerkplaatsnoorderhof.nl/"
 },
 "Q-Factory": {
 "text": "Large music centre in Oost with rehearsal rooms, concert halls, a café and a hotel.",
+"nl": "Groot muziekcentrum in Oost met oefenruimtes, concertzalen, een café en een hotel.",
 "url": "https://q-factory.com/en"
 },
 "Kaap Amsterdam": {
 "text": "City beach on the eastern tip of Zeeburgereiland, with vegetarian food, music and dancing.",
+"nl": "Stadsstrand op de oostpunt van Zeeburgereiland, met vegetarisch eten, muziek en dansen.",
 "url": "https://www.kaapamsterdam.nl/"
 },
 "Ijland": {
-"text": "Event hall for music and business events."
+"text": "Event hall for music and business events.",
+"nl": "Evenementenhal voor muziek en zakelijke evenementen."
 },
 "Van Puffelen": {
 "text": "Café-restaurant on the Prinsengracht, open since 1989, with Mediterranean food.",
+"nl": "Café-restaurant aan de Prinsengracht, open sinds 1989, met mediterraan eten.",
 "url": "http://www.restaurantvanpuffelen.com/"
 },
 "Treehouse NDSM": {
-"text": "More than 100 artists' studios at NDSM, with shared space for exhibitions and events."
+"text": "More than 100 artists' studios at NDSM, with shared space for exhibitions and events.",
+"nl": "Meer dan 100 ateliers op de NDSM, met een gedeelde ruimte voor exposities en evenementen."
 },
 "De Waalse Kerk": {
-"text": "French-speaking church in the old centre, in use since 1586. Its fine acoustics and Müller organ also make it a concert hall.",
+"text": "French-speaking church in the city centre, in use since 1586. Also used for concerts, with good acoustics and a Müller organ.",
+"nl": "Franstalige kerk in het centrum, in gebruik sinds 1586. Ook voor concerten, met een goede akoestiek en een Müller-orgel.",
 "url": "http://www.dewaalsekerk.nl/"
 },
 "NEMO Science Museum": {
 "text": "Science museum for children and adults in a large green building by Renzo Piano, with a view over the city from the roof.",
+"nl": "Wetenschapsmuseum voor kinderen en volwassenen in een groot groen gebouw van Renzo Piano, met vanaf het dak uitzicht over de stad.",
 "url": "https://www.nemosciencemuseum.nl/en/"
 },
 "Foam": {
-"text": "Photography museum on the Keizersgracht, from documentary to fashion and from historic to brand new work.",
+"text": "Photography museum on the Keizersgracht, with documentary, fashion, historic and new work.",
+"nl": "Fotografiemuseum aan de Keizersgracht, met documentaire fotografie, mode, historisch en nieuw werk.",
 "url": "https://www.foam.org/nl"
 },
 "Foam Fotografiemuseum Amsterdam": {
-"text": "Photography museum on the Keizersgracht, from documentary to fashion and from historic to brand new work.",
+"text": "Photography museum on the Keizersgracht, with documentary, fashion, historic and new work.",
+"nl": "Fotografiemuseum aan de Keizersgracht, met documentaire fotografie, mode, historisch en nieuw werk.",
 "url": "https://www.foam.org/nl"
 },
 "Van Gogh Museum": {
 "text": "The largest Van Gogh collection in the world, with more than 200 paintings, on the Museumplein.",
+"nl": "De grootste Van Gogh-collectie ter wereld, met meer dan 200 schilderijen, aan het Museumplein.",
 "url": "https://www.vangoghmuseum.nl/en"
 },
 "Museum Tot Zover": {
 "text": "Museum about death and mourning, at the cemetery De Nieuwe Ooster.",
+"nl": "Museum over dood en rouw, op begraafplaats De Nieuwe Ooster.",
 "url": "https://www.totzover.nl/english/"
 },
 "Vlaams Cultuurhuis de Brakke Grond": {
 "text": "Flemish cultural centre on the Nes with theatre, dance, music and art from Flanders.",
+"nl": "Vlaams cultuurcentrum aan de Nes met theater, dans, muziek en kunst uit Vlaanderen.",
 "url": "https://brakkegrond.nl/"
 },
 "OBA Mercatorplein": {
 "text": "Public library on the Mercatorplein in West.",
+"nl": "Bibliotheek op het Mercatorplein in West.",
 "url": "http://www.oba.nl/"
 },
 "OBA Osdorp": {
 "text": "Public library in Osdorp, with exhibitions, talks and workshops.",
+"nl": "Bibliotheek in Osdorp, met exposities, lezingen en workshops.",
 "url": "https://www.oba.nl/english.html"
 },
 "OBA Postjesweg": {
 "text": "Public library in West, also a quiet place to work or read.",
+"nl": "Bibliotheek in West, ook een rustige plek om te werken of te lezen.",
 "url": "https://www.oba.nl/openingstijden/detail.1442060.html/oba-postjesweg"
 },
 "OBA Javaplein": {
 "text": "Public library in Oost with a large music collection and a reading room.",
+"nl": "Bibliotheek in Oost met een grote muziekcollectie en een leeszaal.",
 "url": "https://www.oba.nl/oba/amsterdam-public-library/locations.html"
 },
 "OBA Staatsliedenbuurt": {
 "text": "Public library near the Westerpark, with a reading café.",
+"nl": "Bibliotheek bij het Westerpark, met een leescafé.",
 "url": "http://www.oba.nl/"
 },
 "OBA Roelof Hartplein": {
-"text": "Public library near the Concertgebouw, in a monumental building.",
+"text": "Public library near the Concertgebouw, in a historic building.",
+"nl": "Bibliotheek bij het Concertgebouw, in een historisch gebouw.",
 "url": "https://www.oba.nl/openingstijden/detail.199284.html/oba-roelof-hartplein/"
 },
 "OBA Oosterdok": {
 "text": "The central library, on the Oosterdok near Central Station. The largest public library in the Netherlands.",
+"nl": "De centrale bibliotheek, aan het Oosterdok bij het Centraal Station. De grootste openbare bibliotheek van Nederland.",
 "url": "http://www.oba.nl"
 },
 "Geelvinck Pianola Museum": {
 "text": "Tiny museum in the Jordaan with self-playing pianos and thousands of old music rolls. Also has concerts.",
+"nl": "Piepklein museum in de Jordaan met pianola's en duizenden oude muziekrollen. Er zijn ook concerten.",
 "url": "https://pianolamuseum.online/en/about-us/"
 },
 "Soeverein": {
-"text": "Electric salon boat for dinner cruises with live music on the canals.",
+"text": "Electric canal boat for dinner cruises with live music.",
+"nl": "Elektrische salonboot voor dinercruises met livemuziek.",
 "url": "https://www.cruisewithus.nl/schepen/soeverein"
 },
 "Stoom": {
 "text": "Sauna on a paddle steamer from 1911 at NDSM, with guided rituals and a view over the IJ.",
+"nl": "Sauna op een raderstoomboot uit 1911 op de NDSM, met begeleide rituelen en uitzicht over het IJ.",
 "url": "https://stoom.amsterdam/"
 },
 "Badhuistheater": {
 "text": "Small theatre in a former bathhouse in Oost, with plays in English and other languages.",
+"nl": "Klein theater in een oud badhuis in Oost, met stukken in het Engels en andere talen.",
 "url": "http://www.badhuistheater.nl/"
 },
 "Zoku Amsterdam": {
-"text": "Hotel and workplace on the Weesperstraat with a rooftop restaurant and events.",
+"text": "Hotel and workspace on the Weesperstraat with a rooftop restaurant and events.",
+"nl": "Hotel en werkplek aan de Weesperstraat met een restaurant op het dak en evenementen.",
 "url": "https://livezoku.com/amsterdam/"
 },
 "The Loft Amsterdam": {
-"text": "Event space with seven-metre-high windows, used for parties and private events."
+"text": "Event space with seven-metre-high windows, used for parties and private events.",
+"nl": "Evenementenruimte met ramen van zeven meter hoog, voor feesten en besloten evenementen."
 },
 "Dominicuskerk": {
 "text": "Church on the Spuistraat with an open, ecumenical community.",
+"nl": "Kerk aan de Spuistraat met een open, oecumenische gemeenschap.",
 "url": "http://www.dominicusamsterdam.nl"
 },
 "Marineterrein": {
-"text": "Former navy base near the centre, now a neighbourhood for innovation, sports and swimming.",
+"text": "Former navy base near the city centre, now an area for innovation, sport and swimming.",
+"nl": "Voormalig marineterrein bij het centrum, nu een plek voor innovatie, sport en zwemmen.",
 "url": "https://www.marineterrein.nl/"
 },
 "Theater Mascini": {
-"text": "Small theatre with 45 seats on the Zeedijk, with a grand piano, a café and a restaurant. Try-outs, comedy and music."
+"text": "Small theatre with 45 seats on the Zeedijk, with a grand piano, a café and a restaurant. Try-outs, comedy and music.",
+"nl": "Klein theater met 45 stoelen op de Zeedijk, met een vleugel, een café en een restaurant. Try-outs, comedy en muziek."
 },
 "Theatercafé De Roode Remise": {
 "text": "Café on the Haarlemmerplein with vegetarian and organic food.",
+"nl": "Café op het Haarlemmerplein met vegetarisch en biologisch eten.",
 "url": "https://rooderemise.nl/"
 },
 "Podium Buiksloterkerk": {
 "text": "Small old church behind the dyke in Noord, now a place for concerts and neighbourhood events.",
+"nl": "Oud kerkje achter de dijk in Noord, nu een plek voor concerten en buurtevenementen.",
 "url": "https://buiksloterkerk.nl/"
 },
 "De Nieuwe Kerk": {
-"text": "Church of more than six centuries old on Dam Square, now used for large exhibitions and royal ceremonies.",
+"text": "Church on Dam Square, more than six centuries old, now used for large exhibitions and royal ceremonies.",
+"nl": "Kerk op de Dam, meer dan zes eeuwen oud, nu voor grote exposities en koninklijke plechtigheden.",
 "url": "https://www.nieuwekerk.nl/en/"
 },
 "De Nieuwe Kerk Amsterdam": {
-"text": "Church of more than six centuries old on Dam Square, now used for large exhibitions and royal ceremonies.",
+"text": "Church on Dam Square, more than six centuries old, now used for large exhibitions and royal ceremonies.",
+"nl": "Kerk op de Dam, meer dan zes eeuwen oud, nu voor grote exposities en koninklijke plechtigheden.",
 "url": "https://www.nieuwekerk.nl/en/"
 },
 "The Open Space Contemporary Art Museum": {
 "text": "Museum in Zuidoost for art, fashion, design and craft from the Bijlmer, also known as OSCAM.",
+"nl": "Museum in Zuidoost voor kunst, mode, design en ambacht uit de Bijlmer, ook bekend als OSCAM.",
 "url": "https://www.oscam.nl/"
 },
 "Nationaal Holocaustmuseum": {
-"text": "Museum about the persecution of the Jews in the whole of the Netherlands, on the Plantage Middenlaan.",
+"text": "Museum about the persecution of the Jews across the Netherlands, on the Plantage Middenlaan.",
+"nl": "Museum over de Jodenvervolging in heel Nederland, aan de Plantage Middenlaan.",
 "url": "http://www.jck.nl/nl/locatie/nationaal-holocaust-museum"
 },
 "H'ART Museum": {
 "text": "Museum on the Amstel with temporary exhibitions made with large museums abroad. It used to be the Hermitage Amsterdam.",
+"nl": "Museum aan de Amstel met tijdelijke exposities, gemaakt met grote buitenlandse musea. Vroeger de Hermitage Amsterdam.",
 "url": "https://www.hartmuseum.nl/en/"
 },
 "Café Restaurant Amsterdam": {
-"text": "Large restaurant with Dutch and French classics in the former engine hall of a water pumping station near the Westerpark."
+"text": "Large restaurant with Dutch and French classics in the former engine hall of a water pumping station near the Westerpark.",
+"nl": "Groot restaurant met Nederlandse en Franse klassiekers in de oude machinehal van een waterpompstation bij het Westerpark."
 },
 "Luther Museum": {
 "text": "Museum about the Lutherans in Amsterdam, in their former home for the elderly and orphans on the Nieuwe Keizersgracht.",
+"nl": "Museum over de lutheranen in Amsterdam, in hun voormalige bejaarden- en weeshuis aan de Nieuwe Keizersgracht.",
 "url": "https://luthermuseum.nl/en"
 },
 "Luther Museum Amsterdam: Ontdek de Geschiedenis": {
 "text": "Museum about the Lutherans in Amsterdam, in their former home for the elderly and orphans on the Nieuwe Keizersgracht.",
+"nl": "Museum over de lutheranen in Amsterdam, in hun voormalige bejaarden- en weeshuis aan de Nieuwe Keizersgracht.",
 "url": "https://luthermuseum.nl/en"
 },
 "Spirit Amsterdam": {
-"text": "Vegetarian and organic buffet restaurant in the eastern part of the centre."
+"text": "Vegetarian and organic buffet restaurant in the east of the city centre.",
+"nl": "Vegetarisch en biologisch buffetrestaurant in het oosten van het centrum."
 },
 "Het Scheepvaartmuseum": {
 "text": "Maritime museum in the old naval storehouse, about five centuries of Dutch shipping.",
+"nl": "Maritiem museum in het oude zeemagazijn, over vijf eeuwen Nederlandse scheepvaart.",
 "url": "https://www.hetscheepvaartmuseum.nl/"
 },
 "Het Scheepvaartmuseum Amsterdam": {
 "text": "Maritime museum in the old naval storehouse, about five centuries of Dutch shipping.",
+"nl": "Maritiem museum in het oude zeemagazijn, over vijf eeuwen Nederlandse scheepvaart.",
 "url": "https://www.hetscheepvaartmuseum.nl/"
 },
 "Grachtenmuseum": {
 "text": "Museum in a 17th-century canal house on the Herengracht about how the canals were built.",
+"nl": "Museum in een 17e-eeuws grachtenpand aan de Herengracht over hoe de grachten zijn gebouwd.",
 "url": "https://grachten.museum/"
 },
 "Grachtenmuseum Amsterdam": {
 "text": "Museum in a 17th-century canal house on the Herengracht about how the canals were built.",
+"nl": "Museum in een 17e-eeuws grachtenpand aan de Herengracht over hoe de grachten zijn gebouwd.",
 "url": "https://grachten.museum/"
 },
 "Olympisch Stadion": {
-"text": "Stadium built for the 1928 Olympic Games, still used for sports and for concerts, events and exhibitions.",
+"text": "Stadium built for the 1928 Olympic Games, still used for sport, concerts, events and exhibitions.",
+"nl": "Stadion gebouwd voor de Olympische Spelen van 1928, nog steeds voor sport, concerten, evenementen en exposities.",
 "url": "https://www.olympischstadion.nl/"
 },
 "Olympisch Stadion Amsterdam": {
-"text": "Stadium built for the 1928 Olympic Games, still used for sports and for concerts, events and exhibitions.",
+"text": "Stadium built for the 1928 Olympic Games, still used for sport, concerts, events and exhibitions.",
+"nl": "Stadion gebouwd voor de Olympische Spelen van 1928, nog steeds voor sport, concerten, evenementen en exposities.",
 "url": "https://www.olympischstadion.nl/"
 },
 "Museum Rembrandthuis": {
 "text": "The house where Rembrandt lived and worked in the 17th century, with his studio and etchings.",
+"nl": "Het huis waar Rembrandt woonde en werkte in de 17e eeuw, met zijn atelier en etsen.",
 "url": "https://www.rembrandthuis.nl/nl/"
 },
 "Stedelijk Museum": {
 "text": "The largest museum of modern and contemporary art and design in the Netherlands, on the Museumplein.",
+"nl": "Het grootste museum voor moderne en hedendaagse kunst en vormgeving in Nederland, aan het Museumplein.",
 "url": "https://www.stedelijk.nl/en"
 },
 "Stedelijk Museum - Modern and Contemporary Art and Design": {
 "text": "The largest museum of modern and contemporary art and design in the Netherlands, on the Museumplein.",
+"nl": "Het grootste museum voor moderne en hedendaagse kunst en vormgeving in Nederland, aan het Museumplein.",
 "url": "https://www.stedelijk.nl/en"
 },
 "art'otel amsterdam": {
 "text": "Hotel opposite Central Station with work by Atelier van Lieshout and its own gallery.",
+"nl": "Hotel tegenover het Centraal Station met werk van Atelier van Lieshout en een eigen galerie.",
 "url": "https://artotel.com/en/hotels/amsterdam/central-amsterdam/"
 },
 "Oude Kerk": {
 "text": "The oldest building in Amsterdam, in the Red Light District. Shows contemporary art made for the church, and has concerts.",
+"nl": "Het oudste gebouw van Amsterdam, op de Wallen. Met hedendaagse kunst die voor de kerk is gemaakt, en concerten.",
 "url": "https://oudekerk.nl/"
 },
 "Oude Kerk Amsterdam": {
 "text": "The oldest building in Amsterdam, in the Red Light District. Shows contemporary art made for the church, and has concerts.",
+"nl": "Het oudste gebouw van Amsterdam, op de Wallen. Met hedendaagse kunst die voor de kerk is gemaakt, en concerten.",
 "url": "https://oudekerk.nl/"
 },
 "Arti et Amicitiae": {
 "text": "Artists' society on the Rokin with exhibitions, performances, talks and films. Open to everyone during the day.",
+"nl": "Kunstenaarssociëteit aan het Rokin met exposities, performances, lezingen en films. Overdag open voor iedereen.",
 "url": "http://www.arti.nl/"
 },
 "ENTR": {
 "text": "Virtual reality museum near Central Station where you walk through Amsterdam in the year 1652.",
+"nl": "Virtualrealitymuseum bij het Centraal Station waar je door het Amsterdam van 1652 loopt.",
 "url": "https://entr.com/?lang=en"
 },
 "Landmarkt": {
-"text": "Covered food market and supermarket with fresh products from local farmers."
+"text": "Covered food market and supermarket with fresh food from local farmers.",
+"nl": "Overdekte versmarkt en supermarkt met verse producten van boeren uit de buurt."
 },
 "kunstRUIM": {
-"text": "Gallery on the Jodenbreestraat run by and for artists from Amsterdam."
+"text": "Gallery on the Jodenbreestraat run by and for artists from Amsterdam.",
+"nl": "Galerie aan de Jodenbreestraat van en voor Amsterdamse kunstenaars."
 },
 "Fabrique des Lumières": {
-"text": "Immersive art centre in a former gasworks on the Westergas site, with paintings projected on walls up to 17 metres high.",
+"text": "Art centre in a former gasworks on the Westergas site, with paintings projected on walls up to 17 metres high.",
+"nl": "Kunstcentrum in een oude gasfabriek op het Westergasterrein, met schilderijen geprojecteerd op muren tot 17 meter hoog.",
 "url": "https://www.fabrique-lumieres.com/en"
 },
 "De Hortus": {
 "text": "Botanical garden in the Plantage, one of the oldest in the world, with more than 4,000 kinds of plants.",
+"nl": "Botanische tuin in de Plantage, een van de oudste ter wereld, met meer dan 4.000 soorten planten.",
 "url": "https://dehortus.nl/"
 },
 "De Hortus: historische groene rustplek in Amsterdam": {
 "text": "Botanical garden in the Plantage, one of the oldest in the world, with more than 4,000 kinds of plants.",
+"nl": "Botanische tuin in de Plantage, een van de oudste ter wereld, met meer dan 4.000 soorten planten.",
 "url": "https://dehortus.nl/"
 },
 "VROG": {
-"text": "Indoor hall under the Mr. Visserplein for trampoline jumping, freerunning and dance.",
+"text": "Indoor hall under the Mr. Visserplein for trampolining, freerunning and dance.",
+"nl": "Hal onder het Mr. Visserplein voor trampolinespringen, freerunnen en dans.",
 "url": "https://vrog.nl/"
 },
 "VROG Trampoline, Parkour/freerun, Urban Dance": {
-"text": "Indoor hall under the Mr. Visserplein for trampoline jumping, freerunning and dance.",
+"text": "Indoor hall under the Mr. Visserplein for trampolining, freerunning and dance.",
+"nl": "Hal onder het Mr. Visserplein voor trampolinespringen, freerunnen en dans.",
 "url": "https://vrog.nl/"
 },
 "De Boshalte": {
-"text": "Café and bike rental at the edge of the Amsterdamse Bos."
+"text": "Café and bike rental at the edge of the Amsterdamse Bos.",
+"nl": "Café en fietsverhuur aan de rand van het Amsterdamse Bos."
 },
 "Steiger 14": {
-"text": "Pier behind Central Station where several boats leave from.",
+"text": "Pier behind Central Station that several boats leave from.",
+"nl": "Steiger achter het Centraal Station waar verschillende boten vertrekken.",
 "url": "https://www.rederijhetij.nl/en/boarding-location-pier14/"
 },
 "Steiger 14 (Pier 14)": {
-"text": "Pier behind Central Station where several boats leave from.",
+"text": "Pier behind Central Station that several boats leave from.",
+"nl": "Steiger achter het Centraal Station waar verschillende boten vertrekken.",
 "url": "https://www.rederijhetij.nl/en/boarding-location-pier14/"
 },
 "Stadsmuseum Weesp": {
 "text": "Museum in the old town hall of Weesp from 1776, about its porcelain, chocolate, beer and gin.",
+"nl": "Museum in het oude stadhuis van Weesp uit 1776, over het porselein, de chocolade, het bier en de jenever van Weesp.",
 "url": "https://museumweesp.nl/english"
 },
 "Loods6": {
-"text": "Former warehouse on KNSM island with studios, shops and exhibitions.",
+"text": "Former warehouse on KNSM Island with studios, shops and exhibitions.",
+"nl": "Voormalig pakhuis op het KNSM-eiland met ateliers, winkels en exposities.",
 "url": "https://www.loods6.nl"
 },
 "Uilenburger Sjoel": {
-"text": "Synagogue from 1766 in the old Jewish quarter, restored in 2015 and now used for concerts, talks and services."
+"text": "Synagogue from 1766 in the old Jewish quarter, restored in 2015 and now used for concerts, talks and services.",
+"nl": "Synagoge uit 1766 in de oude Jodenbuurt, gerestaureerd in 2015 en nu voor concerten, lezingen en diensten."
 },
 "Akhnaton": {
-"text": "Club started by students in the 1950s, close to Central Station."
+"text": "Club started by students in the 1950s, close to Central Station.",
+"nl": "Club begonnen door studenten in de jaren vijftig, vlak bij het Centraal Station."
 },
 "NH Collection Barbizon Palace": {
-"text": "Hotel opposite Central Station. Its events are held in the old St. Olof's Chapel."
+"text": "Hotel opposite Central Station. Its events are held in the old St. Olof's Chapel.",
+"nl": "Hotel tegenover het Centraal Station. De evenementen zijn in de oude Sint-Olofskapel."
 },
 "'Skek": {
 "text": "Café-restaurant on the Zeedijk run by students.",
+"nl": "Eetcafé op de Zeedijk, gerund door studenten.",
 "url": "https://www.skekamsterdam.nl/"
 },
 "Dufay Café": {
 "text": "Neighbourhood café in Oud-Zuid with a grand piano.",
+"nl": "Buurtcafé in Oud-Zuid met een vleugel.",
 "url": "https://www.dufaycafe.nl/"
 },
 "Brouwerij Troost (De Pijp)": {
 "text": "Brewery and pub in a former convent in De Pijp, where they make all their own beer.",
+"nl": "Brouwerij en café in een oud klooster in De Pijp, waar ze al hun bier zelf maken.",
 "url": "https://brouwerijtroost.nl/depijp-amsterdam/"
 },
 "Brouwerij Troost Westergas": {
 "text": "Brewery and pub on the Westergas site, with their own beer and food.",
+"nl": "Brouwerij en café op het Westergasterrein, met eigen bier en eten.",
 "url": "https://brouwerijtroost.nl/en/"
 },
 "Hotel Jakarta Amsterdam": {
-"text": "Hotel on Java island with an indoor tropical garden, on the spot where the ships to Jakarta used to leave.",
+"text": "Hotel on Java Island with an indoor tropical garden, on the spot where ships for Jakarta used to depart.",
+"nl": "Hotel op het Java-eiland met een tropische binnentuin, op de plek waar vroeger de schepen naar Jakarta vertrokken.",
 "url": "https://hoteljakarta.amsterdam/"
 },
 "Hotel Jakarta Amsterdam by westcord": {
-"text": "Hotel on Java island with an indoor tropical garden, on the spot where the ships to Jakarta used to leave.",
+"text": "Hotel on Java Island with an indoor tropical garden, on the spot where ships for Jakarta used to depart.",
+"nl": "Hotel op het Java-eiland met een tropische binnentuin, op de plek waar vroeger de schepen naar Jakarta vertrokken.",
 "url": "https://hoteljakarta.amsterdam/"
 },
 "Bar Restaurant Van de Werf": {
-"text": "Bar and restaurant on the water at NDSM, with room to work during the day."
+"text": "Bar and restaurant on the water at NDSM, with room to work during the day.",
+"nl": "Bar en restaurant aan het water op de NDSM, waar je overdag ook kunt werken."
 },
 "Bar Bukowski": {
 "text": "Café opposite the Oosterpark, named after the writer Charles Bukowski.",
+"nl": "Café tegenover het Oosterpark, vernoemd naar de schrijver Charles Bukowski.",
 "url": "https://www.barbukowski.nl/nl/index.html"
 },
 "Salonboot Prins van Oranje": {
-"text": "Historic ship from 1908 with a dance floor and grand piano, used for dinner cruises and parties.",
+"text": "Ship from 1908 with a dance floor and grand piano, used for dinner cruises and parties.",
+"nl": "Schip uit 1908 met een dansvloer en een vleugel, voor dinercruises en feesten.",
 "url": "https://www.cruisewithus.nl/schepen/prins-van-oranje"
 },
 "Club NYX": {
-"text": "Gay and queer club on the Reguliersdwarsstraat with three floors."
+"text": "Gay and queer club on the Reguliersdwarsstraat with three floors.",
+"nl": "Gay en queer club in de Reguliersdwarsstraat met drie verdiepingen."
 },
 "Noorderlicht Café": {
 "text": "Café in a greenhouse at NDSM with a view over the IJ. Mostly vegetarian food, and live music.",
+"nl": "Café in een kas op de NDSM met uitzicht over het IJ. Vooral vegetarisch eten, en livemuziek.",
 "url": "https://noorderlichtndsm.nl/en/"
 },
 "IJver": {
-"text": "Large café-restaurant in a former shipbuilding hall at NDSM."
+"text": "Large café-restaurant in a former shipbuilding hall at NDSM.",
+"nl": "Groot café-restaurant in een oude scheepsbouwhal op de NDSM."
 },
 "Stichting WG Kunst": {
 "text": "Exhibition space for art on the old hospital grounds in Oud-West.",
+"nl": "Expositieruimte voor kunst op het oude ziekenhuisterrein in Oud-West.",
 "url": "http://www.wgkunst.nl/"
 },
 "het Rijk van de Keizer": {
-"text": "Event place among the greenery of the Tuinen van West, on artists' grounds in an old defence line.",
+"text": "Event venue on artists' grounds in the Tuinen van West, in an old defence line.",
+"nl": "Evenementenplek op een kunstenaarsterrein in de Tuinen van West, in een oude verdedigingslinie.",
 "url": "https://hetrijkvandekeizer.nl"
 },
 "Het Schip": {
-"text": "Museum about the Amsterdam School and social housing, in the famous housing block by Michel de Klerk.",
+"text": "Museum about the Amsterdam School and social housing, in the housing block by Michel de Klerk.",
+"nl": "Museum over de Amsterdamse School en sociale woningbouw, in het woonblok van Michel de Klerk.",
 "url": "https://www.hetschip.nl/en/"
 },
 "The Social Hub Amsterdam City": {
-"text": "Hotel for students and travellers on the Wibautstraat, with work space and events."
+"text": "Hotel for students and travellers on the Wibautstraat, with workspace and events.",
+"nl": "Hotel voor studenten en reizigers aan de Wibautstraat, met werkplekken en evenementen."
 },
 "Zuiderkerk": {
-"text": "The first Protestant church built in the city, by Hendrick de Keyser in the early 17th century. Now used for events."
+"text": "The first Protestant church built in the city, by Hendrick de Keyser in the early 17th century. Now used for events.",
+"nl": "De eerste protestantse kerk die in de stad werd gebouwd, door Hendrick de Keyser begin 17e eeuw. Nu voor evenementen."
 },
 "Keizersgrachtkerk": {
 "text": "Church on the Keizersgracht with an open, ecumenical community.",
+"nl": "Kerk aan de Keizersgracht met een open, oecumenische gemeenschap.",
 "url": "http://www.keizersgrachtkerk.nl"
 },
 "Vondelpark Openluchttheater": {
-"text": "Open-air theatre in the Vondelpark with music, comedy, dance and children's shows in the summer months.",
+"text": "Open-air theatre in the Vondelpark with music, comedy, dance and children's shows in summer.",
+"nl": "Openluchttheater in het Vondelpark met 's zomers muziek, comedy, dans en kindervoorstellingen.",
 "url": "https://www.openluchttheater.nl/"
 },
 "Restaurant Elixer": {
-"text": "Restaurant in Oost with a social goal, furnished with recycled materials and using food from its own garden."
+"text": "Restaurant in Oost with a social goal, furnished with recycled materials and using food from its own garden.",
+"nl": "Restaurant in Oost met een sociaal doel, ingericht met hergebruikte materialen en met eten uit eigen tuin."
 },
 "Buurthuis Lydia": {
 "text": "Community centre near the Roelof Hartplein, run by and for people from the neighbourhood.",
+"nl": "Buurthuis bij het Roelof Hartplein, voor en door de buurt.",
 "url": "https://buurthuislydia.nl/"
 },
 "Buurtcentrum De Havelaar": {
-"text": "Community centre in West with activities and help for people from the neighbourhood."
+"text": "Community centre in West with activities and help for people from the neighbourhood.",
+"nl": "Buurthuis in West met activiteiten en hulp voor mensen uit de buurt."
 },
 "Polanentheater": {
-"text": "Small theatre in the Spaarndammerbuurt for plays and rehearsals."
+"text": "Small theatre in the Spaarndammerbuurt for plays and rehearsals.",
+"nl": "Klein theater in de Spaarndammerbuurt voor toneel en repetities."
 },
 "Portuguese Synagogue": {
 "text": "Large synagogue from the 17th century on the Mr. Visserplein, still in use and open to visitors.",
+"nl": "Grote synagoge uit de 17e eeuw aan het Mr. Visserplein, nog in gebruik en open voor bezoekers.",
 "url": "https://jck.nl/en/location/portuguese-synagogue"
 },
 "De Thomas": {
 "text": "Church and theatre on the edge of the Zuidas with lunchtime concerts and talks.",
+"nl": "Kerk en theater aan de rand van de Zuidas met lunchconcerten en lezingen.",
 "url": "https://dethomas.nl/"
 },
 "EXPO Greater Amsterdam": {
 "text": "Large exhibition hall in Vijfhuizen, near Schiphol, for fairs and events.",
+"nl": "Grote expohal in Vijfhuizen, bij Schiphol, voor beurzen en evenementen.",
 "url": "https://www.expogreateramsterdam.nl/?lang=en"
 },
 "Levenslang Amsterdam": {
 "text": "Club in the old boiler room of the former Bijlmerbajes prison.",
+"nl": "Club in het oude ketelhuis van de voormalige Bijlmerbajes.",
 "url": "https://www.levenslang.amsterdam/"
 },
 "Hotel Casa": {
-"text": "Hotel near Amstel Station with a restaurant and a rooftop bar."
+"text": "Hotel near Amstel Station with a restaurant and a rooftop bar.",
+"nl": "Hotel bij het Amstelstation met een restaurant en een bar op het dak."
 },
 "Beurs van Berlage": {
 "text": "Former stock exchange on the Damrak, opened in 1903 and designed by Berlage. Used for events, concerts and exhibitions.",
+"nl": "Voormalige beurs aan het Damrak, geopend in 1903 en ontworpen door Berlage. Voor evenementen, concerten en exposities.",
 "url": "https://beursvanberlage.com/visit/plan-your-visit/"
 },
 "Stayokay Amsterdam Oost": {
-"text": "Hostel in the Indische Buurt, on the Timorplein."
+"text": "Hostel in the Indische Buurt, on the Timorplein.",
+"nl": "Hostel in de Indische Buurt, op het Timorplein."
 },
 "NDSM-werf": {
 "text": "Former shipyard on the IJ in Noord, now an area for artists, festivals, cafés and events.",
+"nl": "Voormalige scheepswerf aan het IJ in Noord, nu een plek voor kunstenaars, festivals, cafés en evenementen.",
 "url": "http://www.ndsm.nl"
 },
 "NDSM Loods": {
 "text": "Former shipbuilding hall in Noord where about 200 artists and craftspeople built their own studios.",
+"nl": "Voormalige scheepsbouwhal in Noord waar zo'n 200 kunstenaars en ambachtslieden hun eigen atelier hebben gebouwd.",
 "url": "https://www.ndsmloods.nl"
 },
 "NieuwLand": {
-"text": "Self-built place to live and work in Oost, started by the squatters' movement. Run by its residents, with public events downstairs."
+"text": "Self-built place to live and work in Oost, started by the squatters' movement. Run by its residents, with public events downstairs.",
+"nl": "Zelfgebouwde plek om te wonen en werken in Oost, begonnen vanuit de kraakbeweging. Beheerd door de bewoners, met openbare activiteiten beneden."
 },
 "Mezrab": {
-"text": "Storytelling house on the eastern docks, with stories in English, live music and parties.",
+"text": "Storytelling house in the Eastern Docklands, with stories in English, live music and parties.",
+"nl": "Vertelhuis in het Oostelijk Havengebied, met verhalen in het Engels, livemuziek en feesten.",
 "url": "https://mezrab.nl/"
 },
 "Nationale Opera & Ballet": {
 "text": "Home of the Dutch National Opera and the Dutch National Ballet, on the Waterlooplein.",
+"nl": "Thuisbasis van De Nationale Opera en Het Nationale Ballet, aan het Waterlooplein.",
 "url": "https://www.operaballet.nl/"
 },
 "Jazz Café Alto": {
 "text": "Small jazz bar near the Leidseplein with live music every night since 1953.",
+"nl": "Klein jazzcafé bij het Leidseplein met sinds 1953 elke avond livemuziek.",
 "url": "https://www.jazz-cafe-alto.nl/"
 },
 "John Doe": {
 "text": "Techno club on the Rembrandtplein.",
+"nl": "Technoclub aan het Rembrandtplein.",
 "url": "https://www.clubjohndoe.nl/"
 },
 "Joe's Garage": {
-"text": "Squatted political and social centre in Oost, with debates, films, music and a vegan community kitchen."
+"text": "Squatted political and social centre in Oost, with debates, films, music and a vegan community kitchen.",
+"nl": "Gekraakt politiek en sociaal centrum in Oost, met debatten, films, muziek en een veganistische volkskeuken."
 },
 "Contra": {
 "text": "Restaurant and live jazz bar on the Oudezijds Achterburgwal, with dinner concerts.",
+"nl": "Restaurant en jazzbar aan de Oudezijds Achterburgwal, met dinerconcerten.",
 "url": "https://www.contra-amsterdam.nl/"
 },
 "LAG": {
-"text": "Hackerspace in the Binnenpret, near the Vondelpark, for people who like to tinker with technology."
+"text": "Hackerspace in the Binnenpret, near the Vondelpark, for people who like to tinker with technology.",
+"nl": "Hackerspace in de Binnenpret, bij het Vondelpark, voor mensen die graag aan techniek sleutelen."
 },
 "Supperclub": {
-"text": "House club in the centre.",
+"text": "House club in the city centre.",
+"nl": "Houseclub in het centrum.",
 "url": "https://supper.nl/club"
 },
 "nachbar": {
-"text": "Small club on the Nieuwezijds Voorburgwal for house and techno."
+"text": "Small club on the Nieuwezijds Voorburgwal for house and techno.",
+"nl": "Kleine club aan de Nieuwezijds Voorburgwal voor house en techno."
 },
 "OT301": {
 "text": "Former film academy on the Overtoom, squatted in 1999 and now run by its own members. Has concerts, a cinema, a gallery and a café.",
+"nl": "Voormalige filmacademie aan de Overtoom, gekraakt in 1999 en nu beheerd door de eigen leden. Met concerten, een bioscoop, een galerie en een café.",
 "url": "https://www.ot301.nl/"
 },
 "Café de Pianist": {
 "text": "Café with live acoustic music every week, from piano and jazz to singer-songwriters.",
+"nl": "Café met elke week akoestische livemuziek, van piano en jazz tot singer-songwriters.",
 "url": "https://www.cafedepianist.nl/"
 },
 "MKZ": {
-"text": "Vegan community kitchen in the Binnenpret, near the Vondelpark."
+"text": "Vegan community kitchen in the Binnenpret, near the Vondelpark.",
+"nl": "Veganistische volkskeuken in de Binnenpret, bij het Vondelpark."
 },
 "MKZ (Binnenpret)": {
-"text": "Vegan community kitchen in the Binnenpret, near the Vondelpark."
+"text": "Vegan community kitchen in the Binnenpret, near the Vondelpark.",
+"nl": "Veganistische volkskeuken in de Binnenpret, bij het Vondelpark."
 },
 "De Trut": {
 "text": "Non-commercial queer disco in Oud-West, run by volunteers since the 1980s. Mostly on Sunday nights.",
+"nl": "Niet-commerciële queer disco in Oud-West, sinds de jaren tachtig gerund door vrijwilligers. Meestal op zondagavond.",
 "url": "http://www.trutfonds.nl/"
 },
 "Maloe Melo": {
 "text": "Small blues café in the Jordaan with live music and weekly jam sessions.",
+"nl": "Klein bluescafé in de Jordaan met livemuziek en wekelijkse jamsessies.",
 "url": "https://www.maloemelo.com/"
 },
 "Hemkade 48": {
-"text": "Old factory hall on the North Sea Canal in Zaandam, for large dance parties."
+"text": "Old factory hall on the North Sea Canal in Zaandam, for large dance parties.",
+"nl": "Oude fabriekshal aan het Noordzeekanaal in Zaandam, voor grote dancefeesten."
 },
 "BRET": {
 "text": "Bar and club near Sloterdijk station, built from red shipping containers.",
+"nl": "Bar en club bij station Sloterdijk, gebouwd van rode zeecontainers.",
 "url": "https://www.bret.bar"
 },
 "Comedytrain": {
 "text": "Stand-up comedy club where new and well-known Dutch comedians try out their material.",
+"nl": "Comedyclub waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
 "url": "https://www.comedytrain.nl/international-shows/"
 },
 "Zaal 100": {
 "text": "Independent arts centre near the Westerpark with experimental music, jazz, poetry, a gallery and a vegetarian restaurant.",
+"nl": "Onafhankelijk cultuurcentrum bij het Westerpark met experimentele muziek, jazz, poëzie, een galerie en een vegetarisch restaurant.",
 "url": "https://zaal100.nl/"
 },
 "De Omval": {
 "text": "Theatre in Diemen that also shows arthouse films.",
+"nl": "Theater in Diemen dat ook arthousefilms draait.",
 "url": "https://www.theaterdeomval.nl/"
 },
 "Salon de IJzerstaven": {
 "text": "Small stage for music and culture in an industrial building near Central Station.",
+"nl": "Klein podium voor muziek en cultuur in een industrieel gebouw bij het Centraal Station.",
 "url": "https://www.ijzerstaven.nl/"
 },
 "Comedytrain - Westergas": {
 "text": "Stand-up comedy club where new and well-known Dutch comedians try out their material.",
+"nl": "Comedyclub waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
 "url": "https://www.comedytrain.nl/international-shows/"
 },
 "De Roode Remise": {
 "text": "Café on the Haarlemmerplein with vegetarian and organic food.",
+"nl": "Café op het Haarlemmerplein met vegetarisch en biologisch eten.",
 "url": "https://rooderemise.nl/"
 },
 "American Book Center": {
-"text": "Independent, family-owned English bookshop on Spui, going since 1972, with talks, book clubs and workshops.",
+"text": "Independent, family-owned English bookshop on the Spui, in business since 1972, with talks, book clubs and workshops.",
+"nl": "Onafhankelijke Engelse boekhandel en familiebedrijf op het Spui, sinds 1972, met lezingen, boekenclubs en workshops.",
 "url": "https://abc.nl/info"
 }
 }
