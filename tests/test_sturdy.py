@@ -1,5 +1,5 @@
 """One strange event, one endless page or half a download must never stop the refresh or push good events off the site."""
-import contextlib, datetime, io, json, os, sys, tempfile, time, unittest
+import contextlib, datetime, io, json, os, sys, tempfile, time, types, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import build, fetch, sound
@@ -99,6 +99,26 @@ class Fallen(unittest.TestCase):
 
 
 class HalfADownload(unittest.TestCase):
+    def test_a_list_cut_short_loses_nothing(self):
+        """27 Dec 2026: Activisme Agenda stopped answering at page 4, and 8 of its 142 events stayed on the site."""
+        was = Fallen.was
+        (_, evs), log = quiet(build.fallen, "a", was[:70], was, {}, DAY, True)
+        self.assertEqual(len(evs), 100)
+        self.assertIn("stopped answering partway", log)
+        self.assertIsNone(build.fallen("a", was, was, {}, DAY, True))                       # everything came all the same
+        self.assertIsNone(build.fallen("a", was[:70], was, {"a": "2027-01-07"}, DAY, True))
+        import _net, activismeagenda
+        pages = iter([json.dumps({"events": [{"title": "x"}], "next_rest_url": "more"})] + ["no"] * 4)
+        run, sleep = activismeagenda.subprocess.run, activismeagenda.time.sleep
+        activismeagenda.subprocess.run = lambda *a, **k: types.SimpleNamespace(stdout=next(pages))
+        activismeagenda.time.sleep = lambda s: None
+        try:
+            _net.CUT.clear()
+            with tempfile.TemporaryDirectory() as tmp: self.assertEqual(activismeagenda.fetch(os.path.join(tmp, "x")), 1)
+            self.assertEqual(_net.CUT, {"activismeagenda"})
+        finally:
+            activismeagenda.subprocess.run, activismeagenda.time.sleep = run, sleep; _net.CUT.clear()
+
     def test_the_list_of_unfinished_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "unfinished.json")

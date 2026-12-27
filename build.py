@@ -834,19 +834,21 @@ def keep_old(k, previous, since, today):
 
 FEW, SHARE, FALL_DAYS = 20, 0.3, 3
 
-def fallen(k, evs, previous, since, today):
+def fallen(k, evs, previous, since, today, cut=False):
     """A source with FEW or more events ahead on the site that suddenly has less than SHARE of them: half a page or a new design read
     wrong is far more likely than a venue that clears its agenda. The missing ones stay FALL_DAYS days, then the source is believed.
+    cut: the download noticed that the site stopped answering partway, then any missing event counts.
     (first day, what it has now and the missing ones), or None when all is well. ALLOW_DROP=1 switches it off."""
     ahead = lambda es: [e for e in es if (e.get("ed") or e["d"]) > today.isoformat()]
     before, first = ahead(e for e in previous if e["s"] == k), since.get(k) or today.isoformat()
     wrong = {id(e) for x in crowded(before).values() for e in x}
     before = [e for e in before if id(e) not in wrong]
-    if len(before) < FEW or len(ahead(evs)) >= SHARE * len(before) or os.environ.get("ALLOW_DROP") == "1": return None
+    if not cut and (len(before) < FEW or len(ahead(evs)) >= SHARE * len(before)) or os.environ.get("ALLOW_DROP") == "1": return None
     if (today - datetime.date.fromisoformat(first)).days >= FALL_DAYS: return None
     have = {(e["d"], norm(e["t"])) for e in evs}
     missing = [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e["d"], norm(e["t"])) not in have]
-    print(f"  !! {k}: {len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
+    if not missing: return None
+    print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
     return first, evs + missing
 
 TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
@@ -910,7 +912,7 @@ def main():
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept, spare = [], {}
+    kept, spare, cut = [], {}, set(_load_json(os.path.join(DATA, "cut.json")) or [])
     since, failing, gone = failing_since(), {}, set()
     fs = importlib.import_module("festivals")
     for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
@@ -928,7 +930,7 @@ def main():
             failing[k], still = keep_old(k, previous, since, today)
             if still is None: gone.add(k); continue
             per[k] = still; kept.append(k); continue
-        fall = fallen(k, evs, previous, since, today) if evs else None
+        fall = fallen(k, evs, previous, since, today, k in cut) if evs else None
         if fall: failing[k], per[k] = fall; kept.append(k)
     for k in per:
         if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)

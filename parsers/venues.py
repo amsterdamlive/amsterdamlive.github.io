@@ -240,13 +240,14 @@ def fetch(path, key, today=None):
         for url in _urls(cfg, today):
             try: text, final = _net.get(url, http1=bool(cfg.get("http1")))
             except _net.Refused: raise
-            except RuntimeError:
-                if out["pages"]: break                        # a second page that is not there is no reason to lose the first
-                raise
+            except RuntimeError as ex:
+                if not out["pages"]: raise
+                if "HTTP 4" not in str(ex): _net.cut(key)
+                break                                         # a second page that is not there is no reason to lose the first
             if kind == "ics" and "BEGIN:VCALENDAR" not in text[:300]: raise RuntimeError("not a calendar")
             out["pages"].append([final, text])
         rest = cfg.get("paged") or (_pager.pattern(out["pages"][0][1], out["pages"][0][0]) if kind is None else None)      # a list that says it goes on
-        if rest: _read_on(cfg, out["pages"], today, rest)
+        if rest: _read_on(cfg, out["pages"], today, rest, key)
     if cfg.get("standing"): out["standing"] = _standing_pages(cfg, out["pages"], today)
     evs = parse(key, json.dumps(out), today, facts=False)
     if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
@@ -286,7 +287,7 @@ def _urls(cfg, today):
     return out
 
 
-def _read_on(cfg, pages, today, rest):
+def _read_on(cfg, pages, today, rest, name=None):
     """Page 2, 3, ... of a long agenda (rest: their address with {n}), until one brings nothing new that is still to come, or passes
     the dates we show. What comes after that is often an archive, where an old day without a year looks like a new one."""
     key = lambda e: (e["t"], e["d"], e.get("h"))
@@ -297,7 +298,9 @@ def _read_on(cfg, pages, today, rest):
         except _net.Refused:
             if cfg.get("paged"): raise
             break                                             # found by itself: the pages before it are what this site gives
-        except RuntimeError: break
+        except RuntimeError as ex:
+            if "HTTP 4" not in str(ex): _net.cut(name)         # no page 7 is the end of the list, no answer is not
+            break
         new = [e for e in _page(cfg, [[final, text]], today) if key(e) not in seen and (e.get("ed") or e["d"]) >= today.isoformat()]
         if not new: break
         pages.append([final, text]); seen |= {key(e) for e in new}

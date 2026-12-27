@@ -250,7 +250,13 @@ def fetch_iamsterdam(status, max_pages=300):
     pages = min(max_pages, total // 16 + 2)
     with cf.ThreadPoolExecutor(6) as ex:
         res = list(ex.map(get, range(2, pages + 1)))
-    bad = [p for p, c, _ in res if c != "200"]
+    bad = []
+    for p in [p for p, c, _ in res if c != "200"]:        # once more, one at a time
+        time.sleep(1.0)
+        if len(bad) >= 5 or get(p)[1] != "200": bad.append(p)
+    if bad:
+        import _net
+        _net.cut("iamsterdam")
     status["iamsterdam"] = f"ok ({pages} pages{', %d failed' % len(bad) if bad else ''})"
     fetch_iamsterdam_ballet(status, d)
 
@@ -539,6 +545,7 @@ def main():
     run_jobs(tracked(longest_first(jobs, before)), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
     json.dump({**before, **{k: round(v) for k, v in times.items()}}, open(SECONDS, "w"), indent=0, sort_keys=True)
     import _net
+    with open(os.path.join(DATA, "cut.json"), "w") as f: json.dump(sorted(_net.CUT), f)       # half a list: see build.fallen
     _net.save()                                           # which sites refused us, and until when they get a rest
     json.dump({"fetched": today.isoformat(), "status": status, "seconds": {k: round(v) for k, v in times.items()}},
               open(os.path.join(DATA, "fetch_status.json"), "w"), indent=1)
