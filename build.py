@@ -142,16 +142,16 @@ AGENDAS = importlib.import_module("agendas")          # agendas that list many v
 SOURCES.update(AGENDAS.sources())
 AGG |= set(AGENDAS.AGENDAS) | set(AGENDAS.YEAR)
 SOURCES.update(importlib.import_module("festivals").sources())
-NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
-         "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
-         "weekly": "Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head: standing nights from each venue's site, check before you go",
-         "watkanikdoen": "national protest agenda, Amsterdam actions only, translated to English",
-         "rightsforum": "national Palestine actions agenda, Amsterdam only, translated to English",
-         "xr": "national agenda, Amsterdam events only, translated to English",
-         "socialisme": "national agenda, Amsterdam entries only, translated to English",
-         "activismeagenda": "national activist agenda, Amsterdam entries only, translated to English",
-         "aktieagenda": "national grassroots action agenda, Amsterdam entries only, translated to English",
-         "paradiso": "only the next few days are on their page; later dates come from I amsterdam", "amsterdamcal": "city sessions and meetings: council and district meetings show always, neighbourhood sessions only under Community or in search"}
+NOTES = {"filmladder": "big cinema chains, about a week ahead","kriterion": "via Cineville, only a week or two ahead", "artis": "the same programme every day, no events with a date",
+         "wethepeople": "check their page for the next event", "aralez": "their site blocks automatic readers, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "listed through radar.squat.net",
+         "weekly": "weekly nights at Jazz Café Alto, MKZ, De Trut, Robin Food Kollektief and The Queen's Head, check before you go",
+         "watkanikdoen": "national protest agenda, only Amsterdam, translated into English",
+         "rightsforum": "national agenda of actions for Palestine, only Amsterdam, translated into English",
+         "xr": "national agenda, only Amsterdam, translated into English",
+         "socialisme": "national agenda, only Amsterdam, translated into English",
+         "activismeagenda": "national activist agenda, only Amsterdam, translated into English",
+         "aktieagenda": "national agenda of grassroots actions, only Amsterdam, translated into English",
+         "paradiso": "only the next few days are on their page; later dates come from I amsterdam", "amsterdamcal": "council and district meetings, and neighbourhood sessions (pick only Community, or search)"}
 
 NOTES.update(AGENDAS.notes())
 NL = set("de het een en van voor met over wat hoe waarom jouw je jij niet ook naar uit bij als wordt worden zijn onze ons wij we leer leren samen avond middag lezing gesprek voorstelling kinderen jeugd verhaal nieuwe zonder tegen door dan kan maar deze dit welkom spreekuur buurt".split())

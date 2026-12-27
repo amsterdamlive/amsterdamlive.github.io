@@ -18,7 +18,7 @@
   "sat": "10:00-18:00",
   "sun": "10:00-18:00",
   "src": "https://www.stedelijk.nl/en/visit",
-  "note": "No entry after 17:45"
+  "note": "Last entry 17:45"
  },
  "Het Scheepvaartmuseum": {
   "mon": "10:00-17:00",
@@ -39,7 +39,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://www.allardpierson.nl/en/visit/",
-  "note": "Closed 25 Dec, 1 Jan and King's Day"
+  "note": "Closed on 25 Dec, 1 Jan and King's Day"
  },
  "De Nieuwe Kerk Amsterdam": {
   "mon": "10:00-17:00",
@@ -50,7 +50,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://nieuwekerk.nl/en/",
-  "note": "Last entry 16:30. A few closing days, see site"
+  "note": "Last entry 16:30. Closed on some days, check the site"
  },
  "Arcam": {
   "mon": "closed",
@@ -70,7 +70,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://straatmuseum.com/",
-  "note": "Different hours on some days"
+  "note": "Other hours on some days, check the site"
  },
  "Museum Ons' Lieve Heer op Solder": {
   "mon": "10:00-18:00",
@@ -81,7 +81,7 @@
   "sat": "10:00-18:00",
   "sun": "10:00-18:00",
   "src": "https://opsolder.nl/en/opening-hours/",
-  "note": "Opens 11:00 on the first Sunday of the month (Sep to Jun)"
+  "note": "Opens at 11:00 on the first Sunday of the month (Sep to Jun)"
  },
  "Joods Museum": {
   "mon": "11:00-17:00",
@@ -92,7 +92,7 @@
   "sat": "11:00-17:00",
   "sun": "11:00-17:00",
   "src": "https://jck.nl/en/plan-your-visit",
-  "note": "Holidays and exceptions on the site"
+  "note": "Other hours on holidays, check the site"
  },
  "Museum of the Canals": {
   "mon": "12:00-17:00",
@@ -103,7 +103,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://grachten.museum/en/visit/",
-  "note": "Closed 25 Dec, 1 Jan, 27 April"
+  "note": "Closed on 25 Dec, 1 Jan and King's Day"
  },
  "Grachtenmuseum Amsterdam": {
   "mon": "12:00-17:00",
@@ -114,7 +114,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://grachten.museum/en/visit/",
-  "note": "Closed 25 Dec, 1 Jan, 27 April"
+  "note": "Closed on 25 Dec, 1 Jan and King's Day"
  },
  "Oude Kerk Amsterdam": {
   "mon": "10:00-18:00",
@@ -155,7 +155,7 @@
   "sat": "11:00-19:00",
   "sun": "11:00-19:00",
   "src": "https://www.melkweg.nl/en/expo/",
-  "note": "Expo entrance Marnixstraat 409, free"
+  "note": "Hours of the Expo, free entry at Marnixstraat 409"
  },
  "Van Gogh Museum": {
   "mon": "09:00-17:00",
@@ -218,7 +218,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://www.rembrandthuis.nl/en/plan-your-visit/visitor-information/opening-hours-fees/",
-  "note": "Until 18:00 from 19 Dec; holiday hours on the site"
+  "note": "Open until 18:00 from 19 Dec. Holiday hours are on the site"
  },
  "Arti et Amicitiae": {
   "mon": "closed",
@@ -229,7 +229,7 @@
   "sat": "12:00-17:00",
   "sun": "12:00-17:00",
   "src": "https://arti.nl/openingstijden/",
-  "note": "Exhibition hours"
+  "note": "Hours of the exhibitions"
  },
  "Stadsmuseum Weesp": {
   "tue": "11:00-17:00",
@@ -358,7 +358,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://www.dehortus.nl/en/bezoek/",
-  "note": "Closed 25 Dec and 1 Jan"
+  "note": "Closed on 25 Dec and 1 Jan"
  },
  "Beeld & Geluid": {
   "mon": "closed",
@@ -380,7 +380,7 @@
   "sat": "12:00-18:00",
   "sun": "12:00-18:00",
   "src": "https://framerframed.nl/en/contact/",
-  "note": "Free entry. Closed on some days, see site"
+  "note": "Free entry. Closed on some days, check the site"
  },
  "NDSM Fuse": {
   "mon": "closed",
@@ -401,7 +401,7 @@
   "sat": "07:00-01:00",
   "sun": "07:00-01:00",
   "src": "https://dehallen-amsterdam.nl/en/visit/",
-  "note": "The passage itself. Shops and events keep their own hours"
+  "note": "Hours of the passage. Shops and events have their own hours"
  },
  "De Hallen Amsterdam": {
   "mon": "07:00-01:00",
@@ -412,6 +412,6 @@
   "sat": "07:00-01:00",
   "sun": "07:00-01:00",
   "src": "https://dehallen-amsterdam.nl/en/visit/",
-  "note": "The passage itself. Shops and events keep their own hours"
+  "note": "Hours of the passage. Shops and events have their own hours"
  }
 }

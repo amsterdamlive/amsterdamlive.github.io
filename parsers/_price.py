@@ -82,6 +82,9 @@ def tidy(p):
     s = str(p).strip()
     if re.fullmatch(r"sold ?out|uitverkocht", s, re.I):
         return None, True
+    if not re.search(r"\w", s):                            # '€-': the source has no price yet
+        return None, False
+    s = re.sub(r"^(€\d+(?:,\d\d)?) to €(\d+(?:,\d\d)?)$", r"\1-\2", s)
     if _STD.match(s):
         return s, False
     if _NOT_A_PRICE.search(s):

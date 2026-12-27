@@ -13,6 +13,8 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 MAX_PAGES = 40
 AMS = re.compile(r"\bamsterdam\b", re.I)
 ONLINE = re.compile(r"\bonline\b|\bzoom\b", re.I)
+CLOCK = re.compile(r"^([01]?\d|2[0-3])(?:[.:]([0-5]\d)(?:\s?u(?:ur)?\b\.?)?|\s?u(?:ur)?\b\.?)(?:\s*[–—|-]\s+|\s*$)", re.I)      # an hour in front of the title
+ACTION = re.compile(r"protest|demonstrat|vigil|\b(?:wake|mars|march|vlaggen)\b", re.I)
 
 
 def fetch(out, today=None):
@@ -53,6 +55,8 @@ def parse(text, today):
         except ValueError: continue
         if d < today or it.get("id") in seen: continue
         seen.add(it.get("id"))
+        told = CLOCK.match(title)                   # "16:30u – Vlaggen4Palestina": the organiser's own hour; the one in the agenda is often wrong
+        if told: title = title[told.end():].strip()
         seg = None                                  # "Title | Place, Amsterdam" or "Title – Place, Amsterdam": the tail is the place
         m = re.match(r"^(.*?)\s+[|–-]\s+([^|–]*amsterdam[^|–]*)$", title, re.I)
         if m: title, seg = m.group(1).strip(), m.group(2).strip()
@@ -61,6 +65,9 @@ def parse(text, today):
             e["h"] = start[11:16]
             end = (it.get("end_date") or "")
             if end[:10] == start[:10] and end[11:16] not in ("23:59", e["h"]): e["eh"] = end[11:16]
+        if told:
+            e["h"] = f"{int(told[1]):02d}:{told[2] or '00'}"
+            if e.get("eh", "24:00") <= e["h"]: del e["eh"]
         # place: first bold line of the description, e.g. "Spuiplein (het Lieverdje), Amsterdam NL"
         m = re.search(r"<strong>(.*?)</strong>", it.get("description") or "", re.S)
         place = _text(m.group(1)) if m else ""
@@ -70,6 +77,9 @@ def parse(text, today):
         v = re.sub(r"^vlaggen voor palestina\s+", "", v, flags=re.I)
         e["v"] = v[:80] if v and not re.match(r"^amsterdam", v, re.I) else "Amsterdam"
         if re.match(r"^vlaggen voor palestina\b", title, re.I): e["t"] = "Vlaggen voor Palestina"   # the address is glued to the title
+        elif not title and ACTION.search(place): e["t"], e["v"] = re.split(r"[.!] ", place)[0], "Amsterdam"     # the title was only an hour, the first line says what it is
+        elif not title: e["t"] = "Protest"
+        elif ACTION.search(title) and clean(title).lower() == clean(place).lower(): pass
         elif clean(title).lower() in ("", clean(place).lower()) or re.match(r"^(station|stadhuis)\b", title, re.I):
             e["t"] = "Demonstration at " + re.sub(r"\*$", "", title).strip()   # the organiser gave only the place as the title
             e["b"] = "The organiser gives no further details."
