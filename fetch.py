@@ -57,7 +57,7 @@ PAGES = {
     "prik": "https://www.prikamsterdam.nl",
 }
 KEEP_HTML = {"cinetol", "tolhuistuin", "nieuweanita"}
-LOAD_MORE = {"tolhuistuin", "dehallen", "frascati"}
+LOAD_MORE = {"tolhuistuin", "dehallen"}
 # Agendas that load the rest of their list while you scroll: key: (address, where to save it). The plain page only holds the first few.
 SCROLL = {"bimhuis_more": ("https://www.bimhuis.nl/agenda", "bimhuis/more.html")}
 MORE_PAGES = 15          # a rendered agenda that is cut in pages is read on, up to this many
@@ -320,27 +320,6 @@ def fetch_dehallen(status):
     except Exception as ex:
         status["dehallen"] = f"paged fetch error {str(ex)[:50]}"
 
-def fetch_frascati(status):
-    """Frascati's agenda is paged (?p54_page=N, 10 productions a page) and needs a cookie jar; read every page,
-    convert to the same markdown the browser render gives, and replace the one-page render."""
-    import tempfile
-    jar = tempfile.mktemp(suffix=".cookies"); parts, seen = [], set()
-    try:
-        for n in range(1, 9):
-            url = "https://www.frascatitheater.nl/nl/agenda" + ("" if n == 1 else f"?p54_page={n}")
-            r = subprocess.run(["curl", "-sS", "-L", "--max-redirs", "8", "-m", "40", "-A", UA, "-c", jar, "-b", jar, "-w", "\n%{http_code}", url], capture_output=True, text=True)
-            body, _, code = r.stdout.rpartition("\n")
-            ids = set(re.findall(r'data-entry-id="(\d+)"', body)) if code.strip() == "200" else set()
-            if not ids - seen: break
-            seen |= ids; parts.append(to_md(body)); time.sleep(1.5)
-    except Exception as ex:
-        status["frascati"] = f"paged fetch error {str(ex)[:50]}"
-    finally:
-        if os.path.exists(jar): os.remove(jar)
-    if len(seen) >= 10:
-        open(os.path.join(DATA, "frascati.md"), "w").write("SOURCE: https://www.frascatitheater.nl/nl/agenda\n\n" + "\n\n".join(parts))
-        status["frascati"] = f"ok ({len(seen)} productions, {len(parts)} pages)"
-
 def extra_jobs(status, today, want):
     """Sources read from an API or a plain page, no browser needed, as (key, function) pairs. Each runs on its own
     thread next to the others: every source is a different site, so each site still gets one request at a time.
@@ -527,14 +506,13 @@ def main():
         if pages: asyncio.run(render_all(pages, status))
         after = []
         if not want or "dehallen" in want: after.append(("dehallen_pages", lambda: fetch_dehallen(status)))
-        if not want or "frascati" in want: after.append(("frascati_pages", lambda: fetch_frascati(status)))
         import _detail
         for key in _detail.SOURCES:
             if not want or key in want: after.append((key + "_detail", (lambda k: lambda: fetch_detail(status, today, k))(key)))
         run_jobs(after, 6, times, status)
 
     jobs = []
-    if pages or not want or want & {"dehallen", "frascati"}: jobs.append(("browser", browser_job))
+    if pages or not want or "dehallen" in want: jobs.append(("browser", browser_job))
     if not want or "iamsterdam" in want: jobs.append(("iamsterdam", lambda: fetch_iamsterdam(status)))
     if not want or "cinemas" in want:
         for name, fn in cinema_jobs(status, today): jobs.append((name, fn))

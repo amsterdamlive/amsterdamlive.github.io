@@ -28,7 +28,7 @@ def _objs(text):
         yield o
 
 def parse(text, today):
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for o in _objs(text):
         for o2 in (o if isinstance(o, list) else [o]):

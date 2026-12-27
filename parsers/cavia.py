@@ -158,7 +158,7 @@ def parse(text: str, today: date) -> list:
                 ev['eh'] = t2
             events.append(ev)
 
-    window_end = today + timedelta(days=120)
+    window_end = today + timedelta(days=240)
     out = []
     for ev in events:
         d = date.fromisoformat(ev['d'])

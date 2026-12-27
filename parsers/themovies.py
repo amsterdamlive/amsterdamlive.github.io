@@ -7,7 +7,7 @@ def parse(text, today):
     try: data = json.loads(text)
     except ValueError: return []
     if not isinstance(data, dict): return []
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for slug, m in data.items():
         if not isinstance(m, dict): continue

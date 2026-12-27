@@ -27,7 +27,7 @@ def parse(text, today):
     try: days = json.loads(text)
     except ValueError: return []
     if not isinstance(days, list): return []
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for day in days:
         try: d = datetime.date.fromisoformat(day.get("date", ""))

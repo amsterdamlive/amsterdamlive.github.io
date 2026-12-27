@@ -30,7 +30,7 @@ def _add(out, seen, e, today, end):
 
 
 def parse(text, today):
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for line in text.splitlines():
         line = line.strip()
@@ -67,7 +67,7 @@ def fetch_text(today, out_path, ua="Mozilla/5.0"):
     De Pijp: POST byday pages (<=100 per page, programme is published ~2-3 weeks ahead);
     Griffioen: GET shows.php pages (all published shows, 2 pages)."""
     import subprocess, time
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     lines = []
     page = 1
     while page <= 20:

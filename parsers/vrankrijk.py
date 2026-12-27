@@ -132,7 +132,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
         events.append(ev)
 
     window_start = today
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
     out = []
     for ev in events:
         d = datetime.date.fromisoformat(ev["d"])

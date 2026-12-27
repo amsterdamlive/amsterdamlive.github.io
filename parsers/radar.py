@@ -9,7 +9,7 @@ def venue(t):
     v=s2 or s or 'Amsterdam'
     return FIX.get(v,v)
 def parse_api(results, today):
-    out=[]; end=today+datetime.timedelta(days=120)
+    out=[]; end=today+datetime.timedelta(days=240)
     for v in results.values():
         cats=[c['name'] for c in v.get('category',[])]
         if cats and set(cats)<=SKIP: continue

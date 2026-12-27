@@ -85,7 +85,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
 
     events: list[dict] = []
     window_start = today
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
 
     for bm in BLOCK_RE.finditer(text):
         # find the month in effect at this block's position

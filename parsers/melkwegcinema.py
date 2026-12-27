@@ -21,7 +21,7 @@ def _events(text):
     return []
 
 def parse(text, today):
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for e in _events(text):
         a = e.get("attributes") or {}

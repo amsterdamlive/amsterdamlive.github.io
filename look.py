@@ -73,7 +73,7 @@ def main(keys):
             own = build.collect(today)
     for k in keys:
         said = str(status.get(k, "not in the download"))
-        print(f"\n## {k}: {said}")
+        print(f"\n## {k}: {said}", *(f"| {a}: {b}" for a, b in status.items() if a.startswith(k + "_")))
         f = os.path.join(ROOT, "_data", f"venue_{k}.json")
         if k in venues.VENUES and os.path.exists(f):
             evs = venues.parse(k, open(f).read(), today)
