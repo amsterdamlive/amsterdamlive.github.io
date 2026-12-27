@@ -655,6 +655,7 @@
     [/^· (\d+) events? across (\d+) venues?(?: · next on (\S+ \d+ \S+))?( ·)?$/, function (m) { return '· ' + m[1] + (m[1] === '1' ? ' evenement' : ' evenementen') + ' op ' + m[2] + (m[2] === '1' ? ' locatie' : ' locaties') + (m[3] ? ' · eerstvolgende ' + (tr(m[3]) || m[3]) : '') + (m[4] || ''); }],
     [/^Show all (\d+)$/, function (m) { return 'Toon alle ' + m[1]; }],
     [/^(Students|Under 30): (€[\d,.]+) from (\d\d:\d\d), if not sold out\.$/, function (m) { return (m[1] == 'Students' ? 'Studenten' : 'Onder 30') + ': ' + m[2] + ' vanaf ' + m[3] + ', als er nog plek is.'; }],
+    [/^others (.+)$/, function (m) { return 'anderen ' + (tr(m[1]) || m[1]); }],
     [/^normally (.+)$/, function (m) { return 'normaal ' + m[1]; }],
     [/^Search (\d+) venues$/, function (m) { return 'Zoek in ' + m[1] + ' locaties'; }],
     [/^Weekend, (.+)$/, function (m) { return 'Weekend, ' + (tr(m[1]) || m[1]).toLowerCase(); }],

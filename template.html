@@ -1075,10 +1075,9 @@ html.fsopen :is(#agfilters,#cinfilters,#exfilters).open .fpanel>.lrow :is(.pk,.s
 .rw .sold{border:0;padding:0;margin-left:6px;font:700 12px var(--body);text-transform:none;letter-spacing:0}
 .rw .ev .pr{font:600 14px/1.25 var(--body);color:var(--tt);min-width:0;white-space:normal}.rw .ev .pr.fr0{font-weight:700;color:#24593A}
 .rw .ev.op>:is(.k7,.pr){align-self:start;margin-top:6px}.rw .ev.op>.xacts{margin-top:0}
-.rw .pr:has(.tkt){display:grid;grid-template-columns:minmax(0,1fr);justify-items:end}   /* a cheap ticket for today: a stub with the price, a perforated line, who it is for */
-.rw .tkt{--r:3.5px;display:flex;width:max-content;margin-top:5px;font:600 12px/1 var(--body);white-space:nowrap;color:#5A4710}
-.rw .tkt>*{display:flex;align-items:center;padding:5px 8px;background:#F6E3AC;border-radius:3px 0 0 3px;-webkit-mask:radial-gradient(circle var(--r) at var(--x) 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--x) 100%,#0000 96%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--r) at var(--x) 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--x) 100%,#0000 96%,#000) bottom/100% 51% no-repeat}
-.rw .tkt>b{--x:100%;font:400 15.5px/1 var(--display);letter-spacing:.02em;color:#1C1819;border-right:1.5px dashed #C9A94F}.rw .tkt>span{--x:0;border-radius:0 3px 3px 0}
+.rw .ev .pr:has(.tkt){display:grid;grid-template-columns:minmax(0,1fr);justify-items:end}   /* a cheap ticket for today, in the event's own colour with a marker line like the venue; the normal price small under it */
+.rw .tkt{width:max-content;padding:0 3px;margin-right:-3px;white-space:nowrap;font-weight:700;font-size:1.03em;color:color-mix(in srgb,var(--td) 88%,#000);background:linear-gradient(transparent 68%,color-mix(in srgb,var(--tc) 30%,transparent) 68%)}
+.rw .oth{margin-top:3px;font:500 12px/1.3 var(--body);color:var(--soft);text-align:right}@media(min-width:701px) and (max-width:1000px){.rw .tkt{font-size:12.5px}}
 .rw .ev .det p.tkl{margin:0 0 7px;font:700 14px/1.45 var(--body);color:var(--tt)}
 .rw .det{margin:6px 0 4px}.rw .det[hidden]{display:none}
 /* Saved has no price: its icons get the room */
@@ -1349,7 +1348,7 @@ html:root .rw .ev .vlink{color:#74401D;font-weight:700}html:root .rw .ev .alink{
 html:root .rw .ev .ty,html:root .rw .lwn{font-size:13.5px}html:root .rw .ev .ty{color:color-mix(in srgb,var(--td) 78%,#000)}
 html:root .rw .nl{font-size:12px;border-color:#8A8279;color:#3A3532}
 html:root .rw .ev .ib.want:not(.saved){color:#5A534D}
-html:root .rw .tkt{font-size:13px}html:root .rw .ev .det p.tkl{font-size:15.5px}
+html:root .rw .oth{font-size:12.5px}html:root .rw .ev .det p.tkl{font-size:15.5px}
 html:root .rw .ev .det p.bl{font-size:15.5px;line-height:1.5;color:#2E2926}
 html:root .dacts :is(a,button){font-size:15px}
 /* headings, the bar with the day, the small lines on Cinema and Exhibitions */
@@ -2058,11 +2057,14 @@ function lineup(e){   // who plays, as [name, link]: the link is the DJ's own So
   if(e.s!=="ra" || !e.b) return [];   // listings from before the links
   return e.b.split(/\s*(?:,|&|\+|\bb2b\b|·)\s*/i).map(x=>x.trim().replace(/\s*\(\d+\)$/,"")).filter(x=>x && x.length<40 && !/^(tba|tbc|more|and more|\+?\d+ more|hosted by.*)$/i.test(x)).map(x=>[x,""]);
 }
-/* A cheap ticket sold only on the day itself (deals.py), until the event starts. The row shows a small ticket when it beats
+/* A cheap ticket sold only on the day itself (deals.py), until the event starts. The row shows it when it beats
    the price this visitor sees; the opened row always says from when. */
 const DEALW = {student:["Students","students"], u30:["Under 30","under 30"]};
 const dealOn = e => e.dl && DEALW[e.dl.w] && !e.so && e.d===todayIso && e.h>pad(amsNow().getHours())+":"+pad(amsNow().getMinutes());
-const dealT = e => { if(!dealOn(e)) return ""; const lo=lowPrice(myPrice(e)[0]); return lo===null||lowPrice(e.dl.p)<lo ? `<span class="tkt"><b>${esc(e.dl.p)}</b> <span>${DEALW[e.dl.w][1]}</span></span>` : ""; };
+const dealT = (e,pt,pn) => {   // "€11 under 30", and under it what everyone else pays; "" when there is no deal, or a price with a pass beats it
+  if(!dealOn(e)) return ""; const [mp,who]=myPrice(e), lo=lowPrice(mp); if(lo!==null&&lowPrice(e.dl.p)>=lo) return "";
+  return `<div class="pr"><span class="tkt"><b>${esc(e.dl.p)}</b> <span>${DEALW[e.dl.w][1]}</span></span>${!pt?"":`<span class="oth">${who?`<span>${esc(pt)}</span> <span>${esc(pn)}</span>`:"others "+esc(pt)}</span>`}</div>`;
+};
 const dealH = e => dealOn(e) ? `<p class="tkl">${DEALW[e.dl.w][0]}: ${esc(e.dl.p)} from ${esc(e.dl.h)}, if not sold out.</p>` : "";
 const djH = ([n,u]) => {   // a DJ without a page we know: their name on SoundCloud, so every name works the same
   const own=/^https?:\/\//.test(u||"");
@@ -2145,7 +2147,7 @@ function eventRow(e,more,nt){   // nt: under a heading that already says "All da
     th:upH(ttH(e,SOURCES[e.s]),e.t)+(e.so?'<span class="sold">Sold out</span>':""),
     m:[venueLink(e.v),areaLink(e.ar),nt&&till,moreH(more),e.lb&&`<span class="lbl">${esc(e.lb)}</span>`,e.fest&&`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${deep(festCol(e.fest))}" title="Show only ${esc(e.fest)}">${esc(e.fest.replace(/\s+festival$/i,""))}</button>`,
       myPrice(e)[1]==="stadspas"&&e.spu&&`<a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`],
-    k:type+labs+langH(e)+passMark(e), pr:`<div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):state.price!==null?'<span class="nop">No price</span>':""}${dealT(e)}</div>`,
+    k:type+labs+langH(e)+passMark(e), pr:dealT(e,pt,pn)||`<div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):state.price!==null?'<span class="nop">No price</span>':""}</div>`,
     det:detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>${shareOf(e)}`), acts:bmH(WS().has(wkey(e)),i)+tgH};
 }
 function listH(list,o={}){   // o.nt: no time column, o.day: the list of one date among others, where a few events share one block
