@@ -63,6 +63,14 @@ def _pass_on(keep, copy, fill_gaps):
     if copy.get("qr"): keep["qr"] = 1
 
 
+def _whole(own):
+    """The last day of a venue's own programme when that is complete, else "". Eight evenings of one play say little about the other nights, and
+    neither does an organiser who hires the hall now and then: one source needs MANY different titles, or four times as many evenings."""
+    by = {}
+    for e in own: by.setdefault(e["s"], []).append(e)
+    return max((max(e["d"] for e in es) for es in by.values() if len({e["t"] for e in es}) >= MANY or len(es) >= 4 * MANY), default="")
+
+
 def settle(per, stale, rank, same_venue, fill_gaps):
     """Take out of the agendas what another source has. per: {source: events}; stale: sources showing kept events this run.
     Three reasons to take an event out: the same show is listed at the venue; the venue's slot at that time is taken by
@@ -79,7 +87,7 @@ def settle(per, stale, rank, same_venue, fill_gaps):
         def at(v):
             if v not in match: match[v] = [e for w, evs in by_venue.items() if same_venue({"v": v}, {"v": w}) for e in evs]
             return match[v]
-        left, out = [], 0
+        left, out, ends = [], 0, {}
         for e in mine:
             here = at(e.get("v") or "")
             if e.get("c") == "exhibition" or e.get("ed"):
@@ -92,8 +100,8 @@ def settle(per, stale, rank, same_venue, fill_gaps):
             hit = [x for x in day if alike(x["t"], e["t"]) and _near(x, e) is not False]
             if not hit and e.get("pa"): hit = [x for x in day if _near(x, e) and x.get("c") != "film"][:1] if len([x for x in day if _near(x, e)]) == 1 else []
             if hit: _pass_on(min(hit, key=lambda x: abs(_mins(x["h"]) - _mins(e["h"])) if x.get("h") and e.get("h") else 0), e, fill_gaps); out += 1; continue
-            own = [x for x in here if rank(x["s"]) == 0 and x["s"] not in stale and x.get("c") != "film"]
-            full = len(own) >= MANY and e["d"] <= max(x["d"] for x in own)
+            if e.get("v") not in ends: ends[e.get("v")] = _whole([x for x in here if rank(x["s"]) == 0 and x["s"] not in stale and x.get("c") != "film"])
+            full = e["d"] <= ends[e.get("v")]
             slot = key in LAST and any(_near(x, e) is not False for x in day)
             if full or slot: out += 1; continue
             left.append(e)
