@@ -1314,6 +1314,7 @@ body:is(.mapopen,.touring,:has(.mapwrap)) #hs,html.fsopen #hs{display:none}
 @media(max-width:700px){html.hson #totop{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 14px)!important}html.hson #savednote{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 16px)}html.hson body{padding-bottom:calc(56px + var(--hsh,0px))}}
 @media(prefers-reduced-motion:reduce){#hs{transition:none}}
 </style>
+<script src="app.js"></script>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -1865,16 +1866,36 @@ function route(push){
   document.title = CUR==="agenda" ? "Amsterdam Live: what's on in Amsterdam" : `${TTL[CUR]}, Amsterdam Live`;
 }
 let LATE=false;
+/* One event or exhibition has its own address, made from its title and place: #agenda/2026-12-31/some-title-at-some-venue, #exhibitions/some-title-at-some-museum.
+   The page opens there with no filters on, unfolds it and scrolls to it. Not in the listings any more: you see the day. */
+const slug=(t,n)=>{ const s=plain(t).replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,""); return s.length<=n?s:s.slice(0,n+1).replace(/-[^-]*$/,"").slice(0,n); };
+const linkOf=e=>slug(e.t,60)+"-at-"+(slug(e.v||"",40)||"amsterdam");
+const shareOf=e=>shareH(e.c==="exhibition"?"#exhibitions/"+linkOf(e):`#agenda/${e.d<todayIso?todayIso:e.d}/${linkOf(e)}`,e.t);
+let GOTO=null;   // {tab, link}: what to open once it is on the page
+function goTo(){
+  if(!GOTO||GOTO.tab!==CUR) return;
+  const {tab,link}=GOTO, exh=tab==="exh", sel=exh?"#exlist [data-k]":"#aglist .ev";
+  const find=()=>{ const ks=exh&&new Set(EXH.filter(e=>linkOf(e)===link).map(keyOf)); return [...document.querySelectorAll(sel)].find(r=>r.offsetParent&&(exh?ks.has(r.dataset.k):linkOf(VISIBLE[r.querySelector(".want")?.dataset.i]||{})===link)); };
+  let r=find();
+  if(!r&&FOLD.size){ const f=[...FOLD]; FOLD.clear(); (exh?renderExh:render)(); r=find(); if(!r){ f.forEach(x=>FOLD.add(x)); (exh?renderExh:render)(); } }   // it may sit in a group you folded
+  if(!r){ if(FULL) GOTO=null; return; }
+  GOTO=null;
+  if(exh){ xOpen=r.dataset.k; exPlace(); r=document.querySelector("#exlist .xd3"); if(!r) return; }
+  else if(!r.classList.contains("op")) r.querySelector(".tg").click();
+  const go=()=>scrollTo(0,Math.max(0,r.getBoundingClientRect().top+scrollY-tabH0()-(innerWidth<=700?110:70))); go(); const t=Date.now(); setTimeout(()=>{ if(TOUCHED<t&&r.isConnected) go(); },500);   // once more when the fonts are in
+}
+const tabH0=()=>document.querySelector("nav.tabs")?.offsetHeight||0;
 function applyHash(ev){
   const [path,f]=(location.hash||"").replace(/^#/,"").split(/\?(.*)/s), seg=path.split("/").filter(Boolean);
   if(seg[0]==="tour") return;
   let tab=UNSLUG[seg[0]]||"agenda"; if(tab==="exh"&&seg[1]==="my-list")tab="mine";   // the address My list had before
+  const link=(tab==="agenda"||tab==="exh")&&seg.slice(1).find(x=>/.-at-./.test(x)); GOTO=null; try{ if(link) GOTO={tab,link:decodeURIComponent(link)}; }catch(e){}
   ROUTING=true;
   if(!FULL&&!["agenda","src",DATA.tab].includes(tab)){ LATE=true; showTab(tab); return; }   // read again in allIn: its filters can only be checked against all listings
   try{
-    if(FTAB[tab]&&(f||ev)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
+    if(FTAB[tab]&&(f||ev||GOTO)) filtersFrom(tab,f||"");   // a first visit without filters in the address keeps the saved ones
 
-    const wke=seg.includes("weekend")?weekend():null, day=wke?wke[0]:seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x)), nd=wke?wke[1]:day?+(seg.join("/").match(/\b([23])-days/)||[])[1]||1:1;
+    const wke=seg.includes("weekend")?weekend():null, day=wke?wke[0]:seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x)), nd=wke?wke[1]:day?+(seg.find(x=>/^[23]-days$/.test(x))||"1")[0]:1;
     if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso,true); state.n=nd; if(upcoming()) scrollDay("#days"); }
     if(tab==="cin"){ cinState.day=day||""; cinState.n=nd; }
     if(tab==="exh") exState.per=seg.includes("venues")||seg.includes("map");
@@ -1882,7 +1903,7 @@ function applyHash(ev){
     if(tab==="ade" && $("#tab-ade").hidden){ showTab("agenda"); return; }
     showTab(tab); if(tab==="agenda") scrollDay("#days");
   } finally { ROUTING=false; }
-  route(false);
+  route(false); goTo();
 }
 addEventListener("popstate",applyHash);
 $(".skip").addEventListener("click",ev=>{ ev.preventDefault(); const l=$("#"+({agenda:"aglist",cin:"cinlist",exh:"exlist",mine:"minelist",ade:"adelist"}[CUR]||"srcnew")); l.tabIndex=-1; l.setAttribute("role","region"); l.setAttribute("aria-label",$("#view-"+CUR+" h2").textContent); l.style.outline="none"; l.style.scrollMarginTop="120px"; l.focus(); });
@@ -2067,7 +2088,7 @@ function eventRow(e,more,nt){   // nt: under a heading that already says "All da
     m:[venueLink(e.v),areaLink(e.ar),nt&&till,moreH(more),e.lb&&`<span class="lbl">${esc(e.lb)}</span>`,e.fest&&`<button type="button" class="fest" data-fest="${esc(e.fest)}" style="--fc:${deep(festCol(e.fest))}" title="Show only ${esc(e.fest)}">${esc(e.fest.replace(/\s+festival$/i,""))}</button>`,
       myPrice(e)[1]==="stadspas"&&e.spu&&`<a class="spd" href="${esc(e.spu)}" target="_blank" rel="noopener">deal &#8599;</a>`],
     k:type+labs+langH(e)+passMark(e), pr:`<div class="pr${pc}">${pt?esc(pt)+(pn?`<small>${esc(pn)}</small>`:""):state.price!==null?'<span class="nop">No price</span>':""}</div>`,
-    det:detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>`), acts:bmH(WS().has(wkey(e)),i)+tgH};
+    det:detH(e,`<a class="cal" href="#" data-i="${i}" target="_blank" rel="noopener">${CAL_ICON}<span>Add to calendar</span></a>${shareOf(e)}`), acts:bmH(WS().has(wkey(e)),i)+tgH};
 }
 function listH(list,o={}){   // o.nt: no time column, o.day: the list of one date among others, where a few events share one block
   const G=[]; sessions(list).forEach(({e,more})=>{ const k=o.day&&list.length<8?"":(e.h||"").slice(0,2); if(!G.length||G.at(-1).k!==k) G.push({k,r:[]}); G.at(-1).r.push(eventRow(e,more,o.nt)); });
@@ -2924,7 +2945,7 @@ function exCard(e){   // the opened exhibition
     <div class="ev xr xdb"><h3><a class="tt" href="${esc(e.u||src?.url||"#")}" target="_blank" rel="noopener">${esc(exTitle(e))}</a></h3>
     <p class="xdm"><b>${dates}</b>${SEP}<span>${leftH(leftText(e),e.ed)}</span>${SEP}${venueLink(e.v)}${e.ar?SEP+areaLink(e.ar,"ex.pickarea"):""}${pt?`${SEP}<b>${esc(pt)}</b>`:""}${SEP}<span style="color:${deep(tc)};font-weight:800">${esc(tl)}</span></p>
     ${tail||d?`<p class="xdt${xMore?"":" cut"}">${esc([tail,d].filter(Boolean).join(". "))}</p><button type="button" class="xdr" data-a="ex.more" aria-expanded="${xMore}">${xMore?"less":"more"}</button>`:""}
-    <div class="dacts">${bmH(saved,i)}<button type="button" class="xcal" data-i="${i}">${CAL_ICON}<span>Add to calendar</span></button><button type="button" class="seenb" data-i="${i}" aria-pressed="false">${SEEN_IN}</button></div>
+    <div class="dacts">${bmH(saved,i)}<button type="button" class="xcal" data-i="${i}">${CAL_ICON}<span>Add to calendar</span></button>${shareOf(e)}<button type="button" class="seenb" data-i="${i}" aria-pressed="false">${SEEN_IN}</button></div>
     ${more.length?`<p class="xmo">Also here: ${more.slice(0,5).map(x=>`<button type="button" data-a="ex.go" data-v="${esc(keyOf(x))}">${esc(exTitle(x))}</button>`).join(", ")}</p>`:""}</div>
     <div class="xnv"><button type="button" data-a="ex.step" data-v="-1" aria-label="Previous exhibition"${at<=0?" disabled":""}>‹</button><button type="button" data-a="ex.step" data-v="1" aria-label="Next exhibition"${at===xLeft.length-1?" disabled":""}>›</button><button type="button" data-a="ex.close" aria-label="Close">×</button></div></div>`;
 }
@@ -3334,6 +3355,7 @@ function allIn(D){
   const rows=()=>[...view.querySelectorAll(".ev")].filter(r=>r.querySelector(".tt")), id=r=>r.querySelector(".t")?.textContent+r.querySelector(".tt").href+r.querySelector(".tt").textContent, open=new Set(rows().filter(r=>r.classList.contains("op")).map(id));
   if(CUR==="agenda"){ drawDays(); render(); updArrows($("#days")); } else if(CUR!=="src"){ showTab(CUR); }
   if(open.size) rows().forEach(r=>{ if(open.has(id(r))&&!r.classList.contains("op")) r.querySelector(".tg")?.click(); });
+  goTo();
   if(had>=0&&!view.contains(document.activeElement)) keys()[had]?.focus({preventScroll:true});
 }
 /* Work that can be done beforehand, in small bites, so the page keeps reacting. */

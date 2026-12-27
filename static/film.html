@@ -59,7 +59,7 @@ nav.tabs a.on{background:#151213;color:#fff;box-shadow:inset 0 -4px 0 var(--hred
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .btns a,.btns button{all:unset;cursor:pointer;height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--ink);background:var(--card);font:800 12.5px var(--body)}
 .btns .pri{background:var(--ink);color:#fff}
-.btns .sv{gap:7px}.btns .sv svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
+.btns :is(.sv,.shr){gap:7px}.btns :is(.sv,.shr) svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
 .btns a:hover,.btns button:hover{background:var(--hred);border-color:var(--hred);color:#fff}
 #trailer{grid-column:1/-1;border-top:1.5px solid var(--ink);background:#111}
 #trailer{position:relative}#trailer video{display:block;width:100%;max-height:70vh;min-height:200px}#trailer p{position:absolute;left:0;right:0;top:calc(50% - 40px);margin:0;text-align:center;color:#fff;font:700 14px var(--body);pointer-events:none}
@@ -197,7 +197,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .lrow button:not(.on):hover{background:#BDB6A9}.lrow button.on{background:#E3DFD8;color:#A3241C;font-weight:700}
 .lrow .pn{flex:1 1 0;min-width:0;font:500 13px/1.35 var(--body);color:#57524C;padding:0 9px}.lrow .pn a{color:var(--ink)}
 @media(max-width:700px){.one .w{height:44px;font-size:15px}.lrow{padding:10px 5px 12px;gap:2px}.lrow button{min-height:42px;font-size:15px}.lrow button em{font-size:13px}.lrow.ar{display:grid;grid-template-columns:1fr 1fr}.lrow .pn{flex:1 0 100%;padding-top:6px}}
-</style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a class="on" href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
@@ -301,7 +301,7 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
     ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${deep(GCOL[x]||'#8A857F')}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
     ${facts.length?`<dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
     ${syn?`<p class="syn">${esc(syn)}</p>`:''}
-    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>
+    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button>${shareH('film.html#'+encodeURIComponent(KEY),title)}<a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>
     <p class="ext"><span>More on</span>${info.cv?`<a href="https://www.cineville.nl/films/${encodeURIComponent(info.cv)}" target="_blank" rel="noopener">Cineville</a>`:''}<a href="${im}" target="_blank" rel="noopener">IMDb</a><a href="${lb}" target="_blank" rel="noopener">Letterboxd</a></p></div>`;
   // Saved: kept in this browser, the same list as on the main page
   { const b=$('#svb'), id='film|'+KEY, get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-want')||'[]'); }catch(e){ return []; } };

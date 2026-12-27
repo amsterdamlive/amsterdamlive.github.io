@@ -45,7 +45,7 @@ nav.tabs a:first-child{border-left:0}nav.tabs a:hover{background:#383334;color:#
 .mixk span{display:inline-flex;align-items:center;gap:5px}.mixk i{width:8px;height:8px;display:inline-block}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .btns a,.btns button{all:unset;cursor:pointer;height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--ink);background:var(--card);font:800 12.5px var(--body)}
-.btns .sv{gap:7px}.btns .sv svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
+.btns :is(.sv,.shr){gap:7px}.btns :is(.sv,.shr) svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
 .btns a:hover,.btns button:hover{background:var(--hred);border-color:var(--hred);color:#fff}
 #vmap{min-height:260px;border-left:1.5px solid var(--ink);background:#E6E2D8}
 #vmap .leaflet-tile-pane{filter:grayscale(1) contrast(1.1) brightness(1.04)}
@@ -138,7 +138,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 @media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw!important}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
-</style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
@@ -217,7 +217,7 @@ Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>
   // buttons
   const site=(i&&i.url)||((D.sources||{})[any.s]||{}).url||'';
   const route=any.la?`https://www.google.com/maps/dir/?api=1&destination=${any.la},${any.lo}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BASE+' Amsterdam')}`;
-  $('#btns').innerHTML=`<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#saved" hidden>See all saved</a><a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a>`+(site?`<a href="${esc(site)}" target="_blank" rel="noopener">Website &#8599;</a>`:'');
+  $('#btns').innerHTML=`<button type="button" class="sv" id="svb"></button><a class="more" id="svl" href="index.html#saved" hidden>See all saved</a>${shareH('venue.html#'+encodeURIComponent(V),V)}<a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a>`+(site?`<a href="${esc(site)}" target="_blank" rel="noopener">Website &#8599;</a>`:'');
   // My places: kept in this browser, shown on My list with what is coming up there
   { const b=$('#svb'), get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-places')||'[]'); }catch(e){ return []; } };
     const show=()=>{ const on=get().includes(BASE); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'In my places':'Save to my places'}`; $('#svl').hidden=!on; };

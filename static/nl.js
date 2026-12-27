@@ -25,6 +25,8 @@
  "Skip to the listings": "Naar het overzicht",
  "Agenda, Cinema, Exhibitions": "Agenda, Bioscoop, Exposities",
  "Select all": "Kies alles",
+ "Copy link": "Kopieer link",
+ "Link copied": "Link gekopieerd",
  "Undo remove": "Zet terug",
  "List, map, saved": "Lijst, kaart, bewaard",
  "Show fewer": "Toon minder",
