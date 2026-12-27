@@ -47,6 +47,7 @@ ISO = re.compile(r"\b(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)(?!\d)")
 NUM = re.compile(_WD.format("a") + r"(?<![\d.:€/-])(?P<d>\d{1,2})(?P<sep>[-./])(?P<m>\d{1,2})(?:(?P=sep)(?P<y>20\d\d|\d\d))?(?![\d:]|[-./]\d|\s*(?:uur|u\b|h\b|hrs|am\b|pm\b))", re.I)
 LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)
 SPAN1 = re.compile(rf"(?<![\d.:€])(\d{{1,2}})\s*(?:-|–|—|t/m|tot en met|tot|until|till|to)\s*(?=\d{{1,2}}\s+(?:{_M})\b)", re.I)          # "9 - 12 januari"
+AND_DAYS = re.compile(r"(?P<ds>(?:\s*,\s*\d{1,2}\b)*\s*(?:&|\band|\+)\s*\d{1,2})(?!\d|[:.]\d|\s*(?:[ap]\.?m\b|uur|u\b|h\b|hrs|years|jaar))(?:,?\s*(?P<y>20\d\d)\b)?", re.I)
 TO = re.compile(r"^\s*(?:,?\s*\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
 UNTIL = re.compile(r"(?:\bt/m|\btot en met|\btot|\buntil|\btill|\bon view until|\bthrough|\bclos(?:es|ing)|\bends?)\s*:?\s*(?:\w+\s+)?$", re.I)
 _AP = r"\s*(?P<ap{0}>[ap])\.?m\b\.?"
@@ -100,10 +101,25 @@ def _date(m, today, dayfirst=True):
     return _year(day, mo, today, wd)
 
 
+SPACED = re.compile(r"(?<![\d/])(\d{1,2}) ?/ ?(\d{1,2}) ?/ ?(20\d\d)(?!\d)")
+WD_NUM = re.compile(rf"\b({_W})\b(\.?,? +)(\d\d) (\d\d) (\d\d)(?![\d:.]| \d)", re.I)
+
+
+def _joined(txt):
+    """"07 / 01 / 2027" and "Sun 10 01 27" as 07/01/2027 and 10/01/27, at the same places in the text. Bare numbers only count when the weekday agrees."""
+    txt = SPACED.sub(lambda m: "/".join(m.groups()).ljust(len(m.group(0))), txt)
+    def bare(m):
+        wd, gap, d, mo, y = m.groups()
+        good = _ok(2000 + int(y), int(mo), int(d)) and date(2000 + int(y), int(mo), int(d)).weekday() == WEEKDAYS[wd.lower()]
+        return f"{wd}{gap}{d}/{mo}/{y}" if good else m.group(0)
+    return WD_NUM.sub(bare, txt)
+
+
 def dates_in(txt, today, dayfirst=True):
     """[(position, end, date, is_end_of_a_run)] in reading order."""
+    if dayfirst: txt = _joined(txt)
     sure = {}
-    hits, taken = [], []
+    hits, taken, also = [], [], []
     for rx in (ISO, DMY, MDY, NUM):
         for m in rx.finditer(txt):
             if rx is NUM:
@@ -111,11 +127,18 @@ def dates_in(txt, today, dayfirst=True):
                 if not m.group("y") and m.group("sep") == "-" and not m.group("wa"): continue        # 5-10 is a range of something
             if any(a < m.end() and m.start() < b for a, b in taken): continue
             d = _date(m, today, dayfirst)
-            taken.append((m.start(), m.end()))
+            end = m.end()
+            more = AND_DAYS.match(txt, end) if rx is MDY and d and not m.group("y") else None      # "May 2 & 3, 2027"
+            if more:
+                end = more.end()
+                if more.group("y") and _ok(int(more.group("y")), d.month, d.day): d = d.replace(year=int(more.group("y")))
+                for n in re.findall(r"\d{1,2}", more.group("ds")):
+                    if _ok(d.year, d.month, int(n)) and int(n) > d.day: also.append([m.start(), m.start(), d.replace(day=int(n)), False])
+            taken.append((m.start(), end))
             if d:
-                hits.append([m.start(), m.end(), d, False])
+                hits.append([m.start(), end, d, False])
                 g = m.groupdict()
-                sure[m.start()] = 2 if g.get("y") or g.get("yy") else 1 if g.get("wa") else 0
+                sure[m.start()] = 2 if g.get("y") or g.get("yy") or more and more.group("y") else 1 if g.get("wa") else 0
     hits.sort()
     for a, b in zip(hits, hits[1:]):                          # "19 september - 20 december 2026": the year at the end counts for both
         if sure[a[0]] < 2 and sure[b[0]] == 2 and TO.match(txt[a[1]:b[0]]):
@@ -131,7 +154,7 @@ def dates_in(txt, today, dayfirst=True):
         if i and TO.match(between) and h[2] > hits[i - 1][2]: h[3] = True
         elif i and not between.strip() and sure[h[0]] == sure[hits[i - 1][0]] == 2 and h[2] > hits[i - 1][2]: h[3] = True      # "17.09.2026 21.03.2027"
         elif UNTIL.search(txt[max(0, h[0] - 30):h[0]]): h[3] = True
-    extra = []
+    extra = [x for x in also if x[0] in {h[0] for h in hits}]
     for h in hits:                                           # "22, 23 & 24 oktober" and "9 - 12 januari"
         for rx, span in ((LIST, False), (SPAN1, True)):
             for m in rx.finditer(txt):
@@ -355,10 +378,14 @@ SHORT = re.compile(r"(?<![\d.:€])(\d{1,2})\.(0?[1-9]|1[0-2])(?![\d:]|[.,]\d)")
 MNAME = ["", "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
 
 
-def _when_text(block, opt):
+def _when_text(block, opt, today=None):
     if opt.get("when"): return opt["when"] + " " + text_of(block)
     txt = " ".join(text_of(x) for x in block.select(opt["date"])) if opt.get("date") else text_of(block)
-    if opt.get("short"): txt = SHORT.sub(lambda m: f"{m.group(1)} {MNAME[int(m.group(2))]}", txt)       # a site that writes 23.12 for 23 December
+    if opt.get("short"):                                      # a site that writes 23.12 for 23 December; it only lists what is to come, so months ahead can be believed too
+        def named(m):
+            d = near(int(m.group(1)), int(m.group(2)), today or date.today())
+            return f"{d.day} {MNAME[d.month]} {d.year}" if d else m.group(0)
+        txt = SHORT.sub(named, txt)
     return txt
 
 
@@ -492,7 +519,7 @@ def _dated(block, link, opt, today, heading):
     if not title or len(title) < 2 or not re.search(r"[^\W\d_]", title): return []
     if CLOSED.search(title) or CLOSED.search(whole[:300]): return []
     if opt.get("skip") and re.search(opt["skip"], title, re.I): return []
-    when = _when_text(block, opt)
+    when = _when_text(block, opt, today)
     ds = dates_in(when, today, opt.get("dayfirst", True))
     exact = _machine_dates(block)
     base = {"t": title, "u": link, "txt": whole}
@@ -584,6 +611,11 @@ def soup_of(html):
 
 
 def read(html, url, today, **opt):
+    """The events of a page. opt "both": the hidden data covers only the first part of the list, the page itself names the rest."""
+    if opt.pop("both", None):
+        sure = read(html, url, today, **opt)
+        have = {_norm(e["u"]) for e in sure}
+        return _dedupe(sure + [e for e in read(html, url, today, **opt, nold=True) if _norm(e["u"]) not in have])
     if opt.get("tpl") and isinstance(html, str): html = re.sub(r"<(/?)template\b", r"<\1div", html)
     soup = html if isinstance(html, BeautifulSoup) else soup_of(html)
     if not opt.get("nold"):
@@ -623,7 +655,8 @@ def read(html, url, today, **opt):
         for some in tries:
             if not some or len(some) == len(links): continue
             evs = _dedupe(_from_links(scope, some, opt, today))
-            if len({(e["t"], e["d"]) for e in evs}) > 1.2 * len({(e["t"], e["d"]) for e in best}): best = evs
+            now, new = ({(e["t"], e["d"]) for e in x} for x in (best, evs))
+            if len(new) > 1.2 * len(now) or new > now: best = evs      # clearly more, or the same ones and then some
     return best
 
 

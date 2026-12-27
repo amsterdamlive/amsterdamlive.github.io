@@ -58,6 +58,9 @@ PAGES = {
 }
 KEEP_HTML = {"cinetol", "tolhuistuin", "nieuweanita"}
 LOAD_MORE = {"tolhuistuin", "dehallen", "frascati"}
+# Agendas that load the rest of their list while you scroll: key: (address, where to save it). The plain page only holds the first few.
+SCROLL = {"bimhuis_more": ("https://www.bimhuis.nl/agenda", "bimhuis/more.html")}
+MORE_PAGES = 15          # a rendered agenda that is cut in pages is read on, up to this many
 EMPTY_HINTS = ["Sorry, no events right now"]
 
 def to_md(html):
@@ -66,6 +69,45 @@ def to_md(html):
     s = BeautifulSoup(html, "html.parser")
     for t in s(["script", "style", "noscript", "svg", "iframe", "header", "footer"]): t.decompose()
     return re.sub(r"\n\s*\n+", "\n\n", md(str(s), strip=["img"], heading_style="ATX"))
+
+def next_page(html, url):
+    """Address of the next page of this agenda, when the page itself links to one: rel="next", or "Volgende" / "Next" to an address with a page number."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    s = BeautifulSoup(html, "html.parser")
+    for a in s.select("a[href]"):
+        words = re.sub(r"\s+", " ", " ".join([a.get_text(" "), a.get("aria-label") or "", a.get("title") or ""])).strip()
+        if "next" not in (a.get("rel") or []) and not re.match(r"(?:ga naar )?(?:de )?(?:volgende|next)(?: pagina| page)?\b(?: ?[›»→>])?(?: volgende| next)?$|[›»→]$", words, re.I): continue
+        u = urljoin(url, a["href"]).split("#")[0]
+        if urlsplit(u).netloc == urlsplit(url).netloc and re.search(r"(?:[?&][\w-]*p(?:age|aged|agina|\d+_page)?=|/page/|/pagina/)\d+", u): return u
+    return None
+
+async def read_on(page, html, url):
+    """The later pages of an agenda that is cut in pages, in the same browser window: [html, ...]."""
+    seen, out = {url}, []
+    while len(out) < MORE_PAGES:
+        u = next_page(html, page.url)
+        if not u or u in seen: break
+        seen.add(u)
+        await page.wait_for_timeout(1500)
+        r = await page.goto(u, timeout=45000, wait_until="domcontentloaded")
+        if not r or r.status >= 400: break
+        await page.wait_for_timeout(2500)
+        new = await page.content()
+        if new == html: break
+        out.append(new); html = new
+    return out
+
+async def scroll_down(page):
+    """Scroll until nothing more is added."""
+    size, same = 0, 0
+    for _ in range(60):
+        await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        await page.wait_for_timeout(1500)
+        now = await page.evaluate("document.querySelectorAll('a[href]').length")
+        same = same + 1 if now == size else 0
+        size = now
+        if same >= 3: break
 
 async def render_one(browser, key, url, sem, status):
     async with sem:
@@ -88,6 +130,7 @@ async def render_one(browser, key, url, sem, status):
                     if await btn.count() == 0: break
                     try: await btn.last.click(timeout=4000); await page.wait_for_timeout(1800)
                     except Exception: break
+            if key in SCROLL and code < 400: await scroll_down(page)
             html = await page.content()
             if code >= 400:
                 # drop any older copy so build.py never parses stale data
@@ -95,11 +138,19 @@ async def render_one(browser, key, url, sem, status):
                     f = os.path.join(DATA, key + ext)
                     if os.path.exists(f): os.remove(f)
                 status[key] = f"blocked ({code})"; return
+            if key in SCROLL:
+                out = os.path.join(DATA, SCROLL[key][1])
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, "w").write(html); status[key] = f"ok ({len(html)//1000}k html)"; return
+            texts = [html]
+            try: texts += await read_on(page, html, url)
+            except Exception as e: print(f"  !! {key}: later pages not read ({str(e)[:80]})")
+            html = "\n".join(texts)
             if key in KEEP_HTML:
                 open(os.path.join(DATA, f"{key}.html"), "w").write(html)
             open(os.path.join(DATA, f"{key}.page.html"), "w").write(re.sub(r"(?is)<(script|style|svg)\b(?![^>]*ld\+json)[^>]*>.*?</\1>", "", html))   # for the spare reader
-            open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + to_md(html))
-            status[key] = f"ok ({len(html)//1000}k html)"
+            open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + "\n\n".join(map(to_md, texts)))
+            status[key] = f"ok ({len(html)//1000}k html{f', {len(texts)} pages' if len(texts) > 1 else ''})"
         except Exception as e:
             status[key] = f"error: {str(e)[:80]}"
         finally:
@@ -466,8 +517,8 @@ def main():
     today = datetime.date.today()
     args = sys.argv[1:]
     want = set(QUICK) if "--quick" in args else {a for a in args if not a.startswith("--")}
-    pages = dict(PAGES); pages.update(cavia_urls(today))
-    if want: pages = {k: v for k, v in pages.items() if k in want or (k.startswith("cavia") and "cavia" in want)}
+    pages = dict(PAGES); pages.update(cavia_urls(today)); pages.update({k: v[0] for k, v in SCROLL.items()})
+    if want: pages = {k: v for k, v in pages.items() if k in want or k.removesuffix("_more") in want or (k.startswith("cavia") and "cavia" in want)}
     status, times = {}, {}
     t0 = time.time()
 

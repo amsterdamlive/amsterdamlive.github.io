@@ -46,6 +46,7 @@ def _tiles(html):
 
 
 def fetch(dirpath, today=None):
+    """The plain page (the first 20 concerts) and the concerts' own pages. The rest of the list: SCROLL in fetch.py."""
     today = today or datetime.date.today()
     os.makedirs(os.path.join(dirpath, "detail"), exist_ok=True)
     path = os.path.join(dirpath, "list.html")
@@ -97,6 +98,8 @@ def parse_pages(list_html, details, today):
 def load(dirpath):
     lp = os.path.join(dirpath, "list.html")
     lh = open(lp, errors="ignore").read() if os.path.exists(lp) else ""
+    more = os.path.join(dirpath, "more.html")         # the whole list: fetch.py scrolls down in a browser, as the plain page stops after 20 concerts
+    if os.path.exists(more): lh += open(more, errors="ignore").read()
     dd = os.path.join(dirpath, "detail")
     det = {f[:-5]: open(os.path.join(dd, f), errors="ignore").read() for f in os.listdir(dd) if f.endswith(".html")} if os.path.isdir(dd) else {}
     return lh, det
