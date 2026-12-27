@@ -22,7 +22,10 @@ VENUES = {      # one venue (or the organisers themselves), read with its own pa
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }
-READERS = {**AGENDAS, **VENUES}
+YEAR = {        # festivals by name and date, next to what plays there; yearly.py has its own settle(), after the merge
+    "yearly": ("I amsterdam calendar of the year", "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", "festivals and city days, long before their programmes are out"),
+}
+READERS = {**AGENDAS, **VENUES, **YEAR}
 LAST = {"museumnl", "jamr"}                                # only used where no other source has the show
 MANY = 12                                      # a venue whose own reader lists this many events ahead is taken as complete
 NEAR = 45                                      # minutes between two start times that can still be the same show

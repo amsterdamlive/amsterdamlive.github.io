@@ -140,7 +140,7 @@ SOURCES = {
 SOURCES.update(importlib.import_module("venues").sources())
 AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
 SOURCES.update(AGENDAS.sources())
-AGG |= set(AGENDAS.AGENDAS)
+AGG |= set(AGENDAS.AGENDAS) | set(AGENDAS.YEAR)
 SOURCES.update(importlib.import_module("festivals").sources())
 NOTES = {"filmladder": "big chains, a week ahead; hidden in the Cinema tab until you tick the box","kriterion": "via Cineville, only a week or two ahead", "artis": "no dated events, daily programme",
          "wethepeople": "check site for next event", "aralez": "their site blocks our automatic reader, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "included via radar.squat.net",
@@ -455,7 +455,7 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "yearly": 4, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -751,9 +751,11 @@ def merge(per):
         if not e.get("p") and (e.get("c") == "protest" or e.get("s") == "amsterdamcal"): e["p"] = "Free"   # public meetings and demonstrations cost nothing
         # Things that run for weeks with no set time (markets, light festivals, long programmes) are list items, not
         # calendar items: they go to the Exhibitions tab under "Ongoing".
-        if e.get("ed") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk"):
+        # A festival by name goes there whatever it is about: a film festival of two weeks is no film.
+        festival = e.get("s") == "yearly" or "/festivals/" in (e.get("u") or "") and e.get("s") == "iamsterdam"
+        if e.get("ed") and e.get("c") != "exhibition" and (festival or e.get("c") not in ("film", "protest", "club", "workshop", "theatre", "comedy", "talk")):
             try:
-                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days > 10:
+                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days >= 10:      # the Agenda leaves out runs of more than 10 days
                     e["oc"], e["c"], e["og"] = e["c"], "exhibition", 1
             except ValueError: pass
     import labels
@@ -762,6 +764,7 @@ def merge(per):
     out = merge_protests(out)
     tag_festivals(out)
     out = merge_umbrellas(out)
+    out = importlib.import_module("yearly").settle(out)
     tag_film_extras(out)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
