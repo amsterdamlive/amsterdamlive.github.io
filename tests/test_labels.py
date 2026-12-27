@@ -30,12 +30,6 @@ class Language(unittest.TestCase):
         e, m = ev("Avond", "talk", nl=1, x="The evening is in English."), ev("Concert", "music")
         with tempfile.TemporaryDirectory() as d: spoken.fill([e, m], [], TODAY, cache={}, path=os.path.join(d, "l.json"), fetcher=lambda u: None)
         self.assertEqual((e["sl"], e.get("nl"), m.get("sl")), ("en", None, None))
-    def test_exhibition_is_dutch_only_when_said(self):
-        run = {"d": "2026-12-01", "ed": "2027-03-01", "v": "Rijksmuseum"}
-        said, silent = {**ev("Voor iedereen", "exhibition", "rijksmuseum"), **run}, {**ev("De kunst van het zwemmen", "exhibition", "rijksmuseum"), **run}
-        tags = [("Voor iedereen", "Rijksmuseum", "https://www.iamsterdam.com/x", "2026-12-01", "2027-03-01", "nl")]
-        with tempfile.TemporaryDirectory() as d: spoken.fill([said, silent], tags, TODAY, cache={}, path=os.path.join(d, "l.json"), fetcher=lambda u: None)
-        self.assertEqual((said.get("nl"), silent.get("nl"), said.get("sl")), (1, None, None))
 
 
 class Runs(unittest.TestCase):

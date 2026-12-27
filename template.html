@@ -1876,7 +1876,7 @@ function filtersNow(tab){
     if(cinState.gn) chips("genre",cinState.gn,cinGenres()); set("area",cinState.areas); set("cinema",cinState.venues); if(cinState.kind!=="all") set("kind",cinState.kind);
     set("pass",cinState.cv); if(cinState.en) set("en","1"); if(cinState.tfrom) set("from",String(cinState.tfrom)); set("q",cinState.q);
   } else if(tab==="exh"){
-    if(exState.status!=="any") set("status",exState.status); if(exState.sub) chips("subject",exState.sub,EX_SUBJ.map(x=>x[0]).filter(k=>EXH.some(e=>e.exs===k))); set("area",exState.areas); set("venue",exState.venues); if(exState.price!==null) p.set("price",exState.price); if(exState.en) set("en","1"); set("q",exState.q);
+    if(exState.status!=="any") set("status",exState.status); if(exState.sub) chips("subject",exState.sub,EX_SUBJ.map(x=>x[0]).filter(k=>EXH.some(e=>e.exs===k))); set("area",exState.areas); set("venue",exState.venues); if(exState.price!==null) p.set("price",exState.price); set("q",exState.q);
   }
   return p.toString();
 }
@@ -1895,7 +1895,7 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
     cinState.kind=one("kind",v=>v==="independent"||v==="mainstream")||"all"; cinState.cv=many("pass",v=>Object.hasOwn(CPASS,v)); cinState.en=p.get("en")==="1";
     cinState.tfrom=+one("from",v=>/^\d+$/.test(v)&&+v<1440)||0; cinState.q=q; $("#cinq").value=q;
   } else if(tab==="exh"){
-    exState.areas=many("area",a=>AREAS.includes(a)); exState.venues=many("venue",v=>EXVEN.includes(v)); { const n=one("price",v=>/^\d+$/.test(v)&&+v<=50); exState.price=n===""?null:+n; } exState.en=p.get("en")==="1";
+    exState.areas=many("area",a=>AREAS.includes(a)); exState.venues=many("venue",v=>EXVEN.includes(v)); { const n=one("price",v=>/^\d+$/.test(v)&&+v<=50); exState.price=n===""?null:+n; }
     exState.sub=chips("subject",EX_SUBJ.map(x=>x[0]).filter(k=>EXH.some(e=>e.exs===k)));
     exState.status=one("status",v=>EX_STATUS.some(x=>x[0]===v))||"any"; exState.q=q; $("#exq").value=q;
   }
@@ -2942,7 +2942,7 @@ function exSubject(e){
 const EX_STATUS = [["any","Any"],["ending","Closing soon"],["running","Running"],["opening","Opening soon"]];
 const exSaved = load("exh-prefs",{});
 fromData(()=>{ EXVEN = [...new Set(EXH.map(e=>e.v).filter(Boolean))].sort((a,b)=>a.localeCompare(b)); });
-const exState = {q:"", status:"any", sub:null, per:exSaved.per===1, panel:"", venues:new Set(), areas:new Set((exSaved.areas||[]).filter(a=>AREAS.includes(a))), price:Number.isInteger(exSaved.price)?exSaved.price:null, en:!!exSaved.en};
+const exState = {q:"", status:"any", sub:null, per:exSaved.per===1, panel:"", venues:new Set(), areas:new Set((exSaved.areas||[]).filter(a=>AREAS.includes(a))), price:Number.isInteger(exSaved.price)?exSaved.price:null};
 const EX_ALL = EX_SUBJ.map(x=>x[0]);
 let exIn=false;
 fromData(()=>{
@@ -2951,8 +2951,8 @@ if(exIn) return; exIn=FULL||DATA.tab==="exh";
 exState.venues=new Set((exSaved.venues||[]).filter(v=>EXVEN.includes(v)));
 if((exSaved.off||[]).length){ const on=EX_ALL.filter(k=>!exSaved.off.includes(k)&&EXH.some(e=>e.exs===k)); if(on.length) exState.sub=new Set(on); }
 });
-const saveEx = () => put("exh-prefs",{per:exState.per?1:0,venues:[...exState.venues],off:exState.sub?EX_ALL.filter(k=>!exState.sub.has(k)):[],areas:[...exState.areas],price:exState.price,en:exState.en});
-const exOk = (e,free) => exMatch(e) && !(exState.en&&noEn(e)) && (!exState.sub||exState.sub.has(e.exs)) && (free||((!exState.areas.size||exState.areas.has(e.ar||"")) && (!exState.venues.size||exState.venues.has(e.v)))) && priceOk(e,exState.price);
+const saveEx = () => put("exh-prefs",{per:exState.per?1:0,venues:[...exState.venues],off:exState.sub?EX_ALL.filter(k=>!exState.sub.has(k)):[],areas:[...exState.areas],price:exState.price});
+const exOk = (e,free) => exMatch(e) && (!exState.sub||exState.sub.has(e.exs)) && (free||((!exState.areas.size||exState.areas.has(e.ar||"")) && (!exState.venues.size||exState.venues.has(e.v)))) && priceOk(e,exState.price);
 const exMatch = e => !exState.q || hasWords(evText(e),exState.q);
 /* ---- the wall and the venues ---- */
 let xMore=false;   // descriptions in full
@@ -3013,14 +3013,13 @@ function renderExh(){
   const subs=EX_SUBJ.filter(([k])=>EXH.some(e=>e.exs===k)), sOn=exState.sub||new Set(subs.map(x=>x[0])), sn=seenSet(), ws=wantSet();
   const cnt=f=>{ const c={}; EXH.forEach(e=>{ if(e[f]&&!isSeen(e,sn)&&exOk(e,true)) c[e[f]]=(c[e[f]]||0)+1; }); return c; }, P=exState.panel;
   const W=(k,l,said)=>wordH("ex.panel",k,l,said,P===k);
-  setOne("#exone",W("area","Area",few(exState.areas,"areas",1))+W("venue","Venue",few(exState.venues,"venues",1))+W("price","Price",exState.price===null?"":priceBig(exState.price))+enH("ex.en1",exState.en));
+  setOne("#exone",W("area","Area",few(exState.areas,"areas",1))+W("venue","Venue",few(exState.venues,"venues",1))+W("price","Price",exState.price===null?"":priceBig(exState.price)));
   setFilters("#exfilters",`<div class="fpanel" data-p="${P}">
     <div class="row" data-g="type" role="group" aria-label="Subject"><span class="lab">Subject</span>${subs.map(([k,c])=>chipH(k,sOn.has(k),"ex.sub",k,c)).join("")}${allNoneH("ex.suball",subs.every(([k])=>sOn.has(k)))}</div>
     <div class="row" role="group" aria-label="Show"><span class="lab">Show</span>${ddH("ex.panel","area","Area",exState.areas.size,P==="area")}${ddH("ex.panel","venue","Venue",exState.venues.size,P==="venue")}${ddH("ex.panel","price",priceLabel(exState.price),exState.price!==null?1:0,P==="price").replace('<span class="cnt">1</span>','')}</div>
     ${areaPanelH(P==="area",P==="area"?cnt("ar"):{},exState.areas,"ex.area")}
     ${venuePanelH(P==="venue",P==="venue"?cnt("v"):{},exState.venues,"ex.venue",EXVEN)}
     ${pricePanelH(P==="price",exState,"ex")}
-    <div class="row" data-g="en" role="group" aria-label="Show">${swH("ex.en","English-friendly",exState.en)}</div>
   </div>`);
   const all=EXH.filter(e=>!isSeen(e,sn)), ex=all.filter(e=>exOk(e)), st=exState.status, is=k=>st==="any"||st===k;
   const byEnd=(a,b)=>a.ed.localeCompare(b.ed)||a.d.localeCompare(b.d), byNew=(a,b)=>b.d.localeCompare(a.d)||byEnd(a,b);
@@ -3158,7 +3157,7 @@ function clrCount(tab){
     if(cinState.q) n++; if(cinState.kind!=="all") n++; if(cinState.venues.size) n++; if(cinState.areas.size) n++; if(cinState.cv.size) n++; if(cinState.en) n++;
     if(cinState.gn) n++; if(cinState.tfrom) n++;
   } else if(tab==="ex"){
-    if(exState.q) n++; if(exState.status!=="any") n++; if(exState.sub) n++; if(exState.areas.size) n++; if(exState.venues.size) n++; if(exState.price!==null) n++; if(exState.en) n++;
+    if(exState.q) n++; if(exState.status!=="any") n++; if(exState.sub) n++; if(exState.areas.size) n++; if(exState.venues.size) n++; if(exState.price!==null) n++;
   } else if(tab==="ade"){
     if(adeState.q) n++; if(adeState.venues.size) n++; if(adeState.hideSold) n++; if(adeState.tod!=="all") n++;
     if(adeState.kinds) n++; if(adeState.genres) n++;
@@ -3173,7 +3172,7 @@ function updateClr(tab){
 const CLR = {
   ag:()=>{ state.q=""; $("#q").value=""; state.fest=""; state.cats=new Set(CATS.map(c=>c[0])); state.pm=false; state.areas.clear(); state.venues.clear(); state.en=false; state.price=null; state.tod="all"; state.panel=""; egg=false; save(); render(); },
   cin:()=>{ cinState.q=""; $("#cinq").value=""; cinState.kind="all"; cinState.venues.clear(); cinState.areas.clear(); cinState.cv.clear(); cinState.en=false; cinState.gn=null; cinState.tfrom=0; cinState.panel=""; renderCin(); },
-  ex:()=>{ exState.q=""; $("#exq").value=""; exState.status="any"; exState.sub=null; exState.areas.clear(); exState.venues.clear(); exState.price=null; exState.en=false; exState.panel=""; renderExh(); route(false); },
+  ex:()=>{ exState.q=""; $("#exq").value=""; exState.status="any"; exState.sub=null; exState.areas.clear(); exState.venues.clear(); exState.price=null; exState.panel=""; renderExh(); route(false); },
   ade:()=>{ adeState.q=""; $("#adeq").value=""; adeState.venues.clear(); adeState.hideSold=false; adeState.tod="all"; adeState.kinds=null; adeState.genres=null; adeState.panel=""; renderAde(); }
 };
 
@@ -3295,8 +3294,6 @@ const ACT = {
   "cin.zsort":v=>{ ZSORT=v; cinState.open.clear(); renderCin(); },
 
   "ex.panel":v=>{ passOpen=VALL=false; VQ=""; exState.panel=exState.panel===v?"":v; renderExh(); },
-  "ex.en1":()=>{ exState.en=!exState.en; renderExh(); route(false); },
-  "ex.en":(v,el)=>{ exState.en=el.checked; renderExh(); route(false); },
   "ex.area":v=>{ toggleIn(exState.areas,v); renderExh(); route(false); },
   "ex.pickarea":v=>{ exState.areas=new Set([v]); exState.panel=""; renderExh(); route(false); const h=$("#extitle"); window.scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-90),behavior:"smooth"}); },
   "ex.pq":v=>{ exState.price=v==="any"?null:+v; renderExh(); route(false); },
@@ -3474,7 +3471,7 @@ const FBOX={agenda:{box:"#agfilters",n:"ag",word:"event"},cin:{box:"#cinfilters"
 const SAYS={
   agenda:()=>[upcoming()?"":state.tod==="all"?"Any time":TODS.find(t=>t[0]===state.tod)[1], chipsSay(state.cats,CATS.filter(c=>PRES.has(c[0])),"types")||"all types", few(state.areas,"areas"), few(state.venues,"venues"), state.price===null?"":priceBig(state.price), state.en?"English-friendly":""],
   cin:()=>[cinState.tfrom?`From ${fmtT(cinState.tfrom)}`:"Any time", cinState.gn?chipsSay(cinState.gn,cinGenres().map(g=>[g,g]),"genres"):"all genres", cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream", few(cinState.areas,"areas"), few(cinState.venues,"cinemas"), passSay(2), cinState.en?"English-friendly":""],
-  exh:()=>[exState.sub?chipsSay(exState.sub,EX_SUBJ.filter(([k])=>EXH.some(e=>e.exs===k)).map(x=>[x[0],x[0]]),"subjects"):"all subjects", few(exState.areas,"areas"), few(exState.venues,"venues"), exState.price===null?"":priceBig(exState.price), exState.en?"English-friendly":""]
+  exh:()=>[exState.sub?chipsSay(exState.sub,EX_SUBJ.filter(([k])=>EXH.some(e=>e.exs===k)).map(x=>[x[0],x[0]]),"subjects"):"all subjects", few(exState.areas,"areas"), few(exState.venues,"venues"), exState.price===null?"":priceBig(exState.price)]
 };
 const filtersOn=t=>{ const F=FBOX[t]; return clrCount(F.n)-({agenda:state,cin:cinState,exh:exState}[t].q?1:0)-(t==="exh"&&exState.status!=="any"?1:0); };   // the parts of Exhibitions are in the bar at the top, not in the filters
 for(const t in FBOX){

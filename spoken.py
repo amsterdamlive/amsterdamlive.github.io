@@ -1,8 +1,7 @@
 """The spoken language of an event, for the types where it matters (talks, stage, comedy, workshops, community, kids).
 
 Field "sl": en, nl, both, x (no Dutch needed: dance, circus, a market), another language's code (pl, tr, fr, ...) or
-? (not known). "nl": 1 goes with sl = nl and is what the English-friendly filter hides. Music, club nights and protests get no language.
-Exhibitions get no "sl" either, but "nl" when the museum's listing or I amsterdam says it is in Dutch. Not said: it stays visible.
+? (not known). "nl": 1 goes with sl = nl and is what the English-friendly filter hides. Music, club nights, exhibitions and protests get no language.
 
 A title alone says little: Dutch comedians give their shows English names. So the strongest statement wins:
   1. what the listing or the event's own page says ("Engelstalig", "Language: Dutch", "in English")
@@ -248,8 +247,6 @@ def fill(events, items, today, cache=None, path=CACHE, fetcher=None):
         e["sl"] = l; count[l] += 1
         if l == "nl": e["nl"] = 1
         else: e.pop("nl", None)
-    for e in events:                                             # an exhibition only goes by what is said, never by a guess
-        if e.get("c") == "exhibition" and find(e) == "nl": e["nl"] = 1
     live = {e.get("u") for e in todo}
     json.dump({u: v for u, v in sorted(cache.items()) if u in live}, open(path, "w"), ensure_ascii=False, indent=0)
     return {"read": read, "said": sum(1 for v in cache.values() if v[0]), "count": dict(count)}
