@@ -12,6 +12,9 @@ MODEL = {        # what Opus-MT really said
     "12:30 verzamelen voor het stadhuis": "12:30 PM Collecting for the city hall",
     "Wake op de Dam om 16:30": "Wake on Dam at 4:30 p.m.",
     "Vlaggen bij het Buikslotermeerplein": "Flags at the Belly Locker Square",
+    "Stille mars van het Museumplein naar het stadhuis, start 19:00": "Quiet march from Museum Square to City Hall, starting 19:00",
+    "Buurtprotest tegen de sloop van sociale huurwoningen in Noord": "Neighborhood protest against the demolition of social housing in North",
+    "Demonstratie voor een genocide vrij Amsterdam": "Demonstration of a genocide free Amsterdam",
     "Avond 2 over genocide": "Three nights about genocide",
     "Kom met een bord naar de stille tocht. Start 20:00": "Bring a plate to the silent journey .. Start 8 p.m.",
 }
@@ -39,7 +42,7 @@ class Translate(unittest.TestCase):
             "Vlaggen4Palestina – Buikslotermeerplein": "Flags4Palestine, Buikslotermeerplein",
             "Palestina Demonstratie | Gemeentehuis": "Demonstration for Palestine – City Hall",
             "Vlaggen voor Palestina Lineausstraat 112": "Flags for Palestine, Lineausstraat 112", "Sit – in-": "Sit-in",
-            "Amsterdam Plein 40 – 45 | Stop the war – de Dam": "Amsterdam Plein 40-45 – Stop the war, de Dam",
+            "Amsterdam Plein 40 – 45 | Stop the war – de Dam": "Amsterdam Plein 40-45 – Stop the war, Dam Square",
             "Wekelijks stil protest, Amsterdam": "Weekly silent protest, Amsterdam",
             "Demanding the Red Cross to visit Palestijnse gevangenen | Valkenburgerstraat 24": "Demanding the Red Cross to visit Palestinian prisoners, Valkenburgerstraat 24",
             "Demonstration at Spui, bij ‘t Lieverdje, Amsterdam NL": "Demonstration at Spui, near ‘t Lieverdje, Amsterdam",
@@ -55,9 +58,14 @@ class Translate(unittest.TestCase):
         self.assertNotIn("nl", e)
 
     def test_known_mistakes(self):
-        self.assertEqual(self.title("Klimaatmars – 12.30u verzamelen voor het stadhuis"), "Climate march – 12:30 Gather in front of the city hall")
+        self.assertEqual(self.title("Klimaatmars – 12.30u verzamelen voor het stadhuis"), "Climate march – Gather at 12:30 in front of the city hall")
         self.assertEqual(self.title("Wake op de Dam om 16:30u"), "Vigil on Dam at 16:30")
         self.assertEqual(self.title("Stop de oorlogskoorts protest"), "Stop the war fever protest")
+
+    def test_names_in_town_and_british_spelling(self):
+        self.assertEqual(self.title("Stille mars van het Museumplein naar het stadhuis, start 19 uur"), "Silent march from Museumplein to City Hall, starting 19:00")
+        self.assertEqual(self.title("Buurtprotest tegen de sloop van sociale huurwoningen in Noord"), "Neighbourhood protest against the demolition of social housing in Noord")
+        self.assertEqual(self.title("Demonstratie voor een genocide vrij Amsterdam | Dam"), "Demonstration for a genocide free Amsterdam, Dam Square")
 
     def test_wrong_name_or_number_stays_dutch(self):
         self.assertEqual(self.title("Vlaggen bij het Buikslotermeerplein"), "Vlaggen bij het Buikslotermeerplein")

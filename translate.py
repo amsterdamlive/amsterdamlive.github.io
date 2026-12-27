@@ -57,10 +57,15 @@ KNOWN = {     # a whole part of a title, without capitals and accents on the quo
 # (in the Dutch text, wrong English for it, right English)
 MENDS = [(re.compile(a, re.I), re.compile(b, re.I), c) for a, b, c in (
     (r"\bwaken?\b", r"\bwake\b", "vigil"), (r"\bstil(?:te)?[ -]?protest", r"\bsilence protests?\b", "silent protest"),
-    (r"\bstille (?:tocht|mars)", r"\bsilent (?:journey|tour|trip|mars)\b", "silent march"), (r"\bbenefiet", r"\bbeneficiet ?|\bbenefit ?(?=concert|night|evening|party)", "benefit "),
-    (r"\bverzamelen\b", r"\b(?:collect(?:ing)?|gathering)\b", "gather"), (r"\b(?:stadhuis|gemeentehuis)\b", r"\bfor the (?:city|town) hall\b", "in front of the city hall"),
-    (r"\bbord(?:en)?\b", r"\bplate(s?)\b", r"sign\1"), (r"\bmars\b", r"\bmars\b", "march"), (r"\bvrijplaats", r"\b(?:free ?space|freeplace|free place)\b", "free haven"),
+    (r"\bstille (?:tocht|mars)", r"\b(?:silent (?:journey|tour|trip|mars|march)|quiet (?:journey|march|walk))\b", "silent march"), (r"\bbenefiet", r"\bbeneficiet ?|\bbenefit ?(?=concert|night|evening|party)", "benefit "),
+    (r"\bverzamelen\b", r"\b(?:collect(?:ing)?|gathering)\b", "gather"), (r"\bvoor het (?:stadhuis|gemeentehuis)\b", r"\bfor the (?:city|town) hall\b", "in front of the city hall"),
+    (r"\bvoor het (?:monument|station)\b", r"\bfor the (monument|station)\b", r"in front of the \1"), (r"\bverzamelen\b", r"\b(\d\d:\d\d) gather\b", r"gather at \1"), (r"\bverzamelen\b", r"\bgather (\d\d:\d\d)", r"gather at \1"),
+    (r"\bdemonstratie voor\b", r"\bdemonstration of\b", "demonstration for"), (r"\bwoningen\b", r"\bproperties\b", "homes"), (r"\bzwijgen maakt medeplichtig", r"\bmakes complicit\b", "makes you complicit"),
+    (r"\bbord(?:en)?\b", r"\bplate(s?)\b", r"sign\1"), (r"\bmars\b", r"\bmars\b", "march"), (r"vrijplaats", r"\b(?:free ?space|freeplace|free place)\b", "free haven"),
     (r"wooncoöperatie", r"\bresidential co-?operative", "housing cooperative"), (r"\bdemonstratie", r"\bdemonstrategy\b", "demonstration"), (r"kleinkunst", r"\bsmall art\b", "cabaret"),
+    (r"\bMuseumplein\b", r"\b(?:the )?Museum Square\b", "Museumplein"), (r"\bin Noord\b", r"\bin (?:the )?North\b", "in Noord"), (r"\bin Oost\b", r"\bin (?:the )?East\b", "in Oost"),
+    (r"\bin Zuid\b", r"\bin (?:the )?South\b", "in Zuid"), (r"\bin Zuidoost\b", r"\bin (?:the )?South-?east\b", "in Zuidoost"), (r"\bin het centrum\b", r"\bin the cent(?:er|re)\b", "in the city centre"),
+    (r"", r"\bneighbor", "neighbour"), (r"", r"\bcenter\b", "centre"),                    # the site is in British English
 )]
 _WORDS = [(re.compile(a), b) for a, b in ((r"\bPalestijnse gevangenen\b", "Palestinian prisoners"), (r"\bPalestijnse\b", "Palestinian"), (r"\bgevangenen\b", "prisoners"), (r"\bbij (?=['‘’]t )", "near "))]   # Dutch words inside an English title
 
@@ -99,6 +104,7 @@ def pieces(title):
 
 def ready(part):
     """The English for this part without the model, or None."""
+    if re.fullmatch(r"(?:de )?Dam", part, re.I): return "Dam Square"
     if is_place(part) or not re.search(r"[a-z]{2}", part, re.I) or re.fullmatch(r"[\d:. ]+", part): return re.sub(r"\s+NL$", "", part)
     k = re.sub(r"[‘’`]", "'", part.lower()).strip(" .!")
     if k in KNOWN: return KNOWN[k]
