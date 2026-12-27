@@ -13,7 +13,8 @@ Options for V(...), only when the plain line does not give a clean list:
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
             "abc"   the American Book Center: the public feed its events page is built from
     more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01, {yyyymm}: 202701, {y/m}: 2027/01), for span=N months from this one
-    paged   "?page={n}": read on from page 2 until a page brings nothing new (at most 12 pages)
+    paged   "?page={n}": read on from page 2 until a page brings nothing new (at most MORE_PAGES). Only for a site that does not
+            show where its next page is: links to a next page and the usual pagers are found by themselves (_pager.py)
     look    True: the regexes of cats also look at the text next to the title        en   regex that marks an event as English
     museum  True: a run longer than ten days is an exhibition
     open    how many event pages per run, for a big house whose agenda has no hours (default 15)
@@ -34,11 +35,11 @@ from html import unescape
 from urllib.parse import urljoin
 
 try:
-    import _auto, _net
+    import _auto, _net, _pager
     from _price import clean as clean_price, from_text as price_from_text
     from ruigoord import _unfold, _unesc, _stamp
 except ImportError:
-    from parsers import _auto, _net
+    from parsers import _auto, _net, _pager
     from parsers._price import clean as clean_price, from_text as price_from_text
     from parsers.ruigoord import _unfold, _unesc, _stamp
 
@@ -49,6 +50,7 @@ FACTS_AGAIN = 21                              # days before a page that did not 
 READER, PRICES = 3, 2                         # raise READER when page_facts reads hours differently: pages without an hour are then read again. PRICES: the first one that
                                               # reads prices as now; pages with a price from before it are read again
 DAYS = 240
+MORE_PAGES = 45              # De Richel shows three events a page
 WP_PAGES = 3                                  # pages of 100, newest post first: enough to reach every date still to come
 
 
@@ -243,7 +245,8 @@ def fetch(path, key, today=None):
                 raise
             if kind == "ics" and "BEGIN:VCALENDAR" not in text[:300]: raise RuntimeError("not a calendar")
             out["pages"].append([final, text])
-        if cfg.get("paged"): _read_on(cfg, out["pages"], today)
+        rest = cfg.get("paged") or (_pager.pattern(out["pages"][0][1], out["pages"][0][0]) if kind is None else None)      # a list that says it goes on
+        if rest: _read_on(cfg, out["pages"], today, rest)
     if cfg.get("standing"): out["standing"] = _standing_pages(cfg, out["pages"], today)
     evs = parse(key, json.dumps(out), today, facts=False)
     if not evs and kind != "posts" and not re.search(cfg.get("empty") or r"$^", " ".join(t for _, t in out["pages"])): raise RuntimeError("page loaded, no upcoming events found")
@@ -283,16 +286,19 @@ def _urls(cfg, today):
     return out
 
 
-def _read_on(cfg, pages, today):
-    """Page 2, 3, ... of a long agenda, until one brings nothing new or passes the dates we show."""
+def _read_on(cfg, pages, today, rest):
+    """Page 2, 3, ... of a long agenda (rest: their address with {n}), until one brings nothing new that is still to come, or passes
+    the dates we show. What comes after that is often an archive, where an old day without a year looks like a new one."""
     key = lambda e: (e["t"], e["d"], e.get("h"))
     seen = {key(e) for e in _page(cfg, pages, today)}
     last = (today + datetime.timedelta(days=DAYS)).isoformat()
-    for n in range(2, 13):
-        try: text, final = _net.get(urljoin(cfg["url"], cfg["paged"].replace("{n}", str(n))), http1=bool(cfg.get("http1")))
-        except _net.Refused: raise
+    for n in range(2, MORE_PAGES + 1):
+        try: text, final = _net.get(urljoin(cfg["url"], rest.replace("{n}", str(n))), http1=bool(cfg.get("http1")))
+        except _net.Refused:
+            if cfg.get("paged"): raise
+            break                                             # found by itself: the pages before it are what this site gives
         except RuntimeError: break
-        new = [e for e in _page(cfg, [[final, text]], today) if key(e) not in seen]
+        new = [e for e in _page(cfg, [[final, text]], today) if key(e) not in seen and (e.get("ed") or e["d"]) >= today.isoformat()]
         if not new: break
         pages.append([final, text]); seen |= {key(e) for e in new}
         if min(e["d"] for e in new) > last: break

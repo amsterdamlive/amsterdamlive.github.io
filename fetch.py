@@ -58,8 +58,9 @@ PAGES = {
 }
 KEEP_HTML = {"cinetol", "tolhuistuin", "nieuweanita"}
 LOAD_MORE = {"tolhuistuin", "dehallen"}
-# Agendas that load the rest of their list while you scroll: key: (address, where to save it). The plain page only holds the first few.
-SCROLL = {"bimhuis_more": ("https://www.bimhuis.nl/agenda", "bimhuis/more.html")}
+# Agendas that load the rest of their list while you scroll: key: (address, where to save it, the spot that has to come into
+# view). The plain page only holds the first few.
+SCROLL = {"bimhuis_more": ("https://www.bimhuis.nl/agenda", "bimhuis/more.html", ".infinitive-loading")}
 MORE_PAGES = 15          # a rendered agenda that is cut in pages is read on, up to this many
 EMPTY_HINTS = ["Sorry, no events right now"]
 
@@ -70,23 +71,13 @@ def to_md(html):
     for t in s(["script", "style", "noscript", "svg", "iframe", "header", "footer"]): t.decompose()
     return re.sub(r"\n\s*\n+", "\n\n", md(str(s), strip=["img"], heading_style="ATX"))
 
-def next_page(html, url):
-    """Address of the next page of this agenda, when the page itself links to one: rel="next", or "Volgende" / "Next" to an address with a page number."""
-    from bs4 import BeautifulSoup
-    from urllib.parse import urljoin, urlsplit
-    s = BeautifulSoup(html, "html.parser")
-    for a in s.select("a[href]"):
-        words = re.sub(r"\s+", " ", " ".join([a.get_text(" "), a.get("aria-label") or "", a.get("title") or ""])).strip()
-        if "next" not in (a.get("rel") or []) and not re.match(r"(?:ga naar )?(?:de )?(?:volgende|next)(?: pagina| page)?\b(?: ?[›»→>])?(?: volgende| next)?$|[›»→]$", words, re.I): continue
-        u = urljoin(url, a["href"]).split("#")[0]
-        if urlsplit(u).netloc == urlsplit(url).netloc and re.search(r"(?:[?&][\w-]*p(?:age|aged|agina|\d+_page)?=|/page/|/pagina/)\d+", u): return u
-    return None
-
 async def read_on(page, html, url):
     """The later pages of an agenda that is cut in pages, in the same browser window: [html, ...]."""
+    sys.path.insert(0, os.path.join(HERE, "parsers"))
+    import _pager
     seen, out = {url}, []
     while len(out) < MORE_PAGES:
-        u = next_page(html, page.url)
+        u = _pager.next_link(html, page.url)
         if not u or u in seen: break
         seen.add(u)
         await page.wait_for_timeout(1500)
@@ -98,11 +89,11 @@ async def read_on(page, html, url):
         out.append(new); html = new
     return out
 
-async def scroll_down(page):
-    """Scroll until nothing more is added."""
+async def scroll_down(page, spot):
+    """Bring the end of the list into view until nothing more is added."""
     size, same = 0, 0
     for _ in range(60):
-        await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        await page.evaluate("s => { const e = document.querySelector(s); window.scrollTo(0, 0); if (e) e.scrollIntoView({block: 'center'}); else window.scrollTo(0, document.body.scrollHeight) }", spot)
         await page.wait_for_timeout(1500)
         now = await page.evaluate("document.querySelectorAll('a[href]').length")
         same = same + 1 if now == size else 0
@@ -130,7 +121,7 @@ async def render_one(browser, key, url, sem, status):
                     if await btn.count() == 0: break
                     try: await btn.last.click(timeout=4000); await page.wait_for_timeout(1800)
                     except Exception: break
-            if key in SCROLL and code < 400: await scroll_down(page)
+            if key in SCROLL and code < 400: await scroll_down(page, SCROLL[key][2])
             html = await page.content()
             if code >= 400:
                 # drop any older copy so build.py never parses stale data

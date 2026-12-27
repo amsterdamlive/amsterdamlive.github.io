@@ -1,11 +1,13 @@
 """Splendor Amsterdam (splendoramsterdam.com/en/agenda): a musicians' collective in an old bathhouse; jazz,
-classical, improvised and new music most nights. One server-rendered page; each div.event has a date line
+classical, improvised and new music most nights. Server-rendered pages of 20; each div.event has a date line
 ("Thu. 26 nov 2026 / 20:00 uur"), an optional line above the title, the title and a short text. Prices come from
 the Stager ticket shop through pageprices.py."""
-import datetime, re
+import datetime, os, re, time
 try:
+    import _pager
     from _listpage import txt, fetch_to, NL_MON
 except ImportError:
+    from parsers import _pager
     from parsers._listpage import txt, fetch_to, NL_MON
 
 LIST = "https://www.splendoramsterdam.com/en/agenda"
@@ -13,13 +15,23 @@ BASE = "https://www.splendoramsterdam.com"
 
 
 def fetch(dirpath):
-    return len(parse(fetch_to(dirpath, LIST), datetime.date.today()))
+    today, first = datetime.date.today(), fetch_to(dirpath, LIST)
+    evs, rest = parse(first, today), _pager.pattern(first, LIST)
+    for f in os.listdir(dirpath):
+        if re.fullmatch(r"p\d+\.html", f): os.remove(os.path.join(dirpath, f))
+    for n in range(2, 13) if rest else ():
+        time.sleep(1.5)
+        try: more = parse(fetch_to(dirpath, rest.replace("{n}", str(n)), f"p{n:02d}.html"), today)
+        except RuntimeError: more = []
+        if not more:
+            os.remove(os.path.join(dirpath, f"p{n:02d}.html")); break
+        evs += more
+    return len(evs)
 
 
 def load(dirpath):
-    from os.path import join, exists
-    p = join(dirpath, "list.html")
-    return (open(p, errors="ignore").read() if exists(p) else ""), {}
+    names = sorted(f for f in os.listdir(dirpath) if re.fullmatch(r"(?:list|p\d+)\.html", f)) if os.path.isdir(dirpath) else []
+    return "\n".join(open(os.path.join(dirpath, f), errors="ignore").read() for f in names), {}
 
 
 def parse(html, today):
