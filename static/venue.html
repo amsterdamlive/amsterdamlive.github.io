@@ -202,7 +202,7 @@ Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>
   $('#vm').innerHTML=[any.ar?`<b>${esc(any.ar)}</b>`:'',`<span><b>${n28}</b> coming up in the next 4 weeks</span>`,subs.length?`<span>${subs.length===1?'Room':'Rooms'}: ${subs.slice(0,5).map(esc).join(', ')}${subs.length>5?'…':''}</span>`:''].filter(Boolean).join('');
   // description from the venue's own site
   const i=I[V]||I[BASE]||I[Object.keys(I).find(k=>k.split(' · ')[0]===BASE)];
-  if(i&&i.text){ const d=$('#vd'); d.hidden=false; let tx=i.text.trim(); const cut=/(\.\.\.|…)$/.test(tx)||!/[.!?]$/.test(tx);   // venue blurbs are often cut off mid-sentence: end at the last full sentence
+  if(i&&i.text){ const d=$('#vd'); d.hidden=false; let tx=(LANG==='nl'&&i.nl||i.text).trim(); const cut=/(\.\.\.|…)$/.test(tx)||!/[.!?]$/.test(tx);   // venue blurbs are often cut off mid-sentence: end at the last full sentence
   if(cut){ const k=Math.max(tx.lastIndexOf('. '),tx.lastIndexOf('! '),tx.lastIndexOf('? ')); tx=k>40?tx.slice(0,k+1):tx.replace(/(\.\.\.|…)$/,'').replace(/[\s,;:]+(and|en|with|met|of|or)?\s*$/i,'')+'.'; }
   d.textContent=tx; }
   // accessibility: only what I amsterdam's page says is there; unknown = nothing

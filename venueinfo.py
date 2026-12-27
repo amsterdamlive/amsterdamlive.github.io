@@ -4,8 +4,8 @@ What we typed in ourselves always wins: static/venue_hours.json and static/venue
 site. When I amsterdam disagrees with our own hours the build log says so, because one of the two is then out of date.
 Hours are only used for museums, galleries, libraries and places with an exhibition: there you walk in during the day.
 
-The descriptions in static/venues_info.json are written by hand: one or two plain English sentences, facts only, nothing
-that goes out of date soon. A venue that sources spell in several ways needs one entry, see key(). The build log names
+The descriptions in static/venues_info.json are written by hand: one or two plain sentences, "text" in English and "nl"
+in Dutch, facts only, nothing that goes out of date soon. A venue that sources spell in several ways needs one entry, see key(). The build log names
 the busiest venues that have none yet.
 """
 import collections, html, json, os, re, unicodedata
