@@ -1313,6 +1313,52 @@ body:is(.mapopen,.touring,:has(.mapwrap)) #hs,html.fsopen #hs{display:none}
 @media(max-width:380px){#hs .r{gap:10px;padding-left:12px}#hs img{width:46px;height:46px}#hs h2{font-size:22px}#hs .t p{font-size:12.5px}#hs .go{padding:0 12px}#hs li svg{margin:0 6px}}
 @media(max-width:700px){html.hson #totop{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 14px)!important}html.hson #savednote{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 16px)}html.hson body{padding-bottom:calc(56px + var(--hsh,0px))}}
 @media(prefers-reduced-motion:reduce){#hs{transition:none}}
+/* ===== WIDE: the phone look (27 Dec 2026). Bigger and darker letters, white behind the words, rows from edge to edge with the time above the title.
+   One block, only up to 700px: take it out and the phone looks as it did before. html:root gives it the weight to win from the rules above.
+   The venue, film and About pages have their own short copy. ===== */
+@media(max-width:700px){
+html:root{--soft:#4A4541;--mute:#4A4541;--paper:#E9E5DE}
+html:root body{padding-left:0;padding-right:0;padding-top:0}
+html:root .wrap{padding-top:0;border-left:0;border-right:0}
+html:root :is(.flag,nav.tabs){margin-inline:-12px}
+/* rows: the type's colour only as a bar and a breath at the right edge */
+html:root .evl.rw{--tt:#1C1819;--tw:0px;margin-inline:-12px;gap:12px}
+html:root .hg{border-width:1.5px 0}
+html:root .rw .ev.st{--s:15%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 22%),#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:12px 14px 13px 18px}
+html:root .rw .ev.st.clb{--s:30%;--sl:16%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 34%),linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent),transparent 62%),#fff}
+html:root .rw .ev.st+.ev.st{border-top:1px solid #CFC8BC}
+html:root .rw .ev.st::before{left:0;width:6px}
+html:root .rw .t,html:root .rw .t.nw{order:1;padding:0;display:flex;align-items:baseline;gap:6px;font-size:19px;line-height:1.1;color:#4F4943}
+html:root .rw .t.nw{color:#B3271F}
+html:root .rw .t.wd,html:root .rw .t.wd.nw{display:block;padding:0;font-size:14px;color:#1C1819}html:root .rw .t.wd br{display:none}
+html:root .rw .t small,html:root .rw .t.nw small{font-size:13.5px;margin:0;letter-spacing:0;color:#4A4541}
+html:root .rw .ev.st>.k7{order:2;flex:1 1 auto;max-width:100%;box-sizing:border-box;margin:0;padding-right:36px;justify-content:flex-end;gap:4px 9px}
+html:root .rw.nt .ev.st>.t.t{display:none}html:root .rw.nt .ev.st>.k7{justify-content:flex-start}   /* under "All day" or "No time listed" the time is left out */
+html:root .rw .ev.st>.xacts{position:absolute;top:6px;right:8px;margin:0}
+html:root .rw .th{order:3;flex:0 0 100%;margin-top:5px;padding-right:10px;box-sizing:border-box}
+html:root .rw .ev .tt,html:root .rw .ev:has(.tg) .tt{font-size:18px;line-height:1.25;letter-spacing:-.005em}html:root .rw .ev .tt.up{font-size:16.5px}
+html:root .rw .m{order:4;flex:1 1 45%;min-width:0;margin-top:4px;font-size:14.5px;line-height:1.4;color:#4A4541}
+html:root .rw .ev.st>.pr{order:5;flex:none;max-width:100%;margin:4px 0 0;padding:0;text-align:right;font-size:15.5px;font-weight:700;color:#1C1819}html:root .rw .ev.st>.pr.fr0{color:#17502E}
+html:root .rw :is(.det,.plans){order:6;flex:0 0 100%}
+html:root .rw .ev .vlink{color:#74401D;font-weight:700}html:root .rw .ev .alink{color:#4A4541}
+html:root .rw .ev .ty,html:root .rw .lwn{font-size:13.5px}html:root .rw .ev .ty{color:color-mix(in srgb,var(--td) 78%,#000)}
+html:root .rw .nl{font-size:12px;border-color:#8A8279;color:#3A3532}
+html:root .rw .ev .ib.want:not(.saved){color:#5A534D}
+html:root .rw .ev .det p.bl{font-size:15.5px;line-height:1.5;color:#2E2926}
+html:root .dacts :is(a,button){font-size:15px}
+/* headings, the bar with the day, the small lines on Cinema and Exhibitions */
+html:root .xh{margin-inline:-12px;padding-inline:12px}html:root .lay-zine>.xh{margin-inline:-14px;padding-inline:14px}html:root .xh small{font-size:14.5px}
+html:root #slim{left:0;right:0;border-width:0 0 1.5px}
+html:root .dayhead .n,html:root .dayhead .n *{font-size:14px;color:#4A4541}html:root #view-cin .dayhead .n{font-size:13px;letter-spacing:-.01em}
+html:root .tpm{font-size:14px}html:root .tpt a{font-size:13.5px;color:#3A3532}
+html:root :is(.xt,.zt h3){font-size:15px}html:root .zt .zm{font-size:13px}html:root .zt .zm b{font-size:11.5px;letter-spacing:.03em}
+/* search and Filters on one line */
+html:root :is(#view-agenda,#view-cin,#view-exh) .dayhead{border-bottom:0;padding-bottom:0}
+html:root :is(#view-agenda,#view-cin,#view-exh) .dayhead input[type=search]{width:calc(100% - 118px)!important;flex:0 0 calc(100% - 118px)!important}
+html:root .dayhead:has(.clr:not([hidden])) .n{flex:0 0 100%}   /* with a filter on, the count gets a line of its own */
+html:root :is(#view-agenda,#view-cin,#view-exh)>.fbar{width:110px;margin:-51px 0 -46px auto;height:36px;position:relative;z-index:2}
+html:root :is(#view-agenda,#view-cin,#view-exh)>.fbar .s{display:none}
+}
 </style>
 <script src="app.js"></script>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -2078,7 +2124,7 @@ const upH = (h,t) => shouty(t)?h.replace('class="tt','class="tt up'):h;
 function blockH(rows){
   return `<div class="hg" role="none">${rows.map((r,i)=>named(`<div role="listitem" class="ev st${r.club?" clb":""}${r.cls||""}"${r.i===undefined?"":` data-i="${r.i}"`} style="--tc:${r.tc};--td:${deep(r.tc)}"><div class="t${r.at!==rows[i-1]?.at?" nw":""}${r.wd?" wd":""}">${r.at}${r.end?`<small>${r.end}</small>`:""}</div><div class="mid"><div class="th">${r.th}</div><div class="m">${r.m.filter(Boolean).map(x=>`<span>${x}</span>`).join(" ")}</div>${r.det||""}</div><div class="k7">${r.k}</div>${r.pr||""}<span class="xacts">${r.acts}</span></div>`)).join("")}</div>`;
 }
-const tillH = k => `until<br>${fmt(k)}`;
+const tillH = k => `until <br>${fmt(k)}`;
 function eventRow(e,more,nt){   // nt: under a heading that already says "All day" or "No time listed"
   const i=VISIBLE.push(e)-1, L=labelsOf(e), [tl,tc]=L.includes("protest")?["Protest",LABELS.find(x=>x[0]==="protest")[2]]:tagFor(e), club=tl==="Club night", [pt,pn,pc]=priceBits(e), till=span(e)?`until ${fmt(e.ed)}`:"";   // protests show as Protest, like their tag
   const labs=[...L.filter(k=>k!=="protest").map(k=>LABELS.find(x=>x[0]===k)),...(e.c==="kids"?[["kids",...KIDS]]:[])].filter(x=>x[1]!==tl).map(([,l,c])=>`<span class="lwn" style="color:${deep(c)}">${esc(l)}</span>`).join("");

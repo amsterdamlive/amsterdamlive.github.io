@@ -197,6 +197,13 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .lrow button:not(.on):hover{background:#BDB6A9}.lrow button.on{background:#E3DFD8;color:#A3241C;font-weight:700}
 .lrow .pn{flex:1 1 0;min-width:0;font:500 13px/1.35 var(--body);color:#57524C;padding:0 9px}.lrow .pn a{color:var(--ink)}
 @media(max-width:700px){.one .w{height:44px;font-size:15px}.lrow{padding:10px 5px 12px;gap:2px}.lrow button{min-height:42px;font-size:15px}.lrow button em{font-size:13px}.lrow.ar{display:grid;grid-template-columns:1fr 1fr}.lrow .pn{flex:1 0 100%;padding-top:6px}}
+/* the phone look of the main page (WIDE in template.html): bigger, darker letters, from edge to edge */
+@media(max-width:700px){
+html:root{--soft:#4A4541;--paper:#E9E5DE}
+html:root body{padding-left:0;padding-right:0;padding-top:0}html:root .wrap{padding-top:0;border-left:0;border-right:0;box-shadow:none}html:root :is(.flag,nav.tabs){margin-inline:-12px}
+html:root .hero{margin-inline:-12px;border-width:0 0 1.5px;box-shadow:none}html:root .days{margin-inline:-12px}html:root .day{border-inline:0}html:root .next{margin-inline:-12px;box-shadow:none}
+html:root .syn{font-size:15.5px;line-height:1.5;color:#2E2926}html:root .facts{font-size:15px}html:root .fm{font-size:14px}html:root .ext{font-size:14.5px}
+}
 </style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>

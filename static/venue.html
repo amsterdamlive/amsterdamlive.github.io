@@ -138,6 +138,25 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 @media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw!important}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
+/* the phone look of the main page (WIDE in template.html): bigger, darker letters, rows from edge to edge with the time above the title */
+@media(max-width:700px){
+html:root{--soft:#4A4541;--paper:#E9E5DE}
+html:root body{padding-left:0;padding-right:0;padding-top:0}html:root .wrap{padding-top:0;border-left:0;border-right:0;box-shadow:none}html:root :is(.flag,nav.tabs){margin-inline:-12px}
+html:root .hero{margin-inline:-12px;border-width:0 0 1.5px}html:root .vd{font-size:15.5px;line-height:1.5;color:#2E2926}html:root .vm{font-size:14px}
+html:root .evl{--tw:0px;--tt:#1C1819;margin-inline:-12px;border-width:1.5px 0}
+html:root .ev{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:12px 14px 13px 18px;--s:15%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 22%),#fff}
+html:root .ev.clb{--s:30%;--sl:16%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 34%),linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent),transparent 62%),#fff}
+html:root .ev+.ev{border-top:1px solid #CFC8BC}html:root .ev::before{left:0;width:6px}
+html:root .ev .t,html:root .ev .t.nw{order:1;padding:0;display:flex;align-items:baseline;gap:6px;font-size:19px;line-height:1.1;letter-spacing:.02em;color:#4F4943}html:root .ev .t.nw{color:#B3271F}
+html:root .ev .t.wd{display:block;font-size:14px;letter-spacing:0;color:#1C1819}html:root .ev .t.wd br{display:none}
+html:root .ev .t small,html:root .ev .t.nw small{font-size:13.5px;margin:0;letter-spacing:0;color:#4A4541}
+html:root .ev>.k7{order:2;flex:1 1 auto;justify-content:flex-end;margin:0}html:root .ev .tyn{font-size:13.5px}
+html:root .ev>.mid{order:3;flex:1 1 60%;min-width:0;margin-top:5px}html:root .ev .tt{font-size:18px;line-height:1.25;letter-spacing:-.005em}html:root .ev .tt.up{font-size:16.5px}html:root .ev p{font-size:14.5px;color:#4A4541}
+html:root .ev>.pr{order:4;flex:none;max-width:100%;margin:0;font-size:15.5px;font-weight:700;color:#1C1819}html:root .ev>.pr.fr0{color:#17502E}html:root .ev>.pr:empty{display:none}
+html:root .cols,html:root #main,html:root .evl{min-width:0;grid-template-columns:minmax(0,1fr)}
+html:root .film b{font-size:18px;line-height:1.25}html:root .film .fm{font-size:14px}html:root .shows a{font-size:15px}html:root .shows a span{font-size:12.5px}
+html:root .box{margin-inline:-12px;border-width:1.5px 0}html:root .hrs{font-size:15px}html:root .near li{font-size:15px}html:root .near small{font-size:13px}html:root .vac,html:root .note{font-size:14px}
+}
 </style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
@@ -230,7 +249,7 @@ Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>
   // main column
   const main=$('#main'); let html='', clubs=0;
   const up=x=>x.length>9&&x===x.toUpperCase()&&/[A-Z]{4}/.test(x);   // a title in capitals is drawn a touch smaller
-  const at=e=>{ const later=e.d>today&&/^(exhibition|film)$/.test(e.c); return e.h||(span(e)?`${later?'from':'until'}<br>${fmt(later?e.d:e.ed)}`:e.ad?'All day':'No time'); };
+  const at=e=>{ const later=e.d>today&&/^(exhibition|film)$/.test(e.c); return e.h||(span(e)?`${later?'from':'until'} <br>${fmt(later?e.d:e.ed)}`:e.ad?'All day':'No time'); };
   const row=(e,i,l)=>{ let [n,c]=ty(e); n=n.replace('! ',''); const club=n==='Club night', t=at(e), end=!e.h?'':span(e)?`until ${fmt(e.ed)}`:e.eh?`to ${e.eh}`:club?'to late':'';   // red where a new time starts, grey where it repeats
     const sub=e.v!==BASE&&e.v.includes(' · ')?e.v.split(' · ')[1]:'';
     return `<div class="ev${club?clubs++%2?' clb two':' clb':''}" style="--tc:${c};--td:${deep(c)}"><div class="t${i&&at(l[i-1])===t?'':' nw'}${e.h?'':' wd'}">${t}${end?`<small>${end}</small>`:''}</div><div class="mid"><a class="tt${up(e.t)?' up':''}" href="${esc(e.u||'#')}" target="_blank" rel="noopener">${esc(e.t)}</a>${e.so?'<b class="so">Sold out</b>':''}${sub?`<p>${esc(sub)}</p>`:''}</div><div class="k7"><span class="tyn">${club?`<i class="eq${running(e)?' on':''}" aria-hidden="true"><b></b><b></b><b></b><b></b></i>`:''}<span>${esc(n)}</span></span></div><div class="pr${free(e.p)?' fr0':''}">${esc(e.p||'')}</div></div>`; };
