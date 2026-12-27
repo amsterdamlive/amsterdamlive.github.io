@@ -1980,9 +1980,10 @@ function amsToUtc(dateIso, hm){
   return new Date(guess-off*3600e3);
 }
 const z = d => d.toISOString().slice(0,19)+"Z";
+const say = s => window.nlTr?window.nlTr(s):s;   // the few words of ours in a calendar file, in the visitor's language
 function calItem(e){   // one thing for a calendar: title, place, text, start and end (whole days when there is no time)
   const src=SOURCES[e.s];
-  const o={t:e.t, v:e.v?`${e.v}, Amsterdam`:"Amsterdam", u:e.u||src?.url||"", x:[e.c==="club"&&e.dj?.length?`Line-up: ${e.dj.map(x=>x[0]).join(", ")}`:e.b||e.x, e.p?`Price: ${e.p}`:"", `More info: ${e.u||src?.url||""}`].filter(Boolean).join("\n")};
+  const o={t:e.t, v:e.v?`${e.v}, Amsterdam`:"Amsterdam", u:e.u||src?.url||"", x:[e.c==="club"&&e.dj?.length?`${say("Line-up:")} ${e.dj.map(x=>x[0]).join(", ")}`:e.b||e.x, e.p?`${say("Price:")} ${say(e.p)}`:"", `${say("More info:")} ${e.u||src?.url||""}`].filter(Boolean).join("\n")};
   if(e.h && !span(e)){
     const d=e.nd?iso(new Date(parse(e.d).getFullYear(),parse(e.d).getMonth(),parse(e.d).getDate()+1)):e.d, s=amsToUtc(d,e.h);
     let en = e.eh ? amsToUtc(d,e.eh) : new Date(s.getTime()+(e.du?e.du*60e3:2*3600e3));
@@ -2028,13 +2029,13 @@ function priceBits(e){   // [text, small note, class]: what this visitor pays, s
   const [mp,who]=myPrice(e);
   if(!mp) return ["","",""];
   const free=lowPrice(mp)===0 && FREE_RX.test(mp);
-  return [mp.replace(/^from\s+/i,"from "), who&&(e.pa||[]).includes(who)?(e.p&&!FREE_RX.test(e.p)?"normally "+e.p.replace(/^from\s+/i,""):""):who?"with "+PASSES.find(x=>x[0]===who)[1]:e.up&&!free&&MYPASS.has("uitpas")?"up to 40% off with Uitpas":"", free?" fr0":""];
+  return [mp.replace(/^from\s+/i,"from "), who&&(e.pa||[]).includes(who)?(e.p&&!FREE_RX.test(e.p)?"normally "+e.p.replace(/^from\s+/i,""):""):who?"with "+PASSES.find(x=>x[0]===who)[1].replace(/^Student$/,"student card"):e.up&&!free&&MYPASS.has("uitpas")?"up to 40% off with Uitpas":"", free?" fr0":""];
 }
 const venueLink = v => v ? `<a class="vlink" href="venue.html#${encodeURIComponent(v)}">${esc(v)}</a>` : "";
 const areaLink = (a,act="ag.pickarea") => a ? `<button type="button" class="alink" data-a="${act}" data-v="${esc(a)}" title="Show only ${esc(a)}">${esc(a)}</button>` : "";
 const SEP='\u2060<span class="sep">\u2060·</span> ';   // stays with the word before it, so no line starts with a dot
 const MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
-const passMark = e => (e.pa||[]).filter(k=>MYPASS.has(k)).map(k=>{ const n=PASSES.find(p=>p[0]===k)[1]; return ` <button type="button" class="pmk fest" data-fest="${n}" title="In with your ${n}. Tap to see only these">${k==="nachtpas"?MOON:""}${n}</button>`; }).join("");
+const passMark = e => (e.pa||[]).filter(k=>MYPASS.has(k)).map(k=>{ const n=PASSES.find(p=>p[0]===k)[1]; return ` <button type="button" class="pmk fest" data-fest="${n}" title="Included with your ${n}. Tap to see only these">${k==="nachtpas"?MOON:""}${n}</button>`; }).join("");
 function metaLine(e,tl,tc){
   const [,who]=myPrice(e);
   // type and labels always sit together at the start: WORKSHOP ■ QUEER · Venue · Area
@@ -3771,7 +3772,7 @@ const STEPS=[
  {c:0,t:'Three ways in',x:'Agenda has everything with a date. Cinema has every film. Exhibitions has what you can visit any day.',on:()=>ag(false),el:()=>$('nav.tabs')},
  {c:0,t:'Pick a day',x:'It opens on today. The big arrow takes you further ahead. Drag the two tiny arrows on the day to see up to three days together.',on:()=>ag(false),el:()=>$('#view-agenda .daybar')},
  {c:0,t:'Hide what you don’t like',x:'Try it: tap a type to hide it. Tap again and it comes back.',ok:()=>'That’s it. The list follows right away, and everything comes back when you go on.',on:()=>{ ag(true); had=Object.fromEntries(chips().map(c=>[c.dataset.v,c.getAttribute('aria-pressed')])); },off:chipsBack,el:()=>row('agfilters','type')},
- {c:0,t:'Morning, evening, night',x:'Only have the evening? Pick a part of the day.',on:()=>ag(true),el:()=>row('agfilters','time')},
+ {c:0,t:'Morning, evening, night',x:'Only free in the evening? Pick a part of the day.',on:()=>ag(true),el:()=>row('agfilters','time')},
  {c:0,t:'Where, and how much',x:'Choose areas on a small map, pick your venues, or set a top price. English-friendly keeps what works without Dutch.',on:()=>ag(true),off:()=>sheet('agfilters',false),el:()=>phone()?all('#agfilters .row').find(r=>r.querySelector('.ddb')):$('#agone')},
  {c:0,ev:1,t:'Open an event',x:'Tap anywhere on a row to see what it is and put it in your calendar. The title goes to the venue’s own page.',on:()=>{ ag(false); fold(true); },off:()=>fold(false),el:first},
  {c:0,ev:1,t:'Everything at one venue',x:'Tap the name of a place for its whole programme, address and access information.',on:()=>ag(false),el:()=>first()?.querySelector('.vlink')},
@@ -3781,7 +3782,7 @@ const STEPS=[
  {c:2,t:'Or museum by museum',x:'Switch to Venues to see each museum with everything it shows now.',on:()=>tab('exh','list'),el:switches},
  {c:3,ev:1,t:'Save it for later',x:'Try it: tap the bookmark. It works for events, films and exhibitions.',ok:()=>first()?.querySelector('.want')?.getAttribute('aria-pressed')==='true'?'Saved. No account needed, it stays in this browser.':'Tap it again to save it. No account needed, it stays in this browser.',on:()=>ag(false),el:()=>first()?.querySelector('.want')},
  {c:3,t:'List, map, saved',x:'See the same day on a map. Saved keeps your picks sorted by day, ready for your calendar.',on:()=>ag(false),el:switches},
- {c:3,t:'That’s all of it',x:'<span>The site is also in Dutch.</span> <span>Who makes this, and a way to write to me:</span> <a href="about.html">About</a>',on:()=>ag(false),el:()=>$('.flag .bsr')},
+ {c:3,t:'That’s everything',x:'<span>The site is also in Dutch.</span> <span>Who makes this, and a way to write to me:</span> <a href="about.html">About</a>',on:()=>ag(false),el:()=>$('.flag .bsr')},
 ];
 let S=STEPS, si=-1, dock, spot, loop, wait=0, last='', exWas=null;
 function tourStart(){
@@ -3873,7 +3874,7 @@ function openX(r,b){
    '<label>Day<select>'+days.join('')+'</select></label><label>Arrive<select>'+times.map(t=>'<option'+(t===def?' selected':'')+'>'+t+'</option>').join('')+'</select></label><button type="button" class="go">Add to calendar</button>';
   if(!(ev.h&&ev.eh)&&vh){ const hr=p.querySelector('.hrs'), ds=p.querySelector('select'); ds.onchange=()=>{ const t=hrsFor(ds.selectedIndex); hr.className='hrs'+(t?'':' no'); hr.innerHTML=t||'Hours for this day are not listed. <a href="'+(vh.src||link.href)+'" target="_blank" rel="noopener">Check the venue</a>'+(vh.note?'':''); }; }
   { const ds=p.querySelector('select'); if(vh&&ds.onchange&&!(ev.h&&ev.eh)){ const i=[...ds.options].findIndex((o,i)=>{ const v=vh[WD[new Date(base.getTime()+i*864e5).getDay()]]; return v&&v!=='closed'; }); if(i>0){ ds.selectedIndex=i; ds.onchange(); } } }
-  p.querySelector('.go').onclick=()=>{ const sel=p.querySelectorAll('select'); const di=sel[0].selectedIndex, tm=sel[1].value; const d=new Date(base.getTime()+di*864e5); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const s=amsUtc(iso,tm); const dur=ev.eh&&ev.h?Math.max(1,(parseInt(ev.eh)-parseInt(ev.h))):2; const e2=new Date(s.getTime()+Math.min(dur,3)*3600e3); const zz=x=>x.toISOString().slice(0,19)+'Z'; window.__ownCal([{t:name,v:(ev.v?ev.v+', ':'')+'Amsterdam',u:ev.u||link.href,x:'More info: '+(ev.u||link.href),s:zz(s),e:zz(e2)}]); p.style.display='none'; };
+  p.querySelector('.go').onclick=()=>{ const sel=p.querySelectorAll('select'); const di=sel[0].selectedIndex, tm=sel[1].value; const d=new Date(base.getTime()+di*864e5); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const s=amsUtc(iso,tm); const dur=ev.eh&&ev.h?Math.max(1,(parseInt(ev.eh)-parseInt(ev.h))):2; const e2=new Date(s.getTime()+Math.min(dur,3)*3600e3); const zz=x=>x.toISOString().slice(0,19)+'Z'; window.__ownCal([{t:name,v:(ev.v?ev.v+', ':'')+'Amsterdam',u:ev.u||link.href,x:(window.nlTr?window.nlTr('More info:'):'More info:')+' '+(ev.u||link.href),s:zz(s),e:zz(e2)}]); p.style.display='none'; };
   p.style.display='grid'; const q=b.getBoundingClientRect(); let l=Math.min(innerWidth-264,Math.max(8,q.right-256)), t=q.bottom+6; if(t+240>innerHeight) t=Math.max(8,q.top-246); p.style.left=l+'px'; p.style.top=t+'px';
 }
 if(location.hash==='#tour') window.__tour();

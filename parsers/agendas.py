@@ -7,18 +7,18 @@ lists, so a venue's own listing always wins, and notes the agenda under "a" (als
 import re
 
 AGENDAS = {     # key: (name, page, note for the Sources tab or None)
-    "wearepublic": ("We Are Public", "https://www.wearepublic.nl/alles", "programme its members get into for free, Amsterdam only"),
+    "wearepublic": ("We Are Public", "https://www.wearepublic.nl/alles", "events its members get into for free, only Amsterdam"),
     "queerkalender": ("Queer Kalender", "https://queer-kalender.nl/en/", None),
     "qmeet": ("qMeet", "https://www.qmeet.nl/events/amsterdam", None),
-    "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, on view now and coming up"),
-    "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "Amsterdam only"),
+    "amsterdamart": ("Amsterdam Art", "https://amsterdamart.com/agenda/", "galleries and art spaces, now and coming up"),
+    "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "only Amsterdam"),
     "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/", None),
-    "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
+    "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members can get into, at six clubs"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
-    "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
+    "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues, and the only source for some small ones"),
 }
 VENUES = {      # one venue (or the organisers themselves), read with its own parser: ranks as the venue itself
-    "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell places at their own evenings"),
+    "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell tickets for their own evenings"),
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
 }

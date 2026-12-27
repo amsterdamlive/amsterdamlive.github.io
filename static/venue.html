@@ -199,7 +199,7 @@ Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>
   const any=here[0]||ev.find(mine)||{};
   const n28=here.filter(e=>e.d<=in28).length, subs=[...new Set(here.map(e=>e.v).filter(v=>v!==BASE&&v.startsWith(BASE+' · ')).map(v=>v.split(' · ')[1]))];
   // meta line
-  $('#vm').innerHTML=[any.ar?`<b>${esc(any.ar)}</b>`:'',`<span><b>${n28}</b> coming up in the next 4 weeks</span>`,subs.length?`<span>Rooms: ${subs.slice(0,5).map(esc).join(', ')}${subs.length>5?'…':''}</span>`:''].filter(Boolean).join('');
+  $('#vm').innerHTML=[any.ar?`<b>${esc(any.ar)}</b>`:'',`<span><b>${n28}</b> coming up in the next 4 weeks</span>`,subs.length?`<span>${subs.length===1?'Room':'Rooms'}: ${subs.slice(0,5).map(esc).join(', ')}${subs.length>5?'…':''}</span>`:''].filter(Boolean).join('');
   // description from the venue's own site
   const i=I[V]||I[BASE]||I[Object.keys(I).find(k=>k.split(' · ')[0]===BASE)];
   if(i&&i.text){ const d=$('#vd'); d.hidden=false; let tx=i.text.trim(); const cut=/(\.\.\.|…)$/.test(tx)||!/[.!?]$/.test(tx);   // venue blurbs are often cut off mid-sentence: end at the last full sentence
@@ -246,7 +246,7 @@ Promise.all([Promise.all(['agenda.json','cinema.json'].map(list)).then(([a,c])=>
     html+=`<h3 class="sh">Films here <small>${films.length} ${films.length===1?'screening':'screenings'}</small></h3><div class="seg" id="fseg" role="group" aria-label="Day">${fd.map((d,j)=>`<button type="button" data-d="${d}" aria-pressed="${j===0}">${d===today?'Today':DW[pd(d).getDay()]+' '+pd(d).getDate()}</button>`).join('')}</div><div class="evl" id="flist" style="margin-top:8px"></div>`;
   }
   if(exh.length) html+=`<h3 class="sh">Exhibitions <small>${exh.length} on now or soon</small></h3><div class="evl">${exh.map(row).join('')}</div>`;
-  if(!html) html=`<div class="empty">Nothing coming up here in our sources right now. ${site?`<a href="${esc(site)}" target="_blank" rel="noopener" style="font-weight:800">Check the venue's own site</a>.`:''}</div>`;
+  if(!html) html=`<div class="empty">Nothing coming up here right now. ${site?`<a href="${esc(site)}" target="_blank" rel="noopener" style="font-weight:800">Check the venue's own site</a>.`:''}</div>`;
   main.innerHTML=html;
   const mb=$('#morebtn'); if(mb) mb.onclick=()=>{ main.querySelectorAll('.dgrp.later').forEach(x=>x.hidden=false); mb.remove(); };
   const drawFilms=d=>{ const list=films.filter(e=>e.d===d), by=new Map(); list.forEach(e=>{ const k=e.t; if(!by.has(k)) by.set(k,[]); by.get(k).push(e); });

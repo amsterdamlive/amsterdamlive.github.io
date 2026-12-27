@@ -337,11 +337,12 @@ function lastSun(y,m){ const d=new Date(Date.UTC(y,m+1,0)); d.setUTCDate(d.getUT
 function amsToUtc(dateIso,hm){ const [y,mo,da]=dateIso.split('-').map(Number), [h,mi]=hm.split(':').map(Number); const g=Date.UTC(y,mo-1,da,h,mi);
   const st=lastSun(y,2).getTime()+3600e3, en=lastSun(y,9).getTime()+3600e3; return new Date(g-((g-7200e3>=st&&g-7200e3<en)?2:1)*3600e3); }
 const z=d=>d.toISOString().slice(0,19)+'Z';
+const say=s=>window.nlTr?window.nlTr(s):s;   // the few words of ours in a calendar file, in the visitor's language
 function saveCal(e,title,du){ const s=amsToUtc(e.d,e.h), en=new Date(s.getTime()+((du||110)+(e.ch?20:0))*60e3), c=x=>z(x).replace(/[-:]/g,'');   // chains start with about 20 minutes of ads
   const q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
   const fold=l=>{ const enc=new TextEncoder(); let out='', n=0; for(const ch of l){ const b=enc.encode(ch).length; if(n+b>73){ out+='\r\n '; n=1; } out+=ch; n+=b; } return out; };
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Amsterdam Live//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:film-${c(s)}-${encodeURIComponent(KEY+(e.v||'')).replace(/%/g,'').slice(0,80)}@amsterdamlive`,`DTSTAMP:${c(new Date())}`,`DTSTART:${c(s)}`,`DTEND:${c(en)}`,`SUMMARY:${q(title)}`,`LOCATION:${q((e.v||'')+', Amsterdam')}`,
-    `DESCRIPTION:${q([e.p?'Price: '+e.p:'','Tickets: '+(e.u||'')].filter(Boolean).join('\n'))}`,...(/^https?:/.test(e.u||'')?[`URL:${e.u}`]:[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${q(title)}`,'TRIGGER:-PT60M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+    `DESCRIPTION:${q([e.p?say('Price:')+' '+say(e.p):'','Tickets: '+(e.u||'')].filter(Boolean).join('\n'))}`,...(/^https?:/.test(e.u||'')?[`URL:${e.u}`]:[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${q(title)}`,'TRIGGER:-PT60M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
   const url=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'})), a=document.createElement('a'); a.href=url; if(!/iP(hone|ad|od)/.test(navigator.userAgent)) a.download='event.ics';
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),6e4); }
 const AREAS=["Centrum","West","Noord","Oost","Zuid","Nieuw-West","Zuidoost","Weesp"];
