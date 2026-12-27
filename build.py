@@ -455,7 +455,7 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "yearly": 4, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "upnoord": 3.5, "culture": 3.6, "yearly": 4, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
@@ -467,7 +467,11 @@ def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower())
 SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
               "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
-def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
+def _segs(v):
+    """The names in 'OT301 · Studios'. After the first name, a room called just 'Studio' or 'Grote Zaal' says nothing: other places have one too."""
+    parts = v.split(" · ")
+    named = parts[:1] + [w for w in parts[1:] if not all(x in VENUE_NOISE for x in re.findall(r"[a-z0-9]+", _plain(w)))]
+    return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in named) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
 
 def same_venue(a, b):
