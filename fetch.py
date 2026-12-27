@@ -8,7 +8,7 @@ Venue pages are rendered in headless Chromium (Playwright) and saved as markdown
 JSON API and I amsterdam from its listing pages. Stichting Aralez and
 The School of Life block automated browsers, so they are not fetched at all.
 """
-import asyncio, datetime, json, os, re, subprocess, sys, time, concurrent.futures as cf
+import asyncio, datetime, json, os, re, subprocess, sys, threading, time, concurrent.futures as cf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -319,6 +319,7 @@ def extra_jobs(status, today, want):
     import shutil, tribe, eventcard
     jobs = []
     def add(key, fn, keys=None):
+        KEYS[key] = keys or {key}
         if not want or (keys or {key}) & want: jobs.append((key, fn))
 
     def ra_job():
@@ -465,6 +466,28 @@ def fetch_detail(status, today, key):
 QUICK = {"ra", "radar", "watkanikdoen", "xr", "rightsforum", "activismeagenda", "aktieagenda", "socialisme", "amsterdamcal", "luma"}
 
 
+# Which sources a job reads, when that is not just the one it is named after
+KEYS = {"cineville": {"amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios"},
+        "iamsterdam": {"iamsterdam", "iamsterdamballet"}, "browser": set()}        # browser: a page it did not get to has no file
+
+def tracked(jobs, path=None):
+    """The same jobs, with _data/unfinished.json listing the sources still being read. When the download is stopped (refresh.yml
+    gives it 30 minutes, normally it takes 6), the build knows from it which sources it has only half of, and leaves those as they were."""
+    path = path or os.path.join(DATA, "unfinished.json")
+    left, lock = {name for name, _ in jobs}, threading.Lock()
+    def write():
+        with open(path + ".new", "w") as f: json.dump(sorted(set().union(*(KEYS.get(n, {n}) for n in left))), f)
+        os.replace(path + ".new", path)
+    def one(name, fn):
+        def go():
+            try: fn()
+            finally:
+                with lock: left.discard(name); write()
+        return name, go
+    write()
+    return [one(n, fn) for n, fn in jobs]
+
+
 def run_jobs(jobs, workers, times, status):
     """Run (name, function) pairs on a thread pool; print each one as it finishes, with how long it took."""
     def timed(name, fn):
@@ -513,7 +536,7 @@ def main():
     jobs += extra_jobs(status, today, want)
     try: before = json.load(open(SECONDS))
     except Exception: before = {"iamvenues": 375, "paradiso": 329, "jamr": 283}
-    run_jobs(longest_first(jobs, before), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
+    run_jobs(tracked(longest_first(jobs, before)), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
     json.dump({**before, **{k: round(v) for k, v in times.items()}}, open(SECONDS, "w"), indent=0, sort_keys=True)
     import _net
     _net.save()                                           # which sites refused us, and until when they get a rest

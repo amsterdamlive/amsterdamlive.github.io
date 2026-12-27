@@ -6,8 +6,9 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, copy, datetime, difflib, glob, html, importlib, json, os, re, sys, time, unicodedata
+import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, os, re, signal, sys, threading, time, unicodedata
 from collections import Counter
+import sound
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -195,17 +196,41 @@ def clean(e):
 CANCELLED = re.compile(r"\((?:cancelled|canceled|geannuleerd|afgelast)\)|\b(?:cancelled|canceled|geannuleerd|afgelast)\s*[:!]"
                        r"|^\W*(?:cancelled|canceled|geannuleerd|afgelast)\b\W|\W(?:cancelled|canceled|geannuleerd|afgelast)\W*$", re.I)
 
-def run(key, fn, *args):
+READ_MAX = 90       # seconds for reading one source's pages; the slowest takes a few
+
+@contextlib.contextmanager
+def at_most(seconds):
+    """Stops work that never ends, such as a search pattern lost in a strange page. Only works in the main thread, where the sources are read."""
+    if threading.current_thread() is not threading.main_thread(): yield; return
+    def stop(*_): raise TimeoutError(f"took more than {seconds} seconds")
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try: yield
+    finally: signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, before)
+
+def guard(key, fn, *args, other=None):
+    """fn(*args), or other when it fails or never ends: whatever one source sends, the others go on."""
     try:
-        cleaned = [clean(e) for e in fn(*args) if e.get("d") and e.get("t")]
-        return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]   # no empty or dash-only titles, no cancelled events
+        with at_most(READ_MAX): return fn(*args)
     except Exception as ex:
-        print(f"  !! parser {key} crashed: {ex}")
-        return []
+        print(f"  !! {key}: {type(ex).__name__} {str(ex)[:200]!a}")
+        return other
+
+def run(key, fn, *args):
+    """A source's events: sound (sound.py), clean, no empty or dash-only titles, no cancelled ones. A reader that fails gives none, and the old ones stay."""
+    evs = sound.events(guard(key, lambda: list(fn(*args)), other=[]), key)
+    cleaned = guard(key, lambda: [clean(e) for e in evs], other=[])
+    return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]
 
 def _load_json(path):
     try: return json.load(open(path))
     except Exception: return None
+
+def drop_unfinished(per, path=None):
+    """The download was stopped halfway through these sources (see fetch.py): half a list is no list, their old events stay."""
+    late = [k for k in _load_json(path or os.path.join(DATA, "unfinished.json")) or [] if per.get(k)]
+    for k in late: per[k] = []
+    if late: print(f"  !! download not finished for {', '.join(late)}")
 
 EMPTY = set()   # sources whose own page says it lists nothing right now: show nothing, keep no old events
 
@@ -218,7 +243,7 @@ def collect(today):
         per[key] = run(key, _m.parse, _txt, today)
         if not per[key] and getattr(_m, "EMPTY", None) and re.search(_m.EMPTY, _txt): EMPTY.add(key)
         _h = os.path.join(DATA, f"{key}.html")
-        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): _m.relink(per[key], open(_h, errors="ignore").read())   # own event pages
+        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): guard(key, _m.relink, per[key], open(_h, errors="ignore").read())   # own event pages
     th = os.path.join(DATA, "tolhuistuin.html")          # Tolhuistuin's own event JSON: times, end times, prices, halls
     if os.path.exists(th):
         _evs = run("tolhuistuin", importlib.import_module("tolhuistuin").parse_json, open(th, errors="ignore").read(), today)
@@ -226,7 +251,7 @@ def collect(today):
     _det = importlib.import_module("_detail")
     for key in _det.SOURCES:
         if per.get(key):
-            n = _det.enrich(per[key], os.path.join(DATA, "detail", key))
+            n = guard(key, _det.enrich, per[key], os.path.join(DATA, "detail", key))
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -234,7 +259,7 @@ def collect(today):
     _vf = {k: os.path.join(DATA, f"venue_{k}.json") for k in vn.VENUES}
     for _k, f in _vf.items():
         per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
-    vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    guard("pages.json", vn.keep_facts, [f for f in _vf.values() if os.path.exists(f)], today)
     for _k in AGENDAS.READERS:
         f = os.path.join(DATA, f"agenda_{_k}.json")
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -284,20 +309,20 @@ def collect(today):
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     for _k in ("plukdeliefde", "knit"):                                                     # list page plus event pages
         _m = importlib.import_module(_k)
-        _in = _m.load(os.path.join(DATA, _k)) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
+        _in = guard(_k, _m.load, os.path.join(DATA, _k), other=("", {})) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
         per[_k] = run(_k, _m.parse_pages, *_in, today) if _in[0] else []
     for _k in ("bimhuis", "nieuweliefde", "pllek", "melkweg", "paradiso", "zaal100", "perdu", "framerframed", "muziekgebouw", "splendor", "orgelpark", "stadsherstel"):
         _d = os.path.join(DATA, _k)
         _m = importlib.import_module(_k)
-        _in = _m.load(_d) if os.path.isdir(_d) else ("", {})
+        _in = guard(_k, _m.load, _d, other=("", {})) if os.path.isdir(_d) else ("", {})
         if _in[0]: per[_k] = run(_k, _m.parse_pages, *_in, today)
         else: per[_k] = []           # fetch failed this run: the previous events are kept below
     _ec = importlib.import_module("eventcard")
-    _ecd = _ec.load(os.path.join(DATA, "eventcard"))
+    _ecd = guard("eventcard", _ec.load, os.path.join(DATA, "eventcard"), other={})
     for _k in _ec.SITES:
         per[_k] = run(_k, _ec.parse_site, _k, _ecd[_k], today) if _ecd.get(_k) else []
     _tr = importlib.import_module("tribe")
-    _data, _ = _tr.load(os.path.join(DATA, "tribe"))
+    _data = guard("tribe", lambda: _tr.load(os.path.join(DATA, "tribe"))[0], other={})
     for _k in _tr.SITES:
         per[_k] = run(_k, _tr.parse_pages, {_k: _data[_k]}, {}, today) if _data.get(_k) else []
     fm_pages = [open(p, errors="ignore").read() for p in sorted(glob.glob(os.path.join(DATA, "felixmeritis", "p*.html")))]
@@ -342,8 +367,9 @@ def collect(today):
     per["iamsterdamballet"] = run("iamsterdamballet", importlib.import_module("iamsterdamballet").parse_pages, {"/uit/agenda/voorstellingen/theater-en-podiumkunsten/" + k: v for k, v in bl.items()}, today) if bl else []
     _iv = importlib.import_module("iamvenues")
     for _k in _iv.VENUES:                     # venues whose own site blocks us, from their I amsterdam page
-        _pg = _iv.load(os.path.join(DATA, "iamvenues"), _k)
+        _pg = guard(_k, _iv.load, os.path.join(DATA, "iamvenues"), _k)
         per[_k] = run(_k, _iv.parse_venue, _k, _pg, today) if _pg else []
+    drop_unfinished(per)
     if not os.environ.get("NO_PAGE_TIMES"):
         try:
             import pagetimes
@@ -806,6 +832,23 @@ def keep_old(k, previous, since, today):
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)
     return first, evs
 
+FEW, SHARE, FALL_DAYS = 20, 0.3, 3
+
+def fallen(k, evs, previous, since, today):
+    """A source with FEW or more events ahead on the site that suddenly has less than SHARE of them: half a page or a new design read
+    wrong is far more likely than a venue that clears its agenda. The missing ones stay FALL_DAYS days, then the source is believed.
+    (first day, what it has now and the missing ones), or None when all is well. ALLOW_DROP=1 switches it off."""
+    ahead = lambda es: [e for e in es if (e.get("ed") or e["d"]) > today.isoformat()]
+    before, first = ahead(e for e in previous if e["s"] == k), since.get(k) or today.isoformat()
+    wrong = {id(e) for x in crowded(before).values() for e in x}
+    before = [e for e in before if id(e) not in wrong]
+    if len(before) < FEW or len(ahead(evs)) >= SHARE * len(before) or os.environ.get("ALLOW_DROP") == "1": return None
+    if (today - datetime.date.fromisoformat(first)).days >= FALL_DAYS: return None
+    have = {(e["d"], norm(e["t"])) for e in evs}
+    missing = [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e["d"], norm(e["t"])) not in have]
+    print(f"  !! {k}: {len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
+    return first, evs + missing
+
 TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
 
 def crowded(evs):
@@ -861,7 +904,7 @@ def main():
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
-    previous = load_previous(prev) if prev else []
+    previous = sound.events(load_previous(prev) if prev else [], today=today)
     quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
     on_site = copy.deepcopy(previous) if quick else []
     old = {}
@@ -884,7 +927,9 @@ def main():
         if not evs and (old.get(k) or k in since) and k not in EMPTY:
             failing[k], still = keep_old(k, previous, since, today)
             if still is None: gone.add(k); continue
-            per[k] = still; kept.append(k)
+            per[k] = still; kept.append(k); continue
+        fall = fallen(k, evs, previous, since, today) if evs else None
+        if fall: failing[k], per[k] = fall; kept.append(k)
     for k in per:
         if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
@@ -968,7 +1013,9 @@ def main():
         films_out = films.build(events, fm_cache, films.load_previous(prev), filmmeta.norm)
         print(f"  films.json: {len(films_out)} films, {sum(1 for f in films_out.values() if f.get('st'))} with a still, "
               f"{sum(1 for f in films_out.values() if f.get('ps'))} with a poster, {sum(1 for f in films_out.values() if f.get('im'))} with an IMDb id")
-    except Exception as ex: print(f"  !! films.json skipped ({ex})")
+    except Exception as ex:                          # the Cinema tab goes on with the films it had
+        print(f"  !! films.json not made ({ex}), the last one stays")
+        films_out = guard("films.json", lambda: films.load_previous(prev), other={}) or {}
     if films_out:                                    # I amsterdam's copy of a film that is already in Cinema: Agenda keeps only series and festivals
         import filmmeta
         bare = lambda t: filmmeta.norm(re.sub(r"\s*\((re-?release|restored|restauratie|4k)\)\s*$", "", t, flags=re.I))
@@ -1070,6 +1117,7 @@ def main():
             print(f"  same-day deals: {deals.fill(events, today)} events")
         except Exception as ex: print(f"  !! same-day deals skipped ({ex})")
     for e in events: e.pop("_hall", None)
+    events, films_out = sound.events(events, today=today), sound.films(films_out)
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -1134,4 +1182,6 @@ def main():
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.dump_traceback_later(35 * 60, exit=True)      # a build that never ends says in the log where it hangs; the site stays as it is
     main()

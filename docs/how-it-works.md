@@ -42,7 +42,7 @@ A push that only changes `template.html`, the pages in `static/` or the texts on
 ## What it remembers
 
 Texts, prices, times, film info, pins and translations are kept between refreshes on the branch `data`, one commit that is replaced every time (`saved.py`). The copy before it is on `data-previous`. On another machine or branch: `python3 saved.py load`.
-Any `.json` file in the main folder that a refresh makes or changes is kept. A file that is broken or suddenly half empty is not.
+Any `.json` file in the main folder that a refresh makes or changes is kept. A broken file is not: the last good copy stays. From a file that is suddenly half empty, what it lost stays and what is new is added.
 
 ## Tests
 
@@ -56,6 +56,9 @@ Any `.json` file in the main folder that a refresh makes or changes is kept. A f
 ## Health
 
 - After launch every full refresh writes `HEALTH.md` (`health.py`): which sources need a fix, which went quiet, and whether the site as a whole looks normal. A source counts as broken after 4 bad days in a row, because some sites refuse some of GitHub's machines.
+- `sound.py`: every event passes it twice, as it comes from a source and just before publishing. An hour as 9:30 becomes 09:30, an odd field is left out, links are web addresses only. "odd:" in the log.
+- A source with 20 or more events ahead that suddenly has less than 30% of them keeps the missing ones for at most 3 days, then it is believed ("the missing ones stay for now" in the log). After a fix that takes many wrong events off on purpose: `ALLOW_DROP` = `1` for one run.
+- The download stops after 30 minutes (normally 6). Sources that were not finished keep their old events. Reading one source's pages stops after 90 seconds, a build that hangs after 35 minutes, with the place in the log.
 - The old site stays online when the new list can't be read, when more than half of the events would vanish, or when the page doesn't open. For a big drop on purpose: repository variable `ALLOW_DROP` = `1` for one run.
 - Tool versions are fixed in `requirements.txt` and `requirements-translate.txt`. To update them, change the numbers on a branch and run "Dump source data" there with `check_tools`.
 
