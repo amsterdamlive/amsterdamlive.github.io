@@ -110,7 +110,7 @@ VENUES = {
     "munganga": V("Teatro Munganga", "https://munganga.nl/", "live", "Schinkelhavenstraat 27", link=r"/programma/.", months_pt=True),
     "roodebioscoop": V("De Roode Bioscoop", "https://www.roodebioscoop.nl/programma", "live", "Haarlemmerplein 7"),
     "zid": V("ZID Theater", "https://zidtheater.nl/agenda/", "theatre", "De Roos van Dekamaweg 1", link=r"/event/.", strip=r"\s+[–-]\s+ZID Theater$"),
-    "richel": V("Theater De Richel", "https://theaterderichel.nl/", "theatre", "Nieuwezijds Voorburgwal 282", link=r"/evenementen/.", guess=False, show=True, cats=[(r"\bvpro boeken\b", "talk")]),
+    "richel": V("Theater De Richel", "https://theaterderichel.nl/", "theatre", "Nieuwezijds Voorburgwal 282", link=r"/evenementen/.", guess=False, show=True, open=30, cats=[(r"\bvpro boeken\b", "talk"), (r"comedy|stand-?up|cabaret|\bopen bak\b", "comedy")]),
     "ijzerstaven": V("Salon de IJzerstaven", "https://www.ijzerstaven.nl/agenda", "classical", "Bickersgracht 10", link=r"/event-details/."),
     "dethomas": V("De Thomas", "https://dethomas.nl/programma/", "live", "Prinses Irenestraat 36", link=r"/activiteiten/."),
     "rupare": V("Ru Paré", "https://rupare.nl/agenda/", "community", "Chris Lebeaustraat 4", link=r"/event/."),

@@ -15,18 +15,20 @@ BASE = "https://www.splendoramsterdam.com"
 
 
 def fetch(dirpath):
-    today, first = datetime.date.today(), fetch_to(dirpath, LIST)
-    evs, rest = parse(first, today), _pager.pattern(first, LIST)
+    today, first, key = datetime.date.today(), fetch_to(dirpath, LIST), lambda e: (e["t"], e["d"], e["h"])
+    seen, rest = {key(e) for e in parse(first, today)}, _pager.pattern(first, LIST)
     for f in os.listdir(dirpath):
         if re.fullmatch(r"p\d+\.html", f): os.remove(os.path.join(dirpath, f))
     for n in range(2, 13) if rest else ():
         time.sleep(1.5)
         try: more = parse(fetch_to(dirpath, rest.replace("{n}", str(n)), f"p{n:02d}.html"), today)
         except RuntimeError: more = []
-        if not more:
-            os.remove(os.path.join(dirpath, f"p{n:02d}.html")); break
-        evs += more
-    return len(evs)
+        new = {key(e) for e in more} - seen
+        if not new:                                   # past the last page the site shows the first one again
+            if os.path.exists(f := os.path.join(dirpath, f"p{n:02d}.html")): os.remove(f)
+            break
+        seen |= new
+    return len(seen)
 
 
 def load(dirpath):
@@ -57,6 +59,8 @@ def parse(html, today):
         s = (t + " " + sub + " " + top).lower()
         c = "community" if re.search(r"kids|kinder|familie|family", s) else ("classical" if re.search(r"classical|klassiek|piano|strijk|string quartet|baroque|barok", s) else "live")
         top = re.sub(r"\s*member concert\s*", " ", top, flags=re.I).strip()
+        who = re.sub(r"\s+(?:presents?|presenteert)$", "", top, flags=re.I)
+        if who.lower() in t.lower() or re.match(r"splendor$|venue rental", who, re.I): top = ""        # "Vasile Nedea presents: Ledenconcert Vasile Nedea"
         e = {"t": (top + ": " + t) if top and len(top) < 40 else t, "d": d.isoformat(), "h": m.group(4).replace(".", ":").zfill(5),
              "v": "Splendor", "u": BASE + a.group(1) if a.group(1).startswith("/") else a.group(1), "c": c, "s": "splendor"}
         if re.search(r"member concert|ledenconcert|free for members", blk, re.I): e["lb"] = "Members' concert"
