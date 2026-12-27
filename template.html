@@ -1019,9 +1019,8 @@ html.gay .flag .rs{background:linear-gradient(90deg,#E5383B 0 16.6%,#F28C28 0 33
   html.fsopen #cinfilters.open .kind{grid-column:1/-1;grid-auto-columns:minmax(0,1fr)}
   html.fsopen #cinfilters.open .kind button{height:42px}
   html.fsopen #cinfilters.open .tfrom{margin-top:4px}.tfrom input{min-height:36px}
-  html.fsopen #cinfilters.open .passsel{flex:1 1 0}html.fsopen #cinfilters.open .passsel span{flex:0 0 100%}html.fsopen #cinfilters.open .passsel button{height:40px}
+  html.fsopen #cinfilters.open .passsel{flex:1 1 0}html.fsopen #cinfilters.open .passsel span{display:none}html.fsopen #cinfilters.open .passsel button{height:40px}
   html.fsopen .fbox.open .mini.tg{min-height:34px}
-  html.fsopen #cinfilters.open .row:has(.passsel) .sw{flex:0 0 100%}
   .apn{grid-template-columns:minmax(0,1fr)}
   .flag .lgl{padding:14px 8px!important;margin:-14px -8px}
   .flag .abt{padding:12px 4px;margin:-12px -4px}
@@ -2902,14 +2901,15 @@ function renderCin(){
   putStrip($("#cindays"),dayStripHtml(countsBy(CIN.filter(e=>!gone(e,true))),cinState.day,"cin.day",cinState.n));
   const custom = cinState.tfrom && !CIN_STARTS.some(([m])=>m===cinState.tfrom);
   const W=(k,l,said)=>wordH("cin.panel",k,l,said,cinState.panel===k);
-  setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+W("pass","Pass",passSay(1))+enH("cin.en1",cinState.en));
+  setOne("#cinone",W("area","Area",few(cinState.areas,"areas",1))+W("pass","Pass",passSay(1))+W("venue","Cinema",few(cinState.venues,"cinemas",1)||(cinState.kind==="all"?"":cinState.kind==="independent"?"Independent":"Mainstream"))+enH("cin.en1",cinState.en));
   setFilters("#cinfilters",`<div class="fpanel" data-p="${cinState.panel}">
     <div class="row" data-g="time" role="group" aria-label="Starts"><span class="lab">Starts</span><div class="seg">${CIN_STARTS.map(([m,l])=>`<button data-a="cin.start" data-v="${m}" aria-pressed="${cinState.tfrom===m}">${l}</button>`).join("")}</div><label class="tfrom"><span>or from</span><input type="text" inputmode="numeric" data-a="cin.tcustom" placeholder="e.g. 18:30" aria-label="Films starting at this time or later" class="${custom?"on":""}" value="${custom?fmtT(cinState.tfrom):""}"></label></div>
     ${genres.length?`<div class="row" data-g="genre" role="group" aria-label="Genre"><span class="lab">Genre</span>${genres.map(g=>chipH(g,gOn.has(g),"cin.genre",g,GCOL[g]||"#55524F")).join("")}${allNoneH("cin.genreall",genres.every(g=>gOn.has(g)))}</div>`:""}
+    <div class="row" data-g="pass" role="group" aria-label="My pass"><span class="lab">My pass</span>${passSelH("cin.pass",cinState.cv)}<button type="button" class="qmk" data-a="cin.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="false">?</button><div class="pinfo" id="cvinfo" hidden>${passInfoH()}</div></div>
     <div class="row" data-g="venue" role="group" aria-label="Cinemas"><span class="lab">Cinemas</span><span class="kind-wrap"><div class="kind" id="cinkind" data-v="${cinState.kind}">${[["all","All"],["independent","Independent"],["mainstream","Mainstream"]].map(([k,l])=>`<button data-a="cin.kind" data-v="${k}" class="${cinState.kind===k?"on":""}">${l}</button>`).join("")}<span class="thumb"></span></div>${ddH("cin.panel","area","Area",cinState.areas.size,cinState.panel==="area")}${ddH("cin.panel","venue","Choose cinemas",cinState.venues.size,cinState.panel==="venue")}</span></div>
     ${lap()?(cinState.panel==="venue"?pickRow("venue","cin.venue",cinVenueGroups().flatMap(g=>g[1]),cinState.venues,cinVenueCounts(),"Search cinemas",segH("cin.kind",[["all","All"],["independent","Independent"],["mainstream","Mainstream"]],cinState.kind)):cinState.panel==="pass"?lrow("pass",`<div class="seg">${[["","No pass"],...Object.entries(CPASS).map(([k,p])=>[k,p.n])].map(([k,l])=>{ const on=k?cinState.cv.has(k):!cinState.cv.size; return `<button type="button" data-a="cin.pass" data-v="${k}" aria-pressed="${on}">${l}</button>`; }).join("")}</div>`+(cinState.cv.size===1?[...cinState.cv].map(k=>CPASS[k]).map(p=>`<span class="pn">${p.d} <a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join(""):cinState.cv.size?`<span class="pn">Cinemas where one of these passes works</span>`:"")):""):panelH("cin.venue","cin.clrvenue",cinVenueGroups(),cinState.venues,cinState.panel==="venue","Cinemas",cinVenueCounts())}
     ${cinAreaPanelH(cinState.panel==="area")}
-    <div class="row" data-g="pass" role="group" aria-label="Show"><span class="lab">Show</span>${swH("cin.en","English-friendly",cinState.en)}${passSelH("cin.pass",cinState.cv)}<button type="button" class="qmk" data-a="cin.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="false">?</button></div><div class="pinfo" id="cvinfo" hidden>${passInfoH()}</div>
+    <div class="row" data-g="en" role="group" aria-label="Show">${swH("cin.en","English-friendly",cinState.en)}</div>
   </div>`);
   lastFilms=new Map(arr.map(f=>[f.k,f]));
   const picks=cinState.q.length>1?[]:cinPicks(arr,weekCount);   // a search shows only what you searched for
