@@ -536,6 +536,8 @@
  "no subjects": "geen onderwerpen",
  "Closed": "Gesloten",
  "Close the trailer": "Sluit de trailer",
+ "Loading the trailer…": "Trailer laden…",
+ "The trailer does not load right now.": "De trailer laadt nu niet.",
  "No exhibitions match.": "Geen exposities gevonden.",
  "One day": "Eén dag",
  "some screenings dubbed into Dutch": "soms Nederlands gesproken",

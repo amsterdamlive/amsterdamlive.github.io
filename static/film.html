@@ -62,7 +62,7 @@ nav.tabs a.on{background:#151213;color:#fff;box-shadow:inset 0 -4px 0 var(--hred
 .btns .sv{gap:7px}.btns .sv svg{width:15px;height:15px}.btns .sv.on svg{color:var(--hred)}.btns .sv.on path{fill:currentColor}.btns .sv.on:hover svg{color:#fff}
 .btns a:hover,.btns button:hover{background:var(--hred);border-color:var(--hred);color:#fff}
 #trailer{grid-column:1/-1;border-top:1.5px solid var(--ink);background:#111}
-#trailer video{display:block;width:100%;max-height:70vh}
+#trailer{position:relative}#trailer video{display:block;width:100%;max-height:70vh;min-height:200px}#trailer p{position:absolute;left:0;right:0;top:calc(50% - 40px);margin:0;text-align:center;color:#fff;font:700 14px var(--body);pointer-events:none}
 #trailer .yt{width:min(100%,calc(70vh*16/9));aspect-ratio:16/9;margin:0 auto}#trailer iframe{display:block;width:100%;height:100%;border:0}
 /* screenings */
 h3.sh{margin:6px 0 0;font:400 26px/1 var(--display);text-transform:uppercase;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -416,7 +416,17 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
   { const b=$('#svb'), id='film|'+KEY, get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-want')||'[]'); }catch(e){ return []; } };
     const show=()=>{ const on=get().some(w=>w.k===id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${on?'Saved':'Save'}`; $('#svl').hidden=!on; };
     b.onclick=()=>{ const l=get(), n=l.filter(w=>w.k!==id); if(n.length===l.length) n.push({k:id,y:'f',t:title,v:'',u:'film.html#'+encodeURIComponent(KEY),d:today,ed:(up[up.length-1]||{}).d||today}); try{ localStorage.setItem('agenda-want',JSON.stringify(n)); }catch(e){} show(); }; show(); }
-  const trb=$('#trb'); if(trb) trb.onclick=()=>{ let t=$('#trailer'); if(t){ t.remove(); trb.textContent='Watch the trailer'; return; } t=document.createElement('div'); t.id='trailer'; t.innerHTML=/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(info.tr)?`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:`<video controls autoplay playsinline src="${esc(info.tr)}"></video>`; hero.appendChild(t); trb.textContent='Close the trailer'; };
+  /* The cinemas' own trailers (mp4) come from a server that fetches a file only when somebody asks for it. The first answer takes seconds and does not say how long the film is,
+     which Safari refuses. So the page asks for two bytes as soon as it opens, and tries again by itself when the player gives up. */
+  const own=info.tr&&!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+$/.test(info.tr); if(own) fetch(info.tr,{headers:{Range:'bytes=0-1'}}).catch(()=>{});
+  const trb=$('#trb'); if(trb) trb.onclick=()=>{ let t=$('#trailer'); if(t){ t.remove(); trb.textContent='Watch the trailer'; return; } t=document.createElement('div'); t.id='trailer';
+    if(own){ const v=document.createElement('video'), n=document.createElement('p'), said=x=>{ n.textContent=x; n.hidden=!x; }; let left=10;
+      Object.assign(v,{controls:true,playsInline:true}); n.setAttribute('role','status'); said('Loading the trailer…'); t.append(v,n);
+      const go=()=>{ v.src=info.tr; v.play().catch(()=>{}); };   // the same player every time: it keeps the permission of your tap to play with sound
+      v.onloadeddata=()=>{ v.dataset.ok=1; said(''); }; v.onerror=()=>{ if(v.dataset.ok) return; if(left--) setTimeout(()=>{ if(v.isConnected) go(); },1500); else said('The trailer does not load right now.'); };
+      hero.appendChild(t); go(); }
+    else{ t.innerHTML=`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; hero.appendChild(t); }
+    trb.textContent='Close the trailer'; t.scrollIntoView({block:'nearest'}); };
   // screenings, by day, then cinema
   let en=false, cv=new Set(), panel=false, cvi=false; const OPEN=new Set(), AR=new Set();   // days start folded: you see when it is on, tap a day for the times
   const draw=()=>{
