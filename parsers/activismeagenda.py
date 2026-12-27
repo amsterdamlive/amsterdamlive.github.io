@@ -75,6 +75,9 @@ def parse(text, today):
         v = clean(place)
         if not v or re.match(r"^amsterdam\b", v, re.I): v = clean(seg) or v
         v = re.sub(r"^vlaggen voor palestina\s+", "", v, flags=re.I)
+        if ACTION.search(v):                        # the whole title in bold, 'Protest “Hands off”, Dam': the place is what comes after the last comma
+            tail = v.rsplit(",", 1)[-1].strip() if "," in v else ""
+            v = tail if tail and len(tail) <= 40 and not ACTION.search(tail) and not re.search(r"[.!?]|\b(?:en|and|voor|tegen)\b", tail, re.I) else ""
         e["v"] = v[:80] if v and not re.match(r"^amsterdam", v, re.I) else "Amsterdam"
         if re.match(r"^vlaggen voor palestina\b", title, re.I): e["t"] = "Vlaggen voor Palestina"   # the address is glued to the title
         elif not title and ACTION.search(place): e["t"], e["v"] = re.split(r"[.!] ", place)[0], "Amsterdam"     # the title was only an hour, the first line says what it is

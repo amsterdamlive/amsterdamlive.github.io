@@ -60,9 +60,13 @@ EVENING_DATE = {"volkshotel"}      # these give the date of the evening for a ni
 
 
 def to_evening(events):
-    """A club night that starts between 00:00 and 05:00 belongs to the evening before: it gets that date and nd = 1 (starts the next day)."""
+    """A club night that starts between 00:00 and 05:00 belongs to the evening before: it gets that date and nd = 1 (starts the next day).
+    An agenda that files the same night under another type moves along with it."""
     n = 0
+    name = lambda e: (e["d"], e.get("h"), re.sub(r"[^a-z0-9]", "", e["t"].lower()), re.sub(r"[^a-z0-9]", "", (e.get("v") or "").lower()))
+    clubs = {name(e) for e in events if e.get("c") == "club" and e["s"] not in EVENING_DATE and not e.get("nd")}
     for e in events:
+        if e.get("c") not in ("club", "film") and (e.get("h") or "") > "00:00" and name(e) in clubs: e["c"] = "club"
         if e.get("c") != "club" or e.get("nd") or e.get("ed") or not "00:00" <= (e.get("h") or "") < "05:00": continue
         if e["s"] not in EVENING_DATE: e["d"] = (datetime.date.fromisoformat(e["d"]) - datetime.timedelta(days=1)).isoformat()
         e["nd"] = 1; n += 1
