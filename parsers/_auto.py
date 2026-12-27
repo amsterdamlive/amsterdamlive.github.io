@@ -45,7 +45,8 @@ DMY = re.compile(_WD.format("a") + rf"(?<![\d.:€/-])(?P<d>\d{{1,2}})(?:st|nd|r
 MDY = re.compile(_WD.format("a") + rf"\b(?P<m>{_M})\b\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\b(?![:.]\d\d)(?:,?\s*(?P<y>20\d\d)\b)?(?P<yy>)", re.I)
 ISO = re.compile(r"\b(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)(?!\d)")
 NUM = re.compile(_WD.format("a") + r"(?<![\d.:€/-])(?P<d>\d{1,2})(?P<sep>[-./])(?P<m>\d{1,2})(?:(?P=sep)(?P<y>20\d\d|\d\d))?(?![\d:]|[-./]\d|\s*(?:uur|u\b|h\b|hrs|am\b|pm\b))", re.I)
-LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*(?:(?:{_W})\.?\s+(?=\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)))?)+)(?=(?:(?:{_W})\.?\s+)?\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)      # "22, 23 & 24 oktober", "dinsdag 29 & woensdag 30 december"
+LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)
+LIST_WD = re.compile(rf"\b((?:(?:{_W})\b\.?\s+\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=(?:{_W})\b\.?\s+\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)      # "dinsdag 29 & woensdag 30 december"; not "8+ vr 29 jan"
 SPAN1 = re.compile(rf"(?<![\d.:€])(\d{{1,2}})\s*(?:-|–|—|t/m|tot en met|tot|until|till|to)\s*(?=\d{{1,2}}\s+(?:{_M})\b)", re.I)          # "9 - 12 januari"
 AND_DAYS = re.compile(r"(?P<ds>(?:\s*,\s*\d{1,2}\b)*\s*(?:&|\band|\+)\s*\d{1,2})(?!\d|[:.]\d|\s*(?:[ap]\.?m\b|uur|u\b|h\b|hrs|years|jaar))(?:,?\s*(?P<y>20\d\d)\b)?", re.I)
 TO = re.compile(r"^\s*(?:,?\s*\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
@@ -156,7 +157,7 @@ def dates_in(txt, today, dayfirst=True):
         elif UNTIL.search(txt[max(0, h[0] - 30):h[0]]): h[3] = True
     extra = [x for x in also if x[0] in {h[0] for h in hits}]
     for h in hits:                                           # "22, 23 & 24 oktober" and "9 - 12 januari"
-        for rx, span in ((LIST, False), (SPAN1, True)):
+        for rx, span in ((LIST, False), (LIST_WD, False), (SPAN1, True)):
             for m in rx.finditer(txt):
                 if m.end() != h[0] and not (h[0] <= m.start() and False): continue
                 for n in re.findall(r"\d{1,2}", m.group(1)):

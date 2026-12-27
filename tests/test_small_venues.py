@@ -58,6 +58,7 @@ class Rules(unittest.TestCase):
         self.assertEqual([x[2].isoformat() for x in got], ["2026-12-29", "2026-12-30"])
         got = _auto.dates_in("vrijdag 8, zaterdag 9 en zondag 10 januari", DEC)
         self.assertEqual([x[2].isoformat() for x in got], ["2027-01-08", "2027-01-09", "2027-01-10"])
+        for age in ("8+ vr 29 jan", "Zaal 3, vr 29 jan"): self.assertEqual([x[2].isoformat() for x in _auto.dates_in(age, DEC)], ["2027-01-29"])
         self.assertEqual(_auto._strip_when("dinsdag 29 & woensdag 30 december 20:30 NIET SCHIETEN met Hoogtepunt", DEC), "NIET SCHIETEN met Hoogtepunt")
 
     def test_calendar_titles_without_the_series(self):

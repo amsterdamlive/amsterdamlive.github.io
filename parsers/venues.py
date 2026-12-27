@@ -25,6 +25,7 @@ Options for V(...), only when the plain line does not give a clean list:
     evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
     standing  regex of links to the house's own shows, listed without a date: their page says "Calendar Day: Fridays, Clock Time: 22:15"
     months_pt  True: the site writes some months in Portuguese (07 Fev 2027)
+    moved   (regex, replacement) for the links of a list that writes them wrong
     place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
 Each venue is its own source: when its site fails, the events of the last good refresh stay (see build.py).
@@ -85,6 +86,7 @@ VENUES = {
     "mascini": V("Theater Mascini", "https://www.theatermascini.nl/theater", "theatre", "Zeedijk 24A", link=r"datum=", look=True, guess=False,
                  cats=[(r"comedy|cabaret|stand-?up", "comedy"), (r"sing along|jam\b|trio|quartet|kwartet|band\b|jazz|albumpresentatie|concert", "live")]),
     "rai": V("RAI Amsterdam", "https://www.rai.nl/agenda", "theatre", "Europaplein 24", skip=r"horecava|vakbeurs|congres|trade fair|integrated systems", guess=False, show=True,
+             moved=(r"^(https://www\.rai\.nl/)(?!agenda/)(?=[^/]+$)", r"\1agenda/"),   # "/loboda2027" gives an error, "/agenda/loboda2027" is the page
              cats=[(r"concert|\bloboda\b", "music"), (r"ballet|notenkraker", "dance"), (r"winterparadijs|hillsong|jumping|huishoudbeurs|beurs", "community")]),
     "gashouder": V("Gashouder", "https://gashouder.nl/", "live", "Klönneplein 1", link=r"/programma/.", look=True, guess=False, museum=True, show=True,
                    cats=[(r"\bdance\b.{0,40}|\bclub\b", "club"), (r"performance|\bshow\b", "theatre"), (r"\bart\b", "exhibition"), (r"\btalk", "talk")]),
@@ -206,7 +208,8 @@ VENUES = {
     "jaski": V("Jaski Gallery", "https://www.jaski.nl/", "exhibition", "Nieuwe Spiegelstraat 29", link=r"/exhibitions/."),
     # small venues found on 27 December 2026
     "theaterhuis": V("Het Amsterdams Theaterhuis", "https://amsterdamstheaterhuis.nl/events/", "theatre", "Marius van Bouwdijk Bastiaansestraat 54", link=r"/events/.", skip=r"besloten|auditie", guess=False),
-    "noorderkerkconcerten": V("Posthoornkerk", "https://noorderkerkconcerten.nl/agenda/", "classical", "Haarlemmerstraat 124-126", link=r"/concerten/.", empty=r"Geweest"),
+    "noorderkerkconcerten": V("Noorderkerkconcerten", "https://noorderkerkconcerten.nl/agenda/", "classical", link=r"/concerten/.", empty=r"Geweest",
+                              at={r"\bPosthoornkerk\b": "Posthoornkerk", r"\bWaalse kerk\b": "De Waalse Kerk", r"\bNoorderkerk\b": "Noorderkerk"}),
     "wesopa": V("City of Wesopa", "https://wesopa.nl/", "theatre", "Herengracht 23, Weesp", item=".elementor-image-carousel-caption", facts=False, empty=r"beleven", look=True,
                 cats=[(r"film", "community")]),   # its front page names the next shows; the agenda itself only loads by script
     "zuiderkerk": V("Zuiderkerk", "https://zuiderkerkamsterdam.nl/events/", "classical", "Zuiderkerkhof 72", link=r"/event/.", empty=r"geen aankomende evenementen"),
@@ -582,7 +585,7 @@ def _shape(cfg, x, today):
     title = re.sub(r'^"\s*(.+?)\s*"$', r"\1", title)
     title = re.sub(r"\s*〇\s*", " · ", re.sub(r'"\s*([^"]+?)\s*"', r'"\1"', title))
     title = _calm(title)
-    e = {"t": title, "u": x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title, txt), "_txt": txt}
+    e = {"t": title, "u": re.sub(*cfg["moved"], x["u"]) if cfg.get("moved") else x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title, txt), "_txt": txt}
     if x.get("exh"): e["c"] = "exhibition"
     for k in ("h", "eh"):
         if x.get(k): e[k] = x[k]
