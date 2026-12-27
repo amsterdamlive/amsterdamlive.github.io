@@ -15,12 +15,14 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/", None),
     "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members get into, at six clubs"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
+    "zuidoost": ("Zuidoost.nl", "https://zuidoost.nl/agenda/", "the district's own agenda, backup for Bijlmer Parktheater"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues; the only source for some small ones"),
 }
 VENUES = {      # one venue (or the organisers themselves), read with its own parser: ranks as the venue itself
     "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell places at their own evenings"),
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
+    "toverknol": ("Kindertheater De Toverknol", "https://www.detoverknol.nl/kindervoorstellingen-amsterdam", "one children's show at a time, on fixed days"),
 }
 READERS = {**AGENDAS, **VENUES}
 LAST = {"museumnl", "jamr"}                                # only used where no other source has the show

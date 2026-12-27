@@ -45,7 +45,7 @@ DMY = re.compile(_WD.format("a") + rf"(?<![\d.:€/-])(?P<d>\d{{1,2}})(?:st|nd|r
 MDY = re.compile(_WD.format("a") + rf"\b(?P<m>{_M})\b\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\b(?![:.]\d\d)(?:,?\s*(?P<y>20\d\d)\b)?(?P<yy>)", re.I)
 ISO = re.compile(r"\b(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)(?!\d)")
 NUM = re.compile(_WD.format("a") + r"(?<![\d.:€/-])(?P<d>\d{1,2})(?P<sep>[-./])(?P<m>\d{1,2})(?:(?P=sep)(?P<y>20\d\d|\d\d))?(?![\d:]|[-./]\d|\s*(?:uur|u\b|h\b|hrs|am\b|pm\b))", re.I)
-LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)
+LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*(?:(?:{_W})\.?\s+(?=\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)))?)+)(?=(?:(?:{_W})\.?\s+)?\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)      # "22, 23 & 24 oktober", "dinsdag 29 & woensdag 30 december"
 SPAN1 = re.compile(rf"(?<![\d.:€])(\d{{1,2}})\s*(?:-|–|—|t/m|tot en met|tot|until|till|to)\s*(?=\d{{1,2}}\s+(?:{_M})\b)", re.I)          # "9 - 12 januari"
 AND_DAYS = re.compile(r"(?P<ds>(?:\s*,\s*\d{1,2}\b)*\s*(?:&|\band|\+)\s*\d{1,2})(?!\d|[:.]\d|\s*(?:[ap]\.?m\b|uur|u\b|h\b|hrs|years|jaar))(?:,?\s*(?P<y>20\d\d)\b)?", re.I)
 TO = re.compile(r"^\s*(?:,?\s*\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
@@ -364,6 +364,7 @@ def _strip_when(t, today):
     if ds:
         for a, b, *_ in sorted(ds, reverse=True): t = t[:a] + " \u0001 " + t[b:]
         t = re.sub(r"(?:(?<!\S)\d{1,2}(?:st|nd|rd|th)?\s*(?:-|–|—|t/m|&|,|\+|en|and)\s*)+\u0001", "\u0001", t)      # "23 - 27 december"
+        t = re.sub(rf"\b(?:{_W})\b\.?\s+(?=\u0001)", " ", t, flags=re.I)                    # "dinsdag 29 & woensdag 30 december"
         t = re.sub(r"\u0001\s*(?:-|–|t/m|tot|until|to)\s*\u0001", "\u0001", t)
         t = TIME.sub(" ", t) if re.search(TIME, t) else t
         t = re.sub(r"\b(?:uur|hrs)\b", " ", t)
