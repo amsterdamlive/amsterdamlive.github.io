@@ -1,5 +1,5 @@
 """Culture.Amsterdam, UpNoord, LatinWorld and UA Local: what counts as an evening out, where it is, and when a backup makes way."""
-import contextlib, datetime, io, json, os, sys, unittest
+import contextlib, datetime, io, json, os, sys, unittest, unittest.mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "parsers")]
 import agendas, build, culture, latinworld, ualocal, upnoord
@@ -111,6 +111,24 @@ class Backups(unittest.TestCase):
         same = lambda a, b: bool(build.same_venue({"v": a}, {"v": b}))
         self.assertFalse(same("CanDance Studios", "OT301 · Studios") or same("Muziekgebouw aan 't IJ · Grote Zaal", "Pakhuis De Zwijger · Grote Zaal"))
         self.assertTrue(same("OT301 · Studios", "OT301") and same("Amsterdam Museum", "Amsterdam Museum · Grote Zaal"))
+
+
+class HalfAList(unittest.TestCase):
+    """A few pages that do not come: the rest counts, and the build is told that events may be missing."""
+    def test_upnoord(self):
+        import tempfile
+        page = '<script type="application/ld+json">' + json.dumps([{"@type": "Event", "name": f"Show {{0}} {i}", "startDate": "2027-01-10", "location": {"name": "Zaal"}} for i in range(10)]) + "</script>"
+        def answers(gone):
+            def get(url, **_):
+                if url.endswith("sitemap.xml"): return "".join(f"<loc>https://upnoord.nl/plek/{i}/</loc>" for i in range(12)), url
+                if url.endswith("/3/"): raise RuntimeError(gone)
+                return page.replace("{0}", url), url
+            return get
+        for error, cut in (("HTTP 500", True), ("HTTP 404", False)):
+            upnoord._net.CUT.discard("upnoord")
+            with unittest.mock.patch.object(upnoord._net, "get", answers(error)), tempfile.TemporaryDirectory() as d:
+                self.assertEqual(upnoord.fetch(os.path.join(d, "x.json"), TODAY), 110)
+            self.assertEqual("upnoord" in upnoord._net.CUT, cut)
 
 
 if __name__ == "__main__": unittest.main()

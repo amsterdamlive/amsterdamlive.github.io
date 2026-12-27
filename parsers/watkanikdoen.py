@@ -8,6 +8,8 @@ translation, and the description is cut to a short blurb.
 """
 import datetime, json, os, re, subprocess, time
 from bs4 import BeautifulSoup
+try: import _net
+except ImportError: from parsers import _net
 
 API = "https://watkanikdoen.nl/api/v1/acties"
 UA = "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
@@ -48,7 +50,7 @@ def fetch(dirpath, today=None):
     upcoming = []
     for p in range(last, max(0, last - MAX_BACK), -1):
         out = os.path.join(dirpath, f"p{p:03d}.json")
-        if _get(f"{API}?page={p}", out) != "200": os.remove(out); break
+        if _get(f"{API}?page={p}", out) != "200": os.remove(out); _net.cut("watkanikdoen"); break
         items = (_json(out) or {}).get("data") or []
         upcoming += [x["slug"] for x in items if x.get("start_date", "") >= today.isoformat()]
         if items and all(x.get("start_date", "") < today.isoformat() for x in items): break

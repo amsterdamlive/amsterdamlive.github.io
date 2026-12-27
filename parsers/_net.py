@@ -26,6 +26,12 @@ class Refused(RuntimeError):
 
 
 _lock, _sites, _state = threading.Lock(), {}, None
+CUT = set()         # sources that stopped answering partway through their list
+
+
+def cut(key):
+    """The rest of this source's list did not come: what is missing now is not gone. fetch.py passes it on, build.fallen keeps it."""
+    if key: CUT.add(key)
 
 
 def _words(raw):

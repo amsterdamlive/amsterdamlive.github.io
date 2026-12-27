@@ -7,6 +7,8 @@ description. Dutch text is marked tl=1 for translation. Weekly entries (Vlaggen 
 date. Entries that are not demonstrations (talks, dinners) are reclassified in build.py like the other protest agendas.
 """
 import datetime, html, json, re, subprocess, time
+try: import _net
+except ImportError: from parsers import _net
 
 API = "https://activismeagenda.nl/wp-json/tribe/events/v1/events?per_page=50&start_date={start}&page={page}"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -28,7 +30,7 @@ def fetch(out, today=None):
             try: d = json.loads(r.stdout); break
             except Exception: time.sleep(2 * (attempt + 1))
         if d is None:
-            if items: break                         # keep what we have; a short list is better than none
+            if items: _net.cut("activismeagenda"); break        # half a list: the build adds what was on the site already
             raise RuntimeError("no response")
         ev = d.get("events") or []
         if not ev: break

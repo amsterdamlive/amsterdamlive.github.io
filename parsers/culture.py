@@ -64,7 +64,7 @@ def fetch(out, today=None):
         except RuntimeError:
             bad += 1
             if bad > 5: raise
-            continue
+            _net.cut("culture"); continue
         for c in cards(html): got.setdefault(c.pop("id"), c)
         if n == 6 and len(got) < 40: raise RuntimeError(f"only {len(got)} events in a week")
     with open(out, "w") as f: json.dump(list(got.values()), f, ensure_ascii=False)

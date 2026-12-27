@@ -48,7 +48,7 @@ def fetch(out, today=None):
     for page in PAGES:
         try: html, _ = _net.get(f"{SITE}/nl/{page}/amsterdam")
         except _net.Refused: raise
-        except RuntimeError: bad += 1; continue
+        except RuntimeError: bad += 1; _net.cut("latinworld"); continue
         for x in rows(html): got.setdefault((x["slug"], x["start_at"]), x)
     if len(got) < 10 or bad > 2: raise RuntimeError(f"only {len(got)} events, {bad} pages failed")
     with open(out, "w") as f: json.dump(list(got.values()), f, ensure_ascii=False)

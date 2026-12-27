@@ -5,6 +5,8 @@ time and link for every upcoming item, so no browser is needed. Closed events ("
 (no start time, link to another ticket shop) are skipped. De Balie's cinema programme is not read here.
 """
 import datetime, html, json, re, subprocess
+try: import _net
+except ImportError: from parsers import _net
 
 API = "https://debalie.nl/wp-json/wp/v2/vo-programme?per_page=100&orderby=date&page="
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -16,7 +18,7 @@ def fetch(out):
     for p in range(1, MAX_PAGES + 1):
         r = subprocess.run(["curl", "-sS", "-m", "60", "-A", UA, API + str(p)], capture_output=True, text=True)
         try: d = json.loads(r.stdout)
-        except Exception: break
+        except Exception: _net.cut("debalie"); break
         if not isinstance(d, list) or not d: break
         items += d
         if len(d) < 100: break

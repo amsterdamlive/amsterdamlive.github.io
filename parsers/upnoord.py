@@ -48,7 +48,10 @@ def fetch(out, today=None):
     for url in places:
         try: html, _ = _net.get(url)
         except _net.Refused: raise
-        except RuntimeError: bad += 1; continue
+        except RuntimeError as ex:
+            bad += 1
+            if "404" not in str(ex): _net.cut("upnoord")                  # a place that left the site is no gap
+            continue
         for x in events(html): got.setdefault((x["t"], x["a"], x["v"]), x)
     if len(got) < 50 or bad > len(places) / 4: raise RuntimeError(f"only {len(got)} events, {bad} of {len(places)} places failed")
     with open(out, "w") as f: json.dump(list(got.values()), f, ensure_ascii=False)
