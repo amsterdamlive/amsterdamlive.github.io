@@ -35,7 +35,7 @@ STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý
 # check a pin that was only found by name (on 24 Dec 2026 about 1 in 10 of those pointed at another place with a similar name).
 PAGES = re.compile(r"^https://www\.(?:iamsterdam\.com/|jamr\.live/event/|qmeet\.nl/in/)")
 PAGES_MAX, PAGES_AGAIN = int(os.environ.get("PLACE_PAGES_MAX", "90")), 90     # pages per run; days before a page is asked again
-WEAK = re.compile(r"^(?:(?:own )?name|text|not found)")          # a guess, which a real address or spot may replace
+WEAK = re.compile(r"^(?:(?:own )?name|text|street|not found)")          # a guess, which a real address or spot may replace
 
 
 def _inside(lon, lat, ring):
@@ -109,6 +109,11 @@ def _same_street(addr, p):
         if got and (difflib.SequenceMatcher(None, want, got).ratio() >= 0.8 or min(len(want), len(got)) >= 7 and (want in got or got in want)): return True
     return False
 
+def _same_number(addr, p):
+    """The house number itself, not just somewhere in the street: the Jan van Galenstraat is 2 km long."""
+    want = re.search(r"\s(\d+)", addr)
+    return bool(want) and want.group(1) in re.findall(r"\d+", f"{p.get('housenumber') or ''} {p.get('name') or ''}")
+
 def lookup(name, addr=None, text_only=False, only_addr=False):
     """Return {"lat","lon","q"} or None. Prefer an address when the source gave one."""
     tries = []
@@ -117,6 +122,7 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
     want = _own(name)
     for how, q, _ in ([] if text_only else tries):
         feats = _photon(q); time.sleep(1.1)
+        street = None
         for f in feats:
             lon, lat = f["geometry"]["coordinates"]
             if not (BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]): continue
@@ -124,8 +130,11 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
             if how == "name":
                 # only accept a place whose own name shares a real word with the venue name
                 if not want or not (want & _norm(p.get("name", ""))): continue
-            elif re.search(r"\d", addr) and not _same_street(addr, p): continue
+            elif re.search(r"\d", addr):
+                if not _same_street(addr, p): continue
+                if not _same_number(addr, p): street = street or {"lat": round(lat, 5), "lon": round(lon, 5), "q": "street"}; continue
             return {"lat": round(lat, 5), "lon": round(lon, 5), "q": "own name" if how == "name" else how}
+        if street: return street
     if only_addr: return None
     for seg in _segments(name):                       # last try: the street and number, or the place name, from free text
         hit = _try(f"{seg} Amsterdam", _own(seg), True); time.sleep(1.1)
@@ -209,7 +218,7 @@ def enrich(events):
         old = venues.get(n)
         hint = addr_hint.get(n) if re.search(r"\d", addr_hint.get(n) or "") or n in by_hand else None
         known = bool(old and old.get("lat"))
-        if known and not (hint and weak(old) and old.get("ad") != hint): continue                   # a pin found by name: once more by its address
+        if known and not (hint and (weak(old) or n in by_hand) and old.get("ad") != hint): continue                   # a pin found by name, or an address put right by hand: once more
         spot = next((q for rx, q in SPOTS if rx.search(n)), None) if not known else None
         street = STREET.search(n) if not known else None
         extra = spot or (street and street.group(1))
@@ -221,7 +230,7 @@ def enrich(events):
         looked += 1
         if known:
             hit = lookup(n, hint, only_addr=True)
-            if hit: hit["area"] = area_of(hit["lat"], hit["lon"]); venues[n] = hit
+            if hit: hit["area"] = area_of(hit["lat"], hit["lon"]); venues[n] = {**hit, "ad": hint}
             else: old["ad"] = hint
             continue
         hit = None if SKIP.search(n) else lookup(n, hint or addr_hint.get(n), text_only=bool(old) and not hint)
