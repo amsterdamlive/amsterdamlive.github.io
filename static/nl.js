@@ -593,6 +593,8 @@
  "backup for music venues, and the only source for some small ones": "reserve voor muzieklocaties, en voor sommige kleine de enige bron",
  "events its members get into for free, only Amsterdam": "evenementen waar leden gratis heen kunnen, alleen Amsterdam",
  "galleries and art spaces, now and coming up": "galeries en kunstruimtes, nu en binnenkort",
+ "the district's own agenda, backup for Bijlmer Parktheater": "de eigen agenda van het stadsdeel, reserve voor het Bijlmer Parktheater",
+ "one children's show at a time, on fixed days": "steeds één kindervoorstelling, op vaste dagen",
  "small clubs that sell tickets for their own evenings": "kleine clubs die kaarten verkopen voor hun eigen avonden",
  "nights its members can get into, at six clubs": "avonden waar leden naar binnen mogen, bij zes clubs",
  "only in dry weather, decided on the day": "alleen bij droog weer, besloten op de dag zelf",
