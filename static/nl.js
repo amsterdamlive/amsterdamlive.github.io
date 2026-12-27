@@ -376,7 +376,7 @@
  "Morning, evening, night": "Ochtend, avond, nacht",
  "Only free in the evening? Pick a part of the day.": "Alleen ’s avonds tijd? Kies een deel van de dag.",
  "Where, and how much": "Waar en voor hoeveel",
- "Choose areas on a small map, pick your venues, or set a top price. English-friendly keeps what works without Dutch.": "Kies buurten op een kaartje, kies locaties of stel een maximumprijs in. Engelstalig laat zien wat je ook zonder Nederlands kunt volgen.",
+ "Choose areas, pick your venues, or set a top price. English-friendly keeps what works without Dutch.": "Kies buurten en locaties, of stel een maximumprijs in. Engelstalig laat zien wat je ook zonder Nederlands kunt volgen.",
  "Open an event": "Open een evenement",
  "Tap anywhere on a row to see what it is and put it in your calendar. The title goes to the venue’s own page.": "Tik op een rij om te lezen wat het is en het in je agenda te zetten. De titel opent de pagina van de locatie.",
  "Everything at one venue": "Alles op één locatie",

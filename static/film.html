@@ -67,12 +67,6 @@ nav.tabs a.on{background:#151213;color:#fff;box-shadow:inset 0 -4px 0 var(--hred
 /* screenings */
 h3.sh{margin:6px 0 0;font:400 26px/1 var(--display);text-transform:uppercase;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
-.tools{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
-.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.sw input{position:absolute;opacity:0;pointer-events:none}
-.sw .trk{border:1.5px solid var(--ink);position:relative}
-.sw .trk i{position:absolute;background:var(--ink);transition:left .15s}
-.sw input:focus-visible+.trk{outline:3px solid var(--hred);outline-offset:2px}
 .evl{border:1.5px solid var(--ink);background:var(--card)}
 .cin{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;align-items:start;padding:9px 14px;border-top:1px solid var(--line)}
 .cin:first-child{border-top:0}
@@ -102,63 +96,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .day.open .chev{transform:rotate(180deg)}
 .day.open .dbtn{border-bottom:1px solid var(--line)}
 .day .evl{border:0}
-/* area panel and Cineville info: copied from the main page so they look the same */
-.ddb{height:34px;display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body)}
-.ddb b{display:none}
-.ddb::after{content:"";border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:2px;transition:transform .15s;width:6px;height:6px}
-.ddb.on::after{transform:translateY(2px) rotate(-135deg)}
-.ddb .cnt{background:var(--hred);color:#fff;font:800 11px var(--body);padding:1px 6px;margin-left:-2px}
-.sw{font:700 13px var(--body)}
-.sw .trk{transform:none;box-shadow:none;border-color:var(--ctl);background:var(--card);width:40px;height:22px}
-.sw .trk i{transform:none;width:14px;height:14px;top:2.5px;left:3px}
-.sw input:checked+.trk{background:var(--ink);border-color:var(--ink)}.sw input:checked+.trk i{left:20px;background:#fff}
-
-/* one panel design for Area, Venue, Price and Choose cinemas */
-.ddp,.ddp.on{display:none}
-.ddp.on{display:grid;grid-template-columns:1fr;gap:0;width:min(100%,460px);max-height:none;padding:0;background:var(--card);overflow:hidden;box-shadow:none;border:1px solid var(--ink);margin:4px 0 4px 0}
-.pnh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
-.pnh b{font:400 22px/1 var(--display);text-transform:uppercase}
-.pnh span{font:600 12px var(--body);color:var(--soft)}
-.pnh button{all:unset;cursor:pointer;font:800 11px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--hred);margin-left:auto}
-.pnh button:focus-visible{outline:2px solid var(--ink)}
-.pnb{display:grid;max-height:380px;overflow:auto}
-.pnf{padding:10px 14px;border-top:1px solid var(--line);font:500 12px/1.4 var(--body);color:var(--soft);background:var(--card2)}
-.amap{display:block;overflow:visible}
-.amap path{fill:#EDE8E0;stroke:var(--ink);stroke-width:1.2;cursor:pointer;transition:fill .12s}
-.amap g:hover path{fill:#E2D9CD}
-.amap g.on path{fill:var(--hred)}
-.amap g.z path{fill:#F4F1EC;stroke:#B9B2A8}
-.amap text{font:800 8.5px var(--body);paint-order:stroke;stroke:#EDE8E0;stroke-width:3px;letter-spacing:.04em;text-transform:uppercase;fill:var(--ink);pointer-events:none;text-anchor:middle}
-.amap text.on{fill:#fff;stroke:var(--hred)}
-.pinfo p{margin:0 0 4px}.pinfo p:last-child{margin:0}
-.amap .ar:focus-visible{outline:none}.amap .ar:focus-visible path{stroke:var(--hred);stroke-width:3}
-.amap .labs{pointer-events:none}
-.amap .nm{text-transform:uppercase;text-anchor:middle;paint-order:stroke;font:700 8px var(--body);letter-spacing:.08em;fill:var(--soft);stroke:var(--card);stroke-width:3px}
-.amap circle{fill:var(--ink)}
-.amap text.n{text-anchor:middle;stroke:none}
-.amap .lb.on circle{fill:#fff}
-.amap .lb.dim circle,.amap .lb.z circle{fill:#6b6760}
 /* justified text where it reads as a paragraph */
-.pnh{padding:10px 12px 8px}.pnh b{font-size:19px}
-.pnb{padding:10px 12px 12px;gap:8px}
-/* area: lines and numbers only */
-.amap .ar path{stroke-linejoin:round;transition:fill .15s;fill:var(--card);stroke:#8a847c;stroke-width:1.4}
-.amap .ar:hover path{fill:#F1ECE4}
-.amap .ar.on path{fill:var(--hred);stroke:var(--hred)}
-.amap .ar.dim path,.amap .ar.z path{fill:var(--card);stroke:#C9C2B8}
-.amap text.n{font:400 13px var(--display);fill:var(--ink)}
-.amap .lb.on .nm{fill:#fff;stroke:var(--hred)}
-.amap .lb.dim .nm,.amap .lb.z .nm{fill:#a39c93;stroke:var(--card)}.amap .lb.dim text.n,.amap .lb.z text.n{fill:#a39c93}
-/* venue: smaller and calmer */
-
-/* area: map and list side by side */
-
-.amap .lb.on text.n{fill:#fff;paint-order:stroke;stroke:var(--hred);stroke-width:4px}
-.ddb{border:1.5px solid #6b6760;background:transparent;color:#3b3835;padding:0 10px}
-.ddb.on,.ddb.has{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
-.tools .qmk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--ctlb);font:800 12px/1 var(--body);color:var(--soft);margin-left:-6px}
-.tools .qmk:hover,.tools .qmk[aria-expanded=true]{border-color:var(--ink);color:var(--ink)}
-#cvinfo{flex-wrap:wrap;font:500 13px/1.45 var(--body);display:grid;gap:4px 12px;align-items:baseline}#cvinfo span:first-child{font-weight:800}
 .legend{font:500 12px/1.5 var(--body);color:var(--soft)}
 .legend b{color:var(--ink);font-weight:800}
 .more{all:unset;cursor:pointer;display:block;margin:12px auto 0;font:800 12px var(--body);letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid var(--ink)}
@@ -222,52 +160,7 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 .np .npt::after{content:"";display:block;width:22cqw;height:2.4cqw;background:var(--gc);margin-top:4cqw}
 .np .npm{order:3;margin:0;font:700 5.6cqw/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#a9a29a;padding:3cqw 7cqw 8cqw}
 
-/* area panel: bigger map with the list beside it on laptops */
-.ddp.on:has(.amap){width:min(100%,800px)}
-.amap{width:100%;height:auto;max-height:none;aspect-ratio:494/354;margin:0}
-.amap .ar{cursor:pointer}
-.amap .nm{font-size:12.5px;transform:translateY(-6px)}
-.amap text.n{font-size:21px;transform:translateY(7px)}
-/* pass chooser: one small dropdown instead of a switch per pass */
-.passsel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
-.passsel span{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.passsel button{font:700 13px/1 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--ctlb,#BDB6AC);border-radius:0;height:32px;padding:0 10px;cursor:pointer}
-.passsel button:hover{border-color:var(--ink)}
-.passsel button:focus-visible{outline:2px solid var(--hred);outline-offset:2px}
-.passsel button.on{color:#A3241C;border-color:#A3241C;background:#F3E9E4}
-#cvinfo,.pinfo.pass{grid-template-columns:auto 1fr auto}#cvinfo>span:nth-child(3n+1){font-weight:800;color:var(--ink)}
-.pnb:has(.amap),.ddp.on:has(.amap){max-height:none;overflow:visible}
 
-/* ===== area panel v3 ===== */
-.ddp.on:has(.apn){max-height:none;overflow:visible;width:min(100%,640px)}
-.pnb:has(.apn){max-height:none;overflow:visible}
-.apn{display:grid;align-items:center}
-.apn .amap{width:100%;height:auto;max-height:none;max-width:none;aspect-ratio:494/354;margin:0;overflow:visible}
-.apn .amap .ar{cursor:pointer}
-.apn .amap .ar path{stroke:#151213;stroke-width:1.6;stroke-linejoin:round;transition:fill .15s}
-.apn .amap .ar.h0 path{fill:#F7F2EB}.apn .amap .ar.h1 path{fill:#F0DED7}.apn .amap .ar.h2 path{fill:#E7C2B9}.apn .amap .ar.h3 path{fill:#DC9A8F}
-.apn .amap .ar.z path{fill:#F4F1EC;stroke:#BDB6AC;stroke-dasharray:4 3}
-.apn .amap .ar.dim path{fill:#F6F3EE;stroke:#9C958C}
-.apn .amap .ar:hover path{stroke:var(--hred);stroke-width:2.6}
-.apn .amap .ar.on path{fill:var(--hred);stroke:#151213}
-.apn .amap .ar:focus-visible path{stroke:var(--hred);stroke-width:3}
-.apn .amap text{transform:none;text-anchor:middle;paint-order:stroke;stroke:rgba(253,252,250,.9);stroke-width:3px;stroke-linejoin:round}
-.apn .amap .nm{font:800 9.5px var(--body);letter-spacing:.07em;text-transform:uppercase;fill:#3b3835;font-size:11px}
-.apn .amap text.n{font:400 19px var(--display);fill:var(--ink);font-size:22px}
-.apn .amap .lb.on text{fill:#fff;stroke:none}
-.apn .amap .lb.z text,.apn .amap .lb.dim text{fill:#A9A299}
-.alist{display:grid;border-top:2px solid var(--ink)}
-.arow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:7px 8px 7px;border-bottom:1px solid var(--line);align-items:baseline}
-.arow .an{font:700 13.5px var(--body)}
-.arow em{font:400 17px/1 var(--display);font-style:normal;text-align:right}
-.arow .ab{grid-column:1/-1;height:3px;background:#ECE6DD;position:relative}
-.arow .ab i{position:absolute;inset:0 auto 0 0;background:#DC9A8F}
-.arow:hover{background:#F6F1EA}
-.arow.on{background:var(--ink);color:#fff}.arow.on .ab{background:#3d3839}.arow.on .ab i{background:var(--hred)}
-.arow.z{color:#A9A299}
-.arow:focus-visible{outline:2px solid var(--hred);outline-offset:-2px}
-@media(max-width:640px){.alist{grid-template-columns:1fr 1fr;column-gap:14px}}
-.apn{grid-template-columns:minmax(0,1fr) 190px;gap:20px}
 /* the same small crosses, footer and tap sizes as the main page */
 .flag .xs{display:flex;gap:3px;padding-left:16px;border-left:1px solid #3a3536}.flag .xs svg{width:15px;height:15px}.flag .xs path{stroke:var(--hred)}
 @media(max-width:480px){.flag .xs{display:none}}
@@ -290,6 +183,20 @@ h3.sh small{font:700 12px var(--body);text-transform:none;color:var(--soft)}
 @media(max-width:480px){.flag{grid-template-columns:minmax(0,1fr)}.flag .bs{padding:16px 12px;gap:8px}.flag h1{font-size:clamp(20px,7.6vw,36px)!important}.flag .bsr{gap:10px}}
 @media(max-width:350px){.flag h1{font-size:7vw!important}.flag .abt{font-size:15px}.flag .bsr{gap:7px}}
 @media(max-width:760px){.flag .bsr .xs{display:none}}
+/* the filters: words on one line, the open one a darker band. The same as on the main page */
+.one{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:6px}
+.one .w{all:unset;box-sizing:border-box;cursor:pointer;height:38px;display:inline-flex;align-items:center;gap:7px;font:600 14px/1 var(--body);position:relative}
+.one .w:not(.en)::after{content:"";width:5px;height:5px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.65}
+.one .w:hover{color:var(--hred)}.one .w.has{color:var(--hred);font-weight:700}.one .w.open::after{transform:translateY(1px) rotate(-135deg)}
+.one .w:focus-visible,.lrow :is(button,a):focus-visible{outline:2px solid var(--hred);outline-offset:1px}
+.one .w.en.has::before{content:"\2713" / "";font-weight:800;margin-right:-2px}
+.one .w.open::before{content:"";position:absolute;left:50%;bottom:0;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#CBC5BA}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#CBC5BA;padding:12px 14px}
+.lrow button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 9px;font:600 13.5px/1 var(--body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lrow button em{font:500 12px/1 var(--body);color:#57524C}.lrow button.z{color:#77716A}.lrow button.z em,.lrow button.on em{color:inherit}
+.lrow button:not(.on):hover{background:#BDB6A9}.lrow button.on{background:#E3DFD8;color:#A3241C;font-weight:700}
+.lrow .pn{flex:1 1 0;min-width:0;font:500 13px/1.35 var(--body);color:#57524C;padding:0 9px}.lrow .pn a{color:var(--ink)}
+@media(max-width:700px){.one .w{height:44px;font-size:15px}.lrow{padding:10px 5px 12px;gap:2px}.lrow button{min-height:42px;font-size:15px}.lrow button em{font-size:13px}.lrow.ar{display:grid;grid-template-columns:1fr 1fr}.lrow .pn{flex:1 0 100%;padding-top:6px}}
 </style><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
@@ -353,24 +260,8 @@ const CPASS={cv:{n:"Cineville",d:"Cineville's monthly pass, for its member cinem
   pathe:{n:"Pathé Unlimited",d:"Pathé's monthly pass, for Pathé cinemas",u:"https://www.pathe.nl",l:"pathe.nl",rx:/^path[eé]/i},
   vue:{n:"Vue Movie Pass",d:"Vue's own pass, for Vue cinemas",u:"https://www.vuecinemas.nl",l:"vuecinemas.nl",rx:/^vue\b/i}};
 const passHit=(set,v)=>!set.size||[...set].some(k=>CPASS[k].rx.test(v||""));   // with several passes: a cinema counts when one of them works there
-const passSelH=(a,set)=>`<div class="passsel" role="group" aria-label="Only cinemas where my pass works"><span>My pass</span>${Object.entries(CPASS).map(([k,p])=>`<button type="button" data-a="${a}" data-v="${k}" class="${set.has(k)?"on":""}" aria-pressed="${set.has(k)}">${p.n}</button>`).join("")}</div>`;
-const passInfoH=()=>Object.values(CPASS).map(p=>`<span>${p.n}</span><span>${p.d}</span><span><a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join("");
-const ddH = (a,key,label,n,open) => `<button class="ddb${open?" on":""}${n?" has":""}" data-a="${a}" data-v="${key}" aria-expanded="${open}">${label}${n?` <span class="cnt">${n}</span>`:""}</button>`;
-const pnH = (title,sub,clearA,body,foot) => `<div class="ddp on" role="dialog" aria-label="${esc(title)}"><div class="pnh"><b>${esc(title)}</b>${sub?`<span>${sub}</span>`:""}${clearA?`<button type="button" data-a="${clearA}">Clear</button>`:""}</div><div class="pnb">${body}</div>${foot?`<div class="pnf">${foot}</div>`:""}</div>`;
-const AREA_MAP = {"w":480,"h":340,"p":{"Zuidoost":"M347,273L347,274L345,275L347,275L347,277L347,279L351,283L344,288L340,295L339,295L338,300L336,300L336,307L330,315L311,313L292,329L292,332L289,337L288,336L287,334L286,335L282,335L280,340L275,339L273,340L245,287L238,275L238,270L247,263L245,260L250,258L249,254L252,252L252,248L253,247L252,242L249,239L249,237L252,234L262,229L269,241L290,230L293,233L300,223L303,222L312,223L319,229L321,232L330,252L330,259L331,260L330,261L336,267L344,269L347,273Z","Centrum":"M242,134L240,143L234,143L227,149L225,150L222,152L209,156L206,158L195,162L183,160L176,154L173,153L167,143L163,130L170,110L170,109L176,94L187,94L187,95L191,94L193,102L199,109L205,112L212,113L214,120L229,124L238,128L241,131L242,134Z","Noord":"M358,26L361,24L363,21L366,23L371,24L373,26L374,33L382,28L403,34L412,31L419,32L424,30L435,38L425,103L388,121L353,136L329,139L319,138L309,134L279,108L271,107L240,108L209,113L203,112L197,108L193,102L187,81L161,50L148,38L137,32L143,23L140,14L146,4L147,2L152,0L156,2L157,1L161,3L162,6L167,11L185,11L195,13L202,17L216,27L217,27L225,31L239,42L245,42L257,36L262,21L267,19L267,17L269,16L270,19L273,18L274,19L297,18L310,9L316,17L319,16L320,14L320,12L334,12L358,26Z","West":"M168,116L163,131L169,148L172,151L173,153L167,156L166,155L166,156L162,155L158,156L158,157L136,165L135,165L136,162L134,162L128,162L128,148L130,148L130,146L127,136L119,136L120,131L120,130L109,128L115,107L115,102L122,102L122,79L142,79L146,81L149,84L151,83L153,83L158,79L159,80L165,80L178,70L187,81L191,94L187,95L187,94L176,94L170,109L170,110L168,116Z","Nieuw-West":"M117,130L120,130L119,136L127,136L130,146L130,148L128,148L128,168L122,168L124,187L122,189L118,189L118,190L119,204L122,206L125,206L124,215L114,221L110,222L91,223L85,231L58,213L48,198L1,166L0,161L5,132L4,124L2,118L6,114L5,95L4,75L5,70L6,71L7,68L22,72L21,74L25,80L27,70L51,70L62,68L64,70L69,81L74,79L78,84L83,86L109,86L110,86L110,79L113,79L114,77L118,79L117,81L122,79L122,102L115,102L115,107L109,128L117,130Z","Zuid":"M213,204L208,207L206,212L204,216L198,217L196,218L196,224L191,238L192,241L139,243L137,224L127,223L126,224L123,225L121,224L115,226L115,230L100,233L86,234L85,231L91,223L110,222L114,221L124,215L125,206L122,206L119,204L118,190L118,189L122,189L124,187L122,168L128,168L128,162L134,162L136,162L135,165L136,165L158,157L158,156L162,155L166,156L166,155L167,156L173,153L176,154L185,161L195,162L204,159L206,168L212,180L218,197L217,201L213,204Z","Oost":"M351,191L350,195L346,198L339,196L334,197L333,199L299,169L292,166L292,168L288,170L287,169L279,187L270,201L265,206L254,210L254,212L251,212L247,214L246,212L236,210L232,212L230,212L228,217L215,223L216,236L211,239L213,240L212,242L217,246L214,251L210,251L208,248L201,244L194,242L191,238L196,224L196,218L204,216L206,212L208,207L215,203L218,198L215,186L211,177L206,168L204,159L209,156L222,152L225,150L227,149L234,143L240,143L242,137L241,131L239,128L229,124L214,120L212,113L240,108L277,107L281,110L306,132L315,137L322,139L332,139L353,136L385,123L387,170L355,184L351,191Z","Weesp":"M464,280L465,289L467,293L472,296L478,295L480,297L478,303L474,303L469,307L468,309L468,312L476,323L476,326L475,329L472,332L472,336L453,332L448,337L438,340L421,340L420,339L422,336L420,336L421,334L423,335L423,324L422,324L420,320L414,315L405,321L402,318L398,325L392,330L389,327L387,328L375,317L367,333L364,331L363,286L350,283L348,280L347,280L347,275L345,275L347,274L345,271L337,268L330,261L337,254L355,237L356,239L358,240L359,239L357,224L363,222L374,223L389,227L393,229L395,231L401,231L417,238L417,243L411,247L413,252L413,255L418,252L422,249L423,246L422,242L423,242L427,243L428,243L433,247L438,250L447,253L449,255L460,260L459,262L470,268L465,275L464,280Z"},"c":{"Zuidoost":[299,276],"Centrum":[204,130],"Noord":[271,42],"West":[151,121],"Nieuw-West":[81,128],"Zuid":[153,196],"Oost":[256,184],"Weesp":[415,284]}};
-function areaPanelH(open,counts,sel,act="f.area",clr="f.clrarea",unit="screenings"){   // area panel v3: heat-shaded map (darker = more on) and a compact list with share bars
-  if(!open) return "";
-  const any=sel.size>0, max=Math.max(1,...AREAS.map(a=>counts[a]||0)), nudge={Centrum:[12,8],West:[-18,-20],Zuid:[-10,6],Oost:[22,6],"Nieuw-West":[-12,4],Noord:[0,4],Zuidoost:[0,4],Weesp:[2,0]};
-  const shown=AREAS.filter(a=>AREA_MAP.p[a]);
-  const lab=a=>{ const [x,y]=AREA_MAP.c[a], [dx,dy]=nudge[a]||[0,0]; return [x+dx,y+dy]; };
-  const heat=a=>{ const n=counts[a]||0; return n?Math.min(3,Math.floor(n/max*4)):-1; };
-  const cls=a=>(sel.has(a)?"on":any?"dim":"")+(heat(a)<0?" z":" h"+heat(a));
-  const svg=`<svg class="amap" viewBox="-6 -6 ${AREA_MAP.w+14} ${AREA_MAP.h+14}" role="group" aria-label="Map of Amsterdam's areas">
-    ${shown.map(a=>{ const n=counts[a]||0; return `<g class="ar ${cls(a)}" data-a="${act}" data-v="${esc(a)}" role="checkbox" aria-checked="${sel.has(a)}" tabindex="0" aria-label="${esc(a)}, ${n} ${unit}"><path d="${AREA_MAP.p[a]}"/></g>`; }).join("")}
-    <g class="labs" aria-hidden="true">${shown.map(a=>{ const [x,y]=lab(a), n=counts[a]||0; return `<g class="lb ${cls(a)}"><text class="nm" x="${x}" y="${y-7}">${esc(a)}</text><text class="n" x="${x}" y="${y+12}">${n}</text></g>`; }).join("")}</g></svg>`;
-  const rows=[...AREAS].sort((a,b)=>(counts[b]||0)-(counts[a]||0)).map(a=>{ const n=counts[a]||0; return `<button type="button" class="arow${sel.has(a)?" on":""}${n?"":" z"}" data-a="${act}" data-v="${esc(a)}" aria-pressed="${sel.has(a)}"><span class="an">${esc(a)}</span><em>${n}</em><span class="ab"><i style="width:${Math.round(n/max*100)}%"></i></span></button>`; }).join("");
-  return pnH("Area", any?`${sel.size} chosen`:"Tap to choose, several allowed", any?clr:"", `<div class="apn">${svg}<div class="alist">${rows}</div></div>`);
-}
+const wordH=(k,label,said,open)=>`<button type="button" class="w${said?' has':''}${open?' open':''}" data-a="f.panel" data-v="${k}" aria-expanded="${open}">${esc(said||label)}</button>`;
+const few=(l,word)=>l.length>1?l.length+' '+word:l[0]||'';
 const subH=e=>(e.dub?'<em class="dub">NL dub</em>':(e.sb&&e.sb.length?`<em>${esc(e.sb.map(x=>x.toUpperCase()).join('+'))} subs</em>`:''))+(e.fx||[]).map(x=>`<em class="fx">${esc(x)}</em>`).join('');
 
 Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([D,F])=>{
@@ -428,7 +319,7 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
     else{ t.innerHTML=`<div class="yt"><iframe src="${esc(info.tr)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; hero.appendChild(t); }
     trb.textContent='Close the trailer'; t.scrollIntoView({block:'nearest'}); };
   // screenings, by day, then cinema
-  let en=false, cv=new Set(), panel=false, cvi=false; const OPEN=new Set(), AR=new Set();   // days start folded: you see when it is on, tap a day for the times
+  let en=false, cv=new Set(), panel=''; const OPEN=new Set(), AR=new Set();   // days start folded: you see when it is on, tap a day for the times
   const draw=()=>{
     const base=up.filter(e=>(!en||!e.nl)&&passHit(cv,e.v));   // same rules as the Cinema tab
     const list=base.filter(e=>!AR.size||AR.has(e.ar||''));
@@ -440,9 +331,9 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
     const nx=list[0], then=list.slice(1,4);
     const nxt=nx?`<section class="next"><span class="nl">Next screening</span><div class="nb"><div class="nw"><b>${dayLabel(nx.d)}${nx.h?' '+nx.h:''}</b><span><a href="venue.html#${encodeURIComponent(nx.v||'')}">${esc(nx.v||'')}</a>${nx.ar?' · '+esc(nx.ar):''}${nx.p?' · '+esc(nx.p.replace(/^from /i,'')):''}${subH(nx)}</span></div><div class="na"><a class="tk" href="${esc(nx.u||'#')}" target="_blank" rel="noopener">Tickets &#8599;</a>${nx.h?`<button type="button" class="cal" id="calb" aria-label="Add to calendar" title="Add to calendar">${CAL}</button>`:''}</div></div>${then.length?`<p class="then"><span>Then</span>${then.map(e=>`<a href="${esc(e.u||'#')}" target="_blank" rel="noopener"><b>${e.d===today?'Today':e.d===iso(new Date(+amsNow()+864e5))?'Tmrw':DWL[pd(e.d).getDay()].slice(0,3)+' '+pd(e.d).getDate()} ${e.h||''}</b> ${esc((e.v||'').replace(/^Path[eé]\s+/i,'Pathé '))}</a>`).join('')}</p>`:''}</section>`:'';
     let h=nxt+`<h3 class="sh">Screenings <small>${list.length} coming up at ${nc} ${nc===1?'cinema':'cinemas'}</small></h3>
-      <div class="tools"><label class="sw"><input type="checkbox" id="enf"${en?' checked':''}><span class="trk"><i></i></span>English-friendly</label>${passSelH("f.pass",cv)}<button type="button" class="qmk" data-a="f.cvinfo" aria-label="About these passes" title="About these passes" aria-expanded="${cvi}">?</button>${ddH("f.panel","area","Area",AR.size,panel)}</div>
-      ${cvi?`<div class="pinfo pass" id="cvinfo">${passInfoH()}</div>`:''}
-      ${panel?areaPanelH(true,ac,AR):''}`;
+      <div class="one" role="group" aria-label="Filters">${wordH('area','Area',few([...AR],'areas'),panel==='area')}${wordH('pass','Pass',few([...cv].map(k=>CPASS[k].n),'passes'),panel==='pass')}<button type="button" class="w en${en?' has':''}" data-a="f.en" aria-pressed="${en}">English-friendly</button></div>
+      ${panel==='area'?`<div class="lrow ar" role="group" aria-label="Area">${AREAS.map(a=>`<button type="button" class="${AR.has(a)?'on':''}${ac[a]?'':' z'}" data-a="f.area" data-v="${a}" aria-pressed="${AR.has(a)}">${a}<em>${ac[a]||0}</em></button>`).join('')}</div>`
+      :panel==='pass'?`<div class="lrow" role="group" aria-label="Only cinemas where my pass works"><button type="button" class="${cv.size?'':'on'}" data-a="f.pass" data-v="" aria-pressed="${!cv.size}">No pass</button>${Object.entries(CPASS).map(([k,p])=>`<button type="button" class="${cv.has(k)?'on':''}" data-a="f.pass" data-v="${k}" aria-pressed="${cv.has(k)}">${p.n}</button>`).join('')}${cv.size===1?[...cv].map(k=>CPASS[k]).map(p=>`<span class="pn">${p.d} <a href="${p.u}" target="_blank" rel="noopener">${p.l}</a></span>`).join(''):cv.size?'<span class="pn">Cinemas where one of these passes works</span>':''}</div>`:''}`;
     h+=`<div class="days">`+days.map(d=>{ const cm=new Map(); by[d].forEach(e=>{ if(!cm.has(e.v)) cm.set(e.v,[]); cm.get(e.v).push(e); });
       const open=OPEN.has(d), times=by[d].map(e=>e.h).filter(Boolean).sort(), span=times.length?(times[0]===times[times.length-1]?times[0]:times[0]+' to '+times[times.length-1]):'';
       const names=[...cm.keys()], cin=names.length>3?names.slice(0,3).join(', ')+' +'+(names.length-3):names.join(', ');
@@ -452,12 +343,10 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
     { const f=document.activeElement, m=$('#main'), key=x=>x.id||(x.dataset.a||'')+'|'+(x.dataset.v||x.dataset.d||x.dataset.i||''), was=m.contains(f)&&key(f);   // redrawn after every tap: put the keyboard back where it was
       m.innerHTML=h; if(was) [...m.querySelectorAll('button,input,[tabindex]')].find(x=>key(x)===was)?.focus({preventScroll:true}); } { const cb=$('#calb'); if(cb) cb.onclick=()=>saveCal(nx,title,pick('du')); }
     document.querySelectorAll('.sc .cal').forEach(b=>b.onclick=()=>saveCal(list[+b.dataset.i],title,pick('du')));
-    $('#enf').onchange=ev=>{ en=ev.target.checked; draw(); };
     document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; OPEN.has(d)?OPEN.delete(d):OPEN.add(d); const y=b.getBoundingClientRect().top; draw(); const nb=document.querySelector(`.dbtn[data-d="${d}"]`); if(nb) window.scrollBy(0,nb.getBoundingClientRect().top-y); });
   };
-  const ACT={"f.pass":v=>{ if(!cv.delete(v)) cv.add(v); draw(); },"f.panel":()=>{ panel=!panel; draw(); },"f.area":v=>{ AR.has(v)?AR.delete(v):AR.add(v); draw(); },"f.clrarea":()=>{ AR.clear(); draw(); },"f.cvinfo":()=>{ cvi=!cvi; draw(); }};
+  const ACT={"f.pass":v=>{ if(!v) cv.clear(); else if(!cv.delete(v)) cv.add(v); draw(); },"f.panel":v=>{ panel=panel===v?'':v; draw(); },"f.area":v=>{ AR.has(v)?AR.delete(v):AR.add(v); draw(); },"f.en":()=>{ en=!en; draw(); }};
   $('#main').addEventListener('click',ev=>{ const t=ev.target.closest('[data-a]'); if(t&&ACT[t.dataset.a]){ ev.preventDefault(); ACT[t.dataset.a](t.dataset.v); } });
-  $('#main').addEventListener('keydown',ev=>{ const g=ev.target.closest&&ev.target.closest('svg.amap g[data-a]'); if(g&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); ACT[g.dataset.a](g.dataset.v); } });
   draw();
 }).catch(()=>{ $('#main').innerHTML='<div class="empty">Could not load the listings. Try again in a moment.</div>'; });
 window.addEventListener('hashchange',()=>location.reload());
