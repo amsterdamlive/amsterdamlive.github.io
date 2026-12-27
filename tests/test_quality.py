@@ -102,6 +102,18 @@ class Pins(unittest.TestCase):
         e = ev("A", v="Borzo Gallery", addr="Keizersgracht 516"); known = {"Borzo Gallery": {"lat": 52.34, "lon": 4.9, "q": "name"}}
         self.enrich([e], known, found={"Keizersgracht 516, Amsterdam": [52.3646, 4.8854]})
         self.assertEqual((e["la"], known["Borzo Gallery"]["q"]), (52.3646, "addr"))
+    def test_address_by_hand_moves_any_pin_once(self):
+        e = ev("A", v="Comedy Club"); known = {"Comedy Club": {"lat": 52.34, "lon": 4.9, "q": "pin on an agenda page"}}
+        with mock.patch.object(geo.saved, "fixes", lambda kind: {"Comedy Club": "Pazzanistraat 1"} if kind == "addresses" else {}):
+            self.enrich([e], known, found={"Pazzanistraat 1, Amsterdam": [52.3861, 4.8741]}); self.assertEqual((e["la"], known["Comedy Club"]["q"]), (52.3861, "addr"))
+            self.enrich([e], known, found={"Pazzanistraat 1, Amsterdam": [52.3, 4.8]}); self.assertEqual(e["la"], 52.3861)      # looked up once
+    def test_somewhere_in_the_street_is_a_guess(self):
+        at = lambda lat, **p: {"geometry": {"coordinates": [4.86, lat]}, "properties": {"street": "Jan van Galenstraat", **p}}
+        look = lambda *feats: mock.patch.object(geo, "_photon", lambda q: list(feats))
+        with mock.patch.object(geo.time, "sleep", lambda s: None):
+            with look(at(52.31), at(52.32, housenumber="125H")): self.assertEqual(geo.lookup("X", "Jan van Galenstraat 125")["lat"], 52.32)
+            with look(at(52.31), at(52.33, housenumber="12")): self.assertEqual(geo.lookup("X", "Jan van Galenstraat 125")["q"], "street")
+        self.assertTrue(geo.WEAK.match("street"))
     def test_square_in_free_text(self):
         e = ev("A", v="op het Spuiplein (het Lieverdje)"); self.enrich([e], {}, found={"Spui, Amsterdam": [52.3689, 4.8892]})
         self.assertEqual(e["la"], 52.3689)

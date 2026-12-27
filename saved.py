@@ -17,7 +17,7 @@ BRANCH, OLDER = "data", "data-previous"
 # These were on main before 2027 and are moved to the branch by the first refresh that finds them there.
 FILES = ["blurbs.json", "filmmeta.json", "paradiso_cache.json", "prices.json", "times.json", "translations.json", "venues.json",
          "health.json", "net_state.json", "pages.json"]
-MIN_SHARE = 0.5        # a file that lost more than half of its entries in one refresh is not saved: the last good copy stays
+MIN_SHARE = 0.5        # a file that lost more than half of its entries in one refresh is suspect: what it lost stays, what is new is added
 
 
 def git(*args, cwd=HERE, env=None, data=None, check=True):
@@ -44,7 +44,7 @@ def read(root, commit, name):
 
 def load(root=HERE):
     """Write the saved copies into the main folder. Without a saved branch the copies in the project are used."""
-    old = remote(root)
+    old = remote(root) or remote(root, OLDER)
     for n in names(root, old):
         open(os.path.join(root, n), "wb").write(read(root, old, n))
     print(f"saved data: {len(names(root, old))} files from the branch {BRANCH}" if old else "saved data: no branch yet, using the copies in the project")
@@ -65,7 +65,8 @@ def candidates(root):
 
 
 def choose(root, old):
-    """{name: content} for the new commit. A broken or half empty file is replaced by the last good copy."""
+    """{name: content} for the new commit. A broken file is replaced by the last good copy. A half empty one is put together with it:
+    after a stop of a month most entries are out of date and dropped at once, and refusing the new ones would go on for ever."""
     keep, before = {}, set(names(root, old))
     for n in sorted(set(candidates(root)) | before):
         path = os.path.join(root, n)
@@ -73,8 +74,9 @@ def choose(root, old):
         prev = read(root, old, n) if n in before else b""
         a, b = _size(new), _size(prev)
         if prev and (a is None or (b and a < b * MIN_SHARE and b > 20 and not os.environ.get("ALLOW_DROP"))):
-            print(f"  !! {n}: {'unreadable' if a is None else f'{a} entries, was {b}'}; keeping the last good copy")
-            new = prev
+            print(f"  !! {n}: {'unreadable' if a is None else f'{a} entries, was {b}'}; keeping the last good copy{'' if a is None else ' and what is new'}")
+            both = [json.loads(x) if a is not None else None for x in (prev, new)]
+            new = json.dumps({**both[0], **both[1]}, ensure_ascii=False, indent=0, sort_keys=True).encode() if all(isinstance(x, dict) for x in both) else prev
         elif a is None: print(f"  !! {n}: unreadable, not saved"); continue
         keep[n] = new
     return keep

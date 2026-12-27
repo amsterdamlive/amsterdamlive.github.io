@@ -7,6 +7,8 @@ venue) and a link. Date ranges (exhibitions, multi-day festivals) are skipped. T
 import datetime, json, re, subprocess, time
 from bs4 import BeautifulSoup
 from _dates import near
+try: import _net
+except ImportError: from parsers import _net
 
 BASE = "https://www.westergas.nl/agenda/"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -41,7 +43,9 @@ def fetch(out):
         code, body = _get(BASE if n == 1 else f"{BASE}?paged={n}")
         if code == "403" or (code == "200" and re.search(r"cf-chl|Just a moment|captcha", body[:5000], re.I)):
             raise RuntimeError("blocked or bot challenge (HTTP %s), stopping" % code)
-        if code != "200": break
+        if code != "200":
+            if pages and code != "404": _net.cut("westergas")
+            break
         keys = {_key(t) for t in _tiles(body)}
         if not keys or keys <= seen: break      # no new events: end of list
         seen |= keys

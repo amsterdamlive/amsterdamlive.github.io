@@ -563,7 +563,7 @@
  "Often closed on Mondays outside school holidays, check the site": "Buiten schoolvakanties op maandag vaak dicht, kijk op de site",
  "Opens at 11:00 on the first Sunday of the month (Sep to Jun)": "Eerste zondag van de maand open vanaf 11:00 (sep t/m jun)",
  "Hours of the passage. Shops and events have their own hours": "Tijden van de passage. Winkels en evenementen hebben eigen tijden",
- "Open until 18:00 from 19 Dec. Holiday hours are on the site": "Vanaf 19 dec open tot 18:00. Tijden op feestdagen staan op de site",
+ "Open until 18:00 from 13 Feb to 31 Oct and in the Christmas holidays": "Open tot 18:00 van 13 feb t/m 31 okt en in de kerstvakantie",
  "Last entry 16:30. Closed on some days, check the site": "Laatste toegang 16:30. Soms gesloten, kijk op de site",
  "Free entry. Closed on some days, check the site": "Gratis toegang. Soms gesloten, kijk op de site",
  "Hours change by month, check the site": "Tijden verschillen per maand, kijk op de site",

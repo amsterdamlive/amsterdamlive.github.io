@@ -57,8 +57,26 @@ class SavedBranch(unittest.TestCase):
         self.write(c, "venues.json", {"v0": 4}); open(os.path.join(c, "new_cache.json"), "w").write("{broken")
         out = self.run_quiet(saved.save, c)
         self.assertIn("keeping the last good copy", out)
-        self.assertIn('"v0": 3', sh(self.hub, "show", "data:venues.json"))
+        self.assertIn('"v0": 4', sh(self.hub, "show", "data:venues.json")); self.assertIn('"v1": 3', sh(self.hub, "show", "data:venues.json"))      # what was lost stays, what is new counts
         self.assertIn('"x": 1', sh(self.hub, "show", "data:new_cache.json"))
+
+    def test_after_a_long_stop_new_answers_are_saved_again(self):
+        """Most entries are out of date after a month and dropped in one go. The new ones have to be there the next day."""
+        a = self.fresh("a"); self.run_quiet(saved.load, a)
+        self.write(a, "venues.json", {f"old{i}": 1 for i in range(100)}); self.run_quiet(saved.save, a)
+        for day in (1, 2):
+            d = self.fresh(f"day{day}"); self.run_quiet(saved.load, d)
+            have = json.load(open(os.path.join(d, "venues.json")))
+            self.assertEqual(sum(k.startswith("new") for k in have), 10 * (day - 1))
+            self.write(d, "venues.json", {**{k: v for k, v in have.items() if k.startswith("new")}, **{f"new{day}-{i}": 1 for i in range(10)}})
+            self.run_quiet(saved.save, d)
+
+    def test_the_copy_before_when_the_branch_is_gone(self):
+        a = self.fresh("a"); self.run_quiet(saved.load, a); self.run_quiet(saved.save, a)
+        self.write(a, "venues.json", {f"v{i}": 5 for i in range(50)}); self.run_quiet(saved.save, a)
+        sh(self.hub, "update-ref", "-d", "refs/heads/data")
+        b = self.fresh("b"); self.run_quiet(saved.load, b)
+        self.assertEqual(json.load(open(os.path.join(b, "venues.json")))["v0"], 1)
 
 
 class Forget(unittest.TestCase):
