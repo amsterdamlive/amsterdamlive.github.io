@@ -25,7 +25,7 @@ def parse(text, today):
             yr = (near(day, mon, today) or today).year
         try: d = datetime.date(yr, mon, day)
         except ValueError: continue
-        if d < today or d > today + datetime.timedelta(days=120): continue
+        if d < today or d > today + datetime.timedelta(days=240): continue
         title = h2.get_text(" ", strip=True)
         sup = it.select_one("h3")
         sup = sup.get_text(" ", strip=True) if sup else ""

@@ -40,8 +40,8 @@
 "url": "https://depijp.rialtofilm.nl/"
 },
 "De Uitkijk": {
-"text": "The oldest film theatre in the Netherlands, on the Prinsengracht since 1929. One screen, arthouse films.",
-"nl": "Het oudste filmtheater van Nederland, sinds 1929 aan de Prinsengracht. Eén zaal, arthousefilms.",
+"text": "The oldest film theatre in the Netherlands, on the Prinsengracht since 1929, with arthouse films.",
+"nl": "Het oudste filmtheater van Nederland, sinds 1929 aan de Prinsengracht, met arthousefilms.",
 "url": "https://www.uitkijk.nl/info"
 },
 "Studio/K": {
@@ -277,8 +277,8 @@
 "url": "https://www.cinemathepulse.com/"
 },
 "Pathé City": {
-"text": "Cinema near the Leidseplein, restored in 2010, with popular films and some arthouse.",
-"nl": "Bioscoop bij het Leidseplein, gerestaureerd in 2010, met populaire films en wat arthouse."
+"text": "Cinema near the Leidseplein with popular films and some arthouse.",
+"nl": "Bioscoop bij het Leidseplein met populaire films en wat arthouse."
 },
 "Koninklijk Theater Carré": {
 "text": "Large historic theatre on the Amstel for musicals, concerts, comedy and the yearly Christmas circus.",
@@ -368,7 +368,7 @@
 "Meervaart": {
 "text": "Large theatre on the Sloterplas in Nieuw-West with comedy, dance, music and plays.",
 "nl": "Groot theater aan de Sloterplas in Nieuw-West met cabaret, dans, muziek en toneel.",
-"url": "http://www.meervaart.nl/"
+"url": "https://meervaart.nl/"
 },
 "Filmhuis Cavia": {
 "text": "Volunteer-run cinema started by squatters in 1983. Shows arthouse, documentaries and films you rarely see elsewhere.",
@@ -390,12 +390,12 @@
 "nl": "Kerk uit 1671 op de Oostelijke Eilanden, nu voor concerten, lezingen en andere evenementen."
 },
 "De Duif": {
-"text": "Large church on the Prinsengracht with concerts during the week and a service on Sundays.",
-"nl": "Grote kerk aan de Prinsengracht met doordeweeks concerten en op zondag een dienst."
+"text": "Large church on the Prinsengracht with concerts. Free to visit on the first Wednesday and third Sunday of the month, 12:00 to 16:00.",
+"nl": "Grote kerk aan de Prinsengracht met concerten. Gratis te bezoeken op de eerste woensdag en derde zondag van de maand, 12:00 tot 16:00."
 },
 "Splendor": {
-"text": "Stage in a former bathhouse in the city centre, with performances by musicians, writers and other artists.",
-"nl": "Podium in een oud badhuis in het centrum, met optredens van musici, schrijvers en andere kunstenaars.",
+"text": "Stage in a former bathhouse in the city centre, with performances by musicians and other artists.",
+"nl": "Podium in een oud badhuis in het centrum, met optredens van musici en andere kunstenaars.",
 "url": "https://www.splendoramsterdam.com/"
 },
 "Madam": {
@@ -432,9 +432,9 @@
 "nl": "Club in een oude busgarage, met lange nachten elektronische muziek."
 },
 "RAI Amsterdam": {
-"text": "The largest conference centre in the city, near Station Zuid. Also has concerts, musicals and fairs.",
-"nl": "Het grootste congrescentrum van de stad, bij Station Zuid. Ook met concerten, musicals en beurzen.",
-"url": "https://www.rai.nl/en/theatre-visit"
+"text": "Conference centre in Zuid that also has theatre shows, concerts, musicals and fairs.",
+"nl": "Congrescentrum in Zuid, ook met theater, concerten, musicals en beurzen.",
+"url": "https://www.rai.nl/en/theatre"
 },
 "Shelter Amsterdam": {
 "text": "Underground club below the A'DAM Tower for house and techno.",
@@ -447,8 +447,8 @@
 "url": "https://radion.amsterdam/"
 },
 "Panama": {
-"text": "Club in a historic warehouse in the Eastern Docklands, with DJs until late.",
-"nl": "Club in een historisch pakhuis in het Oostelijk Havengebied, met dj's tot laat.",
+"text": "Club in a historic building in the Eastern Docklands, with live music and club nights.",
+"nl": "Club in een historisch gebouw in het Oostelijk Havengebied, met livemuziek en clubavonden.",
 "url": "https://www.panama.nl/"
 },
 "Van Houtenkerk": {
@@ -472,7 +472,7 @@
 "Theater De Richel": {
 "text": "Small theatre near Dam Square for comedy, plays and music.",
 "nl": "Klein theater bij de Dam voor comedy, toneel en muziek.",
-"url": "http://www.theaterderichel.nl/"
+"url": "https://theaterderichel.nl/"
 },
 "CLUB RAUM": {
 "text": "Queer-run club and cultural venue in Westpoort for electronic music.",
@@ -512,7 +512,7 @@
 "Poppentheater Koos Kneus": {
 "text": "Puppet theatre for young children in Oost, with a show on Sundays. Lemonade and face painting included.",
 "nl": "Poppentheater voor jonge kinderen in Oost, met een voorstelling op zondag. Limonade en schminken horen erbij.",
-"url": "http://www.kooskneus.nl"
+"url": "https://www.kooskneus.nl/"
 },
 "ZOJazz Stage": {
 "text": "Stage and rehearsal space for jazz and world music in Het Zandkasteel, Zuidoost.",
@@ -574,8 +574,8 @@
 "url": "https://www.perdu.nl/"
 },
 "De Roode Bioscoop": {
-"text": "Theatre on the Haarlemmerplein, about 110 years old, for acoustic music, poetry and music theatre.",
-"nl": "Theater op het Haarlemmerplein, zo'n 110 jaar oud, voor akoestische muziek, poëzie en muziektheater."
+"text": "Theatre on the Haarlemmerplein, more than 100 years old, for acoustic music, poetry and music theatre.",
+"nl": "Theater op het Haarlemmerplein, meer dan 100 jaar oud, voor akoestische muziek, poëzie en muziektheater."
 },
 "Yellow House": {
 "text": "Workspace, restaurant and stage in the Houthavens, with small concerts and DJ nights.",
@@ -592,13 +592,13 @@
 "url": "https://parallel.am/"
 },
 "STRAAT Museum": {
-"text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 160 works by artists from all over the world.",
-"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 160 werken van kunstenaars uit de hele wereld.",
+"text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 180 works by artists from all over the world.",
+"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 180 werken van kunstenaars uit de hele wereld.",
 "url": "https://straatmuseum.com/"
 },
 "STRAAT Museum – Street art en graffiti in Amsterdam": {
-"text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 160 works by artists from all over the world.",
-"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 160 werken van kunstenaars uit de hele wereld.",
+"text": "Museum for street art and graffiti in a warehouse at NDSM, with more than 180 works by artists from all over the world.",
+"nl": "Museum voor streetart en graffiti in een loods op de NDSM, met meer dan 180 werken van kunstenaars uit de hele wereld.",
 "url": "https://straatmuseum.com/"
 },
 "Stadsarchief Amsterdam": {
@@ -617,8 +617,8 @@
 "url": "https://www.msdejordaan.nl"
 },
 "THE OTHER SIDE": {
-"text": "Club in Noord for electronic music, art and community events.",
-"nl": "Club in Noord voor elektronische muziek, kunst en community-evenementen.",
+"text": "Club in the Houthavens for electronic music, art and community events.",
+"nl": "Club in de Houthavens voor elektronische muziek, kunst en community-evenementen.",
 "url": "https://the-other-side.nl/"
 },
 "Cafe Het Molenpad": {
@@ -636,8 +636,8 @@
 "url": "https://kunstenaarshuizen.amsterdam/ramses-shaffy-huis/"
 },
 "Jimmy Woo": {
-"text": "Upmarket club near the Leidseplein with house, techno and hip-hop.",
-"nl": "Chique club bij het Leidseplein met house, techno en hiphop."
+"text": "Upmarket club near the Leidseplein, with DJs.",
+"nl": "Chique club bij het Leidseplein, met dj's."
 },
 "De Sloot": {
 "text": "Theatre workspace near Sloterdijk station, started by theatre companies BOG. and De Warme Winkel, with a stage and a café.",
@@ -672,12 +672,12 @@
 "Arcam": {
 "text": "The architecture centre of Amsterdam, on the Oosterdok. Exhibitions about the city and its buildings.",
 "nl": "Het architectuurcentrum van Amsterdam, aan het Oosterdok. Exposities over de stad en haar gebouwen.",
-"url": "http://www.arcam.nl/"
+"url": "https://arcam.nl/"
 },
 "Arcam, het Architectuurcentrum van Amsterdam": {
 "text": "The architecture centre of Amsterdam, on the Oosterdok. Exhibitions about the city and its buildings.",
 "nl": "Het architectuurcentrum van Amsterdam, aan het Oosterdok. Exposities over de stad en haar gebouwen.",
-"url": "http://www.arcam.nl/"
+"url": "https://arcam.nl/"
 },
 "Joods Museum": {
 "text": "Museum about Jewish life in the Netherlands, in four old synagogues. Has a special children's museum.",
@@ -818,8 +818,8 @@
 "url": "https://www.oba.nl/openingstijden/detail.199284.html/oba-roelof-hartplein/"
 },
 "OBA Oosterdok": {
-"text": "The central library, on the Oosterdok near Central Station. The largest public library in the Netherlands.",
-"nl": "De centrale bibliotheek, aan het Oosterdok bij het Centraal Station. De grootste openbare bibliotheek van Nederland.",
+"text": "The central library, on the Oosterdok near Central Station.",
+"nl": "De centrale bibliotheek, aan het Oosterdok bij het Centraal Station.",
 "url": "http://www.oba.nl"
 },
 "Geelvinck Pianola Museum": {
@@ -840,7 +840,7 @@
 "Badhuistheater": {
 "text": "Small theatre in a former bathhouse in Oost, with plays in English and other languages.",
 "nl": "Klein theater in een oud badhuis in Oost, met stukken in het Engels en andere talen.",
-"url": "http://www.badhuistheater.nl/"
+"url": "https://www.badhuistheater.nl/"
 },
 "Zoku Amsterdam": {
 "text": "Hotel and workspace on the Weesperstraat with a rooftop restaurant and events.",
@@ -981,7 +981,7 @@
 "Arti et Amicitiae": {
 "text": "Artists' society on the Rokin with exhibitions, performances, talks and films. Open to everyone during the day.",
 "nl": "Kunstenaarssociëteit aan het Rokin met exposities, performances, lezingen en films. Overdag open voor iedereen.",
-"url": "http://www.arti.nl/"
+"url": "https://arti.nl/"
 },
 "ENTR": {
 "text": "Virtual reality museum near Central Station where you walk through Amsterdam in the year 1652.",
@@ -1200,7 +1200,7 @@
 "NDSM-werf": {
 "text": "Former shipyard on the IJ in Noord, now an area for artists, festivals, cafés and events.",
 "nl": "Voormalige scheepswerf aan het IJ in Noord, nu een plek voor kunstenaars, festivals, cafés en evenementen.",
-"url": "http://www.ndsm.nl"
+"url": "https://www.ndsm.nl/"
 },
 "NDSM Loods": {
 "text": "Former shipbuilding hall in Noord where about 200 artists and craftspeople built their own studios.",
@@ -1245,8 +1245,8 @@
 "nl": "Hackerspace in de Binnenpret, bij het Vondelpark, voor mensen die graag aan techniek sleutelen."
 },
 "Supperclub": {
-"text": "House club in the city centre.",
-"nl": "Houseclub in het centrum.",
+"text": "Club on the Singel for house, disco and Latin, open from Thursday to Saturday.",
+"nl": "Club aan het Singel voor house, disco en latin, open van donderdag tot en met zaterdag.",
 "url": "https://supper.nl/club"
 },
 "nachbar": {
@@ -1259,8 +1259,8 @@
 "url": "https://www.ot301.nl/"
 },
 "Café de Pianist": {
-"text": "Café with live acoustic music every week, from piano and jazz to singer-songwriters.",
-"nl": "Café met elke week akoestische livemuziek, van piano en jazz tot singer-songwriters.",
+"text": "Café with live acoustic music, from piano and jazz to singer-songwriters.",
+"nl": "Café met akoestische livemuziek, van piano en jazz tot singer-songwriters.",
 "url": "https://www.cafedepianist.nl/"
 },
 "MKZ": {
@@ -1291,9 +1291,9 @@
 "url": "https://www.bret.bar"
 },
 "Comedytrain": {
-"text": "Stand-up comedy club where new and well-known Dutch comedians try out their material.",
-"nl": "Comedyclub waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
-"url": "https://www.comedytrain.nl/international-shows/"
+"text": "Stand-up comedy club at the Westergas where new and well-known Dutch comedians try out their material.",
+"nl": "Comedyclub op de Westergas waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
+"url": "https://www.comedytrain.nl/je-bezoek/"
 },
 "Zaal 100": {
 "text": "Independent arts centre near the Westerpark with experimental music, jazz, poetry, a gallery and a vegetarian restaurant.",
@@ -1311,9 +1311,9 @@
 "url": "https://www.ijzerstaven.nl/"
 },
 "Comedytrain - Westergas": {
-"text": "Stand-up comedy club where new and well-known Dutch comedians try out their material.",
-"nl": "Comedyclub waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
-"url": "https://www.comedytrain.nl/international-shows/"
+"text": "Stand-up comedy club at the Westergas where new and well-known Dutch comedians try out their material.",
+"nl": "Comedyclub op de Westergas waar nieuwe en bekende Nederlandse comedians hun materiaal uitproberen.",
+"url": "https://www.comedytrain.nl/je-bezoek/"
 },
 "De Roode Remise": {
 "text": "Café on the Haarlemmerplein with vegetarian and organic food.",
@@ -1324,5 +1324,75 @@
 "text": "Independent, family-owned English bookshop on the Spui, in business since 1972, with talks, book clubs and workshops.",
 "nl": "Onafhankelijke Engelse boekhandel en familiebedrijf op het Spui, sinds 1972, met lezingen, boekenclubs en workshops.",
 "url": "https://abc.nl/info"
+},
+"Het Amsterdams Theaterhuis": {
+"text": "Theatre in Oud-West since 1985, with shows by many small companies, courses and stages for hire.",
+"nl": "Theater in Oud-West sinds 1985, met voorstellingen van veel kleine gezelschappen, cursussen en zalen te huur.",
+"url": "https://amsterdamstheaterhuis.nl/"
+},
+"City of Wesopa": {
+"text": "Theatre in the old centre of Weesp, run by volunteers, with plays, cabaret, music, children's shows and film afternoons.",
+"nl": "Theater in het oude centrum van Weesp, gedragen door vrijwilligers, met toneel, cabaret, muziek, kindervoorstellingen en filmmiddagen.",
+"url": "https://wesopa.nl/"
+},
+"Muna": {
+"text": "Second-hand shop, café and meeting place in Nieuw-West, set up by people from the neighbourhood in 2023.",
+"nl": "Kringloopwinkel, café en ontmoetingsplek in Nieuw-West, in 2023 opgezet door buurtbewoners.",
+"url": "https://muna.nl/over"
+},
+"Flock Theatre": {
+"text": "Improvised theatre at the Treehouse on the NDSM wharf, with a show every Thursday and one Saturday a month.",
+"nl": "Improvisatietheater in de Treehouse op de NDSM-werf, met elke donderdag en één zaterdag per maand een voorstelling.",
+"url": "https://flock-theatre.com/"
+},
+"Sloterkerk": {
+"text": "Church in the old village of Sloten, with a small classical concert about once a month on Sunday afternoon.",
+"nl": "Kerk in het oude dorp Sloten, met ongeveer eens per maand een klein klassiek concert op zondagmiddag.",
+"url": "https://sloterkerk.nl/"
+},
+"Helicopter": {
+"text": "Rehearsal rooms and recording studio for bands, with now and then a concert night and art on the walls.",
+"nl": "Oefenruimtes en opnamestudio voor bands, met af en toe een concertavond en kunst aan de muur.",
+"url": "https://helicopteramsterdam.nl/"
+},
+"Torpedo Theater": {
+"text": "Small, intimate theatre in the city centre with talks, concerts without amplifiers and a variety night, De Mus.",
+"nl": "Klein, intiem theater in het centrum met gesprekken, onversterkte concerten en een variétéavond, De Mus.",
+"url": "https://www.torpedotheater.nl/"
+},
+"CREA": {
+"text": "Cultural centre of the city's two universities, open to everyone, with theatre, comedy, courses and open stages.",
+"nl": "Cultureel centrum van de UvA en de HvA, open voor iedereen, met theater, comedy, cursussen en open podia.",
+"url": "https://creaamsterdam.bash.social/"
+},
+"Kompaszaal": {
+"text": "Grand café with a ballroom on KNSM Island, for social dancing, swing classes and concerts.",
+"nl": "Grand café met een balzaal op het KNSM-eiland, voor dansavonden, swinglessen en concerten.",
+"url": "https://www.kompaszaal.nl/en/"
+},
+"Singelkerk": {
+"text": "Mennonite church on the Singel that also hosts concerts and lectures.",
+"nl": "Doopsgezinde kerk aan het Singel waar ook concerten en lezingen zijn.",
+"url": "https://www.doopsgezindamsterdam.nl/singelkerkconcerten/"
+},
+"Labyrinth": {
+"text": "Bar near the Vondelpark with African Caribbean soul food, cocktails and poetry, and an open mic on Mondays.",
+"nl": "Bar bij het Vondelpark met Afrikaans-Caribische soulfood, cocktails en poëzie, en op maandag een open podium.",
+"url": "https://labyrinthamsterdam.nl/"
+},
+"Bau": {
+"text": "House for dance, mime and performance, where makers work on new pieces and show them to an audience.",
+"nl": "Huis voor dans, mime en performance, waar makers aan nieuw werk bouwen en het aan publiek laten zien.",
+"url": "https://bau.amsterdam/nl/"
+},
+"Kindertheater De Toverknol": {
+"text": "Children's theatre on the Kerkstraat with short, funny shows for ages 1 to 9.",
+"nl": "Kindertheater in de Kerkstraat met korte, grappige voorstellingen voor kinderen van 1 tot en met 9 jaar.",
+"url": "https://www.detoverknol.nl/"
+},
+"Noorderkerk": {
+"text": "Church in the Jordaan with chamber music on Saturday afternoons.",
+"nl": "Kerk in de Jordaan met kamermuziek op zaterdagmiddag.",
+"url": "https://noorderkerkconcerten.nl/"
 }
 }

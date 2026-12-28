@@ -45,7 +45,7 @@ def parse(text, today):
         items = json.loads(text)["data"]["items"] or []
     except (ValueError, KeyError, TypeError):
         return []
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for s in items:
         prod = s.get("production")

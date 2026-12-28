@@ -12,6 +12,8 @@ Quiet events only show under the Community chip or in search (see passes() in te
 Left out on purpose: Weesp board meetings and the district board drop-in hours.
 """
 import datetime, html, json, re, subprocess
+try: import _net
+except ImportError: from parsers import _net
 
 BASE = "https://activiteiten.amsterdam.nl/?pager_page="
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -32,6 +34,7 @@ def fetch(out):
     pages = []
     for p in range(PAGES):
         r = subprocess.run(["curl", "-sS", "-m", "60", "-A", UA, BASE + str(p)], capture_output=True, text=True)
+        if pages and r.returncode != 0: _net.cut("amsterdamcal")
         if r.returncode != 0 or "resultaat" not in r.stdout: break
         pages.append(r.stdout)
     if not pages: raise RuntimeError("no pages")

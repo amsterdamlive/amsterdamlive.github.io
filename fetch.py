@@ -8,7 +8,7 @@ Venue pages are rendered in headless Chromium (Playwright) and saved as markdown
 JSON API and I amsterdam from its listing pages. Stichting Aralez and
 The School of Life block automated browsers, so they are not fetched at all.
 """
-import asyncio, datetime, json, os, re, subprocess, sys, time, concurrent.futures as cf
+import asyncio, datetime, json, os, re, subprocess, sys, threading, time, concurrent.futures as cf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -57,7 +57,11 @@ PAGES = {
     "prik": "https://www.prikamsterdam.nl",
 }
 KEEP_HTML = {"cinetol", "tolhuistuin", "nieuweanita"}
-LOAD_MORE = {"tolhuistuin", "dehallen", "frascati"}
+LOAD_MORE = {"tolhuistuin", "dehallen"}
+# Agendas that load the rest of their list while you scroll: key: (address, where to save it, the spot that has to come into
+# view). The plain page only holds the first few.
+SCROLL = {"bimhuis_more": ("https://www.bimhuis.nl/agenda", "bimhuis/more.html", ".infinitive-loading")}
+MORE_PAGES = 15          # a rendered agenda that is cut in pages is read on, up to this many
 EMPTY_HINTS = ["Sorry, no events right now"]
 
 def to_md(html):
@@ -66,6 +70,35 @@ def to_md(html):
     s = BeautifulSoup(html, "html.parser")
     for t in s(["script", "style", "noscript", "svg", "iframe", "header", "footer"]): t.decompose()
     return re.sub(r"\n\s*\n+", "\n\n", md(str(s), strip=["img"], heading_style="ATX"))
+
+async def read_on(page, html, url):
+    """The later pages of an agenda that is cut in pages, in the same browser window: [html, ...]."""
+    sys.path.insert(0, os.path.join(HERE, "parsers"))
+    import _pager
+    seen, out = {url}, []
+    while len(out) < MORE_PAGES:
+        u = _pager.next_link(html, page.url)
+        if not u or u in seen: break
+        seen.add(u)
+        await page.wait_for_timeout(1500)
+        r = await page.goto(u, timeout=45000, wait_until="domcontentloaded")
+        if not r or r.status >= 400: break
+        await page.wait_for_timeout(2500)
+        new = await page.content()
+        if new == html: break
+        out.append(new); html = new
+    return out
+
+async def scroll_down(page, spot):
+    """Bring the end of the list into view until nothing more is added."""
+    size, same = 0, 0
+    for _ in range(60):
+        await page.evaluate("s => { const e = document.querySelector(s); window.scrollTo(0, 0); if (e) e.scrollIntoView({block: 'center'}); else window.scrollTo(0, document.body.scrollHeight) }", spot)
+        await page.wait_for_timeout(1500)
+        now = await page.evaluate("document.querySelectorAll('a[href]').length")
+        same = same + 1 if now == size else 0
+        size = now
+        if same >= 3: break
 
 async def render_one(browser, key, url, sem, status):
     async with sem:
@@ -88,6 +121,7 @@ async def render_one(browser, key, url, sem, status):
                     if await btn.count() == 0: break
                     try: await btn.last.click(timeout=4000); await page.wait_for_timeout(1800)
                     except Exception: break
+            if key in SCROLL and code < 400: await scroll_down(page, SCROLL[key][2])
             html = await page.content()
             if code >= 400:
                 # drop any older copy so build.py never parses stale data
@@ -95,11 +129,19 @@ async def render_one(browser, key, url, sem, status):
                     f = os.path.join(DATA, key + ext)
                     if os.path.exists(f): os.remove(f)
                 status[key] = f"blocked ({code})"; return
+            if key in SCROLL:
+                out = os.path.join(DATA, SCROLL[key][1])
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, "w").write(html); status[key] = f"ok ({len(html)//1000}k html)"; return
+            texts = [html]
+            try: texts += await read_on(page, html, url)
+            except Exception as e: print(f"  !! {key}: later pages not read ({str(e)[:80]})")
+            html = "\n".join(texts)
             if key in KEEP_HTML:
                 open(os.path.join(DATA, f"{key}.html"), "w").write(html)
             open(os.path.join(DATA, f"{key}.page.html"), "w").write(re.sub(r"(?is)<(script|style|svg)\b(?![^>]*ld\+json)[^>]*>.*?</\1>", "", html))   # for the spare reader
-            open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + to_md(html))
-            status[key] = f"ok ({len(html)//1000}k html)"
+            open(os.path.join(DATA, f"{key}.md"), "w").write(f"SOURCE: {url}\n\n" + "\n\n".join(map(to_md, texts)))
+            status[key] = f"ok ({len(html)//1000}k html{f', {len(texts)} pages' if len(texts) > 1 else ''})"
         except Exception as e:
             status[key] = f"error: {str(e)[:80]}"
         finally:
@@ -208,7 +250,13 @@ def fetch_iamsterdam(status, max_pages=300):
     pages = min(max_pages, total // 16 + 2)
     with cf.ThreadPoolExecutor(6) as ex:
         res = list(ex.map(get, range(2, pages + 1)))
-    bad = [p for p, c, _ in res if c != "200"]
+    bad = []
+    for p in [p for p, c, _ in res if c != "200"]:        # once more, one at a time
+        time.sleep(1.0)
+        if len(bad) >= 5 or get(p)[1] != "200": bad.append(p)
+    if bad:
+        import _net
+        _net.cut("iamsterdam")
     status["iamsterdam"] = f"ok ({pages} pages{', %d failed' % len(bad) if bad else ''})"
     fetch_iamsterdam_ballet(status, d)
 
@@ -269,27 +317,6 @@ def fetch_dehallen(status):
     except Exception as ex:
         status["dehallen"] = f"paged fetch error {str(ex)[:50]}"
 
-def fetch_frascati(status):
-    """Frascati's agenda is paged (?p54_page=N, 10 productions a page) and needs a cookie jar; read every page,
-    convert to the same markdown the browser render gives, and replace the one-page render."""
-    import tempfile
-    jar = tempfile.mktemp(suffix=".cookies"); parts, seen = [], set()
-    try:
-        for n in range(1, 9):
-            url = "https://www.frascatitheater.nl/nl/agenda" + ("" if n == 1 else f"?p54_page={n}")
-            r = subprocess.run(["curl", "-sS", "-L", "--max-redirs", "8", "-m", "40", "-A", UA, "-c", jar, "-b", jar, "-w", "\n%{http_code}", url], capture_output=True, text=True)
-            body, _, code = r.stdout.rpartition("\n")
-            ids = set(re.findall(r'data-entry-id="(\d+)"', body)) if code.strip() == "200" else set()
-            if not ids - seen: break
-            seen |= ids; parts.append(to_md(body)); time.sleep(1.5)
-    except Exception as ex:
-        status["frascati"] = f"paged fetch error {str(ex)[:50]}"
-    finally:
-        if os.path.exists(jar): os.remove(jar)
-    if len(seen) >= 10:
-        open(os.path.join(DATA, "frascati.md"), "w").write("SOURCE: https://www.frascatitheater.nl/nl/agenda\n\n" + "\n\n".join(parts))
-        status["frascati"] = f"ok ({len(seen)} productions, {len(parts)} pages)"
-
 def extra_jobs(status, today, want):
     """Sources read from an API or a plain page, no browser needed, as (key, function) pairs. Each runs on its own
     thread next to the others: every source is a different site, so each site still gets one request at a time.
@@ -298,6 +325,7 @@ def extra_jobs(status, today, want):
     import shutil, tribe, eventcard
     jobs = []
     def add(key, fn, keys=None):
+        KEYS[key] = keys or {key}
         if not want or (keys or {key}) & want: jobs.append((key, fn))
 
     def ra_job():
@@ -444,6 +472,28 @@ def fetch_detail(status, today, key):
 QUICK = {"ra", "radar", "watkanikdoen", "xr", "rightsforum", "activismeagenda", "aktieagenda", "socialisme", "amsterdamcal", "luma"}
 
 
+# Which sources a job reads, when that is not just the one it is named after
+KEYS = {"cineville": {"amstelveen", "devlugt", "thepulse", "omval", "docpaviljoen", "kriterion", "bijlmerbios"},
+        "iamsterdam": {"iamsterdam", "iamsterdamballet"}, "browser": set()}        # browser: a page it did not get to has no file
+
+def tracked(jobs, path=None):
+    """The same jobs, with _data/unfinished.json listing the sources still being read. When the download is stopped (refresh.yml
+    gives it 30 minutes, normally it takes 6), the build knows from it which sources it has only half of, and leaves those as they were."""
+    path = path or os.path.join(DATA, "unfinished.json")
+    left, lock = {name for name, _ in jobs}, threading.Lock()
+    def write():
+        with open(path + ".new", "w") as f: json.dump(sorted(set().union(*(KEYS.get(n, {n}) for n in left))), f)
+        os.replace(path + ".new", path)
+    def one(name, fn):
+        def go():
+            try: fn()
+            finally:
+                with lock: left.discard(name); write()
+        return name, go
+    write()
+    return [one(n, fn) for n, fn in jobs]
+
+
 def run_jobs(jobs, workers, times, status):
     """Run (name, function) pairs on a thread pool; print each one as it finishes, with how long it took."""
     def timed(name, fn):
@@ -466,8 +516,8 @@ def main():
     today = datetime.date.today()
     args = sys.argv[1:]
     want = set(QUICK) if "--quick" in args else {a for a in args if not a.startswith("--")}
-    pages = dict(PAGES); pages.update(cavia_urls(today))
-    if want: pages = {k: v for k, v in pages.items() if k in want or (k.startswith("cavia") and "cavia" in want)}
+    pages = dict(PAGES); pages.update(cavia_urls(today)); pages.update({k: v[0] for k, v in SCROLL.items()})
+    if want: pages = {k: v for k, v in pages.items() if k in want or k.removesuffix("_more") in want or (k.startswith("cavia") and "cavia" in want)}
     status, times = {}, {}
     t0 = time.time()
 
@@ -476,14 +526,13 @@ def main():
         if pages: asyncio.run(render_all(pages, status))
         after = []
         if not want or "dehallen" in want: after.append(("dehallen_pages", lambda: fetch_dehallen(status)))
-        if not want or "frascati" in want: after.append(("frascati_pages", lambda: fetch_frascati(status)))
         import _detail
         for key in _detail.SOURCES:
             if not want or key in want: after.append((key + "_detail", (lambda k: lambda: fetch_detail(status, today, k))(key)))
         run_jobs(after, 6, times, status)
 
     jobs = []
-    if pages or not want or want & {"dehallen", "frascati"}: jobs.append(("browser", browser_job))
+    if pages or not want or "dehallen" in want: jobs.append(("browser", browser_job))
     if not want or "iamsterdam" in want: jobs.append(("iamsterdam", lambda: fetch_iamsterdam(status)))
     if not want or "cinemas" in want:
         for name, fn in cinema_jobs(status, today): jobs.append((name, fn))
@@ -493,9 +542,10 @@ def main():
     jobs += extra_jobs(status, today, want)
     try: before = json.load(open(SECONDS))
     except Exception: before = {"iamvenues": 375, "paradiso": 329, "jamr": 283}
-    run_jobs(longest_first(jobs, before), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
+    run_jobs(tracked(longest_first(jobs, before)), int(os.environ.get("FETCH_WORKERS", "16")), times, status)
     json.dump({**before, **{k: round(v) for k, v in times.items()}}, open(SECONDS, "w"), indent=0, sort_keys=True)
     import _net
+    with open(os.path.join(DATA, "cut.json"), "w") as f: json.dump(sorted(_net.CUT), f)       # half a list: see build.fallen
     _net.save()                                           # which sites refused us, and until when they get a rest
     json.dump({"fetched": today.isoformat(), "status": status, "seconds": {k: round(v) for k, v in times.items()}},
               open(os.path.join(DATA, "fetch_status.json"), "w"), indent=1)

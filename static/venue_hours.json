@@ -7,7 +7,7 @@
   "fri": "09:00-17:00",
   "sat": "09:00-17:00",
   "sun": "09:00-17:00",
-  "src": "https://www.rijksmuseum.nl/en/visit/opening-hours"
+  "src": "https://www.rijksmuseum.nl/en/visit"
  },
  "Stedelijk Museum": {
   "mon": "10:00-18:00",
@@ -63,6 +63,7 @@
   "src": "https://arcam.nl/"
  },
  "STRAAT Museum": {
+  "mon": "12:00-17:00",
   "tue": "10:00-17:00",
   "wed": "10:00-17:00",
   "thu": "10:00-21:00",
@@ -218,7 +219,7 @@
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
   "src": "https://www.rembrandthuis.nl/en/plan-your-visit/visitor-information/opening-hours-fees/",
-  "note": "Open until 18:00 from 19 Dec. Holiday hours are on the site"
+  "note": "Open until 18:00 from 13 Feb to 31 Oct and in the Christmas holidays"
  },
  "Arti et Amicitiae": {
   "mon": "closed",
@@ -228,7 +229,7 @@
   "fri": "12:00-17:00",
   "sat": "12:00-17:00",
   "sun": "12:00-17:00",
-  "src": "https://arti.nl/openingstijden/",
+  "src": "https://arti.nl/Openingstijden",
   "note": "Hours of the exhibitions"
  },
  "Stadsmuseum Weesp": {
@@ -357,7 +358,7 @@
   "fri": "10:00-17:00",
   "sat": "10:00-17:00",
   "sun": "10:00-17:00",
-  "src": "https://www.dehortus.nl/en/bezoek/",
+  "src": "https://www.dehortus.nl/en/plan-your-visit/",
   "note": "Closed on 25 Dec and 1 Jan"
  },
  "Beeld & Geluid": {

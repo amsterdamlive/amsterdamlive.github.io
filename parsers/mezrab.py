@@ -21,7 +21,7 @@ def _classify(title: str) -> str:
 
 
 def parse(text: str, today: datetime.date) -> list[dict]:
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
     events = []
 
     for m in ROW_RE.finditer(text):

@@ -15,7 +15,7 @@ def _un(v):
 
 def parse(text, today):
     if "<astro-island" not in text: return []
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for m in re.finditer(r"<astro-island([^>]*)>", text):
         a = m.group(1)

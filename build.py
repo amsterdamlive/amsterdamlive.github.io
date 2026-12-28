@@ -6,8 +6,9 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, copy, datetime, difflib, glob, html, importlib, json, os, re, sys, time, unicodedata
+import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, os, re, signal, sys, threading, time, unicodedata
 from collections import Counter
+import sound
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -140,7 +141,7 @@ SOURCES = {
 SOURCES.update(importlib.import_module("venues").sources())
 AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
 SOURCES.update(AGENDAS.sources())
-AGG |= set(AGENDAS.AGENDAS)
+AGG |= set(AGENDAS.AGENDAS) | set(AGENDAS.YEAR)
 SOURCES.update(importlib.import_module("festivals").sources())
 NOTES = {"filmladder": "big cinema chains, about a week ahead","kriterion": "via Cineville, only a week or two ahead", "artis": "the same programme every day, no events with a date",
          "wethepeople": "check their page for the next event", "aralez": "their site blocks automatic readers, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "listed through radar.squat.net",
@@ -197,17 +198,41 @@ def clean(e):
 CANCELLED = re.compile(r"\((?:cancelled|canceled|geannuleerd|afgelast)\)|\b(?:cancelled|canceled|geannuleerd|afgelast)\s*[:!]"
                        r"|^\W*(?:cancelled|canceled|geannuleerd|afgelast)\b\W|\W(?:cancelled|canceled|geannuleerd|afgelast)\W*$", re.I)
 
-def run(key, fn, *args):
+READ_MAX = 90       # seconds for reading one source's pages; the slowest takes a few
+
+@contextlib.contextmanager
+def at_most(seconds):
+    """Stops work that never ends, such as a search pattern lost in a strange page. Only works in the main thread, where the sources are read."""
+    if threading.current_thread() is not threading.main_thread(): yield; return
+    def stop(*_): raise TimeoutError(f"took more than {seconds} seconds")
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try: yield
+    finally: signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, before)
+
+def guard(key, fn, *args, other=None):
+    """fn(*args), or other when it fails or never ends: whatever one source sends, the others go on."""
     try:
-        cleaned = [clean(e) for e in fn(*args) if e.get("d") and e.get("t")]
-        return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]   # no empty or dash-only titles, no cancelled events
+        with at_most(READ_MAX): return fn(*args)
     except Exception as ex:
-        print(f"  !! parser {key} crashed: {ex}")
-        return []
+        print(f"  !! {key}: {type(ex).__name__} {str(ex)[:200]!a}")
+        return other
+
+def run(key, fn, *args):
+    """A source's events: sound (sound.py), clean, no empty or dash-only titles, no cancelled ones. A reader that fails gives none, and the old ones stay."""
+    evs = sound.events(guard(key, lambda: list(fn(*args)), other=[]), key)
+    cleaned = guard(key, lambda: [clean(e) for e in evs], other=[])
+    return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]
 
 def _load_json(path):
     try: return json.load(open(path))
     except Exception: return None
+
+def drop_unfinished(per, path=None):
+    """The download was stopped halfway through these sources (see fetch.py): half a list is no list, their old events stay."""
+    late = [k for k in _load_json(path or os.path.join(DATA, "unfinished.json")) or [] if per.get(k)]
+    for k in late: per[k] = []
+    if late: print(f"  !! download not finished for {', '.join(late)}")
 
 EMPTY = set()   # sources whose own page says it lists nothing right now: show nothing, keep no old events
 
@@ -220,7 +245,7 @@ def collect(today):
         per[key] = run(key, _m.parse, _txt, today)
         if not per[key] and getattr(_m, "EMPTY", None) and re.search(_m.EMPTY, _txt): EMPTY.add(key)
         _h = os.path.join(DATA, f"{key}.html")
-        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): _m.relink(per[key], open(_h, errors="ignore").read())   # own event pages
+        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): guard(key, _m.relink, per[key], open(_h, errors="ignore").read())   # own event pages
     th = os.path.join(DATA, "tolhuistuin.html")          # Tolhuistuin's own event JSON: times, end times, prices, halls
     if os.path.exists(th):
         _evs = run("tolhuistuin", importlib.import_module("tolhuistuin").parse_json, open(th, errors="ignore").read(), today)
@@ -228,7 +253,7 @@ def collect(today):
     _det = importlib.import_module("_detail")
     for key in _det.SOURCES:
         if per.get(key):
-            n = _det.enrich(per[key], os.path.join(DATA, "detail", key))
+            n = guard(key, _det.enrich, per[key], os.path.join(DATA, "detail", key))
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -236,7 +261,7 @@ def collect(today):
     _vf = {k: os.path.join(DATA, f"venue_{k}.json") for k in vn.VENUES}
     for _k, f in _vf.items():
         per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
-    vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    guard("pages.json", vn.keep_facts, [f for f in _vf.values() if os.path.exists(f)], today)
     for _k in AGENDAS.READERS:
         f = os.path.join(DATA, f"agenda_{_k}.json")
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -286,20 +311,20 @@ def collect(today):
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     for _k in ("plukdeliefde", "knit"):                                                     # list page plus event pages
         _m = importlib.import_module(_k)
-        _in = _m.load(os.path.join(DATA, _k)) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
+        _in = guard(_k, _m.load, os.path.join(DATA, _k), other=("", {})) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
         per[_k] = run(_k, _m.parse_pages, *_in, today) if _in[0] else []
     for _k in ("bimhuis", "nieuweliefde", "pllek", "melkweg", "paradiso", "zaal100", "perdu", "framerframed", "muziekgebouw", "splendor", "orgelpark", "stadsherstel"):
         _d = os.path.join(DATA, _k)
         _m = importlib.import_module(_k)
-        _in = _m.load(_d) if os.path.isdir(_d) else ("", {})
+        _in = guard(_k, _m.load, _d, other=("", {})) if os.path.isdir(_d) else ("", {})
         if _in[0]: per[_k] = run(_k, _m.parse_pages, *_in, today)
         else: per[_k] = []           # fetch failed this run: the previous events are kept below
     _ec = importlib.import_module("eventcard")
-    _ecd = _ec.load(os.path.join(DATA, "eventcard"))
+    _ecd = guard("eventcard", _ec.load, os.path.join(DATA, "eventcard"), other={})
     for _k in _ec.SITES:
         per[_k] = run(_k, _ec.parse_site, _k, _ecd[_k], today) if _ecd.get(_k) else []
     _tr = importlib.import_module("tribe")
-    _data, _ = _tr.load(os.path.join(DATA, "tribe"))
+    _data = guard("tribe", lambda: _tr.load(os.path.join(DATA, "tribe"))[0], other={})
     for _k in _tr.SITES:
         per[_k] = run(_k, _tr.parse_pages, {_k: _data[_k]}, {}, today) if _data.get(_k) else []
     fm_pages = [open(p, errors="ignore").read() for p in sorted(glob.glob(os.path.join(DATA, "felixmeritis", "p*.html")))]
@@ -344,8 +369,9 @@ def collect(today):
     per["iamsterdamballet"] = run("iamsterdamballet", importlib.import_module("iamsterdamballet").parse_pages, {"/uit/agenda/voorstellingen/theater-en-podiumkunsten/" + k: v for k, v in bl.items()}, today) if bl else []
     _iv = importlib.import_module("iamvenues")
     for _k in _iv.VENUES:                     # venues whose own site blocks us, from their I amsterdam page
-        _pg = _iv.load(os.path.join(DATA, "iamvenues"), _k)
+        _pg = guard(_k, _iv.load, os.path.join(DATA, "iamvenues"), _k)
         per[_k] = run(_k, _iv.parse_venue, _k, _pg, today) if _pg else []
+    drop_unfinished(per)
     if not os.environ.get("NO_PAGE_TIMES"):
         try:
             import pagetimes
@@ -457,19 +483,24 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "upnoord": 3.5, "culture": 3.6, "yearly": 4, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
                                  "hosted host bar40 concert show voorstelling sold out uitverkocht new festival".split())
-VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
+VENUE_NOISE = set("the de het city theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
 SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "flocktheatre": "treehousendsm",                             # I amsterdam lists its shows under the building
               "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
-def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
+def _segs(v):
+    """The names in 'OT301 · Studios'. After the first name, a room called just 'Studio' or 'Grote Zaal' says nothing: other places have one too."""
+    parts = v.split(" · ")
+    named = parts[:1] + [w for w in parts[1:] if not all(x in VENUE_NOISE for x in re.findall(r"[a-z0-9]+", _plain(w)))]
+    return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in named) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
 
 def same_venue(a, b):
@@ -478,7 +509,8 @@ def same_venue(a, b):
     if sa & sb: return 2
     if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
-    if a.get("la") and b.get("la") and abs(a["la"] - b["la"]) < 0.0006 and abs(a["lo"] - b["lo"]) < 0.0009: return 1   # same spot, other name
+    pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
+    if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
     return 0
 
 def _mins(h): return int(h[:2]) * 60 + int(h[3:5])
@@ -714,7 +746,7 @@ def drop_misplaced(events):
 
 # One place, two names in the agendas -> the name we use
 PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
-               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
+               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head", "de tanker in noord": "De Roze Tanker",
                "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
                "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse",
@@ -815,9 +847,11 @@ def merge(per):
         if not e.get("p") and (e.get("c") == "protest" or e.get("s") == "amsterdamcal"): e["p"] = "Free"   # public meetings and demonstrations cost nothing
         # Things that run for weeks with no set time (markets, light festivals, long programmes) are list items, not
         # calendar items: they go to the Exhibitions tab under "Ongoing".
-        if e.get("ed") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk"):
+        # A festival by name goes there whatever it is about: a film festival of two weeks is no film.
+        festival = e.get("s") == "yearly" or "/festivals/" in (e.get("u") or "") and e.get("s") == "iamsterdam"
+        if e.get("ed") and e.get("c") != "exhibition" and (festival or e.get("c") not in ("film", "protest", "club", "workshop", "theatre", "comedy", "talk")):
             try:
-                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days > 10:
+                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days >= 10:      # the Agenda leaves out runs of more than 10 days
                     e["oc"], e["c"], e["og"] = e["c"], "exhibition", 1
             except ValueError: pass
     import labels
@@ -826,6 +860,7 @@ def merge(per):
     out = merge_protests(out)
     tag_festivals(out)
     out = merge_umbrellas(out)
+    out = importlib.import_module("yearly").settle(out)
     tag_film_extras(out)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
@@ -869,6 +904,25 @@ def keep_old(k, previous, since, today):
     for e in evs:
         for f in ("la", "lo", "ar", "a"): e.pop(f, None)
     return first, evs
+
+FEW, SHARE, FALL_DAYS = 20, 0.3, 3
+
+def fallen(k, evs, previous, since, today, cut=False):
+    """A source with FEW or more events ahead on the site that suddenly has less than SHARE of them: half a page or a new design read
+    wrong is far more likely than a venue that clears its agenda. The missing ones stay FALL_DAYS days, then the source is believed.
+    cut: the download noticed that the site stopped answering partway, then any missing event counts.
+    (first day, what it has now and the missing ones), or None when all is well. ALLOW_DROP=1 switches it off."""
+    ahead = lambda es: [e for e in es if (e.get("ed") or e["d"]) > today.isoformat()]
+    before, first = ahead(e for e in previous if e["s"] == k), since.get(k) or today.isoformat()
+    wrong = {id(e) for x in crowded(before).values() for e in x}
+    before = [e for e in before if id(e) not in wrong]
+    if not cut and (len(before) < FEW or len(ahead(evs)) >= SHARE * len(before)) or os.environ.get("ALLOW_DROP") == "1": return None
+    if (today - datetime.date.fromisoformat(first)).days >= FALL_DAYS: return None
+    have = {(e["d"], norm(e["t"])) for e in evs}
+    missing = [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e["d"], norm(e["t"])) not in have]
+    if not missing: return None
+    print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
+    return first, evs + missing
 
 TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
 
@@ -925,13 +979,13 @@ def main():
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
-    previous = load_previous(prev) if prev else []
+    previous = sound.events(load_previous(prev) if prev else [], today=today)
     quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
     on_site = copy.deepcopy(previous) if quick else []
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept, spare = [], {}
+    kept, spare, cut = [], {}, set(_load_json(os.path.join(DATA, "cut.json")) or [])
     since, failing, gone = failing_since(), {}, set()
     fs = importlib.import_module("festivals")
     for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
@@ -948,7 +1002,9 @@ def main():
         if not evs and (old.get(k) or k in since) and k not in EMPTY:
             failing[k], still = keep_old(k, previous, since, today)
             if still is None: gone.add(k); continue
-            per[k] = still; kept.append(k)
+            per[k] = still; kept.append(k); continue
+        fall = fallen(k, evs, previous, since, today, k in cut) if evs else None
+        if fall: failing[k], per[k] = fall; kept.append(k)
     for k in per:
         if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
@@ -1032,7 +1088,9 @@ def main():
         films_out = films.build(events, fm_cache, films.load_previous(prev), filmmeta.norm)
         print(f"  films.json: {len(films_out)} films, {sum(1 for f in films_out.values() if f.get('st'))} with a still, "
               f"{sum(1 for f in films_out.values() if f.get('ps'))} with a poster, {sum(1 for f in films_out.values() if f.get('im'))} with an IMDb id")
-    except Exception as ex: print(f"  !! films.json skipped ({ex})")
+    except Exception as ex:                          # the Cinema tab goes on with the films it had
+        print(f"  !! films.json not made ({ex}), the last one stays")
+        films_out = guard("films.json", lambda: films.load_previous(prev), other={}) or {}
     if films_out:                                    # I amsterdam's copy of a film that is already in Cinema: Agenda keeps only series and festivals
         import filmmeta
         bare = lambda t: filmmeta.norm(re.sub(r"\s*\((re-?release|restored|restauratie|4k)\)\s*$", "", t, flags=re.I))
@@ -1134,6 +1192,7 @@ def main():
             print(f"  same-day deals: {deals.fill(events, today)} events")
         except Exception as ex: print(f"  !! same-day deals skipped ({ex})")
     for e in events: e.pop("_hall", None)
+    events, films_out = sound.events(events, today=today), sound.films(films_out)
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -1198,4 +1257,6 @@ def main():
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.dump_traceback_later(35 * 60, exit=True)      # a build that never ends says in the log where it hangs; the site stays as it is
     main()

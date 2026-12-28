@@ -27,7 +27,7 @@ SITES = {
 }
 MAX_PAGES = 4
 NL = set("de het een en van voor met over wat hoe jouw je jij niet ook maar naar bij zijn wordt worden deze dit die onze avond tijd beste komen jouw maken grappen".split())
-DAYS = 75
+DAYS = 240
 
 
 def fetch(dirpath, keys=None, today=None):

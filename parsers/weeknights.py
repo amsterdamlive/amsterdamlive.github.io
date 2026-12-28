@@ -66,7 +66,7 @@ def parse(text, today):
         if street: e["addr"] = street
         geo, offer = loc.get("geo") or {}, x.get("offers") or {}
         if isinstance(offer, list): offer = offer[0] if offer else {}
-        if geo.get("latitude") and place != "Amsterdam": e["la"], e["lo"] = round(geo["latitude"], 5), round(geo["longitude"], 5)
+        if geo.get("latitude") and place != "Amsterdam": e["pin"] = [round(geo["latitude"], 5), round(geo["longitude"], 5)]
         if x.get("isAccessibleForFree"): e["p"] = "Free"
         elif offer.get("price") and offer.get("priceCurrency") == "EUR":
             p = clean_price(f"{float(offer['price']):.2f}")

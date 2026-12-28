@@ -6,6 +6,8 @@ time and ticket price are on each event's own page, so those are fetched once pe
 import datetime, os, re, subprocess, time
 from bs4 import BeautifulSoup
 from _dates import near
+try: import _net
+except ImportError: from parsers import _net
 
 try:
     from _price import clean as clean_price
@@ -53,7 +55,10 @@ def fetch(dirpath):
     for n in range(1, MAX_PAGES + 1):
         path = os.path.join(dirpath, f"p{n:02d}.html")
         code = _curl(BASE if n == 1 else f"{BASE}page/{n}/", path)
-        if code != "200": os.remove(path) if os.path.exists(path) else None; break
+        if code != "200":
+            if os.path.exists(path): os.remove(path)
+            if urls and code != "404": _net.cut("felixmeritis")
+            break
         its = _items(open(path, errors="ignore").read())
         if not its: os.remove(path); break
         new = [i["url"] for i in its if i["url"] not in urls]
