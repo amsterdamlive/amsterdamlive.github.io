@@ -508,7 +508,8 @@ def same_venue(a, b):
     if sa & sb: return 2
     if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
-    if a.get("la") and b.get("la") and abs(a["la"] - b["la"]) < 0.0006 and abs(a["lo"] - b["lo"]) < 0.0009: return 1   # same spot, other name
+    pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
+    if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
     return 0
 
 def _mins(h): return int(h[:2]) * 60 + int(h[3:5])
@@ -744,7 +745,7 @@ def drop_misplaced(events):
 
 # One place, two names in the agendas -> the name we use
 PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
-               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
+               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head", "de tanker in noord": "De Roze Tanker",
                "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
                "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse",

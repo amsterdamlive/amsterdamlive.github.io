@@ -16,6 +16,7 @@ MAX_PAGES = 40
 AMS = re.compile(r"\bamsterdam\b", re.I)
 ONLINE = re.compile(r"\bonline\b|\bzoom\b", re.I)
 CLOCK = re.compile(r"^([01]?\d|2[0-3])(?:[.:]([0-5]\d)(?:\s?u(?:ur)?\b\.?)?|\s?u(?:ur)?\b\.?)(?:\s*[–—|-]\s+|\s*$)", re.I)      # an hour in front of the title
+SIT_IN = re.compile(r"\bsit\s*[|–—-]\s*in\b(?:\s*[|–—-])?\s*", re.I)          # the site splits "Sit-in- Station X" at the dash: title "Sit – in- Station X", place "in- Station X"
 ACTION = re.compile(r"protest|demonstrat|vigil|\b(?:wake|mars|march|vlaggen)\b", re.I)
 
 
@@ -48,7 +49,9 @@ def _text(s):
 def parse(text, today):
     out, seen = [], set()
     for it in json.loads(text):
-        title = _text(it.get("title"))
+        title = SIT_IN.sub("Sit-in ", _text(it.get("title"))).strip()
+        first = re.search(r"<strong>(.*?)</strong>", it.get("description") or "", re.S)
+        first = re.sub(r"^in-\s*", "", _text(first.group(1))) if first else ""
         desc = _text(it.get("description"))
         if not title or not AMS.search(title + " " + desc[:300]): continue
         if ONLINE.search(title): continue
@@ -62,6 +65,7 @@ def parse(text, today):
         seg = None                                  # "Title | Place, Amsterdam" or "Title – Place, Amsterdam": the tail is the place
         m = re.match(r"^(.*?)\s+[|–-]\s+([^|–]*amsterdam[^|–]*)$", title, re.I)
         if m: title, seg = m.group(1).strip(), m.group(2).strip()
+        elif title.startswith("Sit-in ") and (title[7:] == first or re.match(r"(?i)(station|stadhuis|amsterdam)\b", title[7:])): title, seg = "Sit-in", title[7:]
         e = {"t": title, "d": d.isoformat(), "u": it.get("url"), "c": "protest", "s": "activismeagenda", "tl": 1}
         if not it.get("all_day"):
             e["h"] = start[11:16]
@@ -72,8 +76,8 @@ def parse(text, today):
             if e.get("eh", "24:00") <= e["h"]: del e["eh"]
         # place: first bold line of the description, e.g. "Spuiplein (het Lieverdje), Amsterdam NL"
         m = re.search(r"<strong>(.*?)</strong>", it.get("description") or "", re.S)
-        place = _text(m.group(1)) if m else ""
-        clean = lambda x: re.sub(r"\s*,\s*Amsterdam\b.*$|,\s*NL$|\s+NL$", "", (x or "").strip(" *"), flags=re.I).strip(" ,*")
+        place = first
+        clean = lambda x: re.sub(r"^(?=amsterdam (?:centraal|cs)\b)", "Station ", re.sub(r"\s*,\s*Amsterdam\b.*$|,\s*NL$|\s+NL$", "", (x or "").strip(" *"), flags=re.I).strip(" ,*"), flags=re.I)
         v = clean(place)
         if not v or re.match(r"^amsterdam\b", v, re.I): v = clean(seg) or v
         v = re.sub(r"^vlaggen voor palestina\s+", "", v, flags=re.I)

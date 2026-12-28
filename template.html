@@ -1202,6 +1202,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
 .pv h4 .vlink{font:inherit;color:inherit;text-decoration:none;background:none;padding:0}.pv h4 .vlink:hover{color:var(--hred)}
 .xl{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;padding:8px 12px;border-top:1px solid var(--line);font:700 13.5px/1.3 var(--body)}
 .xl:hover,.xl.on{background:var(--card2)}.xl:focus-visible{outline:2px solid var(--hred);outline-offset:-2px}
+:is(.fnowx,.vback,.mls button,.mapkey .kt,.maplist li .mv,.cin b a):focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 .xl i{font:600 12px/1.45 var(--body);color:var(--mute);white-space:nowrap}.xl i.r{color:var(--hred);font-weight:800}
 .xvn>.xd3{grid-column:1/-1}
 @media(max-width:900px){.xvn{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1483,8 +1484,8 @@ const NOT_CLASSICAL = /\bADE\b|jazz|coltrane|ben folds|jamie duffy|joss stone|me
 const STAGE_DANCE = /delamar|nationale opera|frascati|cc amstel|theater|meervaart|kleine komedie|lab111|schouwburg|bellevue/i;
 const QUEER_RX = /queer|lgbt|lhbt|hbtq|\bgay\b|lesbi|\bpride\b|\bdrag\b|\broze\b|pink dance|dyke|sapphic|transgender|\btrans (rights|pride|day|women|people)|non-?binary/i;
 const QUEER_VENUES = /prik|queen.s head|de trut|club nyx|^exit\b/i;
-const XM_RX=/christmas|kerst|xmas|sinterklaas|\bsint\b(?![- ]?(jan|pieter|anna|maarten|olof|agnes|nicolaas|antonie))|pakjesboot|\bpieten\b|intocht|nutcracker|notenkraker|carol|advent|santa|oud en nieuw|oudejaar|new year|winter ?market|wintermarkt|light festival|lichtfestival|ice skat|schaatsen/i;
-const isXmas = e => XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
+const XM_RX=/christmas|kerst(?!raat|rijd|uin|eeg|ijd)|xmas|sinterklaas|\bsint\b(?![- ]?(jan|pieter|anna|maarten|olof|agnes|nicolaas|antonie))|pakjesboot|\bpieten\b|intocht|nutcracker|notenkraker|\bcarol(?:s|l?ing| service| concert)\b|\badvent(?!ur|ist|itio)|\bsanta\b(?! (?:rosa|cruz|barbara|fe|maria|monica|clara|ana)\b)|oud en nieuw|oudejaar|new year|winter ?market|wintermarkt|light festival|lichtfestival|ice skat|schaatsen/i;
+const isXmas = e => /-(?:11|12|01)-/.test(e.d+(e.ed||"")) && XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
 const isQueer = e => !!e.qr || QUEER_RX.test((e.t||"")+" "+(e.b||"")) || QUEER_VENUES.test(e.v||"");
 function typeOf(e){
   const v=e.v||"";
@@ -1876,7 +1877,7 @@ function filtersNow(tab){
   if(tab==="agenda"){
     if(!allCats()) chips("type",state.cats,CATS.map(c=>c[0]).filter(k=>PRES.has(k)),state.pm);
     set("area",state.areas); set("venue",state.venues); if(state.price!==null) p.set("price",state.price);
-    if(state.en) set("en","1"); if(state.tod!=="all") set("time",state.tod); set("q",state.q);
+    if(state.en) set("en","1"); if(state.tod!=="all") set("time",state.tod); set("q",state.q); if(state.pick&&upcoming()) set("one","1");   // one day of a search, not all coming days
   } else if(tab==="cin"){
     if(cinState.gn) chips("genre",cinState.gn,cinGenres()); set("area",cinState.areas); set("cinema",cinState.venues); if(cinState.kind!=="all") set("kind",cinState.kind);
     set("pass",cinState.cv); if(cinState.en) set("en","1"); if(cinState.tfrom) set("from",String(cinState.tfrom)); set("q",cinState.q);
@@ -1893,7 +1894,7 @@ function filtersFrom(tab,str){   // set a tab's filters to exactly what the addr
     const all=CATS.map(x=>x[0]); state.cats=chips("type",all)||new Set(all); state.pm=p.has("type"); egg=false;
     state.areas=many("area",a=>AREAS.includes(a)); state.venues=many("venue",isVen);
     const n=one("price",v=>/^\d+$/.test(v)&&+v<=50); state.price=n===""?null:+n;
-    state.en=p.get("en")==="1"; state.tod=one("time",v=>TODS.some(t=>t[0]===v))||"all"; state.q=q; $("#q").value=q;
+    state.en=p.get("en")==="1"; state.tod=one("time",v=>TODS.some(t=>t[0]===v))||"all"; state.q=q; $("#q").value=q; state.pick=p.get("one")==="1";
   } else if(tab==="cin"){
     cinState.gn=chips("genre",cinGenres());
     cinState.areas=many("area",a=>AREAS.includes(a)); cinState.venues=many("cinema",v=>v===OTHER_PLACES||CIN.some(e=>e.v===v));
@@ -2603,6 +2604,11 @@ function showVenue(x,fromPin,quiet){
   if(!fromPin) m.easeTo({center:[x.lo,x.la],zoom:Math.min(z,16),duration:500,offset:phoneMap()?[0,-MV.box.clientHeight*.22]:[0,0]});
   else if(phoneMap()){ const p=m.project([x.lo,x.la]); if(p.y>MV.box.clientHeight*.45) m.easeTo({center:[x.lo,x.la],offset:[0,-MV.box.clientHeight*.22],duration:350}); }
 }
+function nearFit(ll){   // far enough out to see the nearest places that have something on, never an empty map
+  const l=MV.marks.map(x=>[kmTo(ll,[x.la,x.lo]),x]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(q=>q[1]), far=(k,m,min)=>Math.max(...l.map(x=>Math.abs(x[k]-m)),min);
+  const dx=far("lo",ll[1],.004), dy=far("la",ll[0],.0025);
+  MV.map.fitBounds([[ll[1]-dx,ll[0]-dy],[ll[1]+dx,ll[0]+dy]],{padding:phoneMap()?{top:64,left:44,right:44,bottom:peekH()+24}:56,maxZoom:15,duration:800});
+}
 function back(){ MV.focus=null; setHot(null); follow(); }
 const setFull=on=>{ MAPV.full=on; MV.wrap.classList.toggle("mfull",on); document.body.classList.toggle("mapopen",on);
   const fb=MV.ctl.querySelector('[data-m="full"]'); if(fb) fb.innerHTML=on?"&times;":"&#x26F6;"; fitPhone(); if(MV.map) requestAnimationFrame(()=>{ MV.map.resize(); setSheet(MAPV.sheet,false); }); };
@@ -2614,7 +2620,7 @@ function onMapBtn(ev){
     navigator.geolocation.getCurrentPosition(p=>{ const ll=[p.coords.latitude,p.coords.longitude];
       if(ll[1]<AMS_MAX[0][0]||ll[1]>AMS_MAX[1][0]||ll[0]<AMS_MAX[0][1]||ll[0]>AMS_MAX[1][1]) return nearTxt("Not in Amsterdam");
       MAPV.me=ll; MAPV.near=true; b.innerHTML='<i class="ico me"></i>Near me'; meData();
-      if(map) map.flyTo({center:[ll[1],ll[0]],zoom:15,duration:800,offset:phoneMap()?[0,-MV.box.clientHeight*.15]:[0,0]});
+      if(map) nearFit(ll);
       if(MV.focus) showVenue(MV.focus,true); else follow(); },
       ()=>nearTxt("Location off"),{timeout:8000,maximumAge:60000}); }
   if(k==="now"){ MAPV.now=!MAPV.now; marksFrom(); drawCtl(); drawKey(); pushData(); if(MV.focus) back();
@@ -3493,6 +3499,7 @@ for(const t in FBOX){
   b.type="button"; b.className="fbar"; b.setAttribute("aria-expanded","false"); b.innerHTML='<span>Filters</span><span class="ct" hidden></span><span class="s"></span><span class="a" aria-hidden="true"></span>';
   F.el.before(b); b.onclick=()=>openSheet(t);
 }
+if(MV&&scrollY&&document.contains(MV.wrap)) fitPhone(true);   // a link to the map: it scrolled there while the filters were still unfolded
 function drawBar(){
   const F=FBOX[CUR]; if(!F) return; const n=filtersOn(CUR), b=F.bar, c=b.querySelector(".ct"), t=SAYS[CUR]().filter(Boolean).join(" · ");
   if(b.dataset.t!==t){ b.dataset.t=t; b.querySelector(".s").textContent=t; } b.classList.toggle("on",n>0); c.hidden=!n; c.textContent=n||"";

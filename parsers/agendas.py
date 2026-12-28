@@ -17,6 +17,7 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "latinworld": ("LatinWorld", "https://www.latinworld.nl/nl/latin-parties/amsterdam", "salsa, bachata and kizomba nights"),
     "ualocal": ("UA Local", "https://www.ualocal.eu/en/events/city/amsterdam", "Ukrainian artists on tour"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
+    "zuidoost": ("Zuidoost.nl", "https://zuidoost.nl/agenda/", "the district's own agenda, backup for Bijlmer Parktheater"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues, and the only source for some small ones"),
     "upnoord": ("UpNoord", "https://upnoord.nl/", "backup for places in Noord"),
     "culture": ("Culture.Amsterdam", "https://culture.amsterdam/", "backup for about 180 venues; the only source for some small ones"),
@@ -25,6 +26,7 @@ VENUES = {      # one venue (or the organisers themselves), read with its own pa
     "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell tickets for their own evenings"),
     "concertgebouw": ("Het Concertgebouw", "https://www.concertgebouw.nl/concerten-en-tickets", None),
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
+    "toverknol": ("Kindertheater De Toverknol", "https://www.detoverknol.nl/kindervoorstellingen-amsterdam", "one children's show at a time, on fixed days"),
 }
 YEAR = {        # festivals by name and date, next to what plays there; yearly.py has its own settle(), after the merge
     "yearly": ("I amsterdam calendar of the year", "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", "festivals and city days, long before their programmes are out"),

@@ -195,7 +195,7 @@ def enrich(events):
         if not n: continue
         count[n] = count.get(n, 0) + 1
         if e.get("addr"): addr_hint.setdefault(n, e["addr"])
-        if e.get("pin") and _in_box(*e["pin"]): pin_hint.setdefault(n, e["pin"])
+        if e.get("pin") and _in_box(*e["pin"]) and not SKIP.search(n): pin_hint.setdefault(n, e["pin"])
         for u in (e.get("u") or "", e.get("_j") or ""):
             if PAGES.match(u): page.setdefault(n, u)
     addr_hint.update({n: a for n, a in by_hand.items() if n in count})
@@ -252,6 +252,9 @@ def enrich(events):
         if info.get("lat"):
             e["la"], e["lo"] = info["lat"], info["lon"]
             if info.get("area"): e["ar"] = info["area"]
+        elif e.get("pin") and _in_box(*e["pin"]):           # no place by that name ("Amsterdam"), but this one event says where it is
+            e["la"], e["lo"] = e["pin"]
+            if area_of(*e["pin"]): e["ar"] = area_of(*e["pin"])
         if "ar" not in e:
             for t in e.pop("tags", []) or []:
                 if t in TAG_AREAS: e["ar"] = TAG_AREAS[t]; break

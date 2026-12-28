@@ -204,6 +204,8 @@ html:root body{padding-left:0;padding-right:0;padding-top:0}html:root .wrap{padd
 html:root .hero{margin-inline:-12px;border-width:0 0 1.5px;box-shadow:none}html:root .days{margin-inline:-12px}html:root .day{border-inline:0}html:root .next{margin-inline:-12px;box-shadow:none}
 html:root .syn{font-size:15.5px;line-height:1.5;color:#2E2926}html:root .facts{font-size:15px}html:root .fm{font-size:14px}html:root .ext{font-size:14.5px}
 }
+/* the ring for people who use the keyboard: buttons are "all:unset", which took it away */
+:is(a,button):focus-visible{outline:3px solid var(--hred);outline-offset:2px}
 </style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
@@ -217,7 +219,8 @@ html:root .syn{font-size:15.5px;line-height:1.5;color:#2E2926}html:root .facts{f
 </div>
 <script>
 (function(){
-const KEY=decodeURIComponent((location.hash||'').slice(1));
+const said=h=>{ try{ return decodeURIComponent(h); }catch(e){ return h.replace(/%[^%]*$/,''); } };   // a link cut off halfway by a chat app
+const KEY=said((location.hash||'').slice(1));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
