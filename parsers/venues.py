@@ -25,6 +25,7 @@ Options for V(...), only when the plain line does not give a clean list:
     evening {t, h, sun, p}: many short shows a night become one event per evening, with these words, hour, Sunday hour and price
     standing  regex of links to the house's own shows, listed without a date: their page says "Calendar Day: Fridays, Clock Time: 22:15"
     months_pt  True: the site writes some months in Portuguese (07 Fev 2027)
+    moved   (regex, replacement) for the links of a list that writes them wrong
     place   True: what follows the title in the list is the place (an agenda with concerts all over town)
 
 Each venue is its own source: when its site fails, the events of the last good refresh stay (see build.py).
@@ -69,7 +70,7 @@ VENUES = {
     "odessa": V("Odessa Amsterdam", "https://www.odessa.amsterdam/agenda", "dance", "Veemkade 259", link=r"/agenda/.", guess=False),
     "likeminds": V("Likeminds", "https://likeminds.nl/agenda/", "theatre", "Gedempt Hamerkanaal 203", item=".agenda-row", title=".agenda-title", months=True, guess=False, show=True),
     "occii": V("OCCII", "https://occii.org/events/", "live", "Amstelveenseweg 134", link=r"/events/.", cats=[(r"\bkids\b|kinder", "kids")], guess=False),
-    "krakeling": V("Theater De Krakeling", "https://krakeling.nl/programma", "kids", "Nieuwe Passeerdersstraat 1", link=r"/programma/.", guess=False,
+    "krakeling": V("Theater De Krakeling", "https://krakeling.nl/programma", "kids", "Pazzanistraat 15", link=r"/programma/.", guess=False,
                    at={r"speelt bij Buurtcultuurhuis De Rietwijker": "De Rietwijker"}),
     "ita": V("Stadsschouwburg Amsterdam", "https://ita.nl/nl/agenda-stadsschouwburg", "theatre", "Leidseplein 26", item=".OverviewListItem", title="h3",
              date=".info .heading-3, .info .heading-4", short=True, paged="?page={n}", look=True, guess=False,
@@ -85,6 +86,7 @@ VENUES = {
     "mascini": V("Theater Mascini", "https://www.theatermascini.nl/theater", "theatre", "Zeedijk 24A", link=r"datum=", look=True, guess=False,
                  cats=[(r"comedy|cabaret|stand-?up", "comedy"), (r"sing along|jam\b|trio|quartet|kwartet|band\b|jazz|albumpresentatie|concert", "live")]),
     "rai": V("RAI Amsterdam", "https://www.rai.nl/agenda", "theatre", "Europaplein 24", skip=r"horecava|vakbeurs|congres|trade fair|integrated systems", guess=False, show=True,
+             moved=(r"^(https://www\.rai\.nl/)(?!agenda/)(?=[^/]+$)", r"\1agenda/"),   # "/loboda2027" gives an error, "/agenda/loboda2027" is the page
              cats=[(r"concert|\bloboda\b", "music"), (r"ballet|notenkraker", "dance"), (r"winterparadijs|hillsong|jumping|huishoudbeurs|beurs", "community")]),
     "gashouder": V("Gashouder", "https://gashouder.nl/", "live", "Klönneplein 1", link=r"/programma/.", look=True, guess=False, museum=True, show=True,
                    cats=[(r"\bdance\b.{0,40}|\bclub\b", "club"), (r"performance|\bshow\b", "theatre"), (r"\bart\b", "exhibition"), (r"\btalk", "talk")]),
@@ -155,7 +157,7 @@ VENUES = {
     "atd": V("Academie voor Theater en Dans", "https://www.ahk.nl/actueel/agenda/", "theatre", "Jodenbreestraat 3", link=r"/agenda/20", only=r"Academie voor Theater en Dans", guess=False, facts=False,
              skip=r"open dag|toelating|meeloopdag|informatieavond", cats=[(r"\bdans|\bdance|choreo", "dance")]),
     "concertgemaal": V("Concertgemaal", "https://www.concertgemaal.nl/agenda", "classical", "Landsmeerderdijk 213", guess=False),
-    "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Breitnerstraat 2", link=r"/shows/", guess=False, cats=[]),
+    "comedytrain": V("Comedytrain (Toomler)", "https://www.comedytrain.nl/tickets/", "comedy", "Pazzanistraat 1", link=r"/shows/", guess=False, cats=[]),
     "theateramsterdam": V("Theater Amsterdam", "https://www.theateramsterdam.nl/agenda", "theatre", "Danzigerkade 5", link=r"/agenda/."),
     "tobacco": V("TOBACCO Theater", "https://tobacco.nl/programma/", "theatre", "Nes 75", link=r"/evenementen/."),
     "marionettentheater": V("Amsterdams Marionetten Theater", "https://www.marionettentheater.nl/agenda/", "theatre", "Nieuwe Jonkerstraat 8"),
@@ -204,6 +206,27 @@ VENUES = {
     "onrust": V("Galerie Onrust", "https://www.galerieonrust.nl/", "exhibition", "Planciusstraat 7"),
     "upstream": V("Upstream Gallery", "https://www.upstreamgallery.nl/", "exhibition", "Kloveniersburgwal 95", link=r"/exhibitions/\d+"),
     "jaski": V("Jaski Gallery", "https://www.jaski.nl/", "exhibition", "Nieuwe Spiegelstraat 29", link=r"/exhibitions/."),
+    # small venues found on 27 December 2026
+    "theaterhuis": V("Het Amsterdams Theaterhuis", "https://amsterdamstheaterhuis.nl/events/", "theatre", "Marius van Bouwdijk Bastiaansestraat 54", link=r"/events/.", skip=r"besloten|auditie", guess=False),
+    "noorderkerkconcerten": V("Noorderkerkconcerten", "https://noorderkerkconcerten.nl/agenda/", "classical", link=r"/concerten/.", empty=r"Geweest",
+                              at={r"\bPosthoornkerk\b": "Posthoornkerk", r"\bWaalse kerk\b": "De Waalse Kerk", r"\bNoorderkerk\b": "Noorderkerk"}),
+    "wesopa": V("City of Wesopa", "https://wesopa.nl/", "theatre", "Herengracht 23, Weesp", item=".elementor-image-carousel-caption", facts=False, empty=r"beleven", look=True,
+                cats=[(r"film", "community")]),   # its front page names the next shows; the agenda itself only loads by script
+    "zuiderkerk": V("Zuiderkerk", "https://zuiderkerkamsterdam.nl/events/", "classical", "Zuiderkerkhof 72", link=r"/event/.", empty=r"geen aankomende evenementen"),
+    "muna": V("Muna", "https://muna.nl/events", "community", "Koningin Wilhelminaplein 1", link=r"/events/.", cats=[(r"concert", "live"), (r"haken|breien|linoprint|collage", "workshop")]),
+    "flock": V("Flock Theatre", "https://flock-theatre.com/events/category/shows/list/?ical=1", "theatre", "tt. Neveritaweg 55-57", kind="ics", page="https://flock-theatre.com/events/category/shows/", empty=r"BEGIN:VCALENDAR", cats=[(r"\bimprov?\b|impro ", "comedy")]),
+    "sloterkerk": V("Sloterkerk", "https://sloterkerk.nl/events/?ical=1", "classical", "Osdorperweg 28", kind="ics", page="https://sloterkerk.nl/events/", empty=r"BEGIN:VCALENDAR"),
+    "helicopter": V("Helicopter", "https://helicopteramsterdam.nl/events/?ical=1", "live", "Helicopterstraat 8", kind="ics", page="https://helicopteramsterdam.nl/events/", empty=r"BEGIN:VCALENDAR", strip=r'^expo [^:]*:\s*|"|\s*@ Helicopter$'),
+    "torpedo": V("Torpedo Theater", "https://www.torpedotheater.nl/", "theatre", "Sint Pieterspoortsteeg 33", item="li.voorstelling", title="h2", date=".event_date, .event_time", skip=r"gereserveerd|besloten", door=True,
+                 strip=r"\s+op \w+dag \d{1,2} \w+$"),
+    "crea": V("CREA", "https://creaamsterdam.bash.social/", "theatre", "Nieuwe Achtergracht 170", item="div:has(> [data-card-press-target])", title="h3", facts=False, strip=r"\s+-\s+CREA(?: café)?$", cats=[(r"cabaret|comedy|improv?", "comedy"), (r"open stage|\bjam\b|\bband\b", "live"), (r"latin night", "club")]),
+    "easylaughs": V("easylaughs", "https://www.easylaughs.nl/watch-shows", "comedy", item='li:has([data-hook="title"])', title='[data-hook="title"]', strip=r"^SHOW\s*-\s*", guess=False, at={r"\bCREA\b": "CREA", r"\bPlein Theater\b": "Plein Theater"}),
+    "kompaszaal": V("Kompaszaal", "https://www.kompaszaal.nl/en/events-calendar/", "live", "KNSM-Laan 311", item=".mec-toggle-item", title=".mec-toggle-title", date=".mec-toggle-item-col", link=r"^https://www\.kompaszaal\.nl/en/events/.", nold=True, facts=False,
+                    skip=r"gesloten|closed|weekly classes", cats=[(r"danc|swing|salsa|tango|party|feest|\bbal\b", "dance")]),   # robots.txt keeps the event pages closed; the schema.org hours are an hour late
+    "singelkerk": V("Singelkerk", "https://www.doopsgezindamsterdam.nl/programma/", "classical", "Singel 452", item="tr", title="h3", only=r"concert|lezing|theater|muziek|orgel|\bkoor\b", skip=r"kerkdienst|viering", empty=r"Kerkdienst"),
+    "labyrinth": V("Labyrinth", "https://labyrinthamsterdam.nl/wp-json/wp/v2/ajde_events", "community", "Amstelveenseweg 53", kind="posts", page="https://labyrinthamsterdam.nl/events-directory/"),
+    "bau": V("Bau", "https://bau.amsterdam/nl/", "dance", "Entrepotdok 4", item=".entry-calendar-event", title=".entry-calendar-event-item-text-project", date=".entry-calendar-event-item-text-datetime",
+             only=r"\bBau (?:Oost|West|Studios)\b", skip=r"research session", at={r"\bBau (Oost|West)\b(?= \d)": r"Bau \1"}, guess=False, empty=r"entry-calendar"),   # what it shows elsewhere is on that theatre's own list
 }
 
 
@@ -448,6 +471,7 @@ def _ics(cfg, text, today):
         d, h = _stamp(f.get("DTSTART", ""))
         ed, eh = _stamp(f.get("DTEND", ""))
         title = _unesc(f.get("SUMMARY", ""))
+        if cfg.get("strip"): title = re.sub(cfg["strip"], "", title).strip() or title
         if not d or not title: continue
         desc = _unesc(f.get("DESCRIPTION", ""))
         e = {"t": title, "d": d.isoformat(), "u": f.get("URL") or cfg["url"], "c": cfg["c"]}
@@ -564,7 +588,7 @@ def _shape(cfg, x, today):
     title = re.sub(r'^"\s*(.+?)\s*"$', r"\1", title)
     title = re.sub(r"\s*〇\s*", " · ", re.sub(r'"\s*([^"]+?)\s*"', r'"\1"', title))
     title = _calm(title)
-    e = {"t": title, "u": x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title, txt), "_txt": txt}
+    e = {"t": title, "u": re.sub(*cfg["moved"], x["u"]) if cfg.get("moved") else x["u"], "d": (x["d"] or today).isoformat(), "c": _cat(cfg, title, txt), "_txt": txt}
     if x.get("exh"): e["c"] = "exhibition"
     for k in ("h", "eh"):
         if x.get(k): e[k] = x[k]

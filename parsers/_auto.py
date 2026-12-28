@@ -46,6 +46,7 @@ MDY = re.compile(_WD.format("a") + rf"\b(?P<m>{_M})\b\.?\s+(?P<d>\d{{1,2}})(?:st
 ISO = re.compile(r"\b(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)(?!\d)")
 NUM = re.compile(_WD.format("a") + r"(?<![\d.:€/-])(?P<d>\d{1,2})(?P<sep>[-./])(?P<m>\d{1,2})(?:(?P=sep)(?P<y>20\d\d|\d\d))?(?![\d:]|[-./]\d|\s*(?:uur|u\b|h\b|hrs|am\b|pm\b))", re.I)
 LIST = re.compile(rf"(?<![\d.:€])((?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)
+LIST_WD = re.compile(rf"\b((?:(?:{_W})\b\.?\s+\d{{1,2}}(?:st|nd|rd|th)?\s*(?:,|&|\+|en|and)\s*)+)(?=(?:{_W})\b\.?\s+\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_M})\b)", re.I)      # "dinsdag 29 & woensdag 30 december"; not "8+ vr 29 jan"
 SPAN1 = re.compile(rf"(?<![\d.:€])(\d{{1,2}})\s*(?:-|–|—|t/m|tot en met|tot|until|till|to)\s*(?=\d{{1,2}}\s+(?:{_M})\b)", re.I)          # "9 - 12 januari"
 AND_DAYS = re.compile(r"(?P<ds>(?:\s*,\s*\d{1,2}\b)*\s*(?:&|\band|\+)\s*\d{1,2})(?!\d|[:.]\d|\s*(?:[ap]\.?m\b|uur|u\b|h\b|hrs|years|jaar))(?:,?\s*(?P<y>20\d\d)\b)?", re.I)
 TO = re.compile(r"^\s*(?:,?\s*\d{1,2}[:.]\d\d\s*(?:uur|u|h)?\s*)?(?:-|–|—|→|t/m|tot en met|tot|until|till|to|through)\s*(?:\w+\s+)?$", re.I)
@@ -156,7 +157,7 @@ def dates_in(txt, today, dayfirst=True):
         elif UNTIL.search(txt[max(0, h[0] - 30):h[0]]): h[3] = True
     extra = [x for x in also if x[0] in {h[0] for h in hits}]
     for h in hits:                                           # "22, 23 & 24 oktober" and "9 - 12 januari"
-        for rx, span in ((LIST, False), (SPAN1, True)):
+        for rx, span in ((LIST, False), (LIST_WD, False), (SPAN1, True)):
             for m in rx.finditer(txt):
                 if m.end() != h[0] and not (h[0] <= m.start() and False): continue
                 for n in re.findall(r"\d{1,2}", m.group(1)):
@@ -244,6 +245,15 @@ def _summer(d):
     return last(d.year, 3) <= d < last(d.year, 10)
 
 
+DONATION = re.compile(r"donat|donneer|scholarship|steun", re.I)
+def _tickets(offers):
+    """The tickets themselves: a shop that sums them up ("lowPrice": 10) may count a donation in, which is no way to get in."""
+    each = offers.get("offers") if isinstance(offers, dict) else offers
+    if not isinstance(each, list) or not any(isinstance(o, dict) and DONATION.search(str(o.get("name"))) for o in each): return offers
+    real = [o for o in each if isinstance(o, dict) and not DONATION.search(str(o.get("name"))) and str(o.get("price") or "").replace(".", "").isdigit()]
+    return sorted(real, key=lambda o: float(o["price"])) or offers
+
+
 def _all_sold(offers):
     """Sold out only when no kind of ticket is left: at Meervaart the pass tickets go first."""
     said = [str(o["availability"]) for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict) and o.get("availability")]
@@ -260,7 +270,7 @@ def _from_ld(x, url, utc):
     if h and not (h == "00:00" and (not eh or eh in ("00:00", "23:59"))): e["h"] = h
     if eh and e.get("h") and eh != h and (ed - d).days <= 1: e["eh"] = eh
     if ed and (ed - d).days > 1: e["ed"] = ed
-    offers = x.get("offers")
+    offers = _tickets(x.get("offers"))
     if _all_sold(offers): e["so"] = 1
     for o in offers if isinstance(offers, list) else [offers]:
         if isinstance(o, dict):
@@ -364,6 +374,7 @@ def _strip_when(t, today):
     if ds:
         for a, b, *_ in sorted(ds, reverse=True): t = t[:a] + " \u0001 " + t[b:]
         t = re.sub(r"(?:(?<!\S)\d{1,2}(?:st|nd|rd|th)?\s*(?:-|–|—|t/m|&|,|\+|en|and)\s*)+\u0001", "\u0001", t)      # "23 - 27 december"
+        t = re.sub(rf"\b(?:{_W})\b\.?\s+(?=\u0001)", " ", t, flags=re.I)                    # "dinsdag 29 & woensdag 30 december"
         t = re.sub(r"\u0001\s*(?:-|–|t/m|tot|until|to)\s*\u0001", "\u0001", t)
         t = TIME.sub(" ", t) if re.search(TIME, t) else t
         t = re.sub(r"\b(?:uur|hrs)\b", " ", t)
