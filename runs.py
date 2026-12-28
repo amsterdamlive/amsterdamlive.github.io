@@ -55,23 +55,38 @@ def split(e, data, today):
     return out
 
 
-def expand(events, today, fetcher=None):
-    """Replace the long runs in I amsterdam's events. Returns (events, how many runs were split)."""
+def as_last_time(e, last, today):
+    """The dates the site already shows for this run, for when its page was not read this time."""
+    base = {k: v for k, v in e.items() if k not in ("d", "ed", "h", "eh", "sr")}
+    out = [{**base, **{k: x[k] for k in ("d", "h", "eh") if x.get(k)}, **({"p": x["p"]} if x.get("p") and not base.get("p") else {})} for x in last if x["d"] >= today.isoformat()]
+    return out or None
+
+
+def expand(events, today, fetcher=None, last=()):
+    """Replace the long runs in I amsterdam's events. Returns (events, how many runs were split).
+    I amsterdam is slow at busy hours (five minutes on 28 Dec 2026, half a minute in the morning): after LIMITS["runs"] seconds
+    the runs that are left keep the dates of the last refresh (last: the events now on the site)."""
     import blurbs, iamvenues, reading
     def read(u):
         if reading.known(u): return blurbs.get(u)
         page = blurbs.ask(u)
         reading.keep(u, page)
         return page
-    fetcher = fetcher or read
+    fetcher, until, late = fetcher or read, reading.end("runs"), []
+    def in_time(u):
+        if reading.over(until): late.append(u); return None
+        return fetcher(u)
     events = [e for e in events if not (e.get("rn") and NOT_AN_EVENT.search(e["t"]))]
     runs = {e["u"]: e for e in events if e.get("ed") and (e["ed"] != e["d"] and e.get("c") not in ("exhibition", "film") or e.get("sr"))}
     urls = sorted(runs, key=lambda u: runs[u]["d"])[:MAX_PAGES]
     if len(runs) > MAX_PAGES: print(f"  !! long runs: {len(runs)} pages wanted, only the first {MAX_PAGES} asked")
-    with cf.ThreadPoolExecutor(3) as ex: pages = dict(zip(urls, ex.map(fetcher, urls)))
-    done = {}
+    with cf.ThreadPoolExecutor(3) as ex: pages = dict(zip(urls, ex.map(in_time, urls)))
+    if late: print(f"  long runs: time was up, {len(late)} of {len(urls)} pages wait for the next refresh")
+    done, before = {}, {}
+    for x in last:
+        if x.get("s") == "iamsterdam" and not x.get("ed"): before.setdefault(x.get("u"), []).append(x)
     for u, page in pages.items():
-        got = split(runs[u], iamvenues._data(page), today) if page else None
+        got = split(runs[u], iamvenues._data(page), today) if page else as_last_time(runs[u], before.get(u, ()), today)
         if got is not None: done[u] = got
     out = []
     for e in events:

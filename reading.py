@@ -12,6 +12,7 @@ import threading, time, zlib
 from urllib.parse import urlsplit
 
 LIMITS = {          # seconds; together this is the longest that reading pages can take
+    "runs": 150,        # the dates of I amsterdam's long runs (runs.py)
     "times": 60,        # start times (pagetimes.py)
     "prices": 240,      # prices, first round, with a browser for some sites (pageprices.fill)
     "pin pages": 60,    # addresses on agenda pages (geo.ask_pages)

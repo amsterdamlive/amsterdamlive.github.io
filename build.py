@@ -977,9 +977,10 @@ def main():
     today = datetime.date.today()
     per = collect(today)
     took("reading the sources, start times, prices")
+    previous = sound.events(load_previous(prev) if prev else [], today=today)
     try:                                             # long runs in I amsterdam's listing: their real dates (runs.py)
         import runs
-        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
+        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today, last=previous)
         if n_runs: print(f"  long runs: {n_runs} now show their own dates")
     except Exception as ex:
         print(f"  !! long runs skipped ({ex})")
@@ -988,7 +989,6 @@ def main():
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
-    previous = sound.events(load_previous(prev) if prev else [], today=today)
     try:                                             # 'Fjord (ENG SUBS)' is Fjord: before anything compares titles, on the old events too
         import details
         n_subs = sum(details.film_titles(evs or []) for evs in per.values())

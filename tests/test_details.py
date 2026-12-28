@@ -1,5 +1,5 @@
 """Titles, sold out, cancelled, umbrellas: the rules of details.py, with what real pages said."""
-import datetime, os, tempfile, unittest
+import contextlib, datetime, io, os, tempfile, unittest, unittest.mock
 import build, details, labels, pagetimes, reading, runs
 import _auto, venues
 
@@ -198,6 +198,14 @@ class ShortRuns(unittest.TestCase):
         self.assertEqual(self.expand(self.page(("2026-12-28", "19:00"), ("2027-01-04", "21:15"))), [("2026-12-28", "19:00", None, False, False), ("2027-01-04", "21:15", None, False, False)])
         self.assertEqual(self.expand(self.page(("2026-12-20", "19:00"))), [])                  # over
         self.assertEqual(self.expand(None), [("2026-12-28", None, None, False, False), ("2026-12-29", None, None, False, False)])          # no answer: as listed
+
+    def test_out_of_time(self):
+        """A slow I amsterdam no longer holds up the refresh: what is left keeps the dates that the site shows now."""
+        asked, site = [], [ev(t="The Tree of Life", d=d, h="19:00", s=s, u=self.RUN["u"], p="€9") for d, s in (("2026-12-20", "iamsterdam"), ("2026-12-29", "iamsterdam"), ("2026-12-30", "jamr"))]
+        with unittest.mock.patch.dict(reading.LIMITS, runs=-1), contextlib.redirect_stdout(io.StringIO()) as said:
+            got = runs.expand([dict(self.RUN)], TODAY, fetcher=asked.append, last=site)[0]
+        self.assertEqual((asked, [(e["d"], e.get("h"), e.get("p"), "ed" in e) for e in got]), ([], [("2026-12-29", "19:00", "€9", False)]))
+        self.assertIn("1 of 1 pages wait", said.getvalue())
 
 
 class SavedHours(unittest.TestCase):
