@@ -233,11 +233,20 @@ class FilmTitles(unittest.TestCase):
                              ("Minotaur | EN subs", "Minotaur", ["en"]), ("Minotaur - English subtitles", "Minotaur", ["en"]), ("Coward ENG SUBS", "Coward", ["en"]), ("Violette | ENG SUBS | Cinebaby", "Violette | Cinebaby", ["en"]),
                              ("Fatherland (German with English subtitles)", "Fatherland", ["en"]), ("Fatherland (English spoken with Dutch subs)", "Fatherland", ["nl"]), ("Fatherland (Engels en Nederlands ondertiteld)", "Fatherland", ["en", "nl"]),
                              ("Fatherland (EN/NL subs)", "Fatherland", ["en", "nl"]), ("Fatherland met Engelse ondertiteling", "Fatherland", ["en"])):
-            self.assertEqual(details.film_title(t), (new, subs))
+            self.assertEqual(details.film_title(t)[:2], (new, subs))
 
     def test_names_stay(self):
         for t in ("The English Patient", "Yellow Submarine", "Hexed (NL)", "Hexed (OV)", "Das Boot en subs", "Dutch Sub Culture", "ENG SUBS", "The Snowman (4+) - in De Duif"):
-            self.assertEqual(details.film_title(t), (t, []))
+            self.assertEqual(details.film_title(t), (t, [], []))
+
+    def test_nothing_is_lost(self):
+        """Every language that leaves a title is on the screening; one we do not know stays in the title."""
+        for t, new, subs, heard in (("Fatherland (German with English subtitles)", "Fatherland", ["en"], ["de"]), ("Fatherland (Duits gesproken, Engels ondertiteld)", "Fatherland", ["en"], ["de"]),
+                                    ("Naza (Hebrew spoken, ENG subs)", "Naza", ["en"], ["he"]), ("Paddington (English spoken with Dutch subs)", "Paddington", ["nl"], ["en"]), ("Kin (Quechua spoken, English subs)", "Kin (Quechua spoken)", ["en"], [])):
+            e = self.film(t, nl=1)
+            details.film_titles([e])
+            self.assertEqual((e["t"], e["sb"], e.get("lg", []), e["ef"], "nl" in e), (new, subs, heard, 1, False))
+        self.assertEqual(details.film_title("Hexed (Nederlands gesproken)")[0], "Hexed (Nederlands gesproken)")
 
     def test_other_events_keep_their_title(self):
         e = ev(t="Hamlet (English subtitles)", c="theatre")

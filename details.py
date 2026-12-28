@@ -98,8 +98,14 @@ def title(t, day=None, venue=""):
 _LANG = {"en": r"eng?|english|engelse?", "nl": r"nl|dutch|nederlandse?", "fr": r"fr|french|franse?", "de": r"german|duitse?", "es": r"spanish|spaanse?"}
 _LANGS = "(?:" + "|".join(_LANG.values()) + ")"
 _SUBS = r"(?:subs?|subtitles?|subtitled|subtitling|ondertite(?:ld|ling|ls?))"
-_NOTE = (rf"(?:(?:\w+\s+(?:spoken|gesproken|audio)|\w+)\s*,?\s+(?=(?:with|met|w/)\s))?(?:(?:with|met|w/)\s+)?"
+_HEARD = {**_LANG, "it": r"italian|italiaans", "ja": r"japanese|japans", "zh": r"chinese|chinees|mandarin", "ko": r"korean|koreaans", "ar": r"arabic|arabisch", "tr": r"turkish|turks",
+          "pt": r"portuguese|portugees", "pl": r"polish|pools", "ru": r"russian|russisch", "uk": r"ukrainian|oekraïens", "sv": r"swedish|zweeds", "da": r"danish|deens", "no": r"norwegian|noors",
+          "he": r"hebrew|hebreeuws", "fa": r"persian|farsi|perzisch", "hi": r"hindi"}
+_SPOKEN = r"\b(?:" + "|".join(_HEARD.values()) + r")\b(?:\s+(?:spoken|gesproken|audio))?"      # a language we do not know stays in the title: nothing is lost
+_NOTE = (rf"(?:{_SPOKEN}\s*,?\s+(?=(?:with|met|w/)\s))?(?:(?:with|met|w/)\s+)?"
          rf"(?:\b{_LANGS}\.?(?:\s*(?:[/&+,]|and|en)\s*{_LANGS}\.?)*[\s-]*{_SUBS}|{_SUBS}(?:\s+in(?:\s+het)?\s+|\s*:\s*){_LANGS})\b\.?")
+_HEARD_LEAD = re.compile(rf"^\W*({_SPOKEN})\s*,?\s+(?=(?:with|met|w/)\s)", re.I)
+_HEARD_PART = re.compile(rf"(?:^|\s*[,;|/+&•·–—-])\s*({_SPOKEN})\s*(?=$|[,;|/+&•·–—-])", re.I)
 _BOX = re.compile(r"\s*(?P<a>[(\[])(?P<in>[^()\[\]]*)[)\]]")
 _IN_BOX = re.compile(rf"(?:^|\s*[,;|/+&•·–—-])\s*{_NOTE}\s*(?=$|[,;|/+&•·–—-])", re.I)
 _SUBS_LEAD = re.compile(rf"^\s*{_NOTE}\s*[:|–—-]\s*", re.I)
@@ -108,37 +114,45 @@ _SUBS_BARE = re.compile(rf"\s+(?:(?:with|met|w/)\s+)?\b(?:EN|NL|(?i:eng|english|
 
 
 def film_title(t):
-    """(title, languages): 'Eng Subs: Fjord', 'Fjord (English subtitles)' and 'Fjord' are one film; the subtitles have their own place on the site.
+    """(title, subtitles, spoken): 'Eng Subs: Fjord', 'Fjord (English subtitles)' and 'Fjord' are one film; the subtitles have their own place on the site.
     '(NL)' and '(OV)' stay: they name another version, and the pages leave them out themselves."""
-    notes = []
+    notes, heard = [], []
 
     def take(m):
-        notes.append(m.group(0)); return ""
+        note = m.group(0)
+        lead = _HEARD_LEAD.match(note)                       # 'German with English subtitles'
+        if lead: heard.append(lead.group(1)); note = note[lead.end():]
+        notes.append(note); return ""
+
+    def spoken(m):
+        if not re.search(r"(?i)spoken|gesproken|audio", m.group(1)): return m.group(0)
+        heard.append(m.group(1)); return ""
 
     def box(m):
         n, rest = len(notes), _IN_BOX.sub(take, m.group("in"))
         if len(notes) == n: return m.group(0)
-        rest = rest.strip(" ,;|/+&•·–—-")
+        rest = _HEARD_PART.sub(spoken, rest).strip(" ,;|/+&•·–—-")
         return f" {m.group('a')}{rest}{')' if m.group('a') == '(' else ']'}" if rest else ""
     new = _BOX.sub(box, t)
     for rx in (_SUBS_LEAD, _SUBS_TAIL, _SUBS_BARE): new = rx.sub(take, new)
     new = " ".join(new.split())
-    if not notes or len(re.findall(r"\w", new)) < 2: return t, []
-    said = re.sub(r"(?i)\w+\s+(?:spoken|gesproken|audio)|\w+\s*,?\s+(?=(?:with|met|w/)\s)|(?<=\w)\s+en\s+(?=\w+\W*\s*(?:subs?|subt|ondert))", " ", " ".join(notes))
-    return new, [k for k, names in _LANG.items() if re.search(rf"\b(?:{names})\b", said, re.I)]
+    if not notes or len(re.findall(r"\w", new)) < 2: return t, [], []
+    said = re.sub(r"(?i)(?<=\w)\s+en\s+(?=\w+\W*\s*(?:subs?|subt|ondert))", " ", " ".join(notes))      # 'Engels en Nederlands'
+    codes = lambda names, text: [k for k, rx in names.items() if re.search(rf"\b(?:{rx})\b", text, re.I)]
+    return new, codes(_LANG, said), codes(_HEARD, " ".join(heard))
 
 
 def film_titles(events):
-    """Subtitle notes leave the titles of films and become the screening's own subtitles. Returns how many."""
+    """Language notes leave the titles of films and become the screening's own subtitles and spoken language. Returns how many."""
     n = 0
     for e in events:
         if e.get("c") != "film": continue
-        t, subs = film_title(e["t"])
-        if t == e["t"]: continue
+        t, subs, heard = film_title(e["t"])
+        if not subs: continue                     # nothing leaves a title that has no place on the site
         e["t"] = t; n += 1
-        if not subs: continue
+        if heard: e["lg"] = heard[:3]
         e["sb"] = e["_sb"] = subs                 # _sb: the cinema said it in the title, that beats what others list
-        if "en" in subs: e["ef"] = 1; e.pop("nl", None)
+        if "en" in subs + heard: e["ef"] = 1; e.pop("nl", None)
     return n
 
 
