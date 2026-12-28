@@ -14,7 +14,7 @@ KINDS = {"concert": "live", "film and theatre": "theatre", "children and family"
 WHEN = re.compile(r"^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2} [A-Z][a-z]{2} 20\d\d)$")
 HOURS = re.compile(r"^(\d\d:\d\d)(?:\s*[–-]\s*(\d\d:\d\d))?$")
 SKIP = re.compile(r"information meeting|webinar|\bcourse\b", re.I)
-PLACES = {"RAI Theatre": "RAI Theater", "De Thomas Kerk": "De Thomas"}
+PLACES = {"RAI Theatre": "RAI Amsterdam", "RAI Theater": "RAI Amsterdam", "De Thomas Kerk": "De Thomas"}
 
 
 def fetch(out, today=None):

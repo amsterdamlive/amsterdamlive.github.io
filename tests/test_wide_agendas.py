@@ -103,6 +103,19 @@ class Backups(unittest.TestCase):
         self.assertEqual(self.left("culture", {"t": "Kersthaas en Vos", "v": "Westergas", "h": "14:30"}, {**own, "t": "De Kersthaas en Vos"})["culture"], 0)
         self.assertEqual(self.left("culture", {"t": "Pub Quiz", "v": "Westergas", "h": "14:30"}, {**own, "t": "Pub Quiz"})["culture"], 1)
 
+    def test_the_same_title_in_other_words(self):
+        for ours, theirs, left in (("Skeletje", "Skeletje (5+)", 0), ("Voorspeelavond viool", "Klassiek | Voorspeelavond viool", 0), ("Feel-good theatre: Flockrangers", "Flock Rangers", 0),
+                                   ("New Year's Eve", "New Year's Eve", 1), ("Monday Night Jazz", "Jazz on Monday Night", 1)):
+            self.assertEqual(self.left("culture", {"t": theirs, "v": "Westergas", "h": "14:30"}, {"s": "krakeling", "t": ours, "v": "Theater De Krakeling", "h": "14:30"})["culture"], left, theirs)
+
+    def test_a_festival_in_dutch(self):
+        import yearly
+        y = {"s": "yearly", "t": "Rolling Kitchens", "d": "2027-05-12", "v": "Westerpark", "u": "y", "c": "food"}
+        x = {"s": "iamsterdam", "t": "Rollende Keukens", "d": "2027-05-12", "v": "Westerpark", "u": "https://www.iamsterdam.com/uit/agenda/festivals/events/rollende-keukens", "c": "other"}
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(yearly.settle([y, x]), [x])
+            self.assertEqual(len(yearly.settle([y, {**x, "u": "https://z.nl/yoga", "h": "09:00"}])), 2)
+
     def test_the_better_backup_stays(self):
         got = self.left("culture", {"t": "Trio Bier", "v": "De KHL", "h": "20:00"}, {"s": "jamr", "t": "Trio Bier", "v": "De KHL", "h": "20:00"})
         self.assertEqual((got["jamr"], got["culture"]), (1, 0))
