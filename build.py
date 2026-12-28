@@ -503,11 +503,17 @@ def _segs(v):
     return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in named) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
 
+def _from_a_word(name, v):
+    """'concertgebouw' begins where a word of 'Het Koninklijk Concertgebouw' begins; 'sloterkerk' in 'Buiksloterkerk' does not: another church."""
+    words = [re.findall(r"[a-z0-9]+", _plain(seg)) for seg in v.split(" · ")]
+    if name not in "".join(w for ws in words for w in ws): return True          # compared by its other name (SAME_HOUSE)
+    return any("".join(ws[i:]).startswith(name) for ws in words for i in range(len(ws)))
+
 def same_venue(a, b):
     sa, sb = _segs(a.get("v", "")), _segs(b.get("v", ""))
     if not sa or not sb: return False
     if sa & sb: return 2
-    if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
+    if any(len(x) >= 6 and len(y) >= 6 and (x in y and _from_a_word(x, b["v"]) or y in x and _from_a_word(y, a["v"])) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
     pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
     if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
