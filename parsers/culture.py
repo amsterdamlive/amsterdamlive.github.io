@@ -25,7 +25,7 @@ SKIP_KIND = re.compile(r"co-?work|cursus|course|\bles\b|taalles|huiswerk|kerkdie
                        r"private|bordspel|boardgame|kaartspel|spelletjes|rondleiding|guided tour|wandeling|\bfilms?\b|movie|cinema|expo|tentoonstelling|exhibition|residentie|toelating|open huis|open dag|"
                        r"information event|advice|office hours|street medics|speciaal|binnenkring|restaurant|bar/caf|sociale activiteiten|buitenactiviteit|excursie|proeverij|tasting|networking|bijeenkomst", re.I)
 SKIP_NAME = re.compile(r"gesloten|\bclosed?\b|besloten|private (?:event|party)|kerkdienst|church service|sunday service|vergadering|kerkraad|\bcursus|taalles|spreekuur|repetitie|open dag|co-?work\w*|"
-                       r"huiswerk|vrijwillig\w*|\bles(?:sen)?\b|\btest\b|^club ?nights?$|^saturday$|^sunday$|^friday$|klaverjassen|zumba|\byoga|dine & dj|opleiding|residentie|pub ?crawl|nieuwjaarsborrel|to be announced", re.I)
+                       r"huiswerk|vrijwillig\w*|\bles(?:sen)?\b|\btest\b|^club ?nights?$|^saturday$|^sunday$|^friday$|klaverjassen|zumba|\byoga|dine & dj|opleiding|residentie|pub ?crawl|nieuwjaarsborrel|to be announced|\blj ?\d|schoolfeest|speurtocht|save the date", re.I)
 KINDS = [(c, re.compile(rx, re.I)) for c, rx in (
     ("comedy", r"comedy|cabaret|stand-?up|kleinkunst"), ("kids", r"\bkids|kinder|children|jeugd|poppen|famil|\([1-9] ?\+"), ("classical", r"classical|klassiek|opera|kamermuziek|candlelight"),
     ("dance", r"ballet|\bdans\b|\bdance\b(?! ?party| ?music)"), ("theatre", r"theat|toneel|musical|circus|storytelling|improv|performance|sprookjes"), ("talk", r"lezing|lecture|\btalk|debat|symposium|politiek|presentatie|leesclub|po[eë]zie|panel"),
@@ -33,7 +33,7 @@ KINDS = [(c, re.compile(rx, re.I)) for c, rx in (
     ("live", r"concert|muziek|music|jazz|\bpop\b|rock|live|folk|flamenco|jam ?session|koor|choir|sing-?along"), ("food", r"dinner|diner|lunch|eten|culinair|food"))]
 ORGANISER = re.compile(r"^(?:candlelight concerts|festival|dichtbij concerten|rk amsterdam.*|externe? locatie)$", re.I)       # 'Candlelight Concerts - Zuiderkerk': the place comes second
 STREET = re.compile(r"[^\W\d][^\d,]*?\s\d+(?:-\d+)?\s?[a-z]?\b", re.I)
-PLACES = {**JAMR_PLACES, "Podium Mozaiek": "Podium Mozaïek", "RAI": "RAI Amsterdam", "ITA": "Stadsschouwburg Amsterdam", "Hal West Amsterdam": "Hal West", "Kompaszaal Amsterdam": "Kompaszaal",
+PLACES = {**JAMR_PLACES, "Podium Mozaiek": "Podium Mozaïek", "RAI": "RAI Amsterdam", "ITA": "Stadsschouwburg Amsterdam", "Hal West Amsterdam": "Hal West", "Hans Brinker": "Onder Hans", "Kompaszaal Amsterdam": "Kompaszaal",
           "Koninklijk Theater Tuschinski": "Pathé Tuschinski"}
 
 

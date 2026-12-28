@@ -149,6 +149,8 @@ def settle(events):
         names, days, seen = _names(y["t"]), _days(y), set()
         for x in events:
             if x["s"] == "yearly" or x["d"] > (y.get("ed") or y["d"]) or (x.get("ed") or x["d"]) < y["d"]: continue
+            if y["v"] != "Various locations" and x.get("v") == y["v"] and x.get("c") in ("community", "food", "other", "music", "sport") and (y.get("h") and x.get("h") == y["h"] or "/festivals/" in x["u"]):
+                seen |= _days(x) & days; continue                          # the same festival in Dutch: Rollende Keukens, Rolling Kitchens
             if CITY.search(y["t"]) and x.get("v") and not re.search(r"various|diverse|city|amsterdam$", x["v"], re.I): continue
             full = _full(x["t"])
             if _names(x["t"]) & names or _names(x.get("fest") or "") & names or any(len(n) > 5 and full.startswith(n) for n in names): seen |= _days(x) & days

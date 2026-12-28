@@ -37,7 +37,8 @@ MANY = 12                                      # a venue whose own reader lists 
 NEAR = 45                                      # minutes between two start times that can still be the same show
 DOORS = 120                                    # the same, for a backup that may give the hour of the doors (a second show of the day starts later)
 ANYWHERE = set("new year years eve nye oud nieuw oudjaar nieuwjaar party feest open mic podium stage pub quiz bingo comedy night nights avond jazz jam session sessions sessie "
-               "silent disco club karaoke improv dj live music muziek workshop borrel dinner diner".split())      # said of evenings all over town
+               "silent disco all long club karaoke improv dj live music muziek workshop borrel dinner diner sunday monday tuesday wednesday thursday friday saturday zondag maandag dinsdag "
+               "woensdag donderdag vrijdag zaterdag january februari kerst christmas festival kids kinderen theater theatre voorstelling concert lunchconcert meditation meditatie yoga breathwork dance".split())      # said of evenings all over town
 
 NOISE = set("the a an de het een en of and van von in op at bij met with w x by for to voor tentoonstelling exhibition expositie solo group show "
             "amsterdam concert live presents presenteert feat ft tour".split())
@@ -69,9 +70,12 @@ def _near(a, b, by=NEAR):
 
 
 def elsewhere(a, b):
-    """The same title at the same time under another place name: a theatre playing in a hired hall, a hall with two names."""
-    w = _words(a["t"])
-    return w == _words(b["t"]) and len(w - ANYWHERE) >= 2 and _near(a, b)
+    """The same title at the same minute under another place name: a theatre playing in a hired hall, a hall with two names.
+    'Klassiek | Voorspeelavond viool' = 'Voorspeelavond viool', 'Feel-good theatre: Flockrangers' = 'Flock Rangers'."""
+    if not a.get("h") or a["h"] != b.get("h"): return False
+    x, y = sorted((_words(a["t"]) - ANYWHERE, _words(b["t"]) - ANYWHERE), key=len)
+    if x and x <= y and (len(x) >= 2 or len(min(x)) >= 7): return True
+    return any(len(s) >= 10 and s in o for s, o in (("".join(re.findall(r"[^\W_]+", p["t"].lower())), "".join(re.findall(r"[^\W_]+", q["t"].lower()))) for p, q in ((a, b), (b, a))) if not s.isdigit()) and len(x) >= 1
 
 
 def _pass_on(keep, copy, fill_gaps):
