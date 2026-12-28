@@ -488,11 +488,12 @@ def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
                                  "hosted host bar40 concert show voorstelling sold out uitverkocht new festival".split())
-VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
+VENUE_NOISE = set("the de het city theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
 SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "flocktheatre": "treehousendsm",                             # I amsterdam lists its shows under the building
               "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
 def _segs(v):

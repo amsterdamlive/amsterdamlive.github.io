@@ -79,6 +79,14 @@ class Merge(unittest.TestCase):
         out = merge(ev("eye", "Light Years", "Gebouw A", c="exhibition", **spot), ev("iamsterdam", "Light Years", "Pand B", c="exhibition", **far))
         self.assertEqual(len(out), 2)
 
+    def test_flock_plays_in_the_treehouse(self):
+        out = merge(ev("flock", "Signature Show - Short Waves", "Flock Theatre", "19:30", c="theatre"), ev("iamsterdam", "Feel-good theatre: Signature Show", "Treehouse NDSM", "19:30", c="theatre"),
+                    ev("treehouse", "Soundpainting Laboratory", "Treehouse NDSM", "19:00"))
+        self.assertEqual([(e["s"], e["v"]) for e in out], [("treehouse", "Treehouse NDSM"), ("flock", "Flock Theatre")])
+
+    def test_city_is_no_name(self):
+        self.assertEqual((build.same_venue({"v": "Pathé City"}, {"v": "City of Wesopa"}), build.same_venue({"v": "Pathé City"}, {"v": "Pathé City Amsterdam"})), (0, 2))
+
     def test_film_extras_come_from_what_the_cinema_says(self):
         for title, want in (("Kain + Nagesprek", ["Q&A"]), ("Playtime (70mm)", ["70mm"]), ("Control (2007) incl. introduction", ["Intro"]),
                             ("The Introvert", None), ("Q", None)):
