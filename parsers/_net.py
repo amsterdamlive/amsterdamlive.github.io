@@ -2,7 +2,7 @@
 
   * says who is asking (AGENT) instead of posing as a browser;
   * one request at a time per site, GAP seconds apart, or slower when the site's robots.txt asks for that;
-  * does not open what robots.txt says to leave alone;
+  * does not open what robots.txt says to leave alone (but see ANYWAY);
   * a site that refuses (403, 429, a security check) is not asked again in the same run. After three refused runs in a
     row it gets a rest that grows from one day to a week, and is then tried once. Nothing is done to get past a refusal.
 
@@ -16,6 +16,9 @@ STATE = os.path.join(HERE, "net_state.json")
 AGENT = os.environ.get("AGENDA_AGENT") or "amsterdamlive-agenda (non-commercial hobby site; amsterdamlive.github.io)"
 GAP, MAX_GAP = 1.5, 10.0
 ROBOTS_DAYS = 14
+ANYWAY = {"www.amsterdamsebos.nl"}        # read although robots.txt asks programs to stay away: decided for Amsterdam Live on 28 December 2026. Kept light:
+                                          # the agenda, each event page once, SLOW seconds apart. A refusal or a security check ends it, as everywhere.
+SLOW = 5
 REST = {3: 1, 4: 2, 5: 4}                 # refused runs in a row -> days of rest (7 from the sixth on)
 CHECK = re.compile(r"<title>\s*(?:just a moment|one moment, please|attention required|access denied|een ogenblik geduld|checking your browser|verifying|robot challenge|bunny shield|security check)"
                    r"|cf-chl-|/cdn-cgi/challenge-platform/h/|sgcaptcha|_Incapsula_Resource|bunny-shield", re.I)
@@ -117,7 +120,7 @@ def _robots(s, url):
         elif code: st["rules"], st["delay"] = [], 0
         if code: st["chk"] = today.isoformat()
     s.rules = st.get("rules") or []
-    s.gap = min(MAX_GAP, max(GAP, float(st.get("delay") or 0)))
+    s.gap = min(MAX_GAP, max(SLOW if s.host in ANYWAY else GAP, float(st.get("delay") or 0)))
 
 
 def get(url, timeout=45, tries=2, http1=False, data=None, headers=()):
@@ -130,7 +133,7 @@ def get(url, timeout=45, tries=2, http1=False, data=None, headers=()):
         if st.get("until", "") > datetime.date.today().isoformat(): raise Refused(f"resting until {st['until']}")
         if s.rules is None: _robots(s, url)
         p = urlsplit(url)
-        if not allowed(s.rules, (p.path or "/") + ("?" + p.query if p.query else "")): raise Refused("robots.txt says no")
+        if s.host not in ANYWAY and not allowed(s.rules, (p.path or "/") + ("?" + p.query if p.query else "")): raise Refused("robots.txt says no")
         send = [x for h in headers for x in ("-H", h)] + (["--data-binary", data] if data is not None else [])
         extra = ["--http1.1"] if http1 else []
         for n in range(tries):

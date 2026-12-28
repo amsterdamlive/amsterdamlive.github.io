@@ -12,6 +12,7 @@ Options for V(...), only when the plain line does not give a clean list:
             "posts"  WordPress whose agenda is built by script: the list of event posts, then each event's page
             "heeren", "geelvinck"   WordPress with the date in custom fields, each named differently
             "abc"   the American Book Center: the public feed its events page is built from
+            "bos"   Amsterdamse Bos: cards with exact times and the whole text
     more    list of extra pages of the same agenda; {ym} in a link becomes the month (2027-01, {yyyymm}: 202701, {y/m}: 2027/01), for span=N months from this one
     paged   "?page={n}": read on from page 2 until a page brings nothing new (at most MORE_PAGES). Only for a site that does not
             show where its next page is: links to a next page and the usual pagers are found by themselves (_pager.py)
@@ -227,6 +228,8 @@ VENUES = {
     "labyrinth": V("Labyrinth", "https://labyrinthamsterdam.nl/wp-json/wp/v2/ajde_events", "community", "Amstelveenseweg 53", kind="posts", page="https://labyrinthamsterdam.nl/events-directory/"),
     "bau": V("Bau", "https://bau.amsterdam/nl/", "dance", "Entrepotdok 4", item=".entry-calendar-event", title=".entry-calendar-event-item-text-project", date=".entry-calendar-event-item-text-datetime",
              only=r"\bBau (?:Oost|West|Studios)\b", skip=r"research session", at={r"\bBau (Oost|West)\b(?= \d)": r"Bau \1"}, guess=False, empty=r"entry-calendar"),   # what it shows elsewhere is on that theatre's own list
+    # the woods: its own walks, workshops and children's afternoons on one page for the whole year
+    "amsterdamsebos": V("Amsterdamse Bos", "https://www.amsterdamsebos.nl/boskalender", "community", kind="bos", cats=[(r"voor kids", "kids"), (r"workshop|excursie", "workshop")]),
 }
 
 
@@ -649,7 +652,22 @@ def _abc(cfg, text, today):
         yield e
 
 
-KINDS = {"abc": _one(_abc), None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
+def _bos(cfg, text, today):
+    """Amsterdamse Bos: a card has the kinds of event, the whole text, and "<time datetime=...> tot <time datetime=...> – De Boswinkel"."""
+    for card in _auto.soup_of(text).select("article.ams-card"):
+        link, times, lines = card.select_one(".ams-card__link"), [t.get("datetime") or "" for t in card.select("time")], card.select("p")
+        if not link or not times or len(lines) < 3 or not re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", times[0]): continue
+        title, kinds = _t(link.get_text()), _t(lines[0].get_text())
+        e = {"t": title, "u": urljoin(cfg["url"], link["href"]), "d": times[0][:10], "h": times[0][11:16], "c": _cat(cfg, kinds, ""), "x": _short(_t(lines[1].get_text()))}
+        if len(times) > 1 and times[1][:10] > e["d"]: e["ed"] = times[1][:10]
+        elif len(times) > 1 and times[1][11:16] > e["h"]: e["eh"] = times[1][11:16]
+        spot = _t(lines[-1].get_text()).rpartition(" – ")[2]
+        if spot and spot != cfg["name"] and not re.search(r"\d\d\.\d\d", spot): e["v"] = f"{cfg['name']} · {spot}"
+        if "Gratis" in kinds: e["p"] = "Free"
+        yield e
+
+
+KINDS = {"abc": _one(_abc), "bos": _one(_bos), None: _page, "posts": _posted, "ics": _one(_ics), "heeren": _one(_heeren), "geelvinck": _one(_geelvinck)}
 
 
 def fact_price(raw):

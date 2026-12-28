@@ -54,6 +54,32 @@ class Toverknol(unittest.TestCase):
         self.assertEqual([e["d"] for e in toverknol.parse(json.dumps([self.FRONT, shows]), datetime.date(2027, 1, 2))], ["2027-01-02", "2027-01-03"])
 
 
+class Bos(unittest.TestCase):
+    CARD = ('<article class="ams-card"><h3><a href="https://www.amsterdamsebos.nl/%s" class="ams-card__link">%s</a></h3><p>%s</p><p>Met de boswachter.</p>'
+            '<p><time datetime="%s+01:00">10 januari 2027 - 10.30 uur</time> tot <time datetime="%s+01:00">12.00 uur</time><span> – </span>%s</p></article>')
+
+    def read(self, *cards):
+        page = "".join(self.CARD % c for c in cards)
+        return venues.parse("amsterdamsebos", json.dumps({"pages": [["https://www.amsterdamsebos.nl/boskalender", page]], "facts": {}}), DEC)
+
+    def test_cards(self):
+        a, b = self.read(("a", "Tuinvogeltelling", "Gratis, In de natuur", "2027-01-31T13:00:00", "2027-01-31T16:00:00", "De Boswachterij"),
+                         ("b", "Kidsclub: Vogelvoer", "Voor kids, Workshop", "2027-01-10T10:30:00", "2027-01-10T12:00:00", "Amsterdamse Bos"))
+        self.assertEqual([a[k] for k in ("d", "h", "eh", "v", "p", "c", "x")], ["2027-01-31", "13:00", "16:00", "Amsterdamse Bos · De Boswachterij", "Free", "community", "Met de boswachter."])
+        self.assertEqual((b["v"], b["c"], b.get("p")), ("Amsterdamse Bos", "kids", None))
+
+    def test_read_although_robots_says_no_but_slowly(self):
+        import _net
+        pages = {"https://www.amsterdamsebos.nl/boskalender": "agenda", "https://www.elders.nl/agenda": "agenda"}
+        curl = lambda url, *a: (200, "User-agent: *\nDisallow: /", url, 0) if url.endswith("robots.txt") else (200, pages[url], url, 0)
+        with mock.patch.object(_net, "_curl", curl), mock.patch.object(_net, "_sites", {}), mock.patch.object(_net, "_state", {}), mock.patch.object(_net, "_load", lambda: None), mock.patch.object(_net.time, "sleep", lambda s: None):
+            self.assertEqual(_net.get("https://www.amsterdamsebos.nl/boskalender")[0], "agenda")
+            self.assertEqual(_net._sites["www.amsterdamsebos.nl"].gap, _net.SLOW)
+            with self.assertRaises(_net.Refused): _net.get("https://www.elders.nl/agenda")
+        with mock.patch.object(_net, "_curl", lambda url, *a: (403, "", url, 0)), mock.patch.object(_net, "_sites", {}), mock.patch.object(_net, "_state", {}), mock.patch.object(_net, "_load", lambda: None), mock.patch.object(_net.time, "sleep", lambda s: None):
+            with self.assertRaises(_net.Refused): _net.get("https://www.amsterdamsebos.nl/boskalender")
+
+
 class Rules(unittest.TestCase):
     def test_a_weekday_with_each_day(self):
         got = _auto.dates_in("dinsdag 29 & woensdag 30 december 20:30", DEC)
