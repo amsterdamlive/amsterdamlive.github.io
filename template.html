@@ -2379,7 +2379,7 @@ function nowCheck(){
   const at=e=>!e.h||e.d!==todayISO&&!stillOn(e)?null:[...hoursOf(e),nowM+(e.d===todayISO?0:1440)];
   const isNow=e=>{ const x=at(e); return !!x&&(x[0]<=x[2]&&x[2]<x[1]||x[0]>x[2]&&x[0]-x[2]<=120); };
   const isRun=e=>{ const x=at(e); return !!x&&x[0]<=x[2]&&x[2]<x[1]; };   // started and not over
-  const ran=e=>isRun(e)&&(e.d!==todayISO||nowM-minOf(e.h)>45);   // started more than three quarters of an hour ago: after what still has to begin
+  const ran=e=>isRun(e)&&(e.d!==todayISO||nowM-minOf(e.h)>45);   // started more than three quarters of an hour ago: what still has to begin goes first
   return {todayISO,isNow,ran};
 }
 function mapShell(){
@@ -2429,12 +2429,12 @@ function marksFrom(){
   MV.src.forEach(e=>{ if(!e.la||(MAPV.now&&!isNow(e))) return; const k=e.la+","+e.lo; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e); });
   MV.marks=[...groups.entries()].map(([k,evs],i)=>{
     const [la,lo]=k.split(",").map(Number);
-    evs.sort((a,b)=>key(a).localeCompare(key(b)));
+    evs.sort((a,b)=>nightH(a).localeCompare(nightH(b)));
     const cnt={}; evs.forEach(e=>{const c=tagFor(e)[1]; cnt[c]=(cnt[c]||0)+1;});
     const col=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
     const mine=evs.some(e=>ws.has(wkey(e))), nx=evs.find(e=>e.h&&!ran(e)), word=nx?nx.h:evs.some(ran)?say("now"):evs.some(e=>e.ad)?say("all day"):"";
     const tag=word&&["tg",word,evs.length-1,nx?tagFor(nx)[1]:col,mine?1:""].join("|"), ord=(mine?0:1e4)+(nx?+nightH(nx).replace(":",""):5e3);   // where labels don't all fit, what you saved and what starts first keeps its label, the rest are dots
-    return {i,la,lo,evs,venue:evs[0].v.split(" · ")[0],full:evs[0].v,col,ar:evs[0].ar,mine,first:key(evs[0]),tag,ord};
+    return {i,la,lo,evs,venue:evs[0].v.split(" · ")[0],full:evs[0].v,col,ar:evs[0].ar,mine,first:evs.map(key).sort()[0],tag,ord};
   });
   MV.noLoc=MV.src.length-MV.src.filter(e=>e.la).length;
 }
