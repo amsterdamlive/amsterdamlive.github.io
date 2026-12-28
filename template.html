@@ -2470,6 +2470,7 @@ function tagImg(id){   // id: tg|<time or word>|<how many more>|<colour>|<1 when
   return g.getImageData(0,0,c.width,c.height);
 }
 function makeMap(style){
+  if(MV.map) return;   // the list can be drawn again while the map is still loading, and every draw asks for the map: one is enough
   const v=MAPV.view[MV.id];
   const map=MV.map=new maplibregl.Map({container:MV.gl,style,maxBounds:AMS_MAX,minZoom:9,maxZoom:18,
     ...(v?{center:v.c,zoom:v.z}:{bounds:AMS_FIT,fitBoundsOptions:{padding:fitPad()}}),
