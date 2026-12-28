@@ -14,9 +14,13 @@ AGENDAS = {     # key: (name, page, note for the Sources tab or None)
     "subbacultcha": ("Subbacultcha", "https://subbacultcha.nl/events/", "only Amsterdam"),
     "offbeat": ("offbeat amsterdam", "https://offbeat.amsterdam/", None),
     "nachtpas": ("Nachtpas", "https://nachtpas.nl/agenda", "nights its members can get into, at six clubs"),
+    "latinworld": ("LatinWorld", "https://www.latinworld.nl/nl/latin-parties/amsterdam", "salsa, bachata and kizomba nights"),
+    "ualocal": ("UA Local", "https://www.ualocal.eu/en/events/city/amsterdam", "Ukrainian artists on tour"),
     "museumnl": ("Museum.nl", "https://www.museum.nl/en/see-and-do/events", "backup for the museums' exhibitions"),
     "zuidoost": ("Zuidoost.nl", "https://zuidoost.nl/agenda/", "the district's own agenda, backup for Bijlmer Parktheater"),
     "jamr": ("Jamr", "https://www.jamr.live/city/nl/amsterdam", "backup for music venues, and the only source for some small ones"),
+    "upnoord": ("UpNoord", "https://upnoord.nl/", "backup for places in Noord"),
+    "culture": ("Culture.Amsterdam", "https://culture.amsterdam/", "backup for about 180 venues; the only source for some small ones"),
 }
 VENUES = {      # one venue (or the organisers themselves), read with its own parser: ranks as the venue itself
     "weeknights": ("Weeknights", "https://weeknights.com/discover", "small clubs that sell tickets for their own evenings"),
@@ -24,10 +28,16 @@ VENUES = {      # one venue (or the organisers themselves), read with its own pa
     "nightskate": ("Friday Night Skate", "https://fridaynightskate.com/agenda", "only in dry weather, decided on the day"),
     "toverknol": ("Kindertheater De Toverknol", "https://www.detoverknol.nl/kindervoorstellingen-amsterdam", "one children's show at a time, on fixed days"),
 }
-READERS = {**AGENDAS, **VENUES}
-LAST = {"museumnl", "jamr"}                                # only used where no other source has the show
+YEAR = {        # festivals by name and date, next to what plays there; yearly.py has its own settle(), after the merge
+    "yearly": ("I amsterdam calendar of the year", "https://www.iamsterdam.com/en/whats-on/annual-event-calendar", "festivals and city days, long before their programmes are out"),
+}
+READERS = {**AGENDAS, **VENUES, **YEAR}
+LAST = {"museumnl", "jamr", "upnoord", "culture"}                                # only used where no other source has the show
 MANY = 12                                      # a venue whose own reader lists this many events ahead is taken as complete
 NEAR = 45                                      # minutes between two start times that can still be the same show
+DOORS = 120                                    # the same, for a backup that may give the hour of the doors (a second show of the day starts later)
+ANYWHERE = set("new year years eve nye oud nieuw oudjaar nieuwjaar party feest open mic podium stage pub quiz bingo comedy night nights avond jazz jam session sessions sessie "
+               "silent disco club karaoke improv dj live music muziek workshop borrel dinner diner".split())      # said of evenings all over town
 
 NOISE = set("the a an de het een en of and van von in op at bij met with w x by for to voor tentoonstelling exhibition expositie solo group show "
             "amsterdam concert live presents presenteert feat ft tour".split())
@@ -52,10 +62,16 @@ def _mins(h):
     return m + 1440 if m < 360 else m
 
 
-def _near(a, b):
+def _near(a, b, by=NEAR):
     """None when one of them has no time."""
     if not a.get("h") or not b.get("h"): return None
-    return abs(_mins(a["h"]) - _mins(b["h"])) <= NEAR
+    return abs(_mins(a["h"]) - _mins(b["h"])) <= by
+
+
+def elsewhere(a, b):
+    """The same title at the same time under another place name: a theatre playing in a hired hall, a hall with two names."""
+    w = _words(a["t"])
+    return w == _words(b["t"]) and len(w - ANYWHERE) >= 2 and _near(a, b)
 
 
 def _pass_on(keep, copy, fill_gaps):
@@ -81,10 +97,11 @@ def settle(per, stale, rank, same_venue, fill_gaps):
     for key in sorted(AGENDAS, key=lambda k: (k in LAST, list(AGENDAS).index(k))):
         mine = per.get(key) or []
         if not mine: continue
-        if key in LAST: others = [e for k, evs in per.items() if k != key for e in evs]
+        if key in LAST: others = [e for k, evs in per.items() if k != key and (k not in LAST or k in taken) for e in evs]      # a backup never gives way to a lesser one
         else: others = [e for k, evs in per.items() if k != key and (k in taken or k not in AGENDAS) and rank(k) < 3 for e in evs] + [e for k in ("iamsterdam",) for e in per.get(k) or [] if e.get("c") == "exhibition"]
-        by_venue, match = {}, {}
+        by_venue, by_day, match = {}, {}, {}
         for e in others:
+            if not e.get("ed"): by_day.setdefault(e["d"], []).append(e)
             if e.get("v"): by_venue.setdefault(e["v"], []).append(e)
         def at(v):
             if v not in match: match[v] = [e for w, evs in by_venue.items() if same_venue({"v": v}, {"v": w}) for e in evs]
@@ -99,7 +116,8 @@ def settle(per, stale, rank, same_venue, fill_gaps):
                 else: left.append(e)
                 continue
             day = [x for x in here if x["d"] == e["d"] and not x.get("ed")]
-            hit = [x for x in day if alike(x["t"], e["t"]) and _near(x, e) is not False]
+            hit = [x for x in day if alike(x["t"], e["t"]) and _near(x, e, DOORS if key in LAST else NEAR) is not False]
+            if not hit and key in LAST: hit = [x for x in by_day.get(e["d"], []) if elsewhere(x, e)]
             if not hit and e.get("pa"): hit = [x for x in day if _near(x, e) and x.get("c") != "film"][:1] if len([x for x in day if _near(x, e)]) == 1 else []
             if hit: _pass_on(min(hit, key=lambda x: abs(_mins(x["h"]) - _mins(e["h"])) if x.get("h") and e.get("h") else 0), e, fill_gaps); out += 1; continue
             if e.get("v") not in ends: ends[e.get("v")] = _whole([x for x in here if rank(x["s"]) == 0 and x["s"] not in stale and x.get("c") != "film"])
