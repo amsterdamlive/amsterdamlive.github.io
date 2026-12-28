@@ -199,7 +199,8 @@ def enrich(events):
         for u in (e.get("u") or "", e.get("_j") or ""):
             if PAGES.match(u): page.setdefault(n, u)
     addr_hint.update({n: a for n, a in by_hand.items() if n in count})
-    names = sorted(count, key=lambda n: -count[n])
+    no_pin = {n for n, v in saved.fixes("venues").items() if v.get("skip")}        # said by hand: no pin, so nothing to look up
+    names = sorted(count.keys() - no_pin, key=lambda n: (-count[n], n))
     weak = lambda v: not v or bool(WEAK.match(v.get("q") or "")) or v.get("skip")
     def pin(n, at, q): venues[n] = {"lat": round(at[0], 5), "lon": round(at[1], 5), "q": q, "area": area_of(at[0], at[1])}
     for n in clashes(venues, names): del venues[n]          # looked up again below, by a word of their own
@@ -214,7 +215,7 @@ def enrich(events):
             venues.setdefault(n, {"skip": True, "q": "not found"})["pg"] = today.isoformat()
             if street: addr_hint[n] = street
     until = reading.end("pins")
-    for n in sorted(names, key=lambda n: bool((venues.get(n) or {}).get("lat"))):        # places without a pin before the second look at a guess
+    for n in sorted(names, key=lambda n: (n not in by_hand, bool((venues.get(n) or {}).get("lat")))):        # put right by hand first, then places without a pin, then the second look at a guess
         old = venues.get(n)
         hint = addr_hint.get(n) if re.search(r"\d", addr_hint.get(n) or "") or n in by_hand else None
         known = bool(old and old.get("lat"))

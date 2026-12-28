@@ -107,6 +107,15 @@ class Pins(unittest.TestCase):
         with mock.patch.object(geo.saved, "fixes", lambda kind: {"Comedy Club": "Pazzanistraat 1"} if kind == "addresses" else {}):
             self.enrich([e], known, found={"Pazzanistraat 1, Amsterdam": [52.3861, 4.8741]}); self.assertEqual((e["la"], known["Comedy Club"]["q"]), (52.3861, "addr"))
             self.enrich([e], known, found={"Pazzanistraat 1, Amsterdam": [52.3, 4.8]}); self.assertEqual(e["la"], 52.3861)      # looked up once
+    def test_put_right_by_hand_goes_first(self):
+        known = {"Old Hall": {"lat": 52.34, "lon": 4.9, "q": "name"}}; events = [ev("A", v="New Place"), ev("B", v="New Place"), ev("C", v="Old Hall")]
+        with mock.patch.object(geo.saved, "fixes", lambda kind: {"Old Hall": "Batjanstraat 3"} if kind == "addresses" else {}), mock.patch.object(geo, "MAX_LOOKUPS", 1):
+            self.enrich(events, known, found={"Batjanstraat 3, Amsterdam": [52.3597, 4.9386]}); self.assertEqual((events[2]["la"], "la" in events[0]), (52.3597, False))
+    def test_no_pin_by_hand_stays(self):
+        e = ev("A", v="Frans Halsbuurt")
+        with mock.patch.object(geo.saved, "fixes", lambda kind: {"Frans Halsbuurt": {"skip": True}} if kind == "venues" else {}):
+            self.enrich([e], {"Frans Halsbuurt": {"skip": True}}, found={"Frans Halsbuurt Amsterdam": [52.3627, 4.902]})
+        self.assertNotIn("la", e)
     def test_somewhere_in_the_street_is_a_guess(self):
         at = lambda lat, **p: {"geometry": {"coordinates": [4.86, lat]}, "properties": {"street": "Jan van Galenstraat", **p}}
         look = lambda *feats: mock.patch.object(geo, "_photon", lambda q: list(feats))

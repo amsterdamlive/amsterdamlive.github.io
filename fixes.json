@@ -91,9 +91,6 @@
    "q": "hand",
    "area": "Noord"
   },
-  "Frans Halsbuurt": {
-   "skip": true
-  },
   "Grachtenmuseum Amsterdam": {
    "lat": 52.36789,
    "lon": 4.88627,
@@ -416,6 +413,7 @@
 "De Rietwijker": "Parlevinker 9",
 "Eetcafé Edita": "Jan van Galenstraat 92",
 "FC Hyena": "Aambeeldstraat 24",
+"Frans Halsbuurt": "Frans Halsstraat",
 "Griffioen": "De Boelelaan 1111",
 "Ijland": "tt. Vasumweg 171",
 "Jan van Galenstraat A10 snelweg": "Station Jan van Galenstraat",
