@@ -601,6 +601,11 @@
  "nights its members can get into, at six clubs": "avonden waar leden naar binnen mogen, bij zes clubs",
  "only in dry weather, decided on the day": "alleen bij droog weer, besloten op de dag zelf",
  "backup for the museums' exhibitions": "reserve voor de exposities van musea",
+ "salsa, bachata and kizomba nights": "avonden met salsa, bachata en kizomba",
+ "Ukrainian artists on tour": "Oekraïense artiesten op tournee",
+ "backup for places in Noord": "reserve voor plekken in Noord",
+ "backup for about 180 venues; the only source for some small ones": "reserve voor zo'n 180 plekken en de enige bron voor een paar kleine",
+ "festivals and city days, long before their programmes are out": "festivals en stadsdagen, lang voordat hun programma er is",
  "only Amsterdam": "alleen Amsterdam",
  "› Films ›": "› Films ›",
  "› Venues ›": "› Locaties ›"
