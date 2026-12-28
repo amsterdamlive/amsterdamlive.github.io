@@ -131,7 +131,7 @@ def apply(events, data):
         f = films[best[1]]
         # Some cinemas never fill in subtitles at Cineville (Cinecenter, Rialto De Pijp, Studio/K, FC Hyena, De Balie...),
         # so an empty list means "not listed", not "no subtitles": then keep what the cinema's own site said, if anything.
-        sp, subs = f.get("sp") or [], best[2] or list(e.get("sb") or [])
+        sp, subs = f.get("sp") or [], e.get("_sb") or best[2] or list(e.get("sb") or [])
         if sp: e["lg"] = sp[:3]
         if subs: e["sb"] = sorted(set(subs))[:3]
         e.pop("ef", None); e.pop("nl", None)
@@ -168,7 +168,7 @@ def chains(events):
         e.pop("ef", None); e.pop("nl", None)
         if DUBBED.search(t):
             e["lg"], e["dub"] = ["nl"], 1; e.pop("sb", None); e["nl"] = 1
-        elif ENSUBS.search(t):
+        elif ENSUBS.search(t) or "en" in (e.get("sb") or []):       # said in the title, which details.film_titles cleaned
             e["sb"] = ["en"]; e["ef"] = 1
         elif lg:
             if "nl" not in lg: e["sb"] = ["nl"]
