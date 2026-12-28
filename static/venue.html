@@ -161,6 +161,8 @@ html:root .cols,html:root #main,html:root .evl{min-width:0;grid-template-columns
 html:root .film b{font-size:18px;line-height:1.25}html:root .film .fm{font-size:14px}html:root .shows a{font-size:15px}html:root .shows a span{font-size:12.5px}
 html:root .box{margin-inline:-12px;border-width:1.5px 0}html:root .hrs{font-size:15px}html:root .near li{font-size:15px}html:root .near small{font-size:13px}html:root .vac,html:root .note{font-size:14px}
 }
+/* the ring for people who use the keyboard: buttons are "all:unset", which took it away */
+:is(a,button):focus-visible{outline:3px solid var(--hred);outline-offset:2px}
 </style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
@@ -182,7 +184,8 @@ html:root .box{margin-inline:-12px;border-width:1.5px 0}html:root .hrs{font-size
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
-const V=decodeURIComponent((location.hash||'').slice(1))||'Paradiso', BASE=V.split(' · ')[0];
+const said=h=>{ try{ return decodeURIComponent(h); }catch(e){ return h.replace(/%[^%]*$/,''); } };   // a link cut off halfway by a chat app
+const V=said((location.hash||'').slice(1))||'Paradiso', BASE=V.split(' · ')[0];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
