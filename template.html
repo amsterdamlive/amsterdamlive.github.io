@@ -459,81 +459,50 @@ nav.tabs button[hidden]{display:none}
 @media(max-width:480px){.flag .xs{display:none}}
 
 /* ===== map (MapLibre): map with the list beside it on laptops, in a sheet over it on phones ===== */
-.mapwrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 360px;height:min(78vh,760px);min-height:460px;border:1.5px solid var(--ink);background:var(--card);overflow:hidden}
+.mapwrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 392px;height:min(78vh,760px);min-height:460px;border:1.5px solid var(--ink);background:var(--card);overflow:hidden}
 .mapbox{position:relative;min-width:0;background:#EFECE6;overflow:hidden}
 .mapbox>.mapgl{position:absolute;inset:0}   /* beats MapLibre's own position:relative */
 .mapgl canvas{outline:none}
 .mapctl{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}
 .mapzoom{position:absolute;top:10px;right:10px;z-index:2;display:grid}
 .mapzoom .mapbtn+.mapbtn{border-top:0}
-.mapbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;font:800 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.mapbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;font:600 13px var(--body);background:var(--card);color:#423B37;border:1px solid #8A8279;cursor:pointer}
 .mapbtn:hover{background:var(--card2)}
-.mapbtn.sq{width:32px;justify-content:center;padding:0;font-size:17px;font-weight:700}
-.mapbtn.on{background:var(--hred);border-color:var(--hred);color:#fff}
+.mapbtn.sq{width:34px;justify-content:center;padding:0;font-size:17px}
+.mapbtn.on{background:#F6E3E0;border-color:var(--hred);color:#8E2620}
 .mapbtn .ico{width:9px;height:9px;display:inline-block}
-.mapbtn .ico.me{border:2px solid currentColor;border-radius:50%;width:10px;height:10px}
-.mapbtn .ico.dot{background:var(--hred);border-radius:50%}.mapbtn.on .ico.dot{background:#fff}
-.mapkey{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:min(calc(100% - 120px),560px);background:rgba(253,252,250,.95);border:1.5px solid var(--ink);padding:6px}
-.mapkey[hidden]{display:none}
-.mapkey.shut{padding:3px}
-.mapkey .kt{all:unset;cursor:pointer;font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:3px 4px}
-.mapkey .kt i{width:8px;height:8px;display:inline-block;margin-left:3px}
-.mapkey .chip{height:auto;font:800 11px var(--body);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border:1px solid var(--c);color:var(--c);background:transparent;cursor:pointer}
-.mapkey .chip.on{background:color-mix(in srgb,var(--c) 78%,#DFDBD5);border-color:transparent;color:#fff}
-.bm{display:inline-block;width:9px;height:12px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);margin-right:6px;vertical-align:-1px}
+.mapbtn .ico.me{border:1.8px solid currentColor;border-radius:50%;width:10px;height:10px}
+.mapbtn .ico.dot{background:var(--hred);border-radius:50%}
 .mapmsg{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;font:700 14px/1.4 var(--body);color:var(--soft);background:#EFECE6}
 .mapmsg[hidden]{display:none}
 .maplibregl-ctrl-attrib{font:11px var(--body)!important;background:rgba(253,252,250,.85)!important}
 .maplibregl-ctrl-attrib a{color:var(--soft)!important}
-.mapside{border-left:1.5px solid var(--ink);min-height:0;display:flex;flex-direction:column;background:var(--card)}
+.mapside{border-left:1.5px solid var(--ink);min-height:0;display:flex;flex-direction:column;background:var(--paper)}
 .msh{display:none}
 .maplist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
-.maplist .mlh{padding:12px 14px 10px;border-bottom:1.5px solid var(--ink);font:400 20px/1 var(--display);text-transform:uppercase;background:var(--card);position:sticky;top:0;z-index:1}
-.maplist .mlh b{color:var(--hred);font-weight:400}
-.maplist .mlh small{display:block;font:500 12px/1.4 var(--body);text-transform:none;color:var(--soft);margin-top:4px}
-.maplist ul,.vcl{list-style:none;margin:0;padding:0}
-.maplist li,.vcl li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:start;padding:9px 14px;border-bottom:1px solid var(--line)}
-.maplist li b,.vcl li b{font:400 17px/1.1 var(--display);color:var(--hred)}
-.maplist li b small,.vcl li b small{display:block;font:800 9.5px/1.3 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
-.maplist li.past,.vcl li.past{opacity:.5}
-.maplist li.now b,.vcl li.now b{color:#fff;background:var(--hred);padding:1px 4px;justify-self:start}
-.maplist li a,.vcl li a{font:800 14px/1.3 var(--body);color:var(--ink);text-decoration:none;display:block}
-.maplist li a:hover,.vcl li a:hover{text-decoration:underline}
-.maplist li small,.vcl li small{display:block;font:500 12px/1.4 var(--body);color:var(--soft);margin-top:2px}
-.maplist li:hover{background:var(--card2)}
-.mty{font:800 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase}
-.maplist li .mv{all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid #CFC8BD}.maplist li .mv:hover{border-color:var(--ink)}
-.trip{color:var(--hred);font-weight:800;white-space:nowrap}
-.mls{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px}
-.mls button{all:unset;cursor:pointer;font:700 11px var(--body);padding:2px 7px;border:1px solid var(--ctlb,#BDB6AC)}
-.mls button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.vcard{display:grid;gap:4px}
-.vch{padding:10px 14px 0}
-.vback{all:unset;cursor:pointer;font:800 11px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}.vback:hover{color:var(--ink)}
-.vcn{display:block;padding:4px 14px 0;font:400 30px/1 var(--display);text-transform:uppercase;color:var(--ink);text-decoration:none}
-.vcn:hover{color:var(--hred)}
-.vcm{padding:2px 14px 10px;font:700 12px var(--body);color:var(--soft);border-bottom:1.5px solid var(--ink)}
-.vcm .trip{display:block;margin-bottom:2px}
-.vcl em{font-style:normal;color:var(--hred);font-weight:800}
-.vcf{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 14px}
-.vcf a{height:32px;display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--ink);font:800 12px var(--body);background:var(--card);color:var(--ink);text-decoration:none}
-.vcf a:first-child{background:var(--ink);color:#fff}
-.vcf a:hover{background:var(--hred);border-color:var(--hred);color:#fff}
+.mlh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;box-sizing:border-box;padding:8px 12px;border-bottom:1px solid #C9C2B7;background:var(--paper);position:sticky;top:0;z-index:3;font:600 13.5px/1.3 var(--body);color:var(--soft)}
+.mlh b{font-weight:700;color:#423B37}
+.mle{margin:0;padding:18px 14px;font:500 14px/1.45 var(--body);color:var(--soft)}.plb+.mle{padding:4px 14px 16px;font-size:13px}
+.mls{display:inline-flex;gap:12px}
+.mls button{all:unset;cursor:pointer;padding:4px 0;font:600 13px var(--body);color:var(--soft)}
+.mls button[aria-pressed=true]{color:#423B37;text-decoration:underline;text-decoration-color:var(--hred);text-decoration-thickness:2px;text-underline-offset:5px}
+.vback{all:unset;cursor:pointer;font:600 13.5px var(--body);color:#423B37}.vback:hover{color:var(--hred)}
+.vct{padding:14px 14px 4px}.vct p{margin:6px 0 0;font:500 13.5px/1.4 var(--body);color:var(--soft)}
+.vcn{display:block;font:400 26px/1 var(--display);text-transform:uppercase;color:#423B37;text-decoration:none}.vcn:hover{color:var(--hred)}
+.vct .vcf{display:flex;gap:18px}.vcf a{color:#423B37;font-weight:600;padding:5px 0;text-underline-offset:4px;text-decoration-color:#BDB6AC}.vcf a:hover{color:var(--hred)}
 .mapwrap.nogl .mapbox{min-height:80px}
 .mapwrap.mfull{position:fixed;inset:0;z-index:400;width:auto;height:100dvh!important;margin:0;border:0}
 @media(max-width:900px){
   .mapwrap{display:block;height:70vh;min-height:380px;border-width:1.5px 0}
   .mapbox{position:absolute;inset:0}
   .mapzoom{display:none}
-  .mapkey{top:52px;bottom:auto;max-width:calc(100% - 20px)}
   .mapbox .maplibregl-ctrl-bottom-right{top:0;bottom:auto}
   .mapside{position:absolute;left:0;right:0;top:0;height:100%;z-index:5;border:0;border-top:1.5px solid var(--ink);box-shadow:0 -6px 18px rgba(21,18,19,.14);transform:translateY(calc(100% - 120px));will-change:transform}
   .mapside.anim{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
   .mapside[data-snap="0"] .maplist,.mapside[data-snap="1"] .maplist{touch-action:none}
   .msh{display:flex;justify-content:center;align-items:center;height:22px;flex:none;cursor:grab;touch-action:none}
   .msh i{width:38px;height:4px;border-radius:2px;background:#B9B2A8}
-  .maplist .mlh{font-size:18px;padding:2px 14px 9px;touch-action:none}
-  .maplist .mlh small{display:none}
+  .mlh{padding:0 14px 9px;min-height:34px;touch-action:none}
   .mapwrap.nogl .mapside{transform:none!important;top:auto;bottom:0;height:auto;max-height:100%;position:absolute}
 }
 @media (prefers-reduced-motion:reduce){.mapside.anim{transition:none}}
@@ -1142,7 +1111,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
 .xh small{font:700 13px/1 var(--body);color:var(--mute);text-transform:none}
 .xh small+small{margin-left:-5px}.xh small+small::before{content:"·" / "";margin-right:5px}
 .lay-zine>.xh{margin-inline:-2px}
-:is(#aglist,#exlist,#minelist,#cinpicks>.tpk)>.xh:first-child{margin-top:2px}
+:is(#aglist,#exlist,#minelist,#cinpicks>.tpk,#cinpicks:empty~#cinlist>.films:first-child)>.xh:first-child{margin-top:2px}
 .xb{position:relative;min-width:0}
 .xo{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%}
 .xi{display:block;position:relative;overflow:hidden;border:1.5px solid var(--ink);background:var(--tc);transition:box-shadow .12s}
@@ -1202,7 +1171,7 @@ html.slimon .xh{top:calc(var(--tabh) + 43px)}
 .pv h4 .vlink{font:inherit;color:inherit;text-decoration:none;background:none;padding:0}.pv h4 .vlink:hover{color:var(--hred)}
 .xl{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;padding:8px 12px;border-top:1px solid var(--line);font:700 13.5px/1.3 var(--body)}
 .xl:hover,.xl.on{background:var(--card2)}.xl:focus-visible{outline:2px solid var(--hred);outline-offset:-2px}
-:is(.fnowx,.vback,.mls button,.mapkey .kt,.maplist li .mv,.cin b a):focus-visible{outline:2px solid var(--hred);outline-offset:2px}
+:is(.fnowx,.vback,.mls button,.pbh .vlink,.cin b a):focus-visible{outline:2px solid var(--hred);outline-offset:2px}
 .xl i{font:600 12px/1.45 var(--body);color:var(--mute);white-space:nowrap}.xl i.r{color:var(--hred);font-weight:800}
 .xvn>.xd3{grid-column:1/-1}
 @media(max-width:900px){.xvn{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1318,6 +1287,32 @@ body:is(.mapopen,.touring,:has(.mapwrap)) #hs,html.fsopen #hs{display:none}
 @media(max-width:380px){#hs .r{gap:10px;padding-left:12px}#hs img{width:46px;height:46px}#hs h2{font-size:22px}#hs .t p{font-size:12.5px}#hs .go{padding:0 12px}#hs li svg{margin:0 6px}}
 @media(max-width:700px){html.hson #totop{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 14px)!important}html.hson #savednote{bottom:calc(var(--barh,46px) + var(--hsh,0px) + 16px)}html.hson body{padding-bottom:calc(56px + var(--hsh,0px))}}
 @media(prefers-reduced-motion:reduce){#hs{transition:none}}
+/* ===== the map's list: one block per place with its name once, under it the rows of the Agenda in a narrow column ===== */
+.pb{background:var(--card);border:1.5px solid var(--ink)}
+.pbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 12px 8px;border-bottom:1px solid #DDD6CA}
+.pbh .vlink{all:unset;cursor:pointer;font:700 15px/1.25 var(--body);color:#85502B;background:linear-gradient(transparent 70%,#EADFC8 70%);padding:0 3px;margin-left:-3px}.pbh .vlink:hover{color:var(--hred)}
+.pbh span{font:500 13px/1.3 var(--body);color:var(--soft);white-space:nowrap}
+.pb .hg{border:0;background:none}.mr .m:empty{display:none}
+@media(min-width:701px){
+  .evl.rw.mr{--tw:62px;--le:calc(var(--tw) + 120px);gap:10px;padding:10px}
+  .rw.mr .ev.st{grid-template-columns:70px minmax(0,1fr) auto auto;grid-template-areas:"t th th ib" "t m m ib" "t k pr pr" "t det det det";gap:0 8px;padding:10px 8px 11px 0}
+  .rw.mr .t{padding-left:18px;font-size:15px}.rw.mr .t.nw{padding-left:11px;font-size:17px}.rw.mr .t.wd,.rw.mr .t.wd.nw{padding-left:11px;font-size:12px}
+  .rw.mr .mid{display:contents}.rw.mr .th{grid-area:th}.rw.mr .m{grid-area:m}.rw.mr .det{grid-area:det}
+  .rw.mr .ev .tt,.rw.mr .ev:has(.tg) .tt{font-size:15px}.rw.mr .ev.st>:is(.k7,.pr){margin-top:6px}.rw.mr .ev .pr{text-align:right;font-size:13.5px;padding-right:8px;align-self:center}
+  .rw.mr .ev .tt::after{content:none}
+  .rw.mr .ev .tg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rw.mr .ev:has(.tg:focus-visible){outline:2px solid var(--hred);outline-offset:-2px}
+}
+/* ===== Cinema by time: one row per film, at its next showing ===== */
+.fw .ev.fm{grid-template-columns:76px 44px minmax(0,1fr) 150px 74px auto;grid-template-areas:"t fp mid k pr ib"}
+.fm .fp{grid-area:fp;display:block;width:44px;height:64px;margin-top:1px;overflow:hidden;align-self:start}
+.fm .fp :is(img,i){display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15)}.fm .fp i{filter:none;opacity:.5}
+.fm:hover .fp img,.fm.op .fp img{filter:none}
+.fm .tt{text-decoration:none}.fm .tt::after{content:none!important}
+.fm .thn{margin:2px 0 0;font:500 13px/1.45 var(--body);color:var(--soft)}.fm .thn span{white-space:nowrap}.fm .thn i{font-style:normal}
+.fm .thn a{color:var(--hred);font-weight:600;text-decoration:none}.fm .thn a:hover{text-decoration:underline}
+.fm .fl{margin:6px 0 4px;font:500 13px/1.45 var(--body);color:var(--soft)}.fm .det .bl{margin:4px 0 0}.fm .det .shows2{margin-top:6px}.fm .det .cin{grid-template-columns:170px 1fr}
+@media(min-width:701px) and (max-width:1000px){.fw .ev.fm{grid-template-columns:78px 44px minmax(0,1fr) 110px 60px auto}}
+#cinpicks:empty{display:none}
 /* ===== WIDE: the phone look (27 Dec 2026). Bigger and darker letters, white behind the words, rows from edge to edge with the time above the title.
    One block, only up to 700px: take it out and the phone looks as it did before. html:root gives it the weight to win from the rules above.
    The venue, film and About pages have their own short copy. ===== */
@@ -1364,6 +1359,15 @@ html:root :is(#view-agenda,#view-cin,#view-exh) .dayhead input[type=search]{widt
 html:root .dayhead:has(.clr:not([hidden])) .n{flex:0 0 100%}   /* with a filter on, the count gets a line of its own */
 html:root :is(#view-agenda,#view-cin,#view-exh)>.fbar{width:110px;margin:-51px 0 -46px auto;height:36px;position:relative;z-index:2}
 html:root :is(#view-agenda,#view-cin,#view-exh)>.fbar .s{display:none}
+/* the map from edge to edge, and films by time */
+html:root .mapwrap{margin-inline:-12px;border-bottom:0}html:root .mapwrap.mfull{margin:0}
+html:root .evl.rw.mr{margin-inline:0;gap:10px}
+html:root .pb{border-width:1.5px 0}html:root .pbh{padding-left:18px}html:root .pbh .vlink{font-size:16.5px;color:#74401D}html:root .pbh span{font-size:14.5px}
+html:root .fw .ev.fm{padding-left:82px;min-height:112px;box-sizing:border-box;align-content:flex-start}
+html:root .fm .fp{position:absolute;left:18px;top:12px;width:52px;height:78px}
+html:root .fm .thn{order:6;flex:0 0 100%;font-size:14.5px;line-height:1.4;color:#4A4541}
+html:root .rw .fm .det{order:7;margin-left:-64px;width:calc(100% + 64px);flex-basis:calc(100% + 64px)}
+html:root .fm .det .cin{grid-template-columns:1fr;gap:2px}
 }
 </style>
 <script src="app.js"></script>
@@ -1825,7 +1829,7 @@ function reread(){   // saved in another tab, on a film page or a venue page
   if(JSON.stringify([WANT,SEEN,PLACES])===was) return;
   updateWantCount(); const y=scrollY; OVER=overNow(); showTab(CUR); scrollTo(0,y);
 }
-const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) location.reload(); else{ reread(); tidy(true); } };
+const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) window.softLoad(); else{ reread(); tidy(true); } };
 /* What is over leaves the list by itself, also on a page left open: at once when you come back to it, otherwise when nobody has touched it for a minute. */
 let OVER="", TOUCHED=0;
 const overNow=()=>{ const n=clock(); let k=0; for(const l of [EVENTS,CIN]) for(const e of l) if((e.d===n.d||e.d===n.y)&&gone(e,e.c==="film")) k++; return n.d+k+CUR; };
@@ -1863,7 +1867,7 @@ const TTL={agenda:"Agenda",cin:"Cinema",exh:"Exhibitions",ade:"ADE",src:"Sources
 function hashNow(){
   const parts=[SLUG[CUR]];
   if(CUR==="agenda"){ if(state.n>1) parts.push(state.day,state.n+"-days"); else if(state.day!==todayIso) parts.push(state.day); if(state.view==="map") parts.push("map"); }
-  if(CUR==="cin"){ if(cinState.n>1) parts.push(cinState.day,cinState.n+"-days"); else if(cinState.day && cinState.day!==todayIso) parts.push(cinState.day); }
+  if(CUR==="cin"){ if(cinState.n>1) parts.push(cinState.day,cinState.n+"-days"); else if(cinState.day && cinState.day!==todayIso) parts.push(cinState.day); if(cinState.view) parts.push(cinState.view); }
   if(CUR==="exh" && exState.per) parts.push("venues");
   if(CUR==="ade" && adeState.day) parts.push(adeState.day);
   const f=filtersNow(CUR);
@@ -1949,7 +1953,7 @@ function applyHash(ev){
 
     const wke=seg.includes("weekend")?weekend():null, day=wke?wke[0]:seg.find(x=>/^\d{4}-\d\d-\d\d$/.test(x)), nd=wke?wke[1]:day?+(seg.find(x=>/^[23]-days$/.test(x))||"1")[0]:1;
     if(tab==="agenda"){ state.view=seg.includes("map")?"map":"list"; if(day||state.day!==todayIso) setDay(day||todayIso,true); state.n=nd; if(upcoming()) scrollDay("#days"); }
-    if(tab==="cin"){ cinState.day=day||""; cinState.n=nd; }
+    if(tab==="cin"){ cinState.day=day||""; cinState.n=nd; cinState.view=seg.includes("times")?"times":""; }
     if(tab==="exh") exState.per=seg.includes("venues")||seg.includes("map");
     if(tab==="ade" && day) adeState.day=day;
     if(tab==="ade" && $("#tab-ade").hidden){ showTab("agenda"); return; }
@@ -2186,6 +2190,7 @@ function setDay(k,later){   // later: the caller draws
 }
 const VIEW_ICONS = {
   wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h9v7H4zM16 4h4v7h-4zM4 14h5v6H4zM12 14h8v6h-8z"/></svg>',
+  times:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>',
   venues:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 9l9-5 9 5zM5 20h14M6 12v5M12 12v5M18 12v5"/></svg>',
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
@@ -2245,12 +2250,12 @@ function panelCounts(field){
 }
 const onPick = () => { const R=rDays(state); return e=>R.some(k=>onDay(e,k))||isStill(e); };   // is it on the picked days
 /* List or Map, at the right end of the heading (phones: the bar at the bottom) */
-/* List | Map | Saved: the same buttons in the same place on every tab. Films have no map. Saved holds everything you kept; List goes back to the tab you came from. */
+/* List | Map | Saved: the same buttons in the same place on every tab. Films have no map: Posters | Times | Saved. Saved holds everything you kept; List goes back to the tab you came from. */
 let BACK="agenda";
 function drawSw(){
   const box=document.querySelector(`#view-${CUR} .vsw`); if(!box) return;
-  const from=CUR==="mine"?BACK:CUR, now=CUR==="mine"?"mine":CUR==="agenda"?state.view:CUR==="exh"&&exState.per?"venues":"list";
-  const h=`<div class="viewsw" role="group" aria-label="View">${(from==="exh"?[["list","Wall"],["venues","Venues"],["mine","Saved"]]:[["list","List"],["map","Map"],["mine","Saved"]]).filter(([v])=>v!=="map"||from!=="cin").map(([v,l])=>`<button type="button" data-a="view.go" data-v="${v}" class="${now===v?"on":""}" aria-pressed="${now===v}">${VIEW_ICONS[from==="exh"&&v==="list"?"wall":v]}<span>${l}</span>${v==="mine"?`<em class="wantcnt">${WANT.length||""}</em>`:""}</button>`).join("")}</div>`;
+  const from=CUR==="mine"?BACK:CUR, now=CUR==="mine"?"mine":CUR==="agenda"?state.view:CUR==="exh"&&exState.per?"venues":CUR==="cin"&&cinState.view||"list";
+  const h=`<div class="viewsw" role="group" aria-label="View">${[...(from==="exh"?[["list","Wall"],["venues","Venues"]]:from==="cin"?[["list","Posters"],["times","Times"]]:[["list","List"],["map","Map"]]),["mine","Saved"]].map(([v,l])=>`<button type="button" data-a="view.go" data-v="${v}" class="${now===v?"on":""}" aria-pressed="${now===v}">${VIEW_ICONS[from!=="agenda"&&v==="list"?"wall":v]}<span>${l}</span>${v==="mine"?`<em class="wantcnt">${WANT.length||""}</em>`:""}</button>`).join("")}</div>`;
   if(box.__h!==h){ box.__h=h; box.innerHTML=h; }
 }
 let sliding=false;
@@ -2364,30 +2369,30 @@ function quietStyle(s){
 /* Amsterdam is small: with Near me on, every place gets its bike and walk time (straight line, bike 15 km/h, walk 5 km/h) */
 const kmTo=(a,b)=>{ const R=6371, r=Math.PI/180, dl=(b[0]-a[0])*r, dn=(b[1]-a[1])*r, x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
 const tripH=(la,lo,full)=>{ if(!MAPV.me) return ""; const k=kmTo(MAPV.me,[la,lo]), b=Math.max(1,Math.round(k/15*60)), w=Math.max(1,Math.round(k/5*60));
-  return full?`<span class="trip">${b} min by bike · ${w<60?w+" min walk":(k.toFixed(1)+" km")}</span>`:` · <span class="trip">${b} min bike</span>`; };
+  return full?`<span class="trip">${b} min by bike · ${w<60?w+" min walk":(k.toFixed(1)+" km")}</span>`:`<span class="trip">${b} min bike</span>`; };
 const phoneMap = () => innerWidth<=900;
 const mapHtml = id => `<div class="mapslot" data-id="${id}"></div>`;   // the map itself is kept and moved in here
-function mapOff(){ document.body.classList.remove("mapopen"); if(MV){ pulseOff(); MV.wasOn=document.contains(MV.wrap); MV.wrap.classList.remove("mfull"); } }   // called before every list render; drawMap turns full screen back on
+function mapOff(){ document.body.classList.remove("mapopen"); if(MV){ MV.wasOn=document.contains(MV.wrap); MV.wrap.classList.remove("mfull"); } }   // called before every list render; drawMap turns full screen back on
 /* "On now": started and not over (hoursOf), or starting within the next 2 hours */
 function nowCheck(){
-  const now=amsNow(), todayISO=iso(now), nowHM=pad(now.getHours())+":"+pad(now.getMinutes()), nowM=now.getHours()*60+now.getMinutes();
+  const now=amsNow(), todayISO=iso(now), nowM=now.getHours()*60+now.getMinutes();
   const at=e=>!e.h||e.d!==todayISO&&!stillOn(e)?null:[...hoursOf(e),nowM+(e.d===todayISO?0:1440)];
   const isNow=e=>{ const x=at(e); return !!x&&(x[0]<=x[2]&&x[2]<x[1]||x[0]>x[2]&&x[0]-x[2]<=120); };
-  const past=e=>e.d===todayISO&&!e.nd&&e.h&&e.h<nowHM&&!e.ed&&!isNow(e);
-  const isRun=e=>{ const x=at(e); return !!x&&x[0]<=x[2]&&x[2]<x[1]; };   // started and not over: these pulse
-  return {todayISO,isNow,isRun,past};
+  const isRun=e=>{ const x=at(e); return !!x&&x[0]<=x[2]&&x[2]<x[1]; };   // started and not over
+  const ran=e=>isRun(e)&&(e.d!==todayISO||nowM-minOf(e.h)>45);   // started more than three quarters of an hour ago: what still has to begin goes first
+  return {todayISO,isNow,ran};
 }
 function mapShell(){
   const wrap=document.createElement("div"); wrap.className="mapwrap";
   wrap.innerHTML=`<div class="mapbox"><div class="mapgl"></div><div class="mapctl"></div>
     <div class="mapzoom"><button type="button" class="mapbtn sq" data-m="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" class="mapbtn sq" data-m="out" aria-label="Zoom out" title="Zoom out">&minus;</button></div>
-    <div class="mapkey"></div><div class="mapmsg" hidden></div></div>
+    <div class="mapmsg" hidden></div></div>
     <aside class="mapside"><div class="msh"><i></i></div><div class="maplist"></div></aside>`;
   const q=s=>wrap.querySelector(s);
-  const m={wrap,box:q(".mapbox"),gl:q(".mapgl"),ctl:q(".mapctl"),key:q(".mapkey"),msg:q(".mapmsg"),side:q(".mapside"),list:q(".maplist"),
-    map:null,ready:false,failed:false,id:"",src:[],marks:[],focus:null,types:[],keyOpen:null};
+  const m={wrap,box:q(".mapbox"),gl:q(".mapgl"),ctl:q(".mapctl"),msg:q(".mapmsg"),side:q(".mapside"),list:q(".maplist"),
+    map:null,ready:false,failed:false,id:"",src:[],marks:[],focus:null};
   wrap.addEventListener("click",onMapBtn);
-  m.list.addEventListener("mouseover",e=>{ const li=e.target.closest("li[data-i]"); setHot(li?MV.marks[+li.dataset.i]:MV.focus); });
+  m.list.addEventListener("mouseover",e=>{ const p=e.target.closest(".pb"); setHot(p?MV.marks[+p.dataset.i]:MV.focus); });
   m.list.addEventListener("mouseleave",()=>setHot(MV.focus));
   m.box.addEventListener("pointerdown",()=>{ if(MV.map) MV.map.scrollZoom.enable(); },{once:true});
   m.box.addEventListener("wheel",e=>{ if(e.ctrlKey&&MV.map) MV.map.scrollZoom.enable(); },{capture:true,passive:true});   // a trackpad pinch zooms the map at once   // the wheel scrolls the page until you click the map
@@ -2402,7 +2407,7 @@ function drawMap(list,id="map"){
   slot.replaceWith(MV.wrap);
   if(MAPV.full) setFull(true);
   fitPhone(!MV.wasOn||switched); MV.wasOn=true;
-  marksFrom(); drawCtl(); drawKey();
+  marksFrom(); drawCtl();
   if(switched){ MV.focus=null; if(phoneMap()) setSheet(0,false); }
   else if(MV.focus){ const f=MV.marks.find(x=>x.full===MV.focus.full&&x.la===MV.focus.la); MV.focus=f||null; }
   if(MV.ready){ MV.map.resize(); pushData(); if(switched) goView(target); if(MV.focus) showVenue(MV.focus,true,true); else follow(); return; }
@@ -2415,9 +2420,9 @@ function drawMap(list,id="map"){
     MV.msg.textContent=err==="nowebgl"?"This browser can't draw the map. Everything with a place is in the list.":"The map could not load. Check your connection. Everything with a place is in the list.";
     MV.wrap.classList.add("nogl"); follow(); });
 }
-/* one pin per place: colour of the type with most events there, count inside, a ring for on now */
+/* one pin per place: a label with the time of what starts next, in the colour of its type; the colour of the type with most events there for the dot */
 function marksFrom(){
-  const {todayISO,isNow,isRun}=nowCheck();
+  const {todayISO,isNow,ran}=nowCheck(), key=e=>(ran(e)?"9":"0")+nightH(e);
   const hasToday=MV.src.some(e=>e.d===todayISO&&e.h&&!e.ed); MV.hasToday=hasToday; if(!hasToday) MAPV.now=false;
   const ws=WS();
   const groups=new Map();
@@ -2427,64 +2432,54 @@ function marksFrom(){
     evs.sort((a,b)=>nightH(a).localeCompare(nightH(b)));
     const cnt={}; evs.forEach(e=>{const c=tagFor(e)[1]; cnt[c]=(cnt[c]||0)+1;});
     const col=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-    const ring=evs.some(isNow);
-    const mine=evs.some(e=>ws.has(wkey(e)));
-    return {i,la,lo,evs,venue:evs[0].v.split(" · ")[0],full:evs[0].v,col,ar:evs[0].ar,ring,mine,now:evs.some(isRun)};
+    const mine=evs.some(e=>ws.has(wkey(e))), nx=evs.find(e=>e.h&&!ran(e)), word=nx?nx.h:evs.some(ran)?say("now"):evs.some(e=>e.ad)?say("all day"):"";
+    const tag=word&&["tg",word,evs.length-1,nx?tagFor(nx)[1]:col,mine?1:""].join("|"), ord=(mine?0:1e4)+(nx?+nightH(nx).replace(":",""):5e3);   // where labels don't all fit, what you saved and what starts first keeps its label, the rest are dots
+    return {i,la,lo,evs,venue:evs[0].v.split(" · ")[0],full:evs[0].v,col,ar:evs[0].ar,mine,first:evs.map(key).sort()[0],tag,ord};
   });
   MV.noLoc=MV.src.length-MV.src.filter(e=>e.la).length;
 }
-const pinR = n => n>9?18:n>1?15:12;
 const geo = list => ({type:"FeatureCollection",features:list.map(x=>({type:"Feature",id:x.i,geometry:{type:"Point",coordinates:[x.lo,x.la]},
-  properties:{i:x.i,n:x.evs.length,r:pinR(x.evs.length),col:x.col,ring:x.ring?1:0,now:x.now?1:0,mine:x.mine?1:0,name:x.venue}}))});
-function pushData(){ if(!MV.ready) return; MV.map.getSource("ev").setData(geo(MV.marks)); setHot(MV.focus); pulse(); }
-/* Clusters: a ring that shows the mix of types inside (like a tiny pie chart), black centre, count in Anton.
+  properties:{i:x.i,n:x.evs.length,col:x.col,mine:x.mine?1:0,tag:x.tag,ord:x.ord}}))});
+function pushData(){ if(!MV.ready) return; MV.map.getSource("ev").setData(geo(MV.marks)); setHot(MV.focus); }
+/* Clusters: white with a thin ring that shows the mix of types inside (like a tiny pie chart), count in Anton.
    Drawn once per look as a picture and handed to the map engine, so they cost nothing while you drag. */
 const mapPal = () => [...new Set([...CATS.map(c=>c[2]),...EX_SUBJ.map(x=>x[1]),...Object.values(ADE_KIND_COL),KIDS[1],"#8A857F","#55524F"])];
 function cluImg(id){   // id: cl|<count>|<count per palette colour>
   const [,n,ks]=id.split("|"), N=+n, k=ks.split(",").map(Number), pal=MV.pal;
-  const sz=N>50?50:N>15?44:38, r=sz/2, W=sz+8, pr=2, cx=W/2;
+  const r=N>50?21:N>15?18:15.5, W=2*r+8, pr=2, cx=W/2;
   const c=document.createElement("canvas"); c.width=c.height=W*pr; const g=c.getContext("2d"); g.scale(pr,pr);
-  const disc=(rad,col)=>{ g.beginPath(); g.arc(cx,cx,rad,0,Math.PI*2); g.fillStyle=col; g.fill(); };
-  disc(r+3.5,"#151213"); disc(r+2,"#FDFCFA");
+  const disc=(rad,col)=>{ g.beginPath(); g.arc(cx,cx,rad,0,7); g.fillStyle=col; g.fill(); };
+  g.shadowColor="rgba(60,48,40,.35)"; g.shadowBlur=4; g.shadowOffsetY=1; disc(r+1.5,"#FDFCFA"); g.shadowColor="transparent";
   const parts=k.map((v,i)=>[v,pal[i]]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]), rest=N-parts.reduce((a,x)=>a+x[0],0);
   if(rest>0||!parts.length) parts.push([Math.max(rest,1),"#8A857F"]);
   const tot=parts.reduce((a,x)=>a+x[0],0); let a=-Math.PI/2;
   for(const [v,col] of parts){ const b=a+v/tot*Math.PI*2; g.beginPath(); g.moveTo(cx,cx); g.arc(cx,cx,r,a,b); g.closePath(); g.fillStyle=col; g.fill(); a=b; }
-  disc(r-5,"#151213");
-  g.fillStyle="#fff"; g.font="400 16px Anton,Impact,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(n,cx,cx+1);
+  disc(r-3.6,"#FDFCFA");
+  g.fillStyle="#423B37"; g.font="400 15px Anton,Impact,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(n,cx,cx+1);
   return g.getImageData(0,0,W*pr,W*pr);
 }
-/* Started and still on (Agenda): a red ring pulses out from the pin; starting within 2 hours only gets the still ring, like the old map. Only redraws while it moves (about 30 times a second,
-   1.3 s of every 1.8 s); stops when the map closes, the day has nothing on now, or the phone asks for less motion. */
-function pulse(){
-  if(!MV||!MV.ready) return;
-  const want=MV.id==="map"&&MV.marks.some(x=>x.now)&&document.contains(MV.wrap)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!want){ pulseOff(); return; }
-  if(MV.pulse) return;
-  let last=0, rest=false;
-  const step=t=>{
-    if(!MV.ready||!document.contains(MV.wrap)){ pulseOff(); return; }
-    MV.pulse=requestAnimationFrame(step); if(t-last<33) return; last=t;
-    const q=Math.min(((t%1800)/1800)/.7,1); if(q>=1&&rest) return; rest=q>=1;
-    MV.map.setPaintProperty("pin-pulse","circle-stroke-width",12*(1-(1-q)*(1-q)));
-    MV.map.setPaintProperty("pin-pulse","circle-stroke-opacity",.7*(1-q));
-  };
-  MV.pulse=requestAnimationFrame(step);
+function tagImg(id){   // id: tg|<time or word>|<how many more>|<colour>|<1 when saved>, with |hot for the chosen place. A row of the list in small: the bar in the type's colour, the time in red.
+  const [,t,n,col,mine,hot]=id.split("|"), pr=3, h=22, m=3, more=+n?"+"+n:"", F="400 13.5px Anton,Impact,sans-serif", f="600 10.5px Archivo,system-ui,sans-serif", c=document.createElement("canvas"); let g=c.getContext("2d");
+  g.font=F; g.letterSpacing=".3px"; const w1=g.measureText(t).width; g.font=f; g.letterSpacing="0px"; const w2=more?g.measureText(more).width+4:0, w=Math.ceil(16+w1+w2+(mine?12:0));
+  c.width=(w+2*m)*pr; c.height=(h+2*m)*pr; g=c.getContext("2d"); g.scale(pr,pr);
+  g.shadowColor="rgba(60,48,40,.4)"; g.shadowBlur=3*pr; g.shadowOffsetY=pr; g.fillStyle=hot?"#C23A35":"#FDFCFA"; g.fillRect(m,m,w,h); g.shadowColor="transparent";
+  g.strokeStyle=hot?"#C23A35":"#8A8279"; g.lineWidth=1; g.strokeRect(m+.5,m+.5,w-1,h-1); if(!hot){ g.fillStyle=col; g.fillRect(m,m,4,h); }
+  g.textBaseline="middle"; g.font=F; g.letterSpacing=".3px"; g.fillStyle=hot?"#fff":/\d/.test(t)?"#C23A35":"#6F6860"; g.fillText(t,m+10,m+h/2+1);
+  g.font=f; g.letterSpacing="0px"; g.fillStyle=hot?"#fff":"#6F6860"; if(more) g.fillText(more,m+14+w1,m+h/2+.5);
+  if(mine){ const x=m+w-14, y=m+5.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+8,y); g.lineTo(x+8,y+11); g.lineTo(x+4,y+8); g.lineTo(x,y+11); g.closePath(); g.fillStyle=hot?"#fff":"#C23A35"; g.fill(); }
+  return g.getImageData(0,0,c.width,c.height);
 }
-function pulseOff(){ if(!MV||!MV.pulse) return; cancelAnimationFrame(MV.pulse); MV.pulse=0; if(MV.ready) MV.map.setPaintProperty("pin-pulse","circle-stroke-opacity",0); }
 function makeMap(style){
-  const font=(style.layers.find(l=>/bold/i.test(String((l.layout||{})["text-font"])))||style.layers.find(l=>(l.layout||{})["text-font"])||{layout:{}}).layout["text-font"]||["Noto Sans Bold"];
   const v=MAPV.view[MV.id];
   const map=MV.map=new maplibregl.Map({container:MV.gl,style,maxBounds:AMS_MAX,minZoom:9,maxZoom:18,
     ...(v?{center:v.c,zoom:v.z}:{bounds:AMS_FIT,fitBoundsOptions:{padding:fitPad()}}),
     attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,renderWorldCopies:false,fadeDuration:150});
   map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); map.scrollZoom.disable();
   map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
-  map.on("styleimagemissing",e=>{ if(e.id.startsWith("cl|")&&!map.hasImage(e.id)) map.addImage(e.id,cluImg(e.id),{pixelRatio:2}); });
+  map.on("styleimagemissing",e=>{ if(e.id.startsWith("cl|")&&!map.hasImage(e.id)) map.addImage(e.id,cluImg(e.id),{pixelRatio:2}); if(e.id.startsWith("tg|")&&!map.hasImage(e.id)) map.addImage(e.id,tagImg(e.id),{pixelRatio:3}); });
   map.on("load",()=>{
-    const R=["get","r"];
     MV.pal=mapPal();
-    map.addSource("ev",{type:"geojson",data:geo([]),cluster:true,clusterMaxZoom:13,clusterRadius:40,
+    map.addSource("ev",{type:"geojson",data:geo([]),cluster:true,clusterMaxZoom:11,clusterRadius:40,
       clusterProperties:{n:["+",["get","n"]],...Object.fromEntries(MV.pal.map((c,i)=>["k"+i,["+",["case",["==",["get","col"],c],["get","n"],0]]]))}});
     map.addSource("hot",{type:"geojson",data:geo([])});
     map.addSource("me",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
@@ -2492,16 +2487,12 @@ function makeMap(style){
     const pins=["!",["has","point_count"]];
     const cluId=["concat","cl|",["to-string",["get","n"]],"|",...MV.pal.flatMap((c,i)=>i?[",",["to-string",["get","k"+i]]]:[["to-string",["get","k0"]]])];
     map.addLayer({id:"clu",type:"symbol",source:"ev",filter:["has","point_count"],layout:{"icon-image":cluId,"icon-allow-overlap":true,"icon-ignore-placement":true,"symbol-sort-key":["get","n"]}});
-    map.addLayer({id:"pin-sh",type:"circle",source:"ev",filter:pins,paint:{"circle-radius":["+",R,2],"circle-color":"rgba(21,18,19,.45)","circle-translate":[1,2]}});
-    map.addLayer({id:"pin-pulse",type:"circle",source:"ev",filter:["all",pins,["==",["get","now"],1]],paint:{"circle-radius":["+",R,4],"circle-color":"rgba(0,0,0,0)","circle-stroke-color":"#C23A35","circle-stroke-width":0,"circle-stroke-opacity":0}});
-    map.addLayer({id:"pin-ring",type:"circle",source:"ev",filter:["all",pins,["==",["get","ring"],1]],paint:{"circle-radius":["+",R,4],"circle-color":"#FDFCFA","circle-stroke-width":2.5,"circle-stroke-color":"#C23A35"}});
-    map.addLayer({id:"pin",type:"circle",source:"ev",filter:pins,layout:{"circle-sort-key":["get","n"]},paint:{"circle-radius":R,"circle-color":["get","col"],"circle-stroke-width":2,"circle-stroke-color":"#FDFCFA"}});
-    map.addLayer({id:"pin-n",type:"symbol",source:"ev",filter:["all",pins,[">",["get","n"],1]],layout:{"text-field":["to-string",["get","n"]],"text-font":font,"text-size":12,"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":"#fff"}});
-    map.addLayer({id:"hot-ring",type:"circle",source:"hot",paint:{"circle-radius":["+",["*",R,1.3],3.5],"circle-color":"#FDFCFA","circle-stroke-width":2.5,"circle-stroke-color":"#151213"}});
-    map.addLayer({id:"hot",type:"circle",source:"hot",paint:{"circle-radius":["*",R,1.3],"circle-color":["get","col"]}});
-    map.addLayer({id:"hot-n",type:"symbol",source:"hot",filter:[">",["get","n"],1],layout:{"text-field":["to-string",["get","n"]],"text-font":font,"text-size":14,"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":"#fff"}});
-    map.addLayer({id:"pin-mine",type:"symbol",source:"ev",filter:["all",pins,["==",["get","mine"],1]],layout:{"icon-image":"mine","icon-anchor":"bottom-left",
-      "icon-offset":["match",["get","r"],12,["literal",[6,-6]],15,["literal",[8,-8]],["literal",[10,-10]]],"icon-allow-overlap":true,"icon-ignore-placement":true}});   // a bookmark on the pin's top right
+    map.addLayer({id:"pin-sh",type:"circle",source:"ev",filter:pins,paint:{"circle-radius":10,"circle-color":"rgba(60,48,40,.28)","circle-translate":[1,2]}});
+    map.addLayer({id:"pin",type:"circle",source:"ev",filter:pins,layout:{"circle-sort-key":["get","n"]},paint:{"circle-radius":8,"circle-color":["get","col"],"circle-stroke-width":2,"circle-stroke-color":"#FDFCFA"}});
+    map.addLayer({id:"pin-mine",type:"symbol",source:"ev",filter:["all",pins,["==",["get","mine"],1],["==",["get","tag"],""]],layout:{"icon-image":"mine","icon-anchor":"bottom-left","icon-offset":[5,-5],"icon-allow-overlap":true,"icon-ignore-placement":true}});   // no label: a bookmark on the dot's top right
+    map.addLayer({id:"tag",type:"symbol",source:"ev",filter:["all",pins,["!=",["get","tag"],""]],layout:{"icon-image":["get","tag"],"icon-padding":3,"symbol-sort-key":["get","ord"]}});
+    map.addLayer({id:"hot",type:"circle",source:"hot",filter:["==",["get","tag"],""],paint:{"circle-radius":10,"circle-color":["get","col"],"circle-stroke-width":3,"circle-stroke-color":"#C23A35"}});
+    map.addLayer({id:"hot-tag",type:"symbol",source:"hot",filter:["!=",["get","tag"],""],layout:{"icon-image":["concat",["get","tag"],"|hot"],"icon-allow-overlap":true,"icon-ignore-placement":true}});
     map.addLayer({id:"me",type:"circle",source:"me",paint:{"circle-radius":7,"circle-color":"#2F6FDE","circle-stroke-width":3,"circle-stroke-color":"#fff"}});
     MV.ready=true; pushData(); meData(); if(MV.focus) showVenue(MV.focus,true,true); else follow();
     map.once("idle",()=>{ MV.tReady=performance.now()-MV.t0; const a=MV.gl.querySelector(".maplibregl-ctrl-attrib"); if(a) a.classList.remove("maplibregl-compact-show"); });
@@ -2518,11 +2509,11 @@ function makeMap(style){
 /* the nearest pin or cluster around a tap, so small pins are easy to hit with a finger */
 function pickAt(p,r){
   if(!MV.ready) return null;
-  const fs=MV.map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["pin","clu"]}); if(!fs.length) return null;
+  const fs=MV.map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["tag","pin","clu"]}); if(!fs.length) return null;
   const d=f=>{ const q=MV.map.project(f.geometry.coordinates); return (q.x-p.x)**2+(q.y-p.y)**2; };
   return fs.sort((a,b)=>d(a)-d(b))[0];
 }
-function bookmarkImg(){   // the My list bookmark, drawn once
+function bookmarkImg(){   // the bookmark of Saved, drawn once
   const w=24,h=30,c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d");
   g.beginPath(); g.moveTo(3,2); g.lineTo(21,2); g.lineTo(21,28); g.lineTo(12,21); g.lineTo(3,28); g.closePath();
   g.fillStyle="#151213"; g.fill(); g.lineWidth=3; g.strokeStyle="#FDFCFA"; g.stroke(); g.fill();
@@ -2546,26 +2537,9 @@ addEventListener("resize",()=>{ if(MV&&document.contains(MV.wrap)){ fitPhone(); 
 function drawCtl(){
   MV.ctl.innerHTML=`<button type="button" class="mapbtn" data-m="near" title="Show where I am"><i class="ico me"></i>Near me</button>`+(MV.hasToday?`<button type="button" class="mapbtn${MAPV.now?" on":""}" data-m="now" title="Only what is on now or starts within 2 hours"><i class="ico dot"></i>On now</button>`:"")+`<button type="button" class="mapbtn sq" data-m="full" aria-label="Full screen" title="Full screen">${MAPV.full?"&times;":"&#x26F6;"}</button>`;
 }
-/* colour key: tap a type to hide or show its pins. */
-/* The key is the page's own filter, Type. Same chips and actions, so a chip
-   switched off here is off in the filter above and the other way round. Only types with a colour on the map are shown. */
-function keyTypes(){
-  const ts=TYPES.filter(t=>lastKc?lastKc[t[0]]:PRES.has(t[0]));
-  return {a:"ag.cat",all:"ag.catall",list:ts.map(t=>[t[0],t[1],t[2],state.cats.has(t[0])]),allOn:CATS.filter(c=>PRES.has(c[0])).every(c=>state.cats.has(c[0]))};
-}
-function drawKey(){
-  const k=MV.key, T=keyTypes(), types=T.list;
-  if(types.length<2){ k.hidden=true; return; } k.hidden=false;
-  if(MV.keyOpen===null) MV.keyOpen=!phoneMap()||!T.allOn;
-  const open=MV.keyOpen;
-  k.classList.toggle("shut",!open);
-  k.innerHTML=`<button type="button" class="kt" data-m="key" aria-expanded="${open}">${open?"Hide key":`Key ${types.filter(t=>t[3]).slice(0,6).map(t=>`<i style="background:${t[2]}"></i>`).join("")}`}</button>`+
-    (open?types.map(([v,n,c,on])=>`<button type="button" class="chip${on?" on":""}" style="--c:${c}" data-a="${T.a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(n)}</button>`).join("")+allNoneH(T.all,T.allOn):"");
-}
 /* the list follows what is in view (on phones: the part of the map above the sheet's strip) */
 function follow(){
   if(!MV) return;
-  const {isNow,past}=nowCheck();
   let vis=MV.marks;
   if(MV.ready){
     const m=MV.map, c=m.getCanvas(), h=c.clientHeight-(phoneMap()?peekH():0), w=c.clientWidth;
@@ -2573,27 +2547,23 @@ function follow(){
     const n=Math.max(a.lat,b.lat), s=Math.min(a.lat,b.lat), wl=Math.min(a.lng,b.lng), el=Math.max(a.lng,b.lng);
     vis=MV.marks.filter(x=>x.la<=n&&x.la>=s&&x.lo>=wl&&x.lo<=el);
   }
-  const rows=[]; vis.forEach(x=>x.evs.forEach(e=>rows.push({e,x})));
-  rows.sort((a,b)=>nightH(a.e).localeCompare(nightH(b.e)));
-  if(MAPV.me&&MAPV.near) rows.sort((a,b)=>kmTo(MAPV.me,[a.x.la,a.x.lo])-kmTo(MAPV.me,[b.x.la,b.x.lo]));
-  const noun=rows.length===1?"event":"events", ws=WS();
-  const tm=e=>e.h||(span(e)?`<small>until</small>${fmt(e.ed)}`:"–");
-  const typeWord=e=>{ const [t,c]=tagFor(e); return t?`<span class="mty" style="color:${deep(c)}">${esc(t)}</span> · `:""; };
-  MV.list.innerHTML=`<div class="mlh"><b>${rows.length}</b> ${noun} ${MV.ready?"in view":"with a place"}${MAPV.now?" · on now or soon":""}${MAPV.me?`<span class="mls"><button type="button" data-m="sort" data-v="time" class="${MAPV.near?"":"on"}">By time</button><button type="button" data-m="sort" data-v="near" class="${MAPV.near?"on":""}">Nearest first</button></span>`:""}${MV.noLoc&&!MAPV.now?`<small>${MV.noLoc} without a place are only in the list view</small>`:""}</div>`+
-    (rows.length?`<ul>${rows.slice(0,120).map(r=>{ const [pt]=priceBits(r.e); const mine=ws.has(wkey(r.e)); return `<li data-i="${r.x.i}" class="${isNow(r.e)?"now":past(r.e)?"past":""}"><b>${tm(r.e)}</b><span><a href="${esc(r.e.u||"#")}" target="_blank" rel="noopener">${mine?'<i class="bm" title="Saved"></i>':""}${esc(r.e.t)}</a><small>${typeWord(r.e)}<button type="button" class="mv" data-m="venue">${esc(r.x.venue)}</button>${tripH(r.x.la,r.x.lo)}${pt?` · ${esc(pt)}`:""}</small></span></li>`; }).join("")}</ul>${rows.length>120?`<div class="mlh"><small>Zoom in to see the rest.</small></div>`:""}`
-    :`<div class="mlh"><small>${MAPV.now?"Nothing on right now in this part of the map.":"Nothing in this part of the map. Zoom out or move it."}</small></div>`);
+  const near=MAPV.me&&MAPV.near, far=x=>kmTo(MAPV.me,[x.la,x.lo]), n=vis.reduce((a,x)=>a+x.evs.length,0), MAX=60;
+  vis=[...vis].sort((a,b)=>near?far(a)-far(b):a.first.localeCompare(b.first));
+  VISIBLE=[];
+  const sort=MAPV.me?`<span class="mls"><button type="button" data-m="sort" data-v="near" aria-pressed="${!!near}">Nearest first</button><button type="button" data-m="sort" data-v="time" aria-pressed="${!near}">By time</button></span>`:"";
+  const foot=[vis.length>MAX&&"<span>Zoom in to see the rest.</span>",MV.noLoc&&!MAPV.now&&`<span>${MV.noLoc} without a place ${MV.noLoc===1?"is":"are"} only in the list view</span>`].filter(Boolean).join("<br>");
+  MV.list.innerHTML=`<div class="mlh"><span><b>${n}</b> ${n===1?"event":"events"} ${MV.ready?"in view":"with a place"}${MAPV.now?" · on now or soon":""}</span>${sort}</div>`+
+    (n?`<div class="evl rw mr plb" role="list">${vis.slice(0,MAX).map(placeH).join("")}</div>`:`<p class="mle">${MAPV.now?"Nothing on right now in this part of the map.":"Nothing in this part of the map. Zoom out or move it."}</p>`)+(foot?`<p class="mle">${foot}</p>`:"");
   if(phoneMap()) requestAnimationFrame(()=>setSheet(MAPV.sheet,false));
 }
+const placeRows = x => blockH(x.evs.map(e=>{ const r=eventRow(e); r.m=r.m.slice(2); return r; }));   // the rows of the Agenda, without the venue and area: those stand above them
+const placeH = x => `<div class="pb" data-i="${x.i}"><div class="pbh"><button type="button" class="vlink" data-m="venue">${esc(x.venue)}</button><span>${tripH(x.la,x.lo)||esc(x.ar||"")}</span></div>${placeRows(x)}</div>`;
 function cardHtml(x){
-  const {isNow,past}=nowCheck(), ws=WS();
-  const tm=e=>e.h||(span(e)?`<small>until</small>${fmt(e.ed)}`:"–");
-  const route=`https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}`;
-  return `<div class="vcard"><div class="vch"><button type="button" class="vback" data-m="back" aria-label="Back to the list">&larr; All in view</button></div>
-    <a class="vcn" href="venue.html#${encodeURIComponent(x.full)}">${esc(x.venue)}</a>
-    <div class="vcm">${tripH(x.la,x.lo,true)}${x.ar?`${esc(x.ar)} · `:""}${x.evs.length} ${x.evs.length===1?"event":"events"}</div>
-    <ul class="vcl">${x.evs.map(e=>{ const [pt]=priceBits(e), [t,c]=tagFor(e), mine=ws.has(wkey(e));
-      return `<li class="${isNow(e)?"now":past(e)?"past":""}"><b>${tm(e)}</b><span><a href="${esc(e.u||"#")}" target="_blank" rel="noopener">${mine?'<i class="bm" title="Saved"></i>':""}${esc(e.t)}</a><small>${t?`<span class="mty" style="color:${deep(c)}">${esc(t)}</span>`:""}${pt?` · ${esc(pt)}`:""}${isNow(e)?' · <em>on now</em>':""}</small></span></li>`; }).join("")}</ul>
-    <div class="vcf"><a href="venue.html#${encodeURIComponent(x.full)}">Venue page</a><a href="${route}" target="_blank" rel="noopener">Directions &#8599;</a></div></div>`;
+  VISIBLE=[]; const page=`venue.html#${encodeURIComponent(x.full)}`;
+  return `<div class="vcard"><div class="mlh"><button type="button" class="vback" data-m="back" aria-label="Back to the list">&larr; All in view</button></div>
+    <div class="vct"><a class="vcn" href="${page}">${esc(x.venue)}</a><p>${[x.ar&&esc(x.ar),tripH(x.la,x.lo,true)].filter(Boolean).join(" · ")}</p>
+    <p class="vcf"><a href="${page}">Venue page</a><a href="https://www.google.com/maps/dir/?api=1&destination=${x.la},${x.lo}" target="_blank" rel="noopener">Directions &#8599;</a></p></div>
+    <div class="evl rw mr" role="list">${placeRows(x)}</div></div>`;
 }
 function showVenue(x,fromPin,quiet){
   MV.focus=x; setHot(x);
@@ -2623,20 +2593,19 @@ function onMapBtn(ev){
       if(map) nearFit(ll);
       if(MV.focus) showVenue(MV.focus,true); else follow(); },
       ()=>nearTxt("Location off"),{timeout:8000,maximumAge:60000}); }
-  if(k==="now"){ MAPV.now=!MAPV.now; marksFrom(); drawCtl(); drawKey(); pushData(); if(MV.focus) back();
+  if(k==="now"){ MAPV.now=!MAPV.now; marksFrom(); drawCtl(); pushData(); if(MV.focus) back();
     if(MAPV.now&&MV.marks.length&&map){ const lo=MV.marks.map(x=>x.lo), la=MV.marks.map(x=>x.la); map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:60,left:40,right:40,bottom:phoneMap()?peekH()+30:40},maxZoom:15,duration:600}); }
     follow(); }
   if(k==="full") setFull(!MAPV.full);
   if(k==="in"&&map) map.zoomIn(); if(k==="out"&&map) map.zoomOut();
-  if(k==="key"){ MV.keyOpen=!MV.keyOpen; drawKey(); }
   if(k==="sort"){ MAPV.near=b.dataset.v==="near"; follow(); }
   if(k==="back") back();
-  if(k==="venue"){ const li=b.closest("li[data-i]"), x=li&&MV.marks[+li.dataset.i]; if(x) showVenue(x,false); }
+  if(k==="venue"){ const p=b.closest(".pb"), x=p&&MV.marks[+p.dataset.i]; if(x) showVenue(x,false); }
 }
 /* start loading the map engine as soon as someone reaches for a Map button, so it is ready sooner */
 ["pointerover","touchstart"].forEach(t=>document.addEventListener(t,e=>{ if(e.target.closest&&e.target.closest('[data-v="map"]')) loadGL().catch(()=>{}); },{passive:true}));
 /* ---- phone sheet: three heights (strip, half, full). It follows the finger and snaps to the nearest. ---- */
-function peekH(){ if(!MV) return 120; const l=MV.list.querySelector(".mlh"), r=MV.list.querySelector("li"); return Math.min(170,22+(l?l.offsetHeight:44)+(r&&!MV.focus?r.offsetHeight:MV.focus?60:0)); }
+function peekH(){ if(!MV) return 120; const l=MV.list.querySelector(".mlh"), h=MV.list.querySelector(".pbh"), r=MV.list.querySelector(".pb .ev"); return Math.min(215,22+(l?l.offsetHeight:44)+(MV.focus?60:r?h.offsetHeight+r.offsetHeight+2:0)); }
 function snapHs(){ const H=MV.box.clientHeight; return [peekH(),Math.round(H*.52),H-48]; }
 function setSheet(k,anim=true){
   if(!MV) return; MAPV.sheet=k; const s=MV.side;
@@ -2756,7 +2725,7 @@ const gOf=e=>{ const g=new Set([...((e.qr||isQueer(e))?["Queer"]:[]),...(e.gn||[
 const cinSaved = load("cin-prefs",{});
 const passSay = names => few(new Set([...cinState.cv].map(k=>CPASS[k].n)),"passes",names);
 const saveCin = () => { const off=cinState.gn?cinGenres().filter(g=>!cinState.gn.has(g)):[]; put("cin-prefs",{off,kind:cinState.kind,venues:[...cinState.venues],areas:[...cinState.areas],cv:[...cinState.cv],en:cinState.en}); };
-const cinState = {day:"", q:"", kind:["independent","mainstream"].includes(cinSaved.kind)?cinSaved.kind:"all", venues:new Set(), areas:new Set((cinSaved.areas||[]).filter(a=>AREAS.includes(a))), cv:new Set([cinSaved.cv||[]].flat().filter(k=>Object.hasOwn(CPASS,k))), en:!!cinSaved.en, gn:null, tfrom:0, panel:"", open:new Set(), exp:new Set()};
+const cinState = {day:"", view:"", q:"", kind:["independent","mainstream"].includes(cinSaved.kind)?cinSaved.kind:"all", venues:new Set(), areas:new Set((cinSaved.areas||[]).filter(a=>AREAS.includes(a))), cv:new Set([cinSaved.cv||[]].flat().filter(k=>Object.hasOwn(CPASS,k))), en:!!cinSaved.en, gn:null, tfrom:0, panel:"", open:new Set(), exp:new Set()};
 function cinGenres(){   // the ten most common genres, with Queer always included when there is any
   const gc={}; CIN.forEach(e=>gOf(e).forEach(g=>gc[g]=(gc[g]||0)+1));
   const top=Object.keys(gc).filter(g=>g!=="Queer").sort((a,b)=>gc[b]-gc[a]).slice(0,gc.Queer?9:10);
@@ -2868,6 +2837,20 @@ function zineH(arr){
   }
   return `${head}<div><div class="zbar">${ord}</div><div class="zgrid">${arr.map(filmZine).join("")}</div></div>`;   // arr is already in start-time order
 }
+/* By time: one row per film, at its next showing, with the two after that. The posters stay the first view. */
+const langB = e => e.dub?'<span class="nl" title="Dubbed into Dutch">NL dub</span>':e.nl?'<span class="nl" title="In Dutch, or with only Dutch subtitles">NL</span>':(e.sb||[]).includes("en")&&!(e.lg||[]).includes("en")?'<span class="nl" title="English subtitles">EN subs</span>':"";
+function filmRow(f,prev){
+  const {gs,line}=factsOf(f), info=FI[f.k]||{}, e=nextOf(f)||f.s[0], tc=GCOL[gs[0]]||"#8A857F", rest=f.s.filter(x=>x!==e), [pt,,pc]=priceBits(e), sv=WS().has("film|"+f.k), at=e.h||"No time", name=v=>shortV(v).split(" · ")[0];
+  const had=cinState.exp.has(f.k); cinState.exp.add(f.k); const sh=showsH(f); if(!had) cinState.exp.delete(f.k);   // opened: every cinema
+  const then=rest.slice(0,2).map(x=>`<span><a href="${esc(x.u||"#")}" target="_blank" rel="noopener">${x.h?tmC(x):"No time"}</a>${x.v===e.v?"":" "+esc(name(x.v))}</span>`).join(", ");
+  return named(`<div role="listitem" class="ev st fm" data-k="${esc(f.k)}" style="--tc:${tc};--td:${deep(tc)}"><div class="t${at!==prev?" nw":""}${e.h?"":" wd"}">${at}${f.du?`<small>${f.du} min</small>`:""}</div><a class="fp" href="${filmUrl(f.k)}" tabindex="-1" aria-hidden="true">${info.ps?`<img loading="lazy" decoding="async" src="${esc(imgUrl(info.ps,120))}" alt="">`:`<i style="background:${tc}"></i>`}</a><div class="mid"><div class="th"><a class="tt" href="${filmUrl(f.k)}">${esc(f.t)}</a></div><div class="m">${e.v?`<span><a class="vlink" href="venue.html#${encodeURIComponent(e.v)}">${esc(name(e.v))}</a></span>`:""}${e.ar?`<span>${areaLink(e.ar,"cin.pickarea")}</span>`:""}</div>${then?`<p class="thn"><i>then</i> ${then}${rest.length>2?`, <i>${rest.length-2} more</i>`:""}</p>`:""}<div class="det" hidden>${info.sy?`<p class="bl">${esc(sent(info.sy))}</p>`:""}<p class="fl">${[esc(line),f.dr&&esc(f.dr),f.rt&&`<span>rated ${f.rt}</span>`].filter(Boolean).join(" · ")}</p>${sh}</div></div><div class="k7">${tyH(gs[0]||"Film")}${langB(e)}</div><div class="pr${pc}">${pt?esc(pt):""}</div><span class="xacts"><button type="button" class="ib bmf${sv?" saved":""}" data-a="my.film" data-v="${esc(f.k)}" data-t="${esc(f.t)}" aria-pressed="${sv}" title="${sv?"Saved":"Save"}" aria-label="${sv?"Saved":"Save"}">${VIEW_ICONS.mine}</button>${tgH}</span></div>`);
+}
+function timesH(arr){   // arr is already in start-time order. One day: per part of the day. More days: per day.
+  if(!arr.length) return "";
+  const R=rDays(cinState), many=R.length>1, by={}; arr.forEach(f=>{ const e=nextOf(f)||f.s[0], k=many?e.d:todOf(e); (by[k]=by[k]||[]).push([f,e]); });
+  const rows=l=>{ const B=[]; l.forEach(([f,e])=>{ const h=(e.h||"").slice(0,2); if(B.at(-1)?.h!==h) B.push({h,html:"",at:""}); const b=B.at(-1); b.html+=filmRow(f,b.at); b.at=e.h||"No time"; }); return `<div class="evl rw fw" role="list">${B.map(b=>`<div class="hg" role="none">${b.html}</div>`).join("")}</div>`; };
+  return (many?R.map(k=>[k,dayName(k),""]):GROUPS).filter(([k])=>by[k]).map(([k,label,hours])=>grpH(label,hours,by[k].length)+rows(by[k])).join("");
+}
 function zMark(){ document.querySelectorAll("#cinlist .zt").forEach(a=>{ const on=cinState.open.has(a.dataset.k); a.classList.toggle("on",on); const b=a.querySelector(".zp"); if(b) b.setAttribute("aria-expanded",on); }); }
 function zPlace(){   // the open film's drawer goes right under the row its poster is in, so the wall does not reshuffle
   document.querySelectorAll("#cinlist .zd").forEach(x=>x.remove());
@@ -2934,10 +2917,10 @@ function renderCin(){
   </div>`);
   lastFilms=new Map(arr.map(f=>[f.k,f]));
   const picks=cinState.q.length>1?[]:cinPicks(arr,weekCount);   // a search shows only what you searched for
-  $("#cinpicks").innerHTML=picksH(picks);
+  $("#cinpicks").innerHTML=cinState.view?"":picksH(picks);
   const wk=CHAIN_LAST && cinState.day>CHAIN_LAST ? `<div class="cnote"><b>Why so few?</b> Most cinemas publish their programme one week at a time, usually on Monday or Tuesday. After ${fmt(CHAIN_LAST)} you only see screenings planned early, like specials and festivals. This day fills up as cinemas publish.</div>` : "";
   $("#cinlist").className=(PIC?"pic-"+PIC:"")+" look-"+LOOK;
-  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${zineH(arr)||`<div class="empty">${many?"Nothing matches on these days.":"Nothing matches on this day."}${nextH(hits,R.at(-1),"cin.day")}${clrS("cin")}</div>`}</div>`;
+  $("#cinlist").innerHTML=(cinState.q.length>1?alsoH("cin",cinState.q):"")+wk+`<div class="films lay-zine">${(cinState.view?timesH:zineH)(arr)||`<div class="empty">${many?"Nothing matches on these days.":"Nothing matches on this day."}${nextH(hits,R.at(-1),"cin.day")}${clrS("cin")}</div>`}</div>`;
   scrollDay("#cindays"); positionThumbs(); route(false); zPlace();
 }
 let cinTimer; $("#cinq").addEventListener("input",e=>{ clearTimeout(cinTimer); cinTimer=setTimeout(()=>{ cinState.q=e.target.value.trim(); renderCin(); },200); });
@@ -3281,7 +3264,7 @@ const ACT = {
   "cin.cvinfo":(v,el)=>{ const b=document.getElementById("cvinfo"); if(b){ b.hidden=!b.hidden; if(el) el.setAttribute("aria-expanded",String(!b.hidden)); } },
   "ag.passes":()=>{ passOpen=!passOpen; CUR==="exh"?renderExh():drawAgFilters(); if(passOpen) setTimeout(()=>{ const m=[...document.querySelectorAll(".mypass")].find(x=>x.offsetParent); if(m) m.scrollIntoView({block:"nearest",behavior:"smooth"}); },30); },
   "ag.pass":v=>{ MYPASS.has(v)?MYPASS.delete(v):MYPASS.add(v); savePass(); CUR==="exh"?renderExh():render(); },
-  "view.go":v=>{ if(v==="mine") return window.__mine(); const t=CUR==="mine"?BACK:CUR; if(t==="agenda") state.view=v; if(t==="exh"){ exState.per=v==="venues"; xOpen=null; saveEx(); } showTab(t); route(false); },
+  "view.go":v=>{ if(v==="mine") return window.__mine(); const t=CUR==="mine"?BACK:CUR; if(t==="agenda") state.view=v; if(t==="cin") cinState.view=v==="times"?v:""; if(t==="exh"){ exState.per=v==="venues"; xOpen=null; saveEx(); } showTab(t); route(false); },
   "ag.view":v=>{ state.view=v; render(); route(false); },
 
   "ade.day":v=>{ adeState.day=v; renderAde(); route(false); },
@@ -3303,6 +3286,7 @@ const ACT = {
   "cin.kind":v=>{ cinState.kind=v; cinState.venues.clear(); renderCin(); },
   "cin.panel":v=>{ VALL=false; VQ=""; cinState.panel=cinState.panel===v?"":v; renderCin(); },
   "cin.venue":v=>{ toggleIn(cinState.venues,v); renderCin(); },
+  "cin.pickarea":v=>{ cinState.areas=new Set([v]); renderCin(); },
   "cin.area":v=>{ toggleIn(cinState.areas,v); renderCin(); },
   "cin.en1":()=>{ cinState.en=!cinState.en; renderCin(); },
   "cin.en":(v,el)=>{ cinState.en=el.checked; renderCin(); },
@@ -3421,6 +3405,22 @@ function allIn(D){
   goTo();
   if(had>=0&&!view.contains(document.activeElement)) keys()[had]?.focus({preventScroll:true});
 }
+/* Pull to refresh (app.js) without loading the page again. html: the front page as it is on the server now, or empty when nothing is new.
+   True: all done here. False: the code itself is new, so the page has to load again. */
+window.renew=async html=>{
+  if(html){
+    const have=new Set([...document.querySelectorAll("script,style")].map(x=>x.textContent));
+    if([...new DOMParser().parseFromString(html,"text/html").querySelectorAll("script,style")].some(x=>!have.has(x.textContent))) return false;
+    const get=f=>fetch(f,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+    if(!FULL) await window.EVJ.catch(()=>0);
+    const [D,c,F]=await Promise.all(["agenda.json","cinema.json","films.json"].map(get));
+    D.events=D.events.concat(c.events);
+    await bites(D.events.filter(e=>e.c!=="film"),keysOf);
+    /* Drawn in one go, behind the same header and at the same height: no fading, the list just is the new one. */
+    FI=F; allIn(D); if(CUR==="cin") renderCin();
+  }
+  reread(); tidy(true); return true;
+};
 /* Work that can be done beforehand, in small bites, so the page keeps reacting. */
 const bites=async(list,f)=>{ for(let i=0;i<list.length;){ const t=performance.now(); while(i<list.length&&performance.now()-t<8) f(list[i++]); await new Promise(r=>setTimeout(r)); } };
 (async()=>{

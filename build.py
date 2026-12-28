@@ -422,6 +422,9 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    if copy.get("_sb") and not keep.get("sb"):                          # subtitles named in the other listing's title
+        keep["sb"] = keep["_sb"] = copy["_sb"]
+        if "en" in copy["_sb"]: keep["ef"] = 1; keep.pop("nl", None)
     if copy.get("so") and not (copy.get("h") and keep.get("h") and copy["h"] != keep["h"]): keep["so"] = 1      # one of them knows that it is sold out
     j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
     if j and not keep.get("_j"): keep["_j"] = j
@@ -986,6 +989,12 @@ def main():
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
     previous = sound.events(load_previous(prev) if prev else [], today=today)
+    try:                                             # 'Fjord (ENG SUBS)' is Fjord: before anything compares titles, on the old events too
+        import details
+        n_subs = sum(details.film_titles(evs or []) for evs in per.values())
+        details.film_titles(previous)
+        if n_subs: print(f"  film titles: {n_subs} subtitle notes moved to the screening")
+    except Exception as ex: print(f"  !! film titles skipped ({ex})")
     quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
     on_site = copy.deepcopy(previous) if quick else []
     old = {}
@@ -1177,7 +1186,7 @@ def main():
         st = spoken.fill(events, lang_tags, today)
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
-    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_lu", None); e.pop("_ll", None)
+    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_sb", None); e.pop("_lu", None); e.pop("_ll", None)
     try:                                             # wheelchair access per venue, for the venue page (access.py)
         import access
         n_acc, n_read = access.update(events, today)

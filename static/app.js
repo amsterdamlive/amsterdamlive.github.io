@@ -1,12 +1,18 @@
 /* Two things the browser does not give you in the home screen version, on every page:
    1. Share. A button with data-share="#agenda/2026-12-31/some-event-at-some-venue" (or "film.html#...") opens the phone's own
       share menu, which has Copy in it. With a mouse the same button copies the link.
-   2. Pull down to refresh, only on an iPhone or iPad opened from the home screen: Safari and Android already do it themselves. */
+   2. Pull down to refresh, only on an iPhone or iPad opened from the home screen: Safari and Android already do it themselves.
+      The page does not load again for it: with new listings the front page draws them in place (window.renew in template.html).
+      Only when the page itself is new, or it is another day, softLoad() loads it again, without the flash of an empty page. */
 (function () {
   var css = document.createElement('style');
   css.textContent = '.shr .s2{display:none}@media(hover:hover) and (pointer:fine){.shr .s1{display:none}.shr .s2{display:inline}}' +
-    '#ptr{position:fixed;left:50%;top:0;z-index:600;width:40px;height:40px;margin-left:-20px;display:grid;place-items:center;background:#fff;color:#C2182B;border:1.5px solid #151213;border-radius:50%;opacity:0;pointer-events:none;transform:translateY(-44px)}' +
-    '#ptr svg{width:20px;height:20px}#ptr.set{transition:transform .2s,opacity .2s}#ptr.rdy{background:#C2182B;color:#fff}#ptr.go svg{animation:ptr .7s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#ptr.go svg{animation-duration:2s}}';
+    '#ptr{position:absolute;left:0;right:0;top:-130px;height:130px;z-index:600;background:#111;color:#fff;overflow:hidden;pointer-events:none;will-change:translate}' +
+    '#ptr div{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;gap:9px;justify-content:center;align-items:center}' +
+    '#ptr svg{width:18px;height:18px;opacity:0;transition:scale .18s}#ptr.rdy svg{scale:1.2}#ptr.go svg{animation:ptr 1.15s cubic-bezier(.5,0,.2,1) infinite}#ptr.go svg:nth-child(2){animation-delay:.13s}#ptr.go svg:nth-child(3){animation-delay:.26s}' +
+    '#ptr p{position:absolute;inset:auto 0 0;height:60px;line-height:60px;margin:0;text-align:center;font:700 14px/60px var(--body,sans-serif);opacity:0;transition:opacity .2s}#ptr.off p{opacity:1}#ptr.off svg{opacity:0!important;animation:none}' +
+    '@keyframes ptr{0%{rotate:0deg}45%,100%{rotate:90deg}}@media(prefers-reduced-motion:reduce){#ptr.go svg{animation-name:ptrc}@keyframes ptrc{50%{opacity:.3}}}' +
+    'html:is(.soft,.softend) :is(main>:not(nav),.wrap>:not(header,nav,main)){transition:opacity .22s}html.soft :is(main>:not(nav),.wrap>:not(header,nav,main)){opacity:0}html.held body::before{content:"";display:block;height:60px;background:#111}';
   document.head.appendChild(css);
 
   /* ---------- Share ---------- */
@@ -41,38 +47,96 @@
     else byCopy();
   });
 
+  /* ---------- Load the page again without a flash ----------
+     The listings fade out, the header stays, and the new page keeps them out of sight until they are drawn. */
+  var root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var today = function () { return new Date().toLocaleDateString('sv', { timeZone: 'Europe/Amsterdam' }); }, DAY = today();
+  window.softLoad = function (held) {
+    try { sessionStorage.setItem('soft', Date.now() + (held ? 'h' : '')); } catch (e) {}
+    root.classList.add('soft'); setTimeout(function () { location.reload(); }, 230);
+  };
+  var soft = ''; try { soft = sessionStorage.getItem('soft') || ''; sessionStorage.removeItem('soft'); } catch (e) {}
+  if (soft && Date.now() - parseInt(soft, 10) < 2e4) {
+    var kept = /h$/.test(soft), t0 = Date.now(); root.classList.add('soft'); if (kept) root.classList.add('held');
+    document.addEventListener('DOMContentLoaded', function () {
+      if (kept) { band(); pull(OPEN); p.className = 'go'; }
+      var look = setInterval(function () {
+        var f = document.querySelector('.foot'), wait = [].some.call(document.querySelectorAll('.boot'), function (x) { return x.offsetParent; });
+        if (Date.now() - t0 < 8e3 && (wait || !f || f.getBoundingClientRect().top < innerHeight * .7)) return;
+        clearInterval(look); if (kept) { hold(); at(60); root.classList.remove('held'); f && f.offsetTop; shut(); }
+        root.classList.add('softend'); root.classList.remove('soft'); setTimeout(function () { root.classList.remove('softend'); }, 400);
+      }, 60);
+    });
+  }
+
   /* ---------- Pull down to refresh ---------- */
+  var OPEN = 60, y0 = null, x0 = 0, on = false, off = 0, p = null, moved = [], X = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5L35 35M35 5L5 35" stroke="currentColor" stroke-width="8" fill="none"/></svg>';
+  function band() {   // the header's black, a bit longer, with the three crosses of the city in it
+    if (p) return; p = document.createElement('div'); p.id = 'ptr'; p.innerHTML = '<div>' + X + X + X + '</div><p role="status"></p>'; document.body.appendChild(p);
+  }
+  function hold() {   // everything that moves along: not the bar at the bottom, which would lose its place inside something that moves
+    var bars = [].filter.call(document.querySelectorAll('.wrap .viewsw'), function (b) { return getComputedStyle(b).position === 'fixed'; });
+    moved = []; (function walk(el) {
+      if (bars.indexOf(el) >= 0 || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+      if (bars.some(function (b) { return el.contains(b); }) || getComputedStyle(el).display === 'contents') [].forEach.call(el.children, walk); else moved.push(el);
+    })(document.querySelector('.wrap'));
+  }
+  function at(y, ease) {
+    off = y; [p].concat(moved).forEach(function (el) { el.style.transition = ease && !calm ? 'translate .38s cubic-bezier(.2,.85,.25,1)' : 'none'; el.style.translate = y ? '0 ' + y + 'px' : '0 0'; });
+  }
+  function pull(y) {   // the crosses turn into place one after the other; all three there: let go
+    at(y); p.classList.toggle('rdy', y >= OPEN);
+    [].forEach.call(p.querySelectorAll('svg'), function (s, i) { var k = Math.max(0, Math.min(1, (y - 14 - i * 11) / 22)); s.style.opacity = k; s.style.rotate = (k - 1) * 90 + 'deg'; });
+  }
+  function shut() {
+    var was = moved; at(0, true); p.classList.remove('rdy'); y0 = null; on = false;
+    clearTimeout(p.shT); p.shT = setTimeout(function () { was.concat(p).forEach(function (el) { el.style.transition = el.style.translate = ''; }); p.className = ''; p.busy = false; }, 420);
+  }
+  /* What to do: nothing new, new listings (drawn in place), or a new page. The time of the page's last change says which. */
+  var SEEN = Date.parse(document.lastModified) || 0;
+  function fresh() {
+    var url = location.href.split('#')[0];
+    if (today() !== DAY) return Promise.resolve(false);
+    return fetch(url, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw 0;
+      var now = Date.parse(r.headers.get('last-modified')) || 0;
+      if (now && Math.abs(now - SEEN) < 2e3) return window.renew ? window.renew('') : true;
+      if (!window.renew) return false;
+      return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(window.renew).then(function (ok) { if (ok) SEEN = now; return ok; });
+    });
+  }
+  function go() {
+    var wait = new Promise(function (ok) { setTimeout(ok, 1150); });   // one full turn of the crosses, also when it is quicker
+    p.busy = true; p.className = 'go'; at(OPEN, true);
+    Promise.all([fresh(), wait]).then(function (r) { if (r[0]) shut(); else window.softLoad(off > 0); }, function () {
+      p.lastChild.textContent = 'No connection'; p.className = 'off'; setTimeout(shut, 1500);
+    });
+  }
   if (navigator.standalone !== true) return;
-  var FAR = 90, y0 = null, x0 = 0, on = false, ready = false, p = null;
   var busy = function (t) {   // not on a map, in an open sheet, in the welcome, or in a list that scrolls by itself
     if (document.querySelector('#wall,#dock,html.fsopen') || t.closest('.mapwrap,.leaflet-container,input,textarea,select,iframe,video')) return true;
     for (; t && t !== document.body; t = t.parentElement) if (t.scrollTop > 0) return true;
     return false;
   };
-  var back = function () { if (p) { p.className = 'set'; p.style.transform = ''; p.style.opacity = ''; } y0 = null; on = ready = false; };
   document.addEventListener('touchstart', function (ev) {
-    if (p && p.classList.contains('go')) return;
-    y0 = null; on = ready = false; var t = ev.target;
+    if (p && p.busy) return;
+    if (on) shut();
+    y0 = null; var t = ev.target;
     if (ev.touches.length !== 1 || scrollY > 0 || !t.closest || busy(t)) return;
     y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX;
   }, { passive: true });
   document.addEventListener('touchmove', function (ev) {
     if (y0 === null) return;
     var dy = ev.touches[0].clientY - y0, dx = Math.abs(ev.touches[0].clientX - x0);
-    if (ev.touches.length !== 1 || !on && (dy < -6 || dx > 12 && dx > dy)) { back(); return; }   // scrolling down, or a swipe to another day
-    if (!on) { if (dy < 14) return; on = true; }
-    if (!p) {
-      p = document.createElement('div'); p.id = 'ptr'; p.setAttribute('aria-hidden', 'true');
-      p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7"/><path d="M17.6 2.4v4.4h-4.4"/></svg>'; document.body.appendChild(p);
+    if (!on) {
+      if (ev.touches.length !== 1 || dy <= 0 || dx > dy) { if (dy || dx) y0 = null; return; }   // scrolling down, or a swipe to another day
+      on = true; band(); clearTimeout(p.shT); p.className = ''; hold(); y0 += Math.min(dy, 12); dy = ev.touches[0].clientY - y0;   // starts from where the finger is, without a jump
     }
-    var k = Math.max(0, Math.min(1, dy / FAR)); ready = dy >= FAR;
-    p.className = ready ? 'rdy' : ''; p.style.opacity = k;
-    p.style.transform = 'translateY(calc(env(safe-area-inset-top,0px) + ' + Math.round(-44 + 62 * k) + 'px)) rotate(' + Math.round(270 * k) + 'deg)';
-  }, { passive: true });
-  document.addEventListener('touchend', function () {
-    if (!on) { y0 = null; return; }
-    if (!ready) { back(); return; }
-    y0 = null; on = ready = false; p.className = 'rdy go'; setTimeout(function () { location.reload(); }, 250);
-  });
-  document.addEventListener('touchcancel', back);
+    if (ev.cancelable) ev.preventDefault();   // the page moves with our own crosses, not with the bounce of the phone
+    dy = Math.max(0, dy); var y = dy * .6; if (y > OPEN) y = OPEN + 50 * (1 - Math.exp((OPEN - y) / 90));
+    pull(y);
+  }, { passive: false });
+  document.addEventListener('touchend', function () { if (!on) { y0 = null; return; } y0 = null; on = false; off >= OPEN ? go() : shut(); });
+  document.addEventListener('touchcancel', function () { if (on) shut(); y0 = null; });
+  addEventListener('scroll', function () { if (p && p.busy && off && scrollY > 8 && !root.classList.contains('soft')) shut(); }, { passive: true });   // reading on while it looks: the space closes
 })();
