@@ -365,6 +365,22 @@ def umbrellas(per, same_venue):
     return len(gone)
 
 
+def readable(s):
+    """A description without raw web addresses: '[https://…]' behind a name goes, a loose one is written short ('chaos.amsterdam')."""
+    if not re.search(r"https?://|\[(?:www\.|[^\s\]]+@)|[a-zà-ÿ]{3}:[A-ZÀ-Þ]", s): return s
+    s = re.sub(r"[ \t]*\[(?:(?:https?://|www\.)[^\]]*|[^\s\]]+@[^\s\]]+)\]", "", s)
+    s = re.sub(r"[ \t]*\(https?://[^\s)]*\)", "", s)
+    def short(m):
+        u = re.sub(r"^https?://(?:www\.)?", "", m[0]).split("?")[0].split("#")[0]
+        end = "." if m[0].endswith(".") else ""
+        u = u.rstrip("./")
+        return (u if len(u) <= 40 else u.split("/")[0]) + end
+    s = re.sub(r"(?<=[.!?:])(?=https?://)", " ", s)
+    s = re.sub(r"https?://[^\s,;<>\"')\]]+", short, s)
+    s = re.sub(r"(?<=[a-zà-ÿ]{3}):(?=[A-ZÀ-Þ][a-zà-ÿ ])", ": ", s)                                      # 'presents:Solo performance'
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
 def clean(per, same_venue):
     """Titles and marks of every source, before doubles are looked for."""
     import venues
@@ -376,6 +392,8 @@ def clean(per, same_venue):
             t, said = title(e["t"], None if e.get("ed") else e["d"], "" if e.get("c") == "protest" or k == "scala" else e.get("v", ""))
             t = venues._calm(t)
             if t != e["t"]: e["t"] = t; fixed += 1
+            for f in ("b", "x"):
+                if e.get(f): e[f] = readable(e[f])
             text = " ".join(e.get(f) or "" for f in ("b", "x"))
             said = says(text, e.get("v")) if text and said != "so" and not e.get("ed") else said
             if said == "off": off += 1; continue

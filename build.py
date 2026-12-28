@@ -189,7 +189,9 @@ def clean(e):
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
     if e.get("v"): e["v"] = re.split(r"\*\*|\n", e["v"])[0].strip()
     if e.get("p") in ("€0", "€ 0", "€0,-", "0"): e["p"] = "Free"
+    if e.get("h") == "00:00" and (e.get("eh") or "") >= "22:00": del e["h"], e["eh"]          # 'from 00:00 to 23:30': the whole day, the source knows no time
     for k in list(e):
+        if isinstance(e[k], str) and "[object " in e[k]: e[k] = ""                              # a slip of the source's own site: 'Director [object Object]'
         if e[k] in (None, "", []): del e[k]
     return e
 
@@ -526,6 +528,21 @@ def nameless(e):
     title = re.sub("[^a-z0-9]*".join(where), " ", title)          # the name, however it is spaced: 'De Trut', 'DeTrut'
     return not [w for w in re.findall(r"[a-z0-9]+", title) if w not in NIGHT_NOISE and w not in ("de", "het", "the", "at")]
 
+NEW_YEARS_EVE = re.compile(r"\b(?:oud (?:&|en|\+) ?nieuw|oud ?jaars?(?:avond|nacht)|nye)\b", re.I)
+def _letters(t): return re.sub(r"[^a-z0-9]", "", _plain(NEW_YEARS_EVE.sub("new years eve", re.sub(r"\b20[2-3]\d\b", "", t))))
+
+def other_words(a, b):
+    """One title in two spellings. Written apart or with the year ('VIER x VIER', 'Vierxvier 2026'), one part of the other ('JA!',
+    'Niki Jacobs - JA!'), or only the web address has it in plain letters ('YEИDRY' at /yendry)."""
+    la, lb = _letters(a["t"]), _letters(b["t"])
+    if len(la) >= 4 and la == lb: return True
+    if a["h"] == b["h"]:
+        for x, y in ((a, lb), (b, la)):
+            if len(y) >= 2 and y in [_letters(w) for w in re.split(r"\s[-–—|]\s|:\s", x["t"])[1:]]: return True
+    slug = lambda e: {re.sub(r"[^a-z0-9]", "", w) for w in (e.get("u") or "").lower().split("/")[3:]}
+    odd = lambda t: any(ord(ch) > 0x24F and ch.isalpha() for ch in t)                             # letters of another alphabet
+    return len(lb) >= 5 and odd(a["t"]) and lb in slug(a) or len(la) >= 5 and odd(b["t"]) and la in slug(b)
+
 def night_match(a, b):
     """0 = different events, else a score (higher = surer)."""
     if a["d"] != b["d"]: return 0
@@ -540,7 +557,7 @@ def night_match(a, b):
             return 4 if not (a.get("h") and b.get("h")) and a.get("u") == b.get("u") else 0   # a second line without a time for the same page
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
-        if a["s"] in AGG and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
+        if (a["s"] in AGG or a["s"] == "ra") and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
         sa, sb = _span(a), _span(b)
         if a.get("u") != b.get("u") and a.get("p") != b.get("p") and abs(sa[0] - sb[0]) >= 120: return 0     # dinner plus party, and the party alone
         return 5 if len(wa & wb) / len(wa | wb) >= 0.6 and sa[0] < sb[1] and sb[0] < sa[1] else 0
@@ -551,6 +568,7 @@ def night_match(a, b):
         gap = abs(sa[0] - sb[0])
     else: gap = 0
     if ta == tb: return 8
+    if both and sv == 2 and gap <= 60 and other_words(a, b): return 7
     wa, wb = _night_words(a["t"]), _night_words(b["t"])
     common = wa & wb
     if both and sv == 2 and min(len(ta), len(tb)) >= 8 and difflib.SequenceMatcher(None, re.sub(r"[^a-z0-9]", "", _plain(a["t"])), re.sub(r"[^a-z0-9]", "", _plain(b["t"]))).ratio() >= 0.88: return 5     # spelled differently: 'Fata Morganisch', 'FataMorganisch'
@@ -580,7 +598,30 @@ def merge_same_night(events):
         fill_gaps(best, e)
         if e.get("c") == "club" and _night_words(e["t"]) and not nameless(e) and (nameless(best) or not _night_words(best["t"])): best["t"] = e["t"]       # who plays says more than 'Club Night'
     if n: print(f"  merged {n} events listed twice (same day and venue, overlapping times, the same title)")
-    return [e for i, e in enumerate(events) if i not in gone]
+    return merge_same_slot([e for i, e in enumerate(events) if i not in gone])
+
+
+def same_slot(a, b):
+    """The venue's own site and an agenda, one venue, the same start and the same end: one event, even when the titles share no word
+    ('Ademworkshop', 'Breathwork workshop'; the bands, and the name of the evening). A protest told by two agendas counts too."""
+    return (a["s"] != b["s"] and a["d"] == b["d"] and a.get("h") and a.get("eh") and (a["h"], a["eh"]) == (b.get("h"), b.get("eh"))
+            and not {a.get("c"), b.get("c")} & {"film", "exhibition"} and same_venue(a, b) == 2
+            and (0 in (source_rank(a["s"]), source_rank(b["s"])) and source_rank(a["s"]) != source_rank(b["s"]) or a.get("c") == b.get("c") == "protest"))
+
+
+def merge_same_slot(events):
+    """Only when it is the one pair with those hours there: a house with several halls can have two shows at the same time."""
+    slots, gone = {}, set()
+    for e in events:
+        if e.get("h") and e.get("eh") and e.get("v"): slots.setdefault((e["d"], e["h"], e["eh"]), []).append(e)
+    for es in slots.values():
+        for i, a in enumerate(es):
+            twins = [b for b in es if b is not a and same_venue(a, b) == 2]
+            if len(twins) != 1 or id(a) in gone or not same_slot(a, twins[0]): continue
+            keep, copy = sorted((a, twins[0]), key=lambda e: source_rank(e["s"]))
+            fill_gaps(keep, copy); gone.add(id(copy))
+    if gone: print(f"  merged {len(gone)} events told in other words (same venue, the same start and end)")
+    return [e for e in events if id(e) not in gone]
 
 
 def merge_exhibitions(events):
@@ -681,17 +722,23 @@ def same_place(a, b):
 def drop_misplaced(events):
     """An agenda sometimes names another venue than the one that hosts a night. When a venue's own site has the same full
     title on that day, starting within half an hour, its listing stands and the other one goes. Amsterdam Alternative does
-    this often, so any title counts; for the other agendas it has to be a title of three words or more ('New Year's Eve' is
-    a different party in every bar)."""
+    this often, so any title counts, and another agenda's word is enough when the title is long; for the other agendas it has
+    to be a title of three words or more ('New Year's Eve' is a different party in every bar), or the same start and the same
+    ticket price: a concert that moved to another hall."""
     title = lambda e: re.sub(r"[^a-z0-9]", "", e["t"].lower())
-    own = {}
+    price = lambda e: next((float(x.replace(",", ".")) for x in re.findall(r"\d+(?:,\d\d)?", e.get("p") or "")), 0)
+    own, told = {}, {}
     for e in events:
-        if not source_rank(e["s"]) and e.get("c") != "film" and e.get("h"): own.setdefault((e["d"], title(e)), []).append(e)
+        if e.get("c") == "film" or not e.get("h"): continue
+        if not source_rank(e["s"]): own.setdefault((e["d"], title(e)), []).append(e)
+        elif e["s"] != "amsterdamalternative": told.setdefault((e["d"], title(e)), []).append(e)
     def stays(e):
         if source_rank(e["s"]) < 2 or not e.get("h") or e.get("c") == "film" or e.get("ed"): return True
-        if e["s"] != "amsterdamalternative" and len({w for w in _night_words(e["t"]) if not w.isdigit()}) < 3: return True
-        for x in own.get((e["d"], title(e)), []):
-            if abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
+        k, long = (e["d"], title(e)), len({w for w in _night_words(e["t"]) if not w.isdigit()}) >= 3
+        alternative = e["s"] == "amsterdamalternative"
+        for x in own.get(k, []) + (told.get(k, []) if alternative and long else []):
+            moved = x["h"] == e["h"] and price(x) >= 10 and price(x) == price(e)
+            if (alternative or long or moved) and abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
         return True
     return [e for e in events if stays(e)]
 
@@ -700,7 +747,10 @@ PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", 
                "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
                "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
-               "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse"}
+               "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse",
+               "leidse amsterdam": "Club Leidse", "theatercafé de roode remise": "Roode Remise", "museum het schip - de amsterdamse school": "Museum Het Schip",
+               "dam square amsterdam": "Dam", "dam square": "Dam", "spuiplein": "Spui", "spuiplein (het lieverdje)": "Spui", "op het spuiplein (het lieverdje)": "Spui", "spui, bij ‘t lieverdje": "Spui",
+               "station amsterdam": "Centraal station", "station amsterdam cs": "Centraal station", "station amsterdam centraal": "Centraal station"}
 
 def merge_standing(events):
     """A standing night typed in by hand (parsers/weekly.py) makes way for the venue's real listing of that evening."""
@@ -731,8 +781,22 @@ def two_days(events):
         if not night: out.append(dict(e, d=last))
     return out
 
+# Agendas and halls sometimes list a night in another town, on tour or by a friendly house. (Weesp belongs to Amsterdam, Cinema Amstelveen is ours by choice.)
+ELSEWHERE = re.compile(r"(?i)[\s,(](?:Zaandam|Zaanstad|Haarlem|Aalsmeer|Hoofddorp|Purmerend|Volendam|Zandvoort|Almere|Hilversum|Utrecht|Leiden|Den Haag|The Hague|Rotterdam|Eindhoven|"
+                       r"Groningen|Nijmegen|Arnhem|Tilburg|Breda|Alkmaar|Hoorn|Delft|Maastricht|Den Bosch)\)?\s*$"
+                       r"|^(?:Doornroosje|TivoliVredenburg|Tivoli Vredenburg|Effenaar|De Effenaar|Muziekgebouw Eindhoven|MainStage|013|Poppodium 013|Patronaat|Hedon|Paard|Rotown|Annabel)$")
+STREETS = re.compile(r"(?i)\b(?:station|hotel|café|cafe|restaurant|huis|house|plein|straat|kade)\s+\w+$")          # 'Hotel Utrecht' is a name, not a town
+
+def elsewhere(e):
+    v = (e.get("v") or "").split(" · ")[0]
+    return bool(ELSEWHERE.search(v)) and not STREETS.search(v)
+
 def merge(per):
     allev = two_days([clean(e) for k in per for e in per[k]])
+    away = [e for e in allev if elsewhere(e)]
+    if away:
+        print(f"  in another town: {len(away)} left out ({', '.join(sorted({e['v'] for e in away}))[:200]})")
+        allev = [e for e in allev if not elsewhere(e)]
     for e in allev:
         v = e.get("v", "")
         v = e["v"] = re.sub(r"^(Volkshotel · )+", "Volkshotel · ", v)   # events kept from a failed fetch already carry the room prefix
@@ -1118,7 +1182,7 @@ def main():
     if quick:
         import quick as halves
         events = halves.settle(events, on_site, {k for k, evs in per.items() if evs and k not in kept}, today,
-                               lambda a, b: bool(night_match(a, b)) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
+                               lambda a, b: bool(night_match(a, b)) or same_slot(a, b) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
                                lambda e: nights.still_on(e, datetime.datetime.now()))
     elif os.environ.get("SAME_DAY_DEALS"):           # off until launch, see refresh.yml; a quick refresh leaves the marks as they are
         try:
