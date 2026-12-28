@@ -27,6 +27,7 @@
  "Select all": "Kies alles",
  "Copy link": "Kopieer link",
  "Link copied": "Link gekopieerd",
+ "No connection": "Geen verbinding",
  "Undo remove": "Zet terug",
  "List, map, saved": "Lijst, kaart, bewaard",
  "Show fewer": "Toon minder",

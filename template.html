@@ -1825,7 +1825,7 @@ function reread(){   // saved in another tab, on a film page or a venue page
   if(JSON.stringify([WANT,SEEN,PLACES])===was) return;
   updateWantCount(); const y=scrollY; OVER=overNow(); showTab(CUR); scrollTo(0,y);
 }
-const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) location.reload(); else{ reread(); tidy(true); } };
+const back2=()=>{ if(document.hidden) return; if(iso(amsNow())!==todayIso&&navigator.onLine!==false&&!document.querySelector("#wall,#dock")) window.softLoad(); else{ reread(); tidy(true); } };
 /* What is over leaves the list by itself, also on a page left open: at once when you come back to it, otherwise when nobody has touched it for a minute. */
 let OVER="", TOUCHED=0;
 const overNow=()=>{ const n=clock(); let k=0; for(const l of [EVENTS,CIN]) for(const e of l) if((e.d===n.d||e.d===n.y)&&gone(e,e.c==="film")) k++; return n.d+k+CUR; };
@@ -3421,6 +3421,22 @@ function allIn(D){
   goTo();
   if(had>=0&&!view.contains(document.activeElement)) keys()[had]?.focus({preventScroll:true});
 }
+/* Pull to refresh (app.js) without loading the page again. html: the front page as it is on the server now, or empty when nothing is new.
+   True: all done here. False: the code itself is new, so the page has to load again. */
+window.renew=async html=>{
+  if(html){
+    const have=new Set([...document.querySelectorAll("script,style")].map(x=>x.textContent));
+    if([...new DOMParser().parseFromString(html,"text/html").querySelectorAll("script,style")].some(x=>!have.has(x.textContent))) return false;
+    const get=f=>fetch(f,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+    if(!FULL) await window.EVJ.catch(()=>0);
+    const [D,c,F]=await Promise.all(["agenda.json","cinema.json","films.json"].map(get));
+    D.events=D.events.concat(c.events);
+    await bites(D.events.filter(e=>e.c!=="film"),keysOf);
+    /* Drawn in one go, behind the same header and at the same height: no fading, the list just is the new one. */
+    FI=F; allIn(D); if(CUR==="cin") renderCin();
+  }
+  reread(); tidy(true); return true;
+};
 /* Work that can be done beforehand, in small bites, so the page keeps reacting. */
 const bites=async(list,f)=>{ for(let i=0;i<list.length;){ const t=performance.now(); while(i<list.length&&performance.now()-t<8) f(list[i++]); await new Promise(r=>setTimeout(r)); } };
 (async()=>{
