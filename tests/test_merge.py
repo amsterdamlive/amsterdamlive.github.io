@@ -84,6 +84,10 @@ class Merge(unittest.TestCase):
                     ev("treehouse", "Soundpainting Laboratory", "Treehouse NDSM", "19:00"))
         self.assertEqual([(e["s"], e["v"]) for e in out], [("treehouse", "Treehouse NDSM"), ("flock", "Flock Theatre")])
 
+    def test_a_name_inside_another_name(self):
+        same = lambda a, b: build.same_venue({"v": a}, {"v": b})
+        self.assertEqual([same("Sloterkerk", "Buiksloterkerk"), same("Concertgebouw", "Het Koninklijk Concertgebouw"), same("Theater Bellevue", "Theater Bellevue Amsterdam"), same("Paradiso Noord", "Paradiso Noord · Grote Zaal"), same("Stadsschouwburg", "ITA")], [0, 2, 2, 2, 2])
+
     def test_city_is_no_name(self):
         self.assertEqual((build.same_venue({"v": "Pathé City"}, {"v": "City of Wesopa"}), build.same_venue({"v": "Pathé City"}, {"v": "Pathé City Amsterdam"})), (0, 2))
 

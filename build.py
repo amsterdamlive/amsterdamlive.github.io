@@ -422,6 +422,9 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    if copy.get("_sb") and not keep.get("sb"):                          # subtitles named in the other listing's title
+        keep["sb"] = keep["_sb"] = copy["_sb"]
+        if "en" in copy["_sb"]: keep["ef"] = 1; keep.pop("nl", None)
     if copy.get("so") and not (copy.get("h") and keep.get("h") and copy["h"] != keep["h"]): keep["so"] = 1      # one of them knows that it is sold out
     j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
     if j and not keep.get("_j"): keep["_j"] = j
@@ -503,11 +506,17 @@ def _segs(v):
     return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in named) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
 
+def _from_a_word(name, v):
+    """'concertgebouw' begins where a word of 'Het Koninklijk Concertgebouw' begins; 'sloterkerk' in 'Buiksloterkerk' does not: another church."""
+    words = [re.findall(r"[a-z0-9]+", _plain(seg)) for seg in v.split(" · ")]
+    if name not in "".join(w for ws in words for w in ws): return True          # compared by its other name (SAME_HOUSE)
+    return any("".join(ws[i:]).startswith(name) for ws in words for i in range(len(ws)))
+
 def same_venue(a, b):
     sa, sb = _segs(a.get("v", "")), _segs(b.get("v", ""))
     if not sa or not sb: return False
     if sa & sb: return 2
-    if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
+    if any(len(x) >= 6 and len(y) >= 6 and (x in y and _from_a_word(x, b["v"]) or y in x and _from_a_word(y, a["v"])) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
     pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
     if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
@@ -980,6 +989,12 @@ def main():
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
     previous = sound.events(load_previous(prev) if prev else [], today=today)
+    try:                                             # 'Fjord (ENG SUBS)' is Fjord: before anything compares titles, on the old events too
+        import details
+        n_subs = sum(details.film_titles(evs or []) for evs in per.values())
+        details.film_titles(previous)
+        if n_subs: print(f"  film titles: {n_subs} subtitle notes moved to the screening")
+    except Exception as ex: print(f"  !! film titles skipped ({ex})")
     quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
     on_site = copy.deepcopy(previous) if quick else []
     old = {}
@@ -1171,7 +1186,7 @@ def main():
         st = spoken.fill(events, lang_tags, today)
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
-    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_lu", None); e.pop("_ll", None)
+    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_sb", None); e.pop("_lu", None); e.pop("_ll", None)
     try:                                             # wheelchair access per venue, for the venue page (access.py)
         import access
         n_acc, n_read = access.update(events, today)
