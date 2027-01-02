@@ -1479,7 +1479,9 @@ const TYPES = [
   ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#6E3458"],["stage","Stage","#46698F"],
   ["comedy","Comedy","#9A7B00"],["talk","Talk","#A06A32"],["class","Workshop","#4F7A68"],["community","Community","#7A6A3F"]
 ];
-const LABELS = [["xmas","Christmas","#7E3040"],["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
+/* Christmas comes and goes by itself every year: the filter and the word on events are there from 15 November (Sinterklaas arrives) up to and including 31 December. */
+const XSEASON = (d=>d.getMonth()===11||d.getMonth()===10&&d.getDate()>=15 ? d.getFullYear() : 0)(amsNow());
+const LABELS = [...(XSEASON?[["xmas","Christmas","#7E3040"]]:[]),["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
 const KIDS = ["Kids","#6B5B95"];
 const CATS = [...TYPES,...LABELS];
 const CLASSICAL_VENUES = /concertgebouw|muziekgebouw|nationale opera|orgelpark|waalse kerk|geelvinck|westerkerk|oude kerk/i;
@@ -1489,7 +1491,7 @@ const STAGE_DANCE = /delamar|nationale opera|frascati|cc amstel|theater|meervaar
 const QUEER_RX = /queer|lgbt|lhbt|hbtq|\bgay\b|lesbi|\bpride\b|\bdrag\b|\broze\b|pink dance|dyke|sapphic|transgender|\btrans (rights|pride|day|women|people)|non-?binary/i;
 const QUEER_VENUES = /prik|queen.s head|de trut|club nyx|^exit\b/i;
 const XM_RX=/christmas|kerst(?!raat|rijd|uin|eeg|ijd)|xmas|sinterklaas|\bsint\b(?![- ]?(jan|pieter|anna|maarten|olof|agnes|nicolaas|antonie))|pakjesboot|\bpieten\b|intocht|nutcracker|notenkraker|\bcarol(?:s|l?ing| service| concert)\b|\badvent(?!ur|ist|itio)|\bsanta\b(?! (?:rosa|cruz|barbara|fe|maria|monica|clara|ana)\b)|oud en nieuw|oudejaar|new year|winter ?market|wintermarkt|light festival|lichtfestival|ice skat|schaatsen/i;
-const isXmas = e => /-(?:11|12|01)-/.test(e.d+(e.ed||"")) && XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
+const isXmas = e => !!XSEASON && /-(?:11|12|01)-/.test(e.d+(e.ed||"")) && XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
 const isQueer = e => !!e.qr || QUEER_RX.test((e.t||"")+" "+(e.b||"")) || QUEER_VENUES.test(e.v||"");
 function typeOf(e){
   const v=e.v||"";
@@ -1714,10 +1716,10 @@ const countsBy = list => { const c={}; list.forEach(e=>{ if(!span(e)) c[e.d]=(c[
 
 /* ---------- Agenda state ---------- */
 const store = load("agenda-prefs-v6", {});
-const save = () => put("agenda-prefs-v6",{xm2:1,cats:[...state.cats],pm:state.pm,areas:[...state.areas],venues:[...state.venues],en:state.en,price:state.price});
+const save = () => put("agenda-prefs-v6",{xm2:XSEASON||store.xm2||0,cats:[...state.cats],pm:state.pm,areas:[...state.areas],venues:[...state.venues],en:state.en,price:state.price});
 let ALLVEN; fromData(()=>{ ALLVEN = [...new Set(EVENTS.map(e=>e.v).filter(Boolean))].sort((a,b)=>a.localeCompare(b)); });
 const isVen = v => !FULL||ALLVEN.includes(v);   // with only the first days in, a venue we do not see yet may still exist
-const okCats = (store.cats||[]).filter(k=>CATS.some(c=>c[0]===k)); if(okCats.length && !store.xm2) okCats.push("xmas");   // Christmas became a normal chip on 29 Nov: on for everyone once
+const okCats = (store.cats||[]).filter(k=>CATS.some(c=>c[0]===k)); if(XSEASON && okCats.length && !store.pm && store.xm2!==XSEASON && !okCats.includes("xmas")) okCats.push("xmas");   // back every November: on for everyone once, also with filters kept from before
 let first, last; fromData(()=>{ first = SNAP>todayIso ? SNAP : todayIso; last = EVENTS.reduce((m,e)=>e.d>m?e.d:m, DATA.last>first?DATA.last:first); });   // the strip starts on the real today, even when a refresh is late
 const PASSES = [["cjp","CJP","Culture card, up to 30","https://www.cjp.nl"],["stadspas","Stadspas","City pass, low income","https://www.amsterdam.nl/stadspas/"],
   ["student","Student","Valid student card"],["uitpas","Uitpas","€2.50 a month, last-minute deals","https://www.iamsterdam.com/en/tickets/uitpas"],
