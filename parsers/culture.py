@@ -91,6 +91,8 @@ def parse(text, today):
         if SKIP_PLACE.search(x["v"]) or SKIP_VENUE.search(x["v"]) or SKIP_KIND.search(x["k"]) or SKIP_NAME.search(x["t"]) or SKIP_TITLE.search(x["t"]): continue
         kind, (place, street) = _kind(x), _place(x["v"])
         if not kind or not place: continue                                                                  # nothing says what it is
+        own = re.search(r"(?<!\d)([0-3]\d)-([01]\d)-(20\d\d)(?!\d)", x["u"])                                   # the ticket page names its day: '.../cada-vez-09-01-2027-6XZP', listed here as the 8th at 22:00
+        if own and own.expand(r"\3-\2-\1") == (start + datetime.timedelta(days=1)).isoformat(): day, hour = own.expand(r"\3-\2-\1"), None
         e = {"t": x["t"], "d": day, "v": place, "u": x["u"], "s": "culture", "c": kind}
         if hour and hour != "00:00":
             e["h"] = hour

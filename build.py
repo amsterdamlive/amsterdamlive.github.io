@@ -6,7 +6,7 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, os, re, signal, sys, threading, time, unicodedata
+import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, math, os, re, signal, sys, threading, time, unicodedata
 from collections import Counter
 import sound
 
@@ -465,18 +465,24 @@ def merge_protests(out):
     def words(t): return {w for w in re.findall(r"[a-zà-ÿ0-9]+", t.lower()) if len(w) > 2 and w not in PROTEST_NOISE}
     def mins(h): return int(h[:2]) * 60 + int(h[3:5])
     def apart(a, b): return bool(a.get("h") and b.get("h") and abs(mins(a["h"]) - mins(b["h"])) >= 60)   # a service before the march is its own event
+    def nowhere(e): return bool(VAGUE_VENUE.fullmatch(e.get("v") or ""))
+    def one_call(a, wa, b, wb):                     # 'Stilte protest' in "Amsterdam" and 'Stilte protest – samen met ...' on the Spui, the same hours
+        return bool(wa and wb and (wa <= wb or wb <= wa) and a.get("h") and a.get("eh") and (a["h"], a["eh"]) == (b.get("h"), b.get("eh")) and (nowhere(a) or nowhere(b)))
     keep, by_day, merged = [], {}, 0
     for e in out:
         if e.get("c") != "protest": keep.append(e); continue
         w = words(e["t"])
-        hit = next((x for x, xw in by_day.get(e["d"], []) if len(w & xw) >= 2 and not apart(e, x)), None)
+        hit = next((x for x, xw in by_day.get(e["d"], []) if len(w & xw) >= 2 and not apart(e, x) or one_call(e, w, x, xw)), None)
         if hit is None:
             by_day.setdefault(e["d"], []).append((e, w)); keep.append(e); continue
         merged += 1
         for f in ("h", "eh"):
             if e.get(f) and not hit.get(f): hit[f] = e[f]
         if len(e.get("b", "")) > len(hit.get("b", "")): hit["b"] = e["b"]
-        if len(e.get("v", "")) > len(hit.get("v", "")) and "amsterdam" in e.get("v", "").lower(): hit["v"] = e["v"]
+        if not nowhere(e) and (nowhere(hit) or len(e.get("v", "")) > len(hit.get("v", "")) and "amsterdam" in e.get("v", "").lower()): hit["v"] = e["v"]
+        if e["s"] == hit["s"] and len(e["t"]) < len(hit["t"]):
+            hit["t"], hit["u"] = e["t"], e["u"]          # one agenda, two wordings: the short one
+            if e.get("tl") and not hit.get("tl"): hit["tl"] = e["tl"]
         if e["s"] != hit["s"]:
             a = hit.setdefault("a", [])
             if e["s"] not in a: a.append(e["s"])
@@ -495,7 +501,7 @@ VENUE_NOISE = set("the de het city theater theatre club cafe café bar amsterdam
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg", "annannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
               "flocktheatre": "treehousendsm",                             # I amsterdam lists its shows under the building
               "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
@@ -554,10 +560,17 @@ def other_words(a, b):
     odd = lambda t: any(ord(ch) > 0x24F and ch.isalpha() for ch in t)                             # letters of another alphabet
     return len(lb) >= 5 and odd(a["t"]) and lb in slug(a) or len(la) >= 5 and odd(b["t"]) and la in slug(b)
 
+def next_door(a, b):
+    """The same title at the same hour, told by two sources, at two places within 400 metres: an agenda that names the grounds ('Westergas')
+    and the hall on it ('Gashouder', 'Comedytrain')."""
+    if a["s"] == b["s"] or not (a.get("h") and b.get("h")) or _letters(a["t"]) != _letters(b["t"]) or len(_letters(a["t"])) < 4: return False
+    if not all(e.get(f) for e in (a, b) for f in ("la", "lo")) or abs(_mins(a["h"]) - _mins(b["h"])) > 30: return False
+    return math.hypot((a["la"] - b["la"]) * 111200, (a["lo"] - b["lo"]) * 68000) < 400
+
 def night_match(a, b):
     """0 = different events, else a score (higher = surer)."""
     if a["d"] != b["d"]: return 0
-    sv = same_venue(a, b)
+    sv = same_venue(a, b) or next_door(a, b)
     if not sv: return 0
     ta, tb = norm(a["t"]), norm(b["t"])
     na = {w for w in _night_words(a["t"]) if w.isdigit()}; nb = {w for w in _night_words(b["t"]) if w.isdigit()}
@@ -566,6 +579,7 @@ def night_match(a, b):
         if ta == tb:                                            # same title, other time = another session
             if (a.get("h") or "") == (b.get("h") or ""): return 9
             return 4 if not (a.get("h") and b.get("h")) and a.get("u") == b.get("u") else 0   # a second line without a time for the same page
+        if sv == 2 and a["s"] in AGG and a.get("h") and a["h"] == b.get("h") and nameless(a) != nameless(b): return 5      # an agenda with 'Maandagjazz' and, from another sender, only the name of the café
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
         if (a["s"] in AGG or a["s"] == "ra") and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
@@ -632,6 +646,43 @@ def merge_same_slot(events):
             keep, copy = sorted((a, twins[0]), key=lambda e: source_rank(e["s"]))
             fill_gaps(keep, copy); gone.add(id(copy))
     if gone: print(f"  merged {len(gone)} events told in other words (same venue, the same start and end)")
+    return [e for e in events if id(e) not in gone]
+
+
+_NAMES = re.compile(r"(?=\b([A-ZÀ-Þ][\w'’-]+ [A-ZÀ-Þ][\w'’-]{2,}))")
+
+def told_in_text(a, b):
+    """One event, and only the description of one listing gives the other's title away: 'Ledenconcert Maarten Ornstein' and 'Zoutmijnen: ...
+    vertelt Maarten Ornstein', 'Measure for Measure' and an evening of Shakespeare. Two sources, one venue, the same start.
+    Gives the listing that tells it, else None."""
+    if a["s"] == b["s"] or a["d"] != b["d"] or not a.get("h") or a["h"] != b.get("h") or {a.get("c"), b.get("c")} & {"film", "exhibition"} or a.get("ed") or b.get("ed") or same_venue(a, b) != 2: return None
+    for x, y in ((a, b), (b, a)):
+        said, title = _letters(" ".join(y.get(f) or "" for f in ("b", "x"))), _letters(x["t"])
+        if len(title) >= 10 and " " in x["t"].strip() and title in said: return y
+        house = _letters(x["v"])
+        if any(len(_letters(n)) >= 9 and _letters(n) not in house and _letters(n) in said for n in _NAMES.findall(x["t"])): return y
+    return None
+
+def merge_told(events):
+    """After the descriptions are in: doubles that only those show, and single days of a run that another source already lists as a run."""
+    by, gone = {}, set()
+    for e in events:
+        if e.get("h") and e.get("v") and e.get("c") not in ("film", "exhibition"): by.setdefault((e["d"], e["h"]), []).append(e)
+    for es in by.values():
+        for i, a in enumerate(es):
+            for b in es[:i]:
+                teller = None if {id(a), id(b)} & gone else told_in_text(a, b)
+                if not teller: continue
+                keep, copy = sorted((a, b), key=lambda e: (source_rank(e["s"]), e is not teller))
+                fill_gaps(keep, copy); gone.add(id(copy))
+    told = len(gone)
+    days = lambda r: (datetime.date.fromisoformat(r["ed"]) - datetime.date.fromisoformat(r["d"])).days
+    runs = [r for r in events if r.get("ed") and r.get("h") and r.get("v") and r.get("c") not in ("film", "exhibition") and days(r) <= 10]       # a longer run is not in the Agenda every day
+    for e in events:
+        if not runs or e.get("ed") or not e.get("h") or e.get("c") in ("film", "exhibition") or id(e) in gone: continue
+        run = next((r for r in runs if r["d"] <= e["d"] <= r["ed"] and r["s"] != e["s"] and abs(_mins(r["h"]) - _mins(e["h"])) <= 30 and _letters(r["t"]) == _letters(e["t"]) and same_venue(r, e) == 2), None)
+        if run: fill_gaps(run, e); gone.add(id(e))
+    if gone: print(f"  merged {told} events that only their descriptions show to be the same, {len(gone) - told} single days of a run")
     return [e for e in events if id(e) not in gone]
 
 
@@ -756,7 +807,7 @@ def drop_misplaced(events):
 # One place, two names in the agendas -> the name we use
 PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "theater de omval": "De Omval", "het schip": "Museum Het Schip", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
                "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head", "de tanker in noord": "De Roze Tanker",
-               "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
+               "sociëteit de kring": "Sociëteit de Kring", "de kring": "Sociëteit de Kring", "de landing": "Theater De Landing", "theater de landing – nieuwe hotspot uilensted": "Theater De Landing", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
                "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse",
                "leidse amsterdam": "Club Leidse", "theatercafé de roode remise": "Roode Remise", "museum het schip - de amsterdamse school": "Museum Het Schip",
@@ -905,14 +956,18 @@ def failing_since(path=SINCE):
     try: return json.load(open(path))["since"]
     except Exception: return {}
 
+def as_listed(e):
+    """An event from the published list as its source gave it: a translated title is its own again, so that it is known as the same event
+    as the one the source sends today. ("Silent protest" next to "Stilte protest" put every protest on the site twice.)"""
+    e = {f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")}
+    if e.get("c") == "protest" and e.get("to"): e["t"], e["tl"] = e.pop("to"), 2
+    return e
+
 def keep_old(k, previous, since, today):
     """A failed source: (first day of the failing stretch, its old events still to show, or None after KEEP_DAYS days)."""
     first = since.get(k) or today.isoformat()
     if (today - datetime.date.fromisoformat(first)).days >= KEEP_LONGER.get(k, KEEP_DAYS): return first, None
-    evs = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
-    for e in evs:
-        for f in ("la", "lo", "ar", "a"): e.pop(f, None)
-    return first, evs
+    return first, [as_listed(e) for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
 
 FEW, SHARE, FALL_DAYS = 20, 0.3, 3
 
@@ -928,7 +983,7 @@ def fallen(k, evs, previous, since, today, cut=False):
     if not cut and (len(before) < FEW or len(ahead(evs)) >= SHARE * len(before)) or os.environ.get("ALLOW_DROP") == "1": return None
     if (today - datetime.date.fromisoformat(first)).days >= FALL_DAYS: return None
     have = {(e["d"], norm(e["t"])) for e in evs}
-    missing = [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e["d"], norm(e["t"])) not in have]
+    missing = [e for e in map(as_listed, before) if (e["d"], norm(e["t"])) not in have]
     if not missing: return None
     print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
     return first, evs + missing
@@ -950,7 +1005,7 @@ def believable(k, evs, previous):
     wrong, was = {id(e) for x in bad.values() for e in x}, crowded(before)
     out = [e for e in evs if id(e) not in wrong]
     for (v, d), x in bad.items():
-        old = [] if (v, d) in was else [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e.get("v"), e["d"]) == (v, d) and not e.get("ed")]
+        old = [] if (v, d) in was else [as_listed(e) for e in before if (e.get("v"), e["d"]) == (v, d) and not e.get("ed")]
         print(f"  !! {k}: {len(x)} events at {v} on {d} cannot be right, kept the {len(old)} from before")
         out += old
     return out
@@ -1176,6 +1231,8 @@ def main():
         print(f"  status: {n_sold} more marked sold out, {n_off} cancelled or moved taken out")
         print(f"  no time listed: {sum(1 for e in events if not e.get('h') and e.get('c') != 'exhibition')} events besides exhibitions")
     except Exception as ex: print(f"  !! status skipped ({ex})")
+    try: events = merge_told(events)
+    except Exception as ex: print(f"  !! doubles by their descriptions skipped ({ex})")
     took("prices, descriptions, pictures, status")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
         import nights

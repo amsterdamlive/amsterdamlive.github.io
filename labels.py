@@ -21,6 +21,9 @@ WALK = re.compile(r"\w*wandeling\b|\bwalking tour\b|\blight festival\b|^rondleid
 # (types it may come from, title says, title does not say, type it is). The first that fits counts.
 STAGE = {"music", "live", "classical"}
 RETYPE = [
+    (STAGE | {"club", "other"}, r"\bgive ?-?away shop\b|\bweggeefwinkel\b", None, "community"),
+    (STAGE | {"club", "other"}, r"\breading (?:rave|party)\b|\bpublieke tribune\b", None, "talk"),
+    (STAGE | {"club", "other"}, r"\bpencil parlou?r\b|\b(?:life|model) ?drawing\b|\bmodeltekenen\b", r"concert", "workshop"),
     (STAGE | {"club", "community", "theatre"}, r"\bworkshop\b|\bcursus\b", r"concert\b|presentati|toonmoment|\+", "workshop"),
     (STAGE | {"other"}, r"^(?:rondleiding|guided tour)\b", None, "community"),
     (STAGE | {"community"}, r"\b(?:kinder|baby|peuter|kleuter)concert\w*|\bkinder(?:kerstfeest|voorstelling|disco)\b", None, "kids"),

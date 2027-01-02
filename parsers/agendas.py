@@ -125,6 +125,7 @@ def settle(per, stale, rank, same_venue, fill_gaps):
             if not hit and e.get("pa"): hit = [x for x in day if _near(x, e) and x.get("c") != "film"][:1] if len([x for x in day if _near(x, e)]) == 1 else []
             if hit: _pass_on(min(hit, key=lambda x: abs(_mins(x["h"]) - _mins(e["h"])) if x.get("h") and e.get("h") else 0), e, fill_gaps); out += 1; continue
             if e.get("v") not in ends: ends[e.get("v")] = _whole([x for x in here if rank(x["s"]) == 0 and x["s"] not in stale and x.get("c") != "film"])
+            if key in LAST and not ends[e.get("v")]: ends[e.get("v")] = _whole([x for x in here if rank(x["s"]) == 0 and x.get("c") != "film"])       # a venue that did not answer today: a backup this rough ('The Ugly Tour', where the hall said Teddy Swims) does not know better than yesterday's list
             full = e["d"] <= ends[e.get("v")]
             slot = key in LAST and any(_near(x, e) is not False for x in day)
             if full or slot: out += 1; continue

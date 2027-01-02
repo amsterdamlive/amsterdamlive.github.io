@@ -45,7 +45,8 @@ def _when(text, today):
     if not d: return None
     got = {"d": d.isoformat()}
     if sep:
-        ed, _ = _day(last, today)
+        ed, eh = _day(last, today)
+        if ed and h and eh and (ed - d).days == 1 and eh <= "12:00": return dict(got, h=h, eh=eh)             # 'Zaterdag 9 jan. 23:00 tot zondag 10 jan. 03:00' is one night
         if ed and ed < d: got["d"] = in_order(d, ed, today, end_sure=True)[0].isoformat()          # 'Zaterdag 5 dec. tot 3 jan. 2027'
         if ed: got["ed"] = ed.isoformat()
     elif h: got["h"] = h
@@ -72,12 +73,16 @@ def fetch(out, today=None):
         m = re.search(r"/programma/[^/]+/(\d+)$", loc)
         if m: listed[m.group(1)] = (loc, mod)
     if len(listed) < 20: raise RuntimeError(f"only {len(listed)} events in the sitemap")
-    fresh = lambda i: i in cache and cache[i].get("mod") == listed[i][1]
+    day = datetime.date.fromisoformat
+    def fresh(i):
+        x = cache.get(i)
+        if not x or x.get("mod") != listed[i][1]: return False
+        return bool(x.get("n")) or not x.get("ed") or (day(x["ed"]) - day(x["d"])).days != 1               # two days, saved before nights were read as nights: once more
     for card in BeautifulSoup(_net.get(OVERVIEW)[0], "html.parser").select(".event-card"):
         a = card.select_one('a[href*="/programma/"]')
         m = re.search(r"/(\d+)$", a["href"]) if a else None
         got = _read(card, today) if m else None
-        if got and m.group(1) in listed: cache[m.group(1)] = dict(got, mod=listed[m.group(1)][1])
+        if got and m.group(1) in listed: cache[m.group(1)] = dict(got, n=1, mod=listed[m.group(1)][1])
     asked = 0
     for i in sorted((i for i in listed if not fresh(i)), key=lambda i: (i in cache, int(i))):       # never read before first, then the changed ones
         if asked >= READ_MAX: break
@@ -86,7 +91,7 @@ def fetch(out, today=None):
         except _net.Refused: break
         except RuntimeError: continue
         got = _read(page, today)
-        cache[i] = dict(got or {}, mod=listed[i][1])
+        cache[i] = dict(got or {}, n=1, mod=listed[i][1])
     cache = {i: v for i, v in cache.items() if i in listed}
     with open(CACHE, "w") as f: json.dump(dict(sorted(cache.items())), f, ensure_ascii=False, indent=0)
     got = [dict(v, u=listed[i][0]) for i, v in cache.items() if v.get("t")]
@@ -103,7 +108,7 @@ def parse(text, today):
         if c == "live" and (CLASSICAL.search(x["t"] + " " + x["by"]) or CLASSICAL_PLACE.search(x["v"])): c = "classical"
         if c == "exhibition" and not x.get("ed"): c = "community"
         e = {"t": x["t"], "d": x["d"], "v": x["v"], "u": x["u"], "c": c, "s": "wearepublic", "pa": ["wap"]}
-        for f in ("h", "ed"):
+        for f in ("h", "eh", "ed"):
             if x.get(f): e[f] = x[f]
         if x.get("by") and x["by"].lower() not in x["t"].lower() and len(x["by"]) < 120: e["b"] = "With " + x["by"] + "."
         out.append(e)
