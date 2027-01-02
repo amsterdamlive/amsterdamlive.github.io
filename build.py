@@ -1307,7 +1307,12 @@ def main():
             if f["b"] != vi[f["_v"]]["text"]: vi[f["_v"]].update({"text": f["b"], "tr": 1})
         json.dump(vi, open(vi_path, "w"), ensure_ascii=False, indent=0)
     except Exception as ex: print(f"  !! venue text translation skipped ({ex})")
-    open(os.path.join(out, "index.html"), "w").write(open(os.path.join(HERE, "template.html")).read().replace("__CONTACT__", os.environ.get("CONTACT_EMAIL", "")))
+    page = open(os.path.join(HERE, "template.html")).read().replace("__CONTACT__", os.environ.get("CONTACT_EMAIL", ""))
+    try:                                             # the first three days as plain text, for assistants and simple robots (plainlist.py)
+        import plainlist
+        page = plainlist.put(page, events, today)
+    except Exception as ex: print(f"  !! plain list skipped ({ex})")
+    open(os.path.join(out, "index.html"), "w").write(page)
     try:                                             # a page per event for the preview of a shared link (shares.py)
         import shares
         texts = json.load(open(os.path.join(out, "venues_info.json")))
