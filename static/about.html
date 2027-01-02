@@ -2,7 +2,7 @@
 <title>About Amsterdam Live</title>
 <script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'EN | NL: switch to English':'EN | NL: Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="canonical" href="https://amsterdamlive.github.io/about.html">
 <meta name="description" content="Who makes it, how it works, and how to add something.">
 <meta property="og:type" content="website">
@@ -106,7 +106,7 @@ summary{grid-template-columns:minmax(0,1fr) 24px;gap:0 12px;padding:14px 12px 14
 html:root{--sheet:#E9E5DE}
 html:root body{padding-left:0;padding-right:0;padding-top:0}html:root .wrap{padding-top:0;border-left:0;border-right:0;box-shadow:none}html:root :is(.flag,.tabs2){margin-inline:-12px}
 }
-</style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</style><script src="app.js?v=2"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt on" href="about.html" aria-current="page">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs2" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
