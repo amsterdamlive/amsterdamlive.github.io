@@ -10,7 +10,7 @@ def cat(s):
     return 'music'
 def parse(text, today):
     parts=re.split(r'\n(?:#+ )?(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag) (\d{1,2}) (\w+)\n(?:-+\n)?',text)
-    out=[]; end=today+datetime.timedelta(days=120)
+    out=[]; end=today+datetime.timedelta(days=240)
     for i in range(1,len(parts),3):
         m=M.get(parts[i+1].lower())
         if not m: continue

@@ -1,4 +1,4 @@
-"""A source that fails keeps its old events for a week, then they leave the site."""
+"""A source that fails keeps its old events for two weeks, then they leave the site."""
 import contextlib, datetime, io, os, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -17,12 +17,12 @@ class Kept(unittest.TestCase):
         self.assertEqual(first, "2027-01-10")
         self.assertEqual(evs, [{"s": "a", "d": "2027-01-12", "t": "x"}])   # own, still to come, pin looked up again
 
-    def test_kept_up_to_six_days(self):
-        self.assertEqual(len(build.keep_old("a", [old("2027-02-01")], {"a": "2027-01-04"}, DAY)[1]), 1)
+    def test_kept_for_two_weeks(self):
+        self.assertEqual(len(build.keep_old("a", [old("2027-02-01")], {"a": "2026-12-28"}, DAY)[1]), 1)
 
-    def test_taken_off_after_a_week_and_stays_off(self):
-        first, evs = build.keep_old("a", [old("2027-02-01")], {"a": "2027-01-03"}, DAY)
-        self.assertEqual((first, evs), ("2027-01-03", None))
+    def test_taken_off_after_two_weeks_and_stays_off(self):
+        first, evs = build.keep_old("a", [old("2027-02-01")], {"a": "2026-12-27"}, DAY)
+        self.assertEqual((first, evs), ("2026-12-27", None))
 
     def test_houses_without_a_backup_stay_a_month(self):
         kept = lambda since: build.keep_old("comedycafe", [old("2027-02-01", "comedycafe")], {"comedycafe": since}, DAY)[1]

@@ -3,18 +3,18 @@ name: Refresh agenda
 on:
   # The clock: cron-job.org presses "Run workflow" (workflow_dispatch) on time, because GitHub's own
   # schedule ran hours late or not at all (nothing ran on the morning of 2 Dec 2026).
-  #   full  ~06:17 and ~15:17 UTC: every source, twice a day, so small venue sites are not visited more often
-  #   quick ~09:17, 12:17, 18:17 and 21:17 UTC: only the sources that change during the day (Resident Advisor,
-  #         protest agendas, radar, City of Amsterdam, Luma; see QUICK in fetch.py). Every 3 hours, not hourly,
-  #         so the big agendas are less likely to block us.
-  # The GitHub schedule below is only a backup, at the same times. Keep it in step with "Decide quick or full".
+  #   ~06:17 UTC        full: every source, once a day, so no venue is visited more often than that
+  #   ~09:17 UTC        short, and once more the sources that gave no answer that morning
+  #   ~15:17 UTC        short, and the page of every event that starts later today (sold out, cancelled)
+  #   ~12:17, 18:17 and 21:17 UTC   short: only the agendas that change during the day (QUICK in fetch.py)
+  # What a press does is decided in rhythm.py, by the hour; a day without a full refresh gets it at the next press.
+  # The GitHub schedule below is only a backup, around the same times.
   schedule:
-    - cron: "17 5,14 * * *"         # full
-    - cron: "17 9,12,18,21 * * *"   # quick
+    - cron: "17 5,9,12,15,18,21 * * *"
   workflow_dispatch:      # "Run workflow" button, and the cron-job.org clock
     inputs:
       mode:
-        description: "full = every source; quick = only the sources that change during the day"
+        description: "full = what belongs to this hour (rhythm.py); quick = only the agendas that change during the day; full-now = every source"
         type: choice
         options: [full, quick, full-now]
         default: full
@@ -32,9 +32,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # BEFORE LAUNCH: while nobody uses the site yet, refresh once a day to visit the sources less.
-  # Quick refreshes and the afternoon full refresh are skipped; pushes and "full-now" always run.
-  # At launch set PRELAUNCH to "false" (the afternoon and quick refreshes, the health report and the same-day deals start with it).
+  # SHORT_REFRESHES "false" leaves only the morning refresh (pushes and "full-now" always run).
+  # At launch set PRELAUNCH to "false": the health report and the same-day deals start with it.
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -44,13 +43,12 @@ jobs:
       - id: g
         env:
           PRELAUNCH: "true"
+          SHORT_REFRESHES: "true"
           GH_TOKEN: ${{ github.token }}
         run: |
           run=true
-          quick=false
-          if [ "${{ github.event.schedule }}" = "17 9,12,18,21 * * *" ] || [ "${{ inputs.mode }}" = "quick" ]; then quick=true; fi
-          if [ "$PRELAUNCH" = "true" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.mode }}" != "full-now" ]; then
-            if [ "$quick" = "true" ] || [ "$(date -u +%H)" -ge 12 ]; then run=false; fi
+          if [ "$SHORT_REFRESHES" != "true" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.mode }}" != "full-now" ]; then
+            if [ "${{ inputs.mode }}" = "quick" ] || [ "$(date -u +%H)" -ge 9 ]; then run=false; fi
           fi
           # GitHub's own schedule is only the backup clock: skip it while cron-job.org is still pressing the button, so sites are
           # not visited twice. When its last run failed, or there is none, the backup runs.
@@ -61,24 +59,23 @@ jobs:
             if [ "$last" = "success" ] || [ "$last" = "running" ]; then run=false; fi
           fi
           echo "prelaunch=$PRELAUNCH" >> "$GITHUB_OUTPUT"
-          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "Pre-launch: $PRELAUNCH; quick: $quick; run: $run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "Pre-launch: $PRELAUNCH; run: $run"
 
   build:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-24.04   # pinned: ubuntu-latest moved to 26.04 (Dec 2026) and its Microsoft apt source broke the Playwright install
-    timeout-minutes: 60
+    timeout-minutes: 75     # normally 20; the download stops at 30 (below), a build that hangs at 35 (build.py)
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      # Quick path: a push that only touches the page design (template.html) reuses the events from the
-      # last full refresh instead of downloading every source again. Scheduled and manual runs, and
-      # pushes that change anything else, always do the full refresh.
-      - name: Decide quick or full
-        id: mode
+      # Design-only path: a push that only touches the page design (template.html) reuses the events from the
+      # last refresh instead of downloading every source again. A push that changes anything else does the full refresh.
+      - name: Is this a new design only?
+        id: push
         run: |
           fast=false
           if [ "${{ github.event_name }}" = "push" ] && [ -n "${{ github.event.before }}" ] && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
@@ -86,21 +83,27 @@ jobs:
             echo "$changed"
             if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '^(template\.html|README\.md|LICENSE|docs/.*|static/[^/]+\.(html|txt|xml))$'; then fast=true; fi
           fi
-          quick=false
-          if [ "${{ github.event.schedule }}" = "17 9,12,18,21 * * *" ] || [ "${{ inputs.mode }}" = "quick" ]; then quick=true; fi
           echo "fast=$fast" >> "$GITHUB_OUTPUT"
-          echo "quick=$quick" >> "$GITHUB_OUTPUT"
-          echo "Design-only path: $fast; quick refresh: $quick"
+          echo "Design-only path: $fast"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Get the saved data of the last refresh
-        run: python -u saved.py load
+        run: python -u saved.py load || { sleep 30; python -u saved.py load; }
+
+      - name: Decide full or short
+        id: mode
+        env:
+          TZ: Europe/Amsterdam
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+          FAST: ${{ steps.push.outputs.fast }}
+        run: python rhythm.py | tee -a "$GITHUB_OUTPUT"
 
       - name: Install tools
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt || { sleep 30; pip install -r requirements.txt; }
 
       # A push that breaks a reader or another part stops here: nothing is published and the old site stays online.
       - name: Tests
@@ -109,26 +112,36 @@ jobs:
           TZ: Europe/Amsterdam
         run: python -m unittest discover -s tests
 
+      # Without the model the refresh goes on: texts translated before stay, new ones wait in Dutch.
       - name: Install translation model tools
-        if: steps.mode.outputs.fast != 'true'
+        if: steps.push.outputs.fast != 'true'
+        continue-on-error: true
         run: pip install -r requirements-translate.txt
 
       - name: Cache translation model
-        if: steps.mode.outputs.fast != 'true'
+        if: steps.push.outputs.fast != 'true'
+        continue-on-error: true
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: opus-mt-nl-en-v1
 
       - name: Install browser
-        if: steps.mode.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
-        run: python -m playwright install --with-deps chromium
+        if: steps.push.outputs.fast != 'true' && (steps.mode.outputs.quick != 'true' || steps.mode.outputs.again == 'true')
+        run: |        # without it the refresh goes on: the sources that need a browser keep their earlier events
+          python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install chromium; } || echo "::warning::No browser for the download this time"
 
       - name: Fetch listings
-        if: steps.mode.outputs.fast != 'true'
+        if: steps.push.outputs.fast != 'true'
         env:
           TZ: Europe/Amsterdam
-        run: python -u fetch.py ${{ steps.mode.outputs.quick == 'true' && '--quick' || '' }}
+        # One site that never stops answering may not hold up the rest: after 30 minutes the build goes on with what is there.
+        run: |
+          timeout -k 20 30m python -u fetch.py ${{ steps.mode.outputs.quick == 'true' && '--quick' || '' }} ${{ steps.mode.outputs.again == 'true' && '--again' || '' }} || {
+            code=$?
+            if [ "$code" -ne 124 ] && [ "$code" -ne 137 ]; then exit "$code"; fi
+            echo "::warning::The download was stopped after 30 minutes; sources that were not finished keep their earlier events"
+          }
 
       - name: Build site
         env:
@@ -136,11 +149,12 @@ jobs:
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
-          FILMMETA_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
-          PAGE_PRICES_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
-          BLURBS_MAX: ${{ (steps.mode.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '400' }}
+          FILMMETA_MAX: ${{ (steps.push.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
+          PAGE_PRICES_MAX: ${{ (steps.push.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '500' }}
+          BLURBS_MAX: ${{ (steps.push.outputs.fast == 'true' || steps.mode.outputs.quick == 'true') && '0' || '400' }}
           ALLOW_DROP: ${{ vars.ALLOW_DROP }}
           QUICK_REFRESH: ${{ steps.mode.outputs.quick == 'true' && '1' || '' }}
+          TONIGHT: ${{ steps.mode.outputs.tonight == 'true' && '1' || '' }}
           SAME_DAY_DEALS: ${{ needs.gate.outputs.prelaunch == 'false' && '1' || '' }}     # deals.py, off until launch
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
@@ -153,7 +167,7 @@ jobs:
       # Which sources broke, went quiet or stopped changing: HEALTH.md and the summary of this run. Never stops a refresh.
       # Off until launch: it switches on together with PRELAUNCH "false" (job "gate").
       - name: Health report
-        if: needs.gate.outputs.prelaunch == 'false' && steps.mode.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
+        if: needs.gate.outputs.prelaunch == 'false' && steps.push.outputs.fast != 'true' && steps.mode.outputs.quick != 'true'
         continue-on-error: true
         env:
           TZ: Europe/Amsterdam

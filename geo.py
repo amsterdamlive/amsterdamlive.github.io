@@ -35,7 +35,7 @@ STREET = re.compile(r"\b([A-ZÀ-Ý][\w'’-]*(?: (?:van|de|den|der|het|[A-ZÀ-Ý
 # check a pin that was only found by name (on 24 Dec 2026 about 1 in 10 of those pointed at another place with a similar name).
 PAGES = re.compile(r"^https://www\.(?:iamsterdam\.com/|jamr\.live/event/|qmeet\.nl/in/)")
 PAGES_MAX, PAGES_AGAIN = int(os.environ.get("PLACE_PAGES_MAX", "90")), 90     # pages per run; days before a page is asked again
-WEAK = re.compile(r"^(?:(?:own )?name|text|not found)")          # a guess, which a real address or spot may replace
+WEAK = re.compile(r"^(?:(?:own )?name|text|street|not found)")          # a guess, which a real address or spot may replace
 
 
 def _inside(lon, lat, ring):
@@ -109,6 +109,11 @@ def _same_street(addr, p):
         if got and (difflib.SequenceMatcher(None, want, got).ratio() >= 0.8 or min(len(want), len(got)) >= 7 and (want in got or got in want)): return True
     return False
 
+def _same_number(addr, p):
+    """The house number itself, not just somewhere in the street: the Jan van Galenstraat is 2 km long."""
+    want = re.search(r"\s(\d+)", addr)
+    return bool(want) and want.group(1) in re.findall(r"\d+", f"{p.get('housenumber') or ''} {p.get('name') or ''}")
+
 def lookup(name, addr=None, text_only=False, only_addr=False):
     """Return {"lat","lon","q"} or None. Prefer an address when the source gave one."""
     tries = []
@@ -117,6 +122,7 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
     want = _own(name)
     for how, q, _ in ([] if text_only else tries):
         feats = _photon(q); time.sleep(1.1)
+        street = None
         for f in feats:
             lon, lat = f["geometry"]["coordinates"]
             if not (BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]): continue
@@ -124,8 +130,11 @@ def lookup(name, addr=None, text_only=False, only_addr=False):
             if how == "name":
                 # only accept a place whose own name shares a real word with the venue name
                 if not want or not (want & _norm(p.get("name", ""))): continue
-            elif re.search(r"\d", addr) and not _same_street(addr, p): continue
+            elif re.search(r"\d", addr):
+                if not _same_street(addr, p): continue
+                if not _same_number(addr, p): street = street or {"lat": round(lat, 5), "lon": round(lon, 5), "q": "street"}; continue
             return {"lat": round(lat, 5), "lon": round(lon, 5), "q": "own name" if how == "name" else how}
+        if street: return street
     if only_addr: return None
     for seg in _segments(name):                       # last try: the street and number, or the place name, from free text
         hit = _try(f"{seg} Amsterdam", _own(seg), True); time.sleep(1.1)
@@ -186,11 +195,12 @@ def enrich(events):
         if not n: continue
         count[n] = count.get(n, 0) + 1
         if e.get("addr"): addr_hint.setdefault(n, e["addr"])
-        if e.get("pin") and _in_box(*e["pin"]): pin_hint.setdefault(n, e["pin"])
+        if e.get("pin") and _in_box(*e["pin"]) and not SKIP.search(n): pin_hint.setdefault(n, e["pin"])
         for u in (e.get("u") or "", e.get("_j") or ""):
             if PAGES.match(u): page.setdefault(n, u)
     addr_hint.update({n: a for n, a in by_hand.items() if n in count})
-    names = sorted(count, key=lambda n: -count[n])
+    no_pin = {n for n, v in saved.fixes("venues").items() if v.get("skip")}        # said by hand: no pin, so nothing to look up
+    names = sorted(count.keys() - no_pin, key=lambda n: (-count[n], n))
     weak = lambda v: not v or bool(WEAK.match(v.get("q") or "")) or v.get("skip")
     def pin(n, at, q): venues[n] = {"lat": round(at[0], 5), "lon": round(at[1], 5), "q": q, "area": area_of(at[0], at[1])}
     for n in clashes(venues, names): del venues[n]          # looked up again below, by a word of their own
@@ -205,11 +215,11 @@ def enrich(events):
             venues.setdefault(n, {"skip": True, "q": "not found"})["pg"] = today.isoformat()
             if street: addr_hint[n] = street
     until = reading.end("pins")
-    for n in sorted(names, key=lambda n: bool((venues.get(n) or {}).get("lat"))):        # places without a pin before the second look at a guess
+    for n in sorted(names, key=lambda n: (n not in by_hand, bool((venues.get(n) or {}).get("lat")))):        # put right by hand first, then places without a pin, then the second look at a guess
         old = venues.get(n)
         hint = addr_hint.get(n) if re.search(r"\d", addr_hint.get(n) or "") or n in by_hand else None
         known = bool(old and old.get("lat"))
-        if known and not (hint and weak(old) and old.get("ad") != hint): continue                   # a pin found by name: once more by its address
+        if known and not (hint and (weak(old) or n in by_hand) and old.get("ad") != hint): continue                   # a pin found by name, or an address put right by hand: once more
         spot = next((q for rx, q in SPOTS if rx.search(n)), None) if not known else None
         street = STREET.search(n) if not known else None
         extra = spot or (street and street.group(1))
@@ -221,7 +231,7 @@ def enrich(events):
         looked += 1
         if known:
             hit = lookup(n, hint, only_addr=True)
-            if hit: hit["area"] = area_of(hit["lat"], hit["lon"]); venues[n] = hit
+            if hit: hit["area"] = area_of(hit["lat"], hit["lon"]); venues[n] = {**hit, "ad": hint}
             else: old["ad"] = hint
             continue
         hit = None if SKIP.search(n) else lookup(n, hint or addr_hint.get(n), text_only=bool(old) and not hint)
@@ -243,6 +253,9 @@ def enrich(events):
         if info.get("lat"):
             e["la"], e["lo"] = info["lat"], info["lon"]
             if info.get("area"): e["ar"] = info["area"]
+        elif e.get("pin") and _in_box(*e["pin"]):           # no place by that name ("Amsterdam"), but this one event says where it is
+            e["la"], e["lo"] = e["pin"]
+            if area_of(*e["pin"]): e["ar"] = area_of(*e["pin"])
         if "ar" not in e:
             for t in e.pop("tags", []) or []:
                 if t in TAG_AREAS: e["ar"] = TAG_AREAS[t]; break

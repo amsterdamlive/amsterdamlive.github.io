@@ -30,6 +30,6 @@ def parse(text, today):
                  "u": x.get("url") or URL, "c": "sport", "s": "nightskate",
                  "b": "About 20 km on inline skates through the city, from Het Ronde Bankje. For people who can brake and skate in a group. Only in dry weather: the crew decides on the day, see their site."}
             if x.get("isAccessibleForFree"): e["p"] = "Free"
-            if geo.get("latitude"): e["la"], e["lo"] = round(geo["latitude"], 5), round(geo["longitude"], 5)
+            if geo.get("latitude"): e["pin"] = [round(geo["latitude"], 5), round(geo["longitude"], 5)]
             out.append(e)
     return out

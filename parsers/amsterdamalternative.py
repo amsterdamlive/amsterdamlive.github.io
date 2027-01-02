@@ -78,7 +78,7 @@ def _classify(title: str, venue: str) -> str:
 
 
 def parse(text: str, today: datetime.date) -> list[dict]:
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
     lines = text.split("\n")
 
     # Map each character offset to the date it belongs under, by scanning

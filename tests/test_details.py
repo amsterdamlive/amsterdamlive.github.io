@@ -1,5 +1,5 @@
 """Titles, sold out, cancelled, umbrellas: the rules of details.py, with what real pages said."""
-import datetime, os, tempfile, unittest
+import contextlib, datetime, io, os, tempfile, unittest, unittest.mock
 import build, details, labels, pagetimes, reading, runs
 import _auto, venues
 
@@ -199,6 +199,14 @@ class ShortRuns(unittest.TestCase):
         self.assertEqual(self.expand(self.page(("2026-12-20", "19:00"))), [])                  # over
         self.assertEqual(self.expand(None), [("2026-12-28", None, None, False, False), ("2026-12-29", None, None, False, False)])          # no answer: as listed
 
+    def test_out_of_time(self):
+        """A slow I amsterdam no longer holds up the refresh: what is left keeps the dates that the site shows now."""
+        asked, site = [], [ev(t="The Tree of Life", d=d, h="19:00", s=s, u=self.RUN["u"], p="€9") for d, s in (("2026-12-20", "iamsterdam"), ("2026-12-29", "iamsterdam"), ("2026-12-30", "jamr"))]
+        with unittest.mock.patch.dict(reading.LIMITS, runs=-1), contextlib.redirect_stdout(io.StringIO()) as said:
+            got = runs.expand([dict(self.RUN)], TODAY, fetcher=asked.append, last=site)[0]
+        self.assertEqual((asked, [(e["d"], e.get("h"), e.get("p"), "ed" in e) for e in got]), ([], [("2026-12-29", "19:00", "€9", False)]))
+        self.assertIn("1 of 1 pages wait", said.getvalue())
+
 
 class SavedHours(unittest.TestCase):
     """A venue may move an event after we read its hour."""
@@ -221,6 +229,56 @@ class SavedHours(unittest.TestCase):
         self.URL += "2"; self.assertEqual(self.enrich({**old, "chk": "2026-12-24"}, page), ("10:00", 0))          # looked at yesterday
         self.URL += "3"; self.assertEqual(self.enrich(old, page, "2027-03-09"), ("10:00", 0))                      # far away
         self.URL += "4"; self.assertEqual(self.enrich(old, None), ("10:00", 1))                                    # no answer: stays
+
+
+class FilmTitles(unittest.TestCase):
+    """What a cinema writes about subtitles belongs to the screening, not to the name of the film."""
+    def film(self, t, **k): return ev(**{"t": t, "c": "film", "v": "Studio/K", "s": "studiok", **k})
+
+    def test_notes_leave_the_title(self):
+        for t, new, subs in (("Eng Subs: La Bola Negra", "La Bola Negra", ["en"]), ("Fjord (English subs)", "Fjord", ["en"]), ("HK Forbidden Heroes(2013, ENG Subs)", "HK Forbidden Heroes (2013)", ["en"]),
+                             ("La bola negra (English Subtitles)", "La bola negra", ["en"]), ("Korte Film (ENG SUBS) + Q&A with Silver", "Korte Film + Q&A with Silver", ["en"]), ("X-Men (OV, EN subs)", "X-Men (OV)", ["en"]),
+                             ("Minotaur | EN subs", "Minotaur", ["en"]), ("Minotaur - English subtitles", "Minotaur", ["en"]), ("Coward ENG SUBS", "Coward", ["en"]), ("Violette | ENG SUBS | Cinebaby", "Violette | Cinebaby", ["en"]),
+                             ("Fatherland (German with English subtitles)", "Fatherland", ["en"]), ("Fatherland (English spoken with Dutch subs)", "Fatherland", ["nl"]), ("Fatherland (Engels en Nederlands ondertiteld)", "Fatherland", ["en", "nl"]),
+                             ("Fatherland (EN/NL subs)", "Fatherland", ["en", "nl"]), ("Fatherland met Engelse ondertiteling", "Fatherland", ["en"])):
+            self.assertEqual(details.film_title(t)[:2], (new, subs))
+
+    def test_names_stay(self):
+        for t in ("The English Patient", "Yellow Submarine", "Hexed (NL)", "Hexed (OV)", "Das Boot en subs", "Dutch Sub Culture", "ENG SUBS", "The Snowman (4+) - in De Duif"):
+            self.assertEqual(details.film_title(t), (t, [], []))
+
+    def test_nothing_is_lost(self):
+        """Every language that leaves a title is on the screening; one we do not know stays in the title."""
+        for t, new, subs, heard in (("Fatherland (German with English subtitles)", "Fatherland", ["en"], ["de"]), ("Fatherland (Duits gesproken, Engels ondertiteld)", "Fatherland", ["en"], ["de"]),
+                                    ("Naza (Hebrew spoken, ENG subs)", "Naza", ["en"], ["he"]), ("Paddington (English spoken with Dutch subs)", "Paddington", ["nl"], ["en"]), ("Kin (Quechua spoken, English subs)", "Kin (Quechua spoken)", ["en"], [])):
+            e = self.film(t, nl=1)
+            details.film_titles([e])
+            self.assertEqual((e["t"], e["sb"], e.get("lg", []), e["ef"], "nl" in e), (new, subs, heard, 1, False))
+        self.assertEqual(details.film_title("Hexed (Nederlands gesproken)")[0], "Hexed (Nederlands gesproken)")
+
+    def test_other_events_keep_their_title(self):
+        e = ev(t="Hamlet (English subtitles)", c="theatre")
+        self.assertEqual((details.film_titles([e]), e["t"]), (0, "Hamlet (English subtitles)"))
+
+    def test_the_screening_knows_its_subtitles(self):
+        e = self.film("Naza (ENG SUBS)", nl=1)
+        self.assertEqual(details.film_titles([e]), 1)
+        self.assertEqual((e["t"], e["sb"], e["ef"], "nl" in e), ("Naza", ["en"], 1, False))
+        self.assertEqual(details.film_titles([e]), 0)
+
+    def test_the_title_beats_the_lists(self):
+        import cinevillelang
+        e, p = self.film("La Bola Negra (ENG SUBS)", d="2026-12-28", h="15:35"), self.film("Naza (ENG SUBS)", s="filmladder", v="Pathé City", lg=["he"])
+        details.film_titles([e, p])
+        cinevillelang.apply([e], {"events": [["Studio/K", "2026-12-28T14:35:00Z", "1", ["nl"]]], "films": {"1": {"t": "La bola negra", "sp": ["es"]}}})
+        cinevillelang.chains([p])
+        for x in (e, p): self.assertEqual((x["sb"], x["ef"], "nl" in x), (["en"], 1, False))
+
+    def test_one_screening_in_two_listings(self):
+        a, b = self.film("Fjord", nl=1), self.film("Fjord (English subs)", s="iamsterdam")
+        details.film_titles([a, b])
+        out = build.merge({"studiok": [a], "iamsterdam": [b]})
+        self.assertEqual([(e["t"], e["sb"], e["ef"], "nl" in e) for e in out], [("Fjord", ["en"], 1, False)])
 
 
 if __name__ == "__main__":

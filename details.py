@@ -1,5 +1,6 @@
 """The last look at the details of every event, the same for all sources, so a new venue gets it too.
 
+    film_titles(events)   first of all: 'ENG SUBS' and the like leave a film's title and become its subtitles
     clean(per)            before the merge: titles without "SOLD OUT", their own date or the venue's name; what a title or text says about
                           sold out and cancelled; one evening under two names ("Festival X" next to the shows that play there)
     check(events, today)  while other pages are read: the own page of events in the coming days, for sold out, cancelled and moved
@@ -56,7 +57,7 @@ def _no_date(t, day):
     back = rf"{_MONTHS[m - 1]}\.?\s+0?{d}(?:st|nd|rd|th)?(?![\d:.])(?:,?\s+20{y % 100}\b)?"
     if (m, d) in NAMED_DAYS: word = back = num
     when = rf"(?:{_DAY}\b\.?,?\s*)?(?:{num}|{word}|{back})"
-    for rx, new in ((rf"^\W*{when}\s*[-–—|:•]\s*", ""), (rf"(?<![-–&+/\d])(?<![-–&+/]\s)\s*[-–—|:•,(]?\s*(?<![\w-]){when}\s*\)?\s*$", ""), (rf"(?<=[^\W\d])\s+{when}(?=\s*:)", "")):
+    for rx, new in ((rf"^\W*{when}\s*[-–—|:•]\s*", ""), (rf"(?<![-–&+/\d])(?<![-–&+/]\s)\s*[-–—|:•,(]?\s*(?<![\w-]){when}\s*\)?(?:\s*[-–—|:•,]\s*\d\d?[:.]\d\d)?\s*$", ""), (rf"(?<=[^\W\d])\s+{when}(?=\s*:)", "")):
         x = re.sub(rx, new, t, count=1, flags=re.I).strip()
         if x != t and len(re.findall(r"[^\W\d_]", x)) >= 4 and not re.search(r"\b(?:op|on|vanaf|from|t/m|until|tot|and|en|&)$", x, re.I): return x
     return t
@@ -67,12 +68,23 @@ def _no_venue(t, venue):
     house = re.split(r" · |, ", venue or "")[0].strip()
     if len(house) < 4: return t
     name = r"(?:de |het |the )?" + re.escape(re.sub(r"(?i)^(?:de|het|the) ", "", house))
-    m = re.search(rf"\s*(?P<sep>[|–—•]|\s-|@|\b(?:at|in|bij)\b)\s*{name}(?:,? amsterdam)?\W*$", t, re.I)
+    m = re.search(rf"\s*(?P<sep>[|–—•]|\s-|@|(?<=[”»])(?=\s)|\b(?:at|in|bij)\b)\s*{name}(?:,? amsterdam)?\W*$", t, re.I)
     if not m: return t
     rest = t[:m.start()].rstrip(EDGE)
     words, last = re.findall(r"[^\W_]+", rest), re.findall(r"[^\W_]+", rest.rsplit("|", 1)[-1])
     if len(words) < (3 if re.match(r"\w|@", m.group("sep")) else 2) or "|" in rest and len(last) < 2 or re.search(r"(?<![-–\d])\d+(?:e|th|st|nd|rd)? (?:jaar|jubileum|years?|anniversary)\b(?!\s*\))", rest, re.I) or re.search(r"\b(?:de|het|een|the|a|of|van|in|at|and|en)$", rest, re.I): return t
     return rest
+
+
+def _once(t):
+    """A page that has its heading twice, the second time for phones: 'Ecstatic Dance | Samaya Ecstatic Dance Samaya (dj)'. What starts
+    again with the same words, and says nothing new, goes."""
+    words = [(m.group(0).lower(), m.start()) for m in re.finditer(r"[^\W_]+", t)]
+    w = [x for x, _ in words]
+    for i in range(2, len(w) - 1):
+        if w[i:i + 2] == w[:2] and len(w[0] + w[1]) >= 8 and set(w[i:]) - {"dj", "djs", "live", "livemuziek", "band"} <= set(w[:i]) and re.search(r"[^\W_]\s+$", t[:words[i][1]]):
+            return t[:words[i][1]].rstrip(EDGE)
+    return t
 
 
 def title(t, day=None, venue=""):
@@ -87,10 +99,72 @@ def title(t, day=None, venue=""):
         t = t[:m.start()]
     t = NEW_DATE.sub("", t)
     if day: t = _no_date(t, day)
-    t = _no_venue(_no_pictures(t), venue)
+    t = _once(_no_venue(_no_pictures(t), venue))
     if t != old or t[-1:] in ":|,": t = t.rstrip(EDGE).lstrip(EDGE)
     if t.count("(") > t.count(")") and old.count("(") == old.count(")"): t = t.rstrip("( ")
     return (t, said) if len(re.findall(r"\w", t)) >= 2 else (old, None)
+
+
+# ---------------------------------------------------------------- subtitles in a film title
+_LANG = {"en": r"eng?|english|engelse?", "nl": r"nl|dutch|nederlandse?", "fr": r"fr|french|franse?", "de": r"german|duitse?", "es": r"spanish|spaanse?"}
+_LANGS = "(?:" + "|".join(_LANG.values()) + ")"
+_SUBS = r"(?:subs?|subtitles?|subtitled|subtitling|ondertite(?:ld|ling|ls?))"
+_HEARD = {**_LANG, "it": r"italian|italiaans", "ja": r"japanese|japans", "zh": r"chinese|chinees|mandarin", "ko": r"korean|koreaans", "ar": r"arabic|arabisch", "tr": r"turkish|turks",
+          "pt": r"portuguese|portugees", "pl": r"polish|pools", "ru": r"russian|russisch", "uk": r"ukrainian|oekraïens", "sv": r"swedish|zweeds", "da": r"danish|deens", "no": r"norwegian|noors",
+          "he": r"hebrew|hebreeuws", "fa": r"persian|farsi|perzisch", "hi": r"hindi"}
+_SPOKEN = r"\b(?:" + "|".join(_HEARD.values()) + r")\b(?:\s+(?:spoken|gesproken|audio))?"      # a language we do not know stays in the title: nothing is lost
+_NOTE = (rf"(?:{_SPOKEN}\s*,?\s+(?=(?:with|met|w/)\s))?(?:(?:with|met|w/)\s+)?"
+         rf"(?:\b{_LANGS}\.?(?:\s*(?:[/&+,]|and|en)\s*{_LANGS}\.?)*[\s-]*{_SUBS}|{_SUBS}(?:\s+in(?:\s+het)?\s+|\s*:\s*){_LANGS})\b\.?")
+_HEARD_LEAD = re.compile(rf"^\W*({_SPOKEN})\s*,?\s+(?=(?:with|met|w/)\s)", re.I)
+_HEARD_PART = re.compile(rf"(?:^|\s*[,;|/+&•·–—-])\s*({_SPOKEN})\s*(?=$|[,;|/+&•·–—-])", re.I)
+_BOX = re.compile(r"\s*(?P<a>[(\[])(?P<in>[^()\[\]]*)[)\]]")
+_IN_BOX = re.compile(rf"(?:^|\s*[,;|/+&•·–—-])\s*{_NOTE}\s*(?=$|[,;|/+&•·–—-])", re.I)
+_SUBS_LEAD = re.compile(rf"^\s*{_NOTE}\s*[:|–—-]\s*", re.I)
+_SUBS_TAIL = re.compile(rf"\s*(?:[|:•·,–—]|\s-)\s*{_NOTE}\s*(?=$|\s[|•+–—-]\s)", re.I)
+_SUBS_BARE = re.compile(rf"\s+(?:(?:with|met|w/)\s+)?\b(?:EN|NL|(?i:eng|english|engelse?|dutch|nederlandse?))\.?[\s-]*(?i:{_SUBS})\s*$")
+
+
+def film_title(t):
+    """(title, subtitles, spoken): 'Eng Subs: Fjord', 'Fjord (English subtitles)' and 'Fjord' are one film; the subtitles have their own place on the site.
+    '(NL)' and '(OV)' stay: they name another version, and the pages leave them out themselves."""
+    notes, heard = [], []
+
+    def take(m):
+        note = m.group(0)
+        lead = _HEARD_LEAD.match(note)                       # 'German with English subtitles'
+        if lead: heard.append(lead.group(1)); note = note[lead.end():]
+        notes.append(note); return ""
+
+    def spoken(m):
+        if not re.search(r"(?i)spoken|gesproken|audio", m.group(1)): return m.group(0)
+        heard.append(m.group(1)); return ""
+
+    def box(m):
+        n, rest = len(notes), _IN_BOX.sub(take, m.group("in"))
+        if len(notes) == n: return m.group(0)
+        rest = _HEARD_PART.sub(spoken, rest).strip(" ,;|/+&•·–—-")
+        return f" {m.group('a')}{rest}{')' if m.group('a') == '(' else ']'}" if rest else ""
+    new = _BOX.sub(box, t)
+    for rx in (_SUBS_LEAD, _SUBS_TAIL, _SUBS_BARE): new = rx.sub(take, new)
+    new = " ".join(new.split())
+    if not notes or len(re.findall(r"\w", new)) < 2: return t, [], []
+    said = re.sub(r"(?i)(?<=\w)\s+en\s+(?=\w+\W*\s*(?:subs?|subt|ondert))", " ", " ".join(notes))      # 'Engels en Nederlands'
+    codes = lambda names, text: [k for k, rx in names.items() if re.search(rf"\b(?:{rx})\b", text, re.I)]
+    return new, codes(_LANG, said), codes(_HEARD, " ".join(heard))
+
+
+def film_titles(events):
+    """Language notes leave the titles of films and become the screening's own subtitles and spoken language. Returns how many."""
+    n = 0
+    for e in events:
+        if e.get("c") != "film": continue
+        t, subs, heard = film_title(e["t"])
+        if not subs: continue                     # nothing leaves a title that has no place on the site
+        e["t"] = t; n += 1
+        if heard: e["lg"] = heard[:3]
+        e["sb"] = e["_sb"] = subs                 # _sb: the cinema said it in the title, that beats what others list
+        if "en" in subs + heard: e["ef"] = 1; e.pop("nl", None)
+    return n
 
 
 # ---------------------------------------------------------------- what a text says
@@ -211,6 +285,11 @@ def check(events, today, listings=(), path=CACHE, get=_get):
         if ent and _unsure(e) and len(ent) < 3: ent = None                 # saved before hours were asked
         if e["d"] > day(NO_TIME if _unsure(e) else LATER) or host in NO_VISIT or ent and _age(ent, today) < (1 if day(0) <= e["d"] <= day(SOON) else WEEK): continue
         if e["u"] in hosts[host] or len(hosts[host]) < HOST_MAX: hosts[host][e["u"]] = 1
+    return _visit(hosts, get)
+
+
+def _visit(hosts, get):
+    """Open these pages, one site after the other on its own thread; reading.py keeps them for settle(). Returns how many were read."""
     until, read = reading.end("side by side"), [0]
 
     def site(urls):
@@ -226,11 +305,25 @@ def check(events, today, listings=(), path=CACHE, get=_get):
     return read[0]
 
 
+def tonight(events, now, listings=(), get=_get):
+    """Once more the own page of what starts later today: a house sells out on the day itself. Nothing for what is sold out already."""
+    day, hour, hosts = now.date().isoformat(), now.strftime("%H:%M"), collections.defaultdict(dict)
+    for e in _wanted(events, now.date(), listings):
+        host = urlsplit(e["u"]).netloc.lower()
+        if e["d"] == day and not e.get("ed") and (e.get("h") or "") > hour and not e.get("so") and host not in NO_VISIT: hosts[host][e["u"]] = 1
+    return _visit(hosts, get)
+
+
 def _round(h): return bool(h) and h[3:] in ("00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55")      # 11:58 is a clock, not a start
 
 
 SHOWN = re.compile(r"(?<!in )(?<!door )(?<!bij )(?<!through )\b(?:een|deze|this|an|third|final|new|solo|duo|groeps?|group)[ -]?(?:solo|groeps|group|and final )? ?(?:tentoonstelling|expositie|exhibition)\b|\btijdens de (?:tentoonstelling|expositie)\b|\bte bezoeken van\b|[-–] ?tentoonstelling op\b|\bon view\b|(?<=\u0001)(?:expositie|tentoonstelling|exhibition)\b", re.I)
 RESIDENCY = re.compile(r"\b(?:in|tijdens (?:de|deze|haar|zijn|hun)|during (?:the|their|her|his)) (?:residentie|residency|residence)\b", re.I)
+
+
+def goes_on(text, end):
+    """'13:00-15:00: brunch, 15:00-end: the party': at three it only begins."""
+    return bool(re.search(rf"\b{end[:2]}[:.]{end[3:]}\s*(?:-|–|—|tot|to|till?|until)\s*(?:the )?(?:end|eind|late\b|laat\b|close|clos|sluit|\?)", text or "", re.I))
 
 
 def hours(html, e, today):
@@ -260,6 +353,7 @@ def hours(html, e, today):
                 if h and h[3:] in ("00", "15", "30", "45"): return {"h": h, **({"eh": eh} if eh and eh != h else {})}
     got = _auto.page_facts(html, e["u"], today, day(e["d"]))
     if not _round(got.get("h")): return {}
+    if got.get("eh") and goes_on(_auto.text_of(_auto.soup_of(html)), got["eh"]): got.pop("eh")
     return {"h": got["h"], **({"eh": got["eh"]} if _round(got.get("eh")) and got["eh"] != got["h"] else {})}
 
 
@@ -303,10 +397,11 @@ def _make_way(events, today, same):
     return [e for e in events if id(e) not in gone] + more
 
 
-def settle(events, today, listings=(), same=None, path=CACHE):
+def settle(events, today, listings=(), same=None, path=CACHE, off=None):
     """Every page that this refresh opened, by whichever step, says what is sold out or off, and when an event without a time is.
-    Returns (events, sold out, taken out)."""
-    cache, sold, off, times, other, none, split = _load(path), 0, [], 0, 0, set(), {}
+    Returns (events, sold out, taken out). off: a list that gets the events taken out."""
+    cache, sold, times, other, none, split = _load(path), 0, 0, 0, set(), {}
+    off = [] if off is None else off
     for e in _wanted(events, today, listings):
         k = _key(e)
         if reading.known(e["u"]):
@@ -328,7 +423,7 @@ def settle(events, today, listings=(), same=None, path=CACHE):
         if what == "so" and not e.get("so"): e["so"] = 1; sold += 1
         if what == "off": off.append(e)
     if len(off) > max(20, 0.02 * len(events)):       # never believe that a large part of the city is cancelled
-        print(f"  !! {len(off)} events look cancelled; that cannot be right, nothing taken out"); off = []
+        print(f"  !! {len(off)} events look cancelled; that cannot be right, nothing taken out"); off.clear()
     for e in off[:12]: print(f"    off: {e['d']} {e['t'][:60]} ({e['s']})")
     ids = {id(e) for e in off} | none
     first = (today - datetime.timedelta(days=KEEP)).isoformat()
@@ -365,6 +460,22 @@ def umbrellas(per, same_venue):
     return len(gone)
 
 
+def readable(s):
+    """A description without raw web addresses: '[https://…]' behind a name goes, a loose one is written short ('chaos.amsterdam')."""
+    if not re.search(r"https?://|\[(?:www\.|[^\s\]]+@)|[a-zà-ÿ]{3}:[A-ZÀ-Þ]", s): return s
+    s = re.sub(r"[ \t]*\[(?:(?:https?://|www\.)[^\]]*|[^\s\]]+@[^\s\]]+)\]", "", s)
+    s = re.sub(r"[ \t]*\(https?://[^\s)]*\)", "", s)
+    def short(m):
+        u = re.sub(r"^https?://(?:www\.)?", "", m[0]).split("?")[0].split("#")[0]
+        end = "." if m[0].endswith(".") else ""
+        u = u.rstrip("./")
+        return (u if len(u) <= 40 else u.split("/")[0]) + end
+    s = re.sub(r"(?<=[.!?:])(?=https?://)", " ", s)
+    s = re.sub(r"https?://[^\s,;<>\"')\]]+", short, s)
+    s = re.sub(r"(?<=[a-zà-ÿ]{3}):(?=[A-ZÀ-Þ][a-zà-ÿ ])", ": ", s)                                      # 'presents:Solo performance'
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
+
+
 def clean(per, same_venue):
     """Titles and marks of every source, before doubles are looked for."""
     import venues
@@ -376,6 +487,8 @@ def clean(per, same_venue):
             t, said = title(e["t"], None if e.get("ed") else e["d"], "" if e.get("c") == "protest" or k == "scala" else e.get("v", ""))
             t = venues._calm(t)
             if t != e["t"]: e["t"] = t; fixed += 1
+            for f in ("b", "x"):
+                if e.get(f): e[f] = readable(e[f])
             text = " ".join(e.get(f) or "" for f in ("b", "x"))
             said = says(text, e.get("v")) if text and said != "so" and not e.get("ed") else said
             if said == "off": off += 1; continue

@@ -69,7 +69,7 @@ def parse(text: str, today: datetime.date) -> list[dict]:
 
     events: list[dict] = []
     window_start = today
-    window_end = today + datetime.timedelta(days=120)
+    window_end = today + datetime.timedelta(days=240)
 
     for idx, hm in enumerate(headers):
         block_start = hm.end()

@@ -14,6 +14,8 @@ load_and_parse(out_dir, key, today) turns one venue's files into events.
   charge is added so "from" is what you pay.
 """
 import concurrent.futures as cf, datetime, html, json, os, re, subprocess, time
+try: import _net
+except ImportError: from parsers import _net
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 KEYS = ["ziggodome", "afaslive", "arena", "carre"]
@@ -42,7 +44,7 @@ def fetch_ziggodome(d):
     _fresh(d); n, off = 0, 0
     while off < 1000:
         out = os.path.join(d, f"p{off // 50:02d}.json")
-        if _curl(f"https://www.ziggodome.nl/api/agenda/aankomend/?limit=50&offset={off}", out) != "200": break
+        if _curl(f"https://www.ziggodome.nl/api/agenda/aankomend/?limit=50&offset={off}", out) != "200": _net.cut("ziggodome"); break
         j = json.load(open(out)); n += len(j.get("data") or [])
         if not (j.get("pagination") or {}).get("hasMore"): break
         off += 50; time.sleep(0.5)

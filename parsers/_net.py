@@ -17,7 +17,7 @@ AGENT = os.environ.get("AGENDA_AGENT") or "amsterdamlive-agenda (non-commercial 
 GAP, MAX_GAP = 1.5, 10.0
 ROBOTS_DAYS = 14
 REST = {3: 1, 4: 2, 5: 4}                 # refused runs in a row -> days of rest (7 from the sixth on)
-CHECK = re.compile(r"<title>\s*(?:just a moment|attention required|access denied|een ogenblik geduld|checking your browser|verifying|robot challenge|bunny shield|security check)"
+CHECK = re.compile(r"<title>\s*(?:just a moment|one moment, please|attention required|access denied|een ogenblik geduld|checking your browser|verifying|robot challenge|bunny shield|security check)"
                    r"|cf-chl-|/cdn-cgi/challenge-platform/h/|sgcaptcha|_Incapsula_Resource|bunny-shield", re.I)
 
 
@@ -26,6 +26,12 @@ class Refused(RuntimeError):
 
 
 _lock, _sites, _state = threading.Lock(), {}, None
+CUT = set()         # sources that stopped answering partway through their list
+
+
+def cut(key):
+    """The rest of this source's list did not come: what is missing now is not gone. fetch.py passes it on, build.fallen keeps it."""
+    if key: CUT.add(key)
 
 
 def _words(raw):

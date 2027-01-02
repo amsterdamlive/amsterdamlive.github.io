@@ -6,8 +6,9 @@ Prints events per source and flags sources that returned nothing or dropped shar
 compared with the previous page; those parsers probably need a small fix because the
 venue changed its website.
 """
-import concurrent.futures as cf, copy, datetime, difflib, glob, html, importlib, json, os, re, sys, time, unicodedata
+import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, math, os, re, signal, sys, threading, time, unicodedata
 from collections import Counter
+import rhythm, sound
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -140,7 +141,7 @@ SOURCES = {
 SOURCES.update(importlib.import_module("venues").sources())
 AGENDAS = importlib.import_module("agendas")          # agendas that list many venues
 SOURCES.update(AGENDAS.sources())
-AGG |= set(AGENDAS.AGENDAS)
+AGG |= set(AGENDAS.AGENDAS) | set(AGENDAS.YEAR)
 SOURCES.update(importlib.import_module("festivals").sources())
 NOTES = {"filmladder": "big cinema chains, about a week ahead","kriterion": "via Cineville, only a week or two ahead", "artis": "the same programme every day, no events with a date",
          "wethepeople": "check their page for the next event", "aralez": "their site blocks automatic readers, check their page", "schooloflife": "their site blocks automatic readers, check their page", "brecht": "only lists a few nights, often none",         "vondelbunker": "listed through radar.squat.net",
@@ -188,24 +189,50 @@ def clean(e):
     e["t"] = re.sub(r"(?i)^(.+?)\s+(?:w/|with)\s*(?:\1|tba|tbc|tbd)\.?$", r"\1", e["t"])     # 'Ambrosia w/ Ambrosia', 'TWOFACED w/ TBA'
     if e.get("v"): e["v"] = re.split(r"\*\*|\n", e["v"])[0].strip()
     if e.get("p") in ("€0", "€ 0", "€0,-", "0"): e["p"] = "Free"
+    if e.get("h") == "00:00" and (e.get("eh") or "") >= "22:00": del e["h"], e["eh"]          # 'from 00:00 to 23:30': the whole day, the source knows no time
     for k in list(e):
+        if isinstance(e[k], str) and "[object " in e[k]: e[k] = ""                              # a slip of the source's own site: 'Director [object Object]'
         if e[k] in (None, "", []): del e[k]
     return e
 
 CANCELLED = re.compile(r"\((?:cancelled|canceled|geannuleerd|afgelast)\)|\b(?:cancelled|canceled|geannuleerd|afgelast)\s*[:!]"
                        r"|^\W*(?:cancelled|canceled|geannuleerd|afgelast)\b\W|\W(?:cancelled|canceled|geannuleerd|afgelast)\W*$", re.I)
 
-def run(key, fn, *args):
+READ_MAX = 90       # seconds for reading one source's pages; the slowest takes a few
+
+@contextlib.contextmanager
+def at_most(seconds):
+    """Stops work that never ends, such as a search pattern lost in a strange page. Only works in the main thread, where the sources are read."""
+    if threading.current_thread() is not threading.main_thread(): yield; return
+    def stop(*_): raise TimeoutError(f"took more than {seconds} seconds")
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try: yield
+    finally: signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, before)
+
+def guard(key, fn, *args, other=None):
+    """fn(*args), or other when it fails or never ends: whatever one source sends, the others go on."""
     try:
-        cleaned = [clean(e) for e in fn(*args) if e.get("d") and e.get("t")]
-        return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]   # no empty or dash-only titles, no cancelled events
+        with at_most(READ_MAX): return fn(*args)
     except Exception as ex:
-        print(f"  !! parser {key} crashed: {ex}")
-        return []
+        print(f"  !! {key}: {type(ex).__name__} {str(ex)[:200]!a}")
+        return other
+
+def run(key, fn, *args):
+    """A source's events: sound (sound.py), clean, no empty or dash-only titles, no cancelled ones. A reader that fails gives none, and the old ones stay."""
+    evs = sound.events(guard(key, lambda: list(fn(*args)), other=[]), key)
+    cleaned = guard(key, lambda: [clean(e) for e in evs], other=[])
+    return [e for e in cleaned if re.search(r"\w", e.get("t", "")) and not CANCELLED.search(e.get("t", ""))]
 
 def _load_json(path):
     try: return json.load(open(path))
     except Exception: return None
+
+def drop_unfinished(per, path=None):
+    """The download was stopped halfway through these sources (see fetch.py): half a list is no list, their old events stay."""
+    late = [k for k in _load_json(path or os.path.join(DATA, "unfinished.json")) or [] if per.get(k)]
+    for k in late: per[k] = []
+    if late: print(f"  !! download not finished for {', '.join(late)}")
 
 EMPTY = set()   # sources whose own page says it lists nothing right now: show nothing, keep no old events
 
@@ -218,7 +245,7 @@ def collect(today):
         per[key] = run(key, _m.parse, _txt, today)
         if not per[key] and getattr(_m, "EMPTY", None) and re.search(_m.EMPTY, _txt): EMPTY.add(key)
         _h = os.path.join(DATA, f"{key}.html")
-        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): _m.relink(per[key], open(_h, errors="ignore").read())   # own event pages
+        if per[key] and hasattr(_m, "relink") and os.path.exists(_h): guard(key, _m.relink, per[key], open(_h, errors="ignore").read())   # own event pages
     th = os.path.join(DATA, "tolhuistuin.html")          # Tolhuistuin's own event JSON: times, end times, prices, halls
     if os.path.exists(th):
         _evs = run("tolhuistuin", importlib.import_module("tolhuistuin").parse_json, open(th, errors="ignore").read(), today)
@@ -226,7 +253,7 @@ def collect(today):
     _det = importlib.import_module("_detail")
     for key in _det.SOURCES:
         if per.get(key):
-            n = _det.enrich(per[key], os.path.join(DATA, "detail", key))
+            n = guard(key, _det.enrich, per[key], os.path.join(DATA, "detail", key))
             if n: print(f"  {key}: filled times or prices from {n} event pages")
     f = os.path.join(DATA, "ruigoord.ics")
     per["ruigoord"] = run("ruigoord", importlib.import_module("ruigoord").parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -234,7 +261,7 @@ def collect(today):
     _vf = {k: os.path.join(DATA, f"venue_{k}.json") for k in vn.VENUES}
     for _k, f in _vf.items():
         per[_k] = run(_k, vn.parse, _k, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
-    vn.keep_facts([f for f in _vf.values() if os.path.exists(f)], today)
+    guard("pages.json", vn.keep_facts, [f for f in _vf.values() if os.path.exists(f)], today)
     for _k in AGENDAS.READERS:
         f = os.path.join(DATA, f"agenda_{_k}.json")
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
@@ -284,20 +311,20 @@ def collect(today):
         per[_k] = run(_k, importlib.import_module(_k).parse, open(f, errors="ignore").read(), today) if os.path.exists(f) else []
     for _k in ("plukdeliefde", "knit"):                                                     # list page plus event pages
         _m = importlib.import_module(_k)
-        _in = _m.load(os.path.join(DATA, _k)) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
+        _in = guard(_k, _m.load, os.path.join(DATA, _k), other=("", {})) if os.path.isdir(os.path.join(DATA, _k)) else ("", {})
         per[_k] = run(_k, _m.parse_pages, *_in, today) if _in[0] else []
     for _k in ("bimhuis", "nieuweliefde", "pllek", "melkweg", "paradiso", "zaal100", "perdu", "framerframed", "muziekgebouw", "splendor", "orgelpark", "stadsherstel"):
         _d = os.path.join(DATA, _k)
         _m = importlib.import_module(_k)
-        _in = _m.load(_d) if os.path.isdir(_d) else ("", {})
+        _in = guard(_k, _m.load, _d, other=("", {})) if os.path.isdir(_d) else ("", {})
         if _in[0]: per[_k] = run(_k, _m.parse_pages, *_in, today)
         else: per[_k] = []           # fetch failed this run: the previous events are kept below
     _ec = importlib.import_module("eventcard")
-    _ecd = _ec.load(os.path.join(DATA, "eventcard"))
+    _ecd = guard("eventcard", _ec.load, os.path.join(DATA, "eventcard"), other={})
     for _k in _ec.SITES:
         per[_k] = run(_k, _ec.parse_site, _k, _ecd[_k], today) if _ecd.get(_k) else []
     _tr = importlib.import_module("tribe")
-    _data, _ = _tr.load(os.path.join(DATA, "tribe"))
+    _data = guard("tribe", lambda: _tr.load(os.path.join(DATA, "tribe"))[0], other={})
     for _k in _tr.SITES:
         per[_k] = run(_k, _tr.parse_pages, {_k: _data[_k]}, {}, today) if _data.get(_k) else []
     fm_pages = [open(p, errors="ignore").read() for p in sorted(glob.glob(os.path.join(DATA, "felixmeritis", "p*.html")))]
@@ -342,8 +369,9 @@ def collect(today):
     per["iamsterdamballet"] = run("iamsterdamballet", importlib.import_module("iamsterdamballet").parse_pages, {"/uit/agenda/voorstellingen/theater-en-podiumkunsten/" + k: v for k, v in bl.items()}, today) if bl else []
     _iv = importlib.import_module("iamvenues")
     for _k in _iv.VENUES:                     # venues whose own site blocks us, from their I amsterdam page
-        _pg = _iv.load(os.path.join(DATA, "iamvenues"), _k)
+        _pg = guard(_k, _iv.load, os.path.join(DATA, "iamvenues"), _k)
         per[_k] = run(_k, _iv.parse_venue, _k, _pg, today) if _pg else []
+    drop_unfinished(per)
     if not os.environ.get("NO_PAGE_TIMES"):
         try:
             import pagetimes
@@ -394,6 +422,9 @@ def fill_gaps(keep, copy):
         if copy.get(f) and not keep.get(f) and not (f == "eh" and keep.get("h") and copy.get("h") != keep.get("h")): keep[f] = copy[f]
     for f in ("nl", "ef", "fest", "qr", "dj", "_ln", "g", "nd"):
         if copy.get(f) and not keep.get(f): keep[f] = copy[f]
+    if copy.get("_sb") and not keep.get("sb"):                          # subtitles named in the other listing's title
+        keep["sb"] = keep["_sb"] = copy["_sb"]
+        if "en" in copy["_sb"]: keep["ef"] = 1; keep.pop("nl", None)
     if copy.get("so") and not (copy.get("h") and keep.get("h") and copy["h"] != keep["h"]): keep["so"] = 1      # one of them knows that it is sold out
     j = copy["u"] if copy.get("s") == "jamr" else copy.get("_j")          # Jamr's page often has the price and the address: read later when nobody else has it
     if j and not keep.get("_j"): keep["_j"] = j
@@ -434,18 +465,24 @@ def merge_protests(out):
     def words(t): return {w for w in re.findall(r"[a-zà-ÿ0-9]+", t.lower()) if len(w) > 2 and w not in PROTEST_NOISE}
     def mins(h): return int(h[:2]) * 60 + int(h[3:5])
     def apart(a, b): return bool(a.get("h") and b.get("h") and abs(mins(a["h"]) - mins(b["h"])) >= 60)   # a service before the march is its own event
+    def nowhere(e): return bool(VAGUE_VENUE.fullmatch(e.get("v") or ""))
+    def one_call(a, wa, b, wb):                     # 'Stilte protest' in "Amsterdam" and 'Stilte protest – samen met ...' on the Spui, the same hours
+        return bool(wa and wb and (wa <= wb or wb <= wa) and a.get("h") and a.get("eh") and (a["h"], a["eh"]) == (b.get("h"), b.get("eh")) and (nowhere(a) or nowhere(b)))
     keep, by_day, merged = [], {}, 0
     for e in out:
         if e.get("c") != "protest": keep.append(e); continue
         w = words(e["t"])
-        hit = next((x for x, xw in by_day.get(e["d"], []) if len(w & xw) >= 2 and not apart(e, x)), None)
+        hit = next((x for x, xw in by_day.get(e["d"], []) if len(w & xw) >= 2 and not apart(e, x) or one_call(e, w, x, xw)), None)
         if hit is None:
             by_day.setdefault(e["d"], []).append((e, w)); keep.append(e); continue
         merged += 1
         for f in ("h", "eh"):
             if e.get(f) and not hit.get(f): hit[f] = e[f]
         if len(e.get("b", "")) > len(hit.get("b", "")): hit["b"] = e["b"]
-        if len(e.get("v", "")) > len(hit.get("v", "")) and "amsterdam" in e.get("v", "").lower(): hit["v"] = e["v"]
+        if not nowhere(e) and (nowhere(hit) or len(e.get("v", "")) > len(hit.get("v", "")) and "amsterdam" in e.get("v", "").lower()): hit["v"] = e["v"]
+        if e["s"] == hit["s"] and len(e["t"]) < len(hit["t"]):
+            hit["t"], hit["u"] = e["t"], e["u"]          # one agenda, two wordings: the short one
+            if e.get("tl") and not hit.get("tl"): hit["tl"] = e["tl"]
         if e["s"] != hit["s"]:
             a = hit.setdefault("a", [])
             if e["s"] not in a: a.append(e["s"])
@@ -455,28 +492,40 @@ def merge_protests(out):
 # One event listed by two sources: RA and the club's own site, or I amsterdam and the theatre ('Pornceptual' 23:59
 # and 'Pornceptual w/ I-RO, Nene H & Tekna' 23:00 at Parallel). Same day, same venue, overlapping times and clearly
 # the same title = one event. The venue's own listing is kept; RA, then the alternative agendas, then I amsterdam fill gaps.
-RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
+RANK = {"ra": 1, "iamsterdam": 3, "jamr": 3.5, "museumnl": 3.5, "upnoord": 3.5, "culture": 3.6, "yearly": 4, "ia_muziekgebouw": 2.5, "ia_bijlmerparktheater": 2.5, "ia_bellevue": 2.5, "ia_kleinekomedie": 2.5, "ia_melkweg": 2.5}
 def source_rank(s): return RANK.get(s, 2 if s in AGG else 0)   # 0 = the venue's own site, whose listing is the one we keep
 NIGHT_NOISE = TITLE_NOISE | set("club night nights nacht party feest invites invite all long allnight b2b dj djs and en or of for by on to "
                                  "edition editie friday saturday sunday vrijdag zaterdag zondag vol part guests guest records sessions session tour album release "
                                  "hosted host bar40 concert show voorstelling sold out uitverkocht new festival".split())
-VENUE_NOISE = set("the de het theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
+VENUE_NOISE = set("the de het city theater theatre club cafe café bar amsterdam zaal hall room main grote kleine studio studios koninklijk noord oost west zuid zuidoost "
                   "centrum nieuw nieuwe bijlmer huis house galerie gallery museum kerk church library bibliotheek centre center space stage podium garden tuin park".split())
 
 def _night_words(t): return {w for w in re.findall(r"[a-z0-9à-ÿ]+", t.lower()) if w not in NIGHT_NOISE and (len(w) >= 3 or w.isdigit())}
-SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+SAME_HOUSE = {"amsterdamrai": "raiamsterdam", "clubannie": "melkweg", "annannie": "melkweg",       # one house, two names: RA lists Melkweg's own club nights under Club Annie
+              "flocktheatre": "treehousendsm",                             # I amsterdam lists its shows under the building
               "internationaaltheateramsterdam": "stadsschouwburgamsterdam", "ita": "stadsschouwburgamsterdam", "rabozaalstadschouwburgamsterdam": "stadsschouwburgamsterdam"}
 def _plain(v): return unicodedata.normalize("NFKD", v.lower()).encode("ascii", "ignore").decode()       # café = cafe
-def _segs(v): return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in v.split(" · ")) if x and x != "amsterdam"}
+def _segs(v):
+    """The names in 'OT301 · Studios'. After the first name, a room called just 'Studio' or 'Grote Zaal' says nothing: other places have one too."""
+    parts = v.split(" · ")
+    named = parts[:1] + [w for w in parts[1:] if not all(x in VENUE_NOISE for x in re.findall(r"[a-z0-9]+", _plain(w)))]
+    return {SAME_HOUSE.get(x, x) for x in (re.sub(r"[^a-z0-9]", "", _plain(w)) for w in named) if x and x != "amsterdam"}
 def _venue_words(v): return {w for w in re.findall(r"[a-z0-9]+", _plain(v)) if w not in VENUE_NOISE and len(w) >= 4}
+
+def _from_a_word(name, v):
+    """'concertgebouw' begins where a word of 'Het Koninklijk Concertgebouw' begins; 'sloterkerk' in 'Buiksloterkerk' does not: another church."""
+    words = [re.findall(r"[a-z0-9]+", _plain(seg)) for seg in v.split(" · ")]
+    if name not in "".join(w for ws in words for w in ws): return True          # compared by its other name (SAME_HOUSE)
+    return any("".join(ws[i:]).startswith(name) for ws in words for i in range(len(ws)))
 
 def same_venue(a, b):
     sa, sb = _segs(a.get("v", "")), _segs(b.get("v", ""))
     if not sa or not sb: return False
     if sa & sb: return 2
-    if any(len(x) >= 6 and len(y) >= 6 and (x in y or y in x) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
+    if any(len(x) >= 6 and len(y) >= 6 and (x in y and _from_a_word(x, b["v"]) or y in x and _from_a_word(y, a["v"])) for x in sa for y in sb): return 2      # 'concertgebouw' in 'hetkoninklijkconcertgebouw'
     if _venue_words(a["v"]) & _venue_words(b["v"]): return 2
-    if a.get("la") and b.get("la") and abs(a["la"] - b["la"]) < 0.0006 and abs(a["lo"] - b["lo"]) < 0.0009: return 1   # same spot, other name
+    pa, pb = a.get("pin") or [a.get("la"), a.get("lo")], b.get("pin") or [b.get("la"), b.get("lo")]
+    if pa[0] and pb[0] and abs(pa[0] - pb[0]) < 0.0006 and abs(pa[1] - pb[1]) < 0.0009: return 1   # same spot, other name
     return 0
 
 def _mins(h): return int(h[:2]) * 60 + int(h[3:5])
@@ -496,10 +545,32 @@ def nameless(e):
     title = re.sub("[^a-z0-9]*".join(where), " ", title)          # the name, however it is spaced: 'De Trut', 'DeTrut'
     return not [w for w in re.findall(r"[a-z0-9]+", title) if w not in NIGHT_NOISE and w not in ("de", "het", "the", "at")]
 
+NEW_YEARS_EVE = re.compile(r"\b(?:oud (?:&|en|\+) ?nieuw|oud ?jaars?(?:avond|nacht)|nye)\b", re.I)
+def _letters(t): return re.sub(r"[^a-z0-9]", "", _plain(NEW_YEARS_EVE.sub("new years eve", re.sub(r"\b20[2-3]\d\b", "", t))))
+
+def other_words(a, b):
+    """One title in two spellings. Written apart or with the year ('VIER x VIER', 'Vierxvier 2026'), one part of the other ('JA!',
+    'Niki Jacobs - JA!'), or only the web address has it in plain letters ('YEИDRY' at /yendry)."""
+    la, lb = _letters(a["t"]), _letters(b["t"])
+    if len(la) >= 4 and la == lb: return True
+    if a["h"] == b["h"]:
+        for x, y in ((a, lb), (b, la)):
+            if len(y) >= 2 and y in [_letters(w) for w in re.split(r"\s[-–—|]\s|:\s", x["t"])[1:]]: return True
+    slug = lambda e: {re.sub(r"[^a-z0-9]", "", w) for w in (e.get("u") or "").lower().split("/")[3:]}
+    odd = lambda t: any(ord(ch) > 0x24F and ch.isalpha() for ch in t)                             # letters of another alphabet
+    return len(lb) >= 5 and odd(a["t"]) and lb in slug(a) or len(la) >= 5 and odd(b["t"]) and la in slug(b)
+
+def next_door(a, b):
+    """The same title at the same hour, told by two sources, at two places within 400 metres: an agenda that names the grounds ('Westergas')
+    and the hall on it ('Gashouder', 'Comedytrain')."""
+    if a["s"] == b["s"] or not (a.get("h") and b.get("h")) or _letters(a["t"]) != _letters(b["t"]) or len(_letters(a["t"])) < 4: return False
+    if not all(e.get(f) for e in (a, b) for f in ("la", "lo")) or abs(_mins(a["h"]) - _mins(b["h"])) > 30: return False
+    return math.hypot((a["la"] - b["la"]) * 111200, (a["lo"] - b["lo"]) * 68000) < 400
+
 def night_match(a, b):
     """0 = different events, else a score (higher = surer)."""
     if a["d"] != b["d"]: return 0
-    sv = same_venue(a, b)
+    sv = same_venue(a, b) or next_door(a, b)
     if not sv: return 0
     ta, tb = norm(a["t"]), norm(b["t"])
     na = {w for w in _night_words(a["t"]) if w.isdigit()}; nb = {w for w in _night_words(b["t"]) if w.isdigit()}
@@ -508,9 +579,10 @@ def night_match(a, b):
         if ta == tb:                                            # same title, other time = another session
             if (a.get("h") or "") == (b.get("h") or ""): return 9
             return 4 if not (a.get("h") and b.get("h")) and a.get("u") == b.get("u") else 0   # a second line without a time for the same page
+        if sv == 2 and a["s"] in AGG and a.get("h") and a["h"] == b.get("h") and nameless(a) != nameless(b): return 5      # an agenda with 'Maandagjazz' and, from another sender, only the name of the café
         wa, wb = _night_words(a["t"]), _night_words(b["t"])
         if not (a.get("h") and b.get("h")) or not wa or not wb: return 0
-        if a["s"] in AGG and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
+        if (a["s"] in AGG or a["s"] == "ra") and a["s"] != "amsterdamcal" and a["h"] == b["h"] and len({w for w in wa & wb if not w.isdigit()}) >= 2: return 5     # an agenda with two entries, each from another sender ('Concert | The Strange Life of Peggy Lee')
         sa, sb = _span(a), _span(b)
         if a.get("u") != b.get("u") and a.get("p") != b.get("p") and abs(sa[0] - sb[0]) >= 120: return 0     # dinner plus party, and the party alone
         return 5 if len(wa & wb) / len(wa | wb) >= 0.6 and sa[0] < sb[1] and sb[0] < sa[1] else 0
@@ -521,6 +593,7 @@ def night_match(a, b):
         gap = abs(sa[0] - sb[0])
     else: gap = 0
     if ta == tb: return 8
+    if both and sv == 2 and gap <= 60 and other_words(a, b): return 7
     wa, wb = _night_words(a["t"]), _night_words(b["t"])
     common = wa & wb
     if both and sv == 2 and min(len(ta), len(tb)) >= 8 and difflib.SequenceMatcher(None, re.sub(r"[^a-z0-9]", "", _plain(a["t"])), re.sub(r"[^a-z0-9]", "", _plain(b["t"]))).ratio() >= 0.88: return 5     # spelled differently: 'Fata Morganisch', 'FataMorganisch'
@@ -550,7 +623,67 @@ def merge_same_night(events):
         fill_gaps(best, e)
         if e.get("c") == "club" and _night_words(e["t"]) and not nameless(e) and (nameless(best) or not _night_words(best["t"])): best["t"] = e["t"]       # who plays says more than 'Club Night'
     if n: print(f"  merged {n} events listed twice (same day and venue, overlapping times, the same title)")
-    return [e for i, e in enumerate(events) if i not in gone]
+    return merge_same_slot([e for i, e in enumerate(events) if i not in gone])
+
+
+def same_slot(a, b):
+    """The venue's own site and an agenda, one venue, the same start and the same end: one event, even when the titles share no word
+    ('Ademworkshop', 'Breathwork workshop'; the bands, and the name of the evening). A protest told by two agendas counts too."""
+    return (a["s"] != b["s"] and a["d"] == b["d"] and a.get("h") and a.get("eh") and (a["h"], a["eh"]) == (b.get("h"), b.get("eh"))
+            and not {a.get("c"), b.get("c")} & {"film", "exhibition"} and same_venue(a, b) == 2
+            and (0 in (source_rank(a["s"]), source_rank(b["s"])) and source_rank(a["s"]) != source_rank(b["s"]) or a.get("c") == b.get("c") == "protest"))
+
+
+def merge_same_slot(events):
+    """Only when it is the one pair with those hours there: a house with several halls can have two shows at the same time."""
+    slots, gone = {}, set()
+    for e in events:
+        if e.get("h") and e.get("eh") and e.get("v"): slots.setdefault((e["d"], e["h"], e["eh"]), []).append(e)
+    for es in slots.values():
+        for i, a in enumerate(es):
+            twins = [b for b in es if b is not a and same_venue(a, b) == 2]
+            if len(twins) != 1 or id(a) in gone or not same_slot(a, twins[0]): continue
+            keep, copy = sorted((a, twins[0]), key=lambda e: source_rank(e["s"]))
+            fill_gaps(keep, copy); gone.add(id(copy))
+    if gone: print(f"  merged {len(gone)} events told in other words (same venue, the same start and end)")
+    return [e for e in events if id(e) not in gone]
+
+
+_NAMES = re.compile(r"(?=\b([A-ZÀ-Þ][\w'’-]+ [A-ZÀ-Þ][\w'’-]{2,}))")
+
+def told_in_text(a, b):
+    """One event, and only the description of one listing gives the other's title away: 'Ledenconcert Maarten Ornstein' and 'Zoutmijnen: ...
+    vertelt Maarten Ornstein', 'Measure for Measure' and an evening of Shakespeare. Two sources, one venue, the same start.
+    Gives the listing that tells it, else None."""
+    if a["s"] == b["s"] or a["d"] != b["d"] or not a.get("h") or a["h"] != b.get("h") or {a.get("c"), b.get("c")} & {"film", "exhibition"} or a.get("ed") or b.get("ed") or same_venue(a, b) != 2: return None
+    for x, y in ((a, b), (b, a)):
+        said, title = _letters(" ".join(y.get(f) or "" for f in ("b", "x"))), _letters(x["t"])
+        if len(title) >= 10 and " " in x["t"].strip() and title in said: return y
+        house = _letters(x["v"])
+        if any(len(_letters(n)) >= 9 and _letters(n) not in house and _letters(n) in said for n in _NAMES.findall(x["t"])): return y
+    return None
+
+def merge_told(events):
+    """After the descriptions are in: doubles that only those show, and single days of a run that another source already lists as a run."""
+    by, gone = {}, set()
+    for e in events:
+        if e.get("h") and e.get("v") and e.get("c") not in ("film", "exhibition"): by.setdefault((e["d"], e["h"]), []).append(e)
+    for es in by.values():
+        for i, a in enumerate(es):
+            for b in es[:i]:
+                teller = None if {id(a), id(b)} & gone else told_in_text(a, b)
+                if not teller: continue
+                keep, copy = sorted((a, b), key=lambda e: (source_rank(e["s"]), e is not teller))
+                fill_gaps(keep, copy); gone.add(id(copy))
+    told = len(gone)
+    days = lambda r: (datetime.date.fromisoformat(r["ed"]) - datetime.date.fromisoformat(r["d"])).days
+    runs = [r for r in events if r.get("ed") and r.get("h") and r.get("v") and r.get("c") not in ("film", "exhibition") and days(r) <= 10]       # a longer run is not in the Agenda every day
+    for e in events:
+        if not runs or e.get("ed") or not e.get("h") or e.get("c") in ("film", "exhibition") or id(e) in gone: continue
+        run = next((r for r in runs if r["d"] <= e["d"] <= r["ed"] and r["s"] != e["s"] and abs(_mins(r["h"]) - _mins(e["h"])) <= 30 and _letters(r["t"]) == _letters(e["t"]) and same_venue(r, e) == 2), None)
+        if run: fill_gaps(run, e); gone.add(id(e))
+    if gone: print(f"  merged {told} events that only their descriptions show to be the same, {len(gone) - told} single days of a run")
+    return [e for e in events if id(e) not in gone]
 
 
 def merge_exhibitions(events):
@@ -651,26 +784,35 @@ def same_place(a, b):
 def drop_misplaced(events):
     """An agenda sometimes names another venue than the one that hosts a night. When a venue's own site has the same full
     title on that day, starting within half an hour, its listing stands and the other one goes. Amsterdam Alternative does
-    this often, so any title counts; for the other agendas it has to be a title of three words or more ('New Year's Eve' is
-    a different party in every bar)."""
+    this often, so any title counts, and another agenda's word is enough when the title is long; for the other agendas it has
+    to be a title of three words or more ('New Year's Eve' is a different party in every bar), or the same start and the same
+    ticket price: a concert that moved to another hall."""
     title = lambda e: re.sub(r"[^a-z0-9]", "", e["t"].lower())
-    own = {}
+    price = lambda e: next((float(x.replace(",", ".")) for x in re.findall(r"\d+(?:,\d\d)?", e.get("p") or "")), 0)
+    own, told = {}, {}
     for e in events:
-        if not source_rank(e["s"]) and e.get("c") != "film" and e.get("h"): own.setdefault((e["d"], title(e)), []).append(e)
+        if e.get("c") == "film" or not e.get("h"): continue
+        if not source_rank(e["s"]): own.setdefault((e["d"], title(e)), []).append(e)
+        elif e["s"] != "amsterdamalternative": told.setdefault((e["d"], title(e)), []).append(e)
     def stays(e):
         if source_rank(e["s"]) < 2 or not e.get("h") or e.get("c") == "film" or e.get("ed"): return True
-        if e["s"] != "amsterdamalternative" and len({w for w in _night_words(e["t"]) if not w.isdigit()}) < 3: return True
-        for x in own.get((e["d"], title(e)), []):
-            if abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
+        k, long = (e["d"], title(e)), len({w for w in _night_words(e["t"]) if not w.isdigit()}) >= 3
+        alternative = e["s"] == "amsterdamalternative"
+        for x in own.get(k, []) + (told.get(k, []) if alternative and long else []):
+            moved = x["h"] == e["h"] and price(x) >= 10 and price(x) == price(e)
+            if (alternative or long or moved) and abs(_mins(x["h"]) - _mins(e["h"])) <= 30: fill_gaps(x, e); return False
         return True
     return [e for e in events if stays(e)]
 
 # One place, two names in the agendas -> the name we use
-PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
-               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head",
-               "sociëteit de kring": "Sociëteit de Kring", "podium buiksloterkerk": "Buiksloterkerk",
+PLACE_NAMES = {"meneer de wit, centrum voor kunst en cultuur": "Meneer de Wit", "end of the world": "Einde van de Wereld", "theater de omval": "De Omval", "het schip": "Museum Het Schip", "vereniging de trut": "De Trut", "mkz": "MKZ (Binnenpret)", "club panama amsterdam": "Panama", "the tequila club | amsterdam": "The Tequila Club", "doka": "Volkshotel · Doka", "canvas": "Volkshotel · Canvas", "het sieraad, amsterdam": "Het Sieraad",
+               "q factory": "Q-Factory", "westweelde - westerunie": "WestWeelde", "the hoxton, amsterdam": "The Hoxton", "café the queen's head": "The Queen's Head", "de tanker in noord": "De Roze Tanker",
+               "sociëteit de kring": "Sociëteit de Kring", "de kring": "Sociëteit de Kring", "de landing": "Theater De Landing", "theater de landing – nieuwe hotspot uilensted": "Theater De Landing", "podium buiksloterkerk": "Buiksloterkerk",
                "arcam, het architectuurcentrum van amsterdam": "Arcam", "the famous boom chicago comedy show": "Boom Chicago", "grachtenmuseum amsterdam": "Museum of the Canals",
-               "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse"}
+               "huis willet-holthuysen": "Amsterdam Museum · The Willet-Holthuysen House", "ndsm-werf": "NDSM", "ndsm loods": "NDSM · Loods", "ndsm fuse": "NDSM · Fuse",
+               "leidse amsterdam": "Club Leidse", "theatercafé de roode remise": "Roode Remise", "museum het schip - de amsterdamse school": "Museum Het Schip",
+               "dam square amsterdam": "Dam", "dam square": "Dam", "spuiplein": "Spui", "spuiplein (het lieverdje)": "Spui", "op het spuiplein (het lieverdje)": "Spui", "spui, bij ‘t lieverdje": "Spui",
+               "station amsterdam": "Centraal station", "station amsterdam cs": "Centraal station", "station amsterdam centraal": "Centraal station"}
 
 def merge_standing(events):
     """A standing night typed in by hand (parsers/weekly.py) makes way for the venue's real listing of that evening."""
@@ -701,8 +843,22 @@ def two_days(events):
         if not night: out.append(dict(e, d=last))
     return out
 
+# Agendas and halls sometimes list a night in another town, on tour or by a friendly house. (Weesp belongs to Amsterdam, Cinema Amstelveen is ours by choice.)
+ELSEWHERE = re.compile(r"(?i)[\s,(](?:Zaandam|Zaanstad|Haarlem|Aalsmeer|Hoofddorp|Purmerend|Volendam|Zandvoort|Almere|Hilversum|Utrecht|Leiden|Den Haag|The Hague|Rotterdam|Eindhoven|"
+                       r"Groningen|Nijmegen|Arnhem|Tilburg|Breda|Alkmaar|Hoorn|Delft|Maastricht|Den Bosch)\)?\s*$"
+                       r"|^(?:Doornroosje|TivoliVredenburg|Tivoli Vredenburg|Effenaar|De Effenaar|Muziekgebouw Eindhoven|MainStage|013|Poppodium 013|Patronaat|Hedon|Paard|Rotown|Annabel)$")
+STREETS = re.compile(r"(?i)\b(?:station|hotel|café|cafe|restaurant|huis|house|plein|straat|kade)\s+\w+$")          # 'Hotel Utrecht' is a name, not a town
+
+def elsewhere(e):
+    v = (e.get("v") or "").split(" · ")[0]
+    return bool(ELSEWHERE.search(v)) and not STREETS.search(v)
+
 def merge(per):
     allev = two_days([clean(e) for k in per for e in per[k]])
+    away = [e for e in allev if elsewhere(e)]
+    if away:
+        print(f"  in another town: {len(away)} left out ({', '.join(sorted({e['v'] for e in away}))[:200]})")
+        allev = [e for e in allev if not elsewhere(e)]
     for e in allev:
         v = e.get("v", "")
         v = e["v"] = re.sub(r"^(Volkshotel · )+", "Volkshotel · ", v)   # events kept from a failed fetch already carry the room prefix
@@ -751,9 +907,11 @@ def merge(per):
         if not e.get("p") and (e.get("c") == "protest" or e.get("s") == "amsterdamcal"): e["p"] = "Free"   # public meetings and demonstrations cost nothing
         # Things that run for weeks with no set time (markets, light festivals, long programmes) are list items, not
         # calendar items: they go to the Exhibitions tab under "Ongoing".
-        if e.get("ed") and e.get("c") not in ("film", "exhibition", "protest", "club", "workshop", "theatre", "comedy", "talk"):
+        # A festival by name goes there whatever it is about: a film festival of two weeks is no film.
+        festival = e.get("s") == "yearly" or "/festivals/" in (e.get("u") or "") and e.get("s") == "iamsterdam"
+        if e.get("ed") and e.get("c") != "exhibition" and (festival or e.get("c") not in ("film", "protest", "club", "workshop", "theatre", "comedy", "talk")):
             try:
-                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days > 10:
+                if (datetime.date.fromisoformat(e["ed"]) - datetime.date.fromisoformat(e["d"])).days >= 10:      # the Agenda leaves out runs of more than 10 days
                     e["oc"], e["c"], e["og"] = e["c"], "exhibition", 1
             except ValueError: pass
     import labels
@@ -762,6 +920,7 @@ def merge(per):
     out = merge_protests(out)
     tag_festivals(out)
     out = merge_umbrellas(out)
+    out = importlib.import_module("yearly").settle(out)
     tag_film_extras(out)
     out.sort(key=lambda e: (e["d"], e.get("h") or "99"))
     return out
@@ -789,22 +948,47 @@ def check_size(events, previous, today):
     if len(ahead) >= 500 and len(events) < 0.5 * len(ahead) and os.environ.get("ALLOW_DROP") != "1":
         sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
-KEEP_DAYS = 7       # a source that keeps failing keeps its old events this long, then they leave the site
+KEEP_DAYS = 14      # a source that keeps failing keeps its old events this long, then they leave the site
 KEEP_LONGER = {"comedycafe": 30, "bijlmerparktheater": 30}      # their sites refuse the refresh and no other agenda covers them
-SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}}, saved between refreshes
+SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}, ...}, saved between refreshes, see rhythm.py
 
 def failing_since(path=SINCE):
     try: return json.load(open(path))["since"]
     except Exception: return {}
 
+def as_listed(e):
+    """An event from the published list as its source gave it: a translated title is its own again, so that it is known as the same event
+    as the one the source sends today. ("Silent protest" next to "Stilte protest" put every protest on the site twice.)"""
+    e = {f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")}
+    if e.get("c") == "protest" and e.get("to"): e["t"], e["tl"] = e.pop("to"), 2
+    return e
+
 def keep_old(k, previous, since, today):
     """A failed source: (first day of the failing stretch, its old events still to show, or None after KEEP_DAYS days)."""
     first = since.get(k) or today.isoformat()
     if (today - datetime.date.fromisoformat(first)).days >= KEEP_LONGER.get(k, KEEP_DAYS): return first, None
-    evs = [e for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
-    for e in evs:
-        for f in ("la", "lo", "ar", "a"): e.pop(f, None)
-    return first, evs
+    return first, [as_listed(e) for e in previous if e["s"] == k and (e.get("ed") or e["d"]) >= today.isoformat()]
+
+FEW, SHARE, FALL_DAYS = 20, 0.3, 3
+
+def fallen(k, evs, previous, since, today, cut=False):
+    """A source with FEW or more events ahead on the site that suddenly has less than SHARE of them: half a page or a new design read
+    wrong is far more likely than a venue that clears its agenda. The missing ones stay FALL_DAYS days, then the source is believed.
+    cut: the download noticed that the site stopped answering partway: then any missing event counts, and they stay as long as those of a site
+    that does not answer at all.
+    (first day, what it has now and the missing ones), or None when all is well. ALLOW_DROP=1 switches it off."""
+    ahead = lambda es: [e for e in es if (e.get("ed") or e["d"]) > today.isoformat()]
+    before, first = ahead(e for e in previous if e["s"] == k), since.get(k) or today.isoformat()
+    wrong = {id(e) for x in crowded(before).values() for e in x}
+    before = [e for e in before if id(e) not in wrong]
+    if not cut and (len(before) < FEW or len(ahead(evs)) >= SHARE * len(before)) or os.environ.get("ALLOW_DROP") == "1": return None
+    days = KEEP_LONGER.get(k, KEEP_DAYS) if cut else FALL_DAYS
+    if (today - datetime.date.fromisoformat(first)).days >= days: return None
+    have = {(e["d"], norm(e["t"])) for e in evs}
+    missing = [e for e in map(as_listed, before) if (e["d"], norm(e["t"])) not in have]
+    if not missing: return None
+    print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {days} days)")
+    return first, evs + missing
 
 TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
 
@@ -823,7 +1007,7 @@ def believable(k, evs, previous):
     wrong, was = {id(e) for x in bad.values() for e in x}, crowded(before)
     out = [e for e in evs if id(e) not in wrong]
     for (v, d), x in bad.items():
-        old = [] if (v, d) in was else [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e.get("v"), e["d"]) == (v, d) and not e.get("ed")]
+        old = [] if (v, d) in was else [as_listed(e) for e in before if (e.get("v"), e["d"]) == (v, d) and not e.get("ed")]
         print(f"  !! {k}: {len(x)} events at {v} on {d} cannot be right, kept the {len(old)} from before")
         out += old
     return out
@@ -834,6 +1018,10 @@ def side_by_side(*steps):
         try: step()
         except Exception as ex: print(f"  !! {step.__name__} skipped ({ex})")
     with cf.ThreadPoolExecutor(len(steps)) as ex: list(ex.map(one, steps))
+
+def cinema_page(k):
+    try: return [open(os.path.join(DATA, f"{k}.cin"), errors="ignore").read()]
+    except OSError: return []
 
 _clock = [time.monotonic()]
 def took(what):
@@ -850,9 +1038,10 @@ def main():
     today = datetime.date.today()
     per = collect(today)
     took("reading the sources, start times, prices")
+    previous = sound.events(load_previous(prev) if prev else [], today=today)
     try:                                             # long runs in I amsterdam's listing: their real dates (runs.py)
         import runs
-        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today)
+        per["iamsterdam"], n_runs = runs.expand(per.get("iamsterdam") or [], today, last=previous)
         if n_runs: print(f"  long runs: {n_runs} now show their own dates")
     except Exception as ex:
         print(f"  !! long runs skipped ({ex})")
@@ -861,13 +1050,18 @@ def main():
     except Exception: lang_tags = []
     try: uit = importlib.import_module("uitpas").collect(per.get("iamsterdam") or [])   # taken now: the merge drops I amsterdam's copies
     except Exception: uit = []
-    previous = load_previous(prev) if prev else []
+    try:                                             # 'Fjord (ENG SUBS)' is Fjord: before anything compares titles, on the old events too
+        import details
+        n_subs = sum(details.film_titles(evs or []) for evs in per.values())
+        details.film_titles(previous)
+        if n_subs: print(f"  film titles: {n_subs} subtitle notes moved to the screening")
+    except Exception as ex: print(f"  !! film titles skipped ({ex})")
     quick = bool(os.environ.get("QUICK_REFRESH"))    # only the sources that change during the day were read: the rest stays as it is (quick.py)
     on_site = copy.deepcopy(previous) if quick else []
     old = {}
     for e in previous: old[e["s"]] = old.get(e["s"], 0) + 1
     # A source that broke or was blocked this run keeps its last good events (future ones only)
-    kept, spare = [], {}
+    kept, spare, cut = [], {}, set(_load_json(os.path.join(DATA, "cut.json")) or [])
     since, failing, gone = failing_since(), {}, set()
     fs = importlib.import_module("festivals")
     for k in fs.FESTIVALS:                                # nothing listed is normal outside a festival's season
@@ -884,7 +1078,9 @@ def main():
         if not evs and (old.get(k) or k in since) and k not in EMPTY:
             failing[k], still = keep_old(k, previous, since, today)
             if still is None: gone.add(k); continue
-            per[k] = still; kept.append(k)
+            per[k] = still; kept.append(k); continue
+        fall = fallen(k, evs, previous, since, today, k in cut) if evs else None
+        if fall: failing[k], per[k] = fall; kept.append(k)
     for k in per:
         if k not in fs.FESTIVALS and k != "ade": per[k] = believable(k, per[k] or [], previous)
     try:                                             # who else lists each venue (backups.json), counted before the doubles are merged away
@@ -968,7 +1164,9 @@ def main():
         films_out = films.build(events, fm_cache, films.load_previous(prev), filmmeta.norm)
         print(f"  films.json: {len(films_out)} films, {sum(1 for f in films_out.values() if f.get('st'))} with a still, "
               f"{sum(1 for f in films_out.values() if f.get('ps'))} with a poster, {sum(1 for f in films_out.values() if f.get('im'))} with an IMDb id")
-    except Exception as ex: print(f"  !! films.json skipped ({ex})")
+    except Exception as ex:                          # the Cinema tab goes on with the films it had
+        print(f"  !! films.json not made ({ex}), the last one stays")
+        films_out = guard("films.json", lambda: films.load_previous(prev), other={}) or {}
     if films_out:                                    # I amsterdam's copy of a film that is already in Cinema: Agenda keeps only series and festivals
         import filmmeta
         bare = lambda t: filmmeta.norm(re.sub(r"\s*\((re-?release|restored|restauratie|4k)\)\s*$", "", t, flags=re.I))
@@ -1026,19 +1224,25 @@ def main():
     def status():                                    # sold out, cancelled or moved, from the pages of events in the coming days (status.json)
         import details
         print(f"  status: {details.check(events, today, lists)} pages of the coming days read")
+    def tonight():                                   # once more in the afternoon, for what starts later today (rhythm.py)
+        import details
+        print(f"  tonight: {details.tonight(events, datetime.datetime.now(), lists)} pages read")
     def players():                                   # who plays on a club night, from its own page (lineups.py, lineups.json)
         import lineups
         st = lineups.fill(events, today)
         print(f"  line-ups: {st['with names']} of {st['wanted']} club nights have names on their page, {st['read']} pages read")
     took("map pins and doubles")
-    side_by_side(prices, descriptions, *([] if quick else [pictures]), players, status)     # mostly waiting for websites, and each fills its own fields
+    side_by_side(prices, descriptions, *([tonight] if os.environ.get("TONIGHT") else []) if quick else [pictures, status], players)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
+    off = []
     try:
         import details
-        events, n_sold, n_off = details.settle(events, today, lists, lambda a, b: same_venue(a, b) == 2 and same_event(a["t"], b["t"]))
+        events, n_sold, n_off = details.settle(events, today, lists, lambda a, b: same_venue(a, b) == 2 and same_event(a["t"], b["t"]), off=off)
         print(f"  status: {n_sold} more marked sold out, {n_off} cancelled or moved taken out")
         print(f"  no time listed: {sum(1 for e in events if not e.get('h') and e.get('c') != 'exhibition')} events besides exhibitions")
     except Exception as ex: print(f"  !! status skipped ({ex})")
+    try: events = merge_told(events)
+    except Exception as ex: print(f"  !! doubles by their descriptions skipped ({ex})")
     took("prices, descriptions, pictures, status")
     try:                                             # club nights: line-up with links, sound, end time (nights.py)
         import nights
@@ -1049,7 +1253,7 @@ def main():
         st = spoken.fill(events, lang_tags, today)
         print(f"  spoken language: {st['count']}, {st['read']} pages read, {st['said']} pages say it")
     except Exception as ex: print(f"  !! spoken language skipped ({ex})")
-    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_lu", None); e.pop("_ll", None)
+    for e in events: e.pop("en", None); e.pop("_ln", None); e.pop("_b", None); e.pop("_sb", None); e.pop("_lu", None); e.pop("_ll", None)
     try:                                             # wheelchair access per venue, for the venue page (access.py)
         import access
         n_acc, n_read = access.update(events, today)
@@ -1062,14 +1266,15 @@ def main():
     if quick:
         import quick as halves
         events = halves.settle(events, on_site, {k for k, evs in per.items() if evs and k not in kept}, today,
-                               lambda a, b: bool(night_match(a, b)) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
-                               lambda e: nights.still_on(e, datetime.datetime.now()))
+                               lambda a, b: bool(night_match(a, b)) or same_slot(a, b) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
+                               lambda e: nights.still_on(e, datetime.datetime.now()), off)
     elif os.environ.get("SAME_DAY_DEALS"):           # off until launch, see refresh.yml; a quick refresh leaves the marks as they are
         try:
             import deals
             print(f"  same-day deals: {deals.fill(events, today)} events")
         except Exception as ex: print(f"  !! same-day deals skipped ({ex})")
     for e in events: e.pop("_hall", None)
+    events, films_out = sound.events(events, today=today), sound.films(films_out)
     check_size(events, previous, today)
     src = {k: {"name": n, "url": u, "agg": k in AGG, **({"note": NOTES[k]} if k in NOTES else {})} for k, (n, u) in SOURCES.items()}
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -1128,10 +1333,20 @@ def main():
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
-        if not quick:      # the quick refresh leaves most sources unread on purpose: it starts no clock
-            json.dump({"since": failing}, open(SINCE, "w"), sort_keys=True)
+        rec = rhythm.record(SINCE)
+        if quick:          # a short refresh leaves most sources unread on purpose: it starts no clock, it only stops that of a source that answers again
+            well = {k for k, evs in per.items() if evs and k not in kept}
+            rec = {**rec, "since": {k: d for k, d in since.items() if k not in well}, "again": []}
+        elif os.path.exists(os.path.join(DATA, "fetch_status.json")):
+            said = (_load_json(os.path.join(DATA, "fetch_status.json")) or {}).get("status") or {}
+            again = sorted(k for k in failing if not rhythm.refused(said.get(k), _spare.pages(DATA, k) + cinema_page(k)))
+            rec = {"since": failing, "again": again, "full": today.isoformat()}
+            print(f"second try later today: {', '.join(again) or 'not needed'}")
+        json.dump(rec, open(SINCE, "w"), sort_keys=True)
         json.dump({"day": today.isoformat(), "quick": quick, "names": {k: v[0] for k, v in SOURCES.items()},
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.dump_traceback_later(35 * 60, exit=True)      # a build that never ends says in the log where it hangs; the site stays as it is
     main()

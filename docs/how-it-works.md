@@ -8,7 +8,7 @@
 2. `build.py` runs one small reader per source (`parsers/`), merges events that several sources list, adds pins, districts, prices, start times, languages and pictures, and writes the site into `public/`.
 3. `smoke.py` opens the built page in Chrome. Only when it works is it published with GitHub Pages.
 
-A source that fails keeps its last good events for 7 days.
+A source that fails keeps its last good events for 14 days.
 
 There are two kinds of refresh:
 
@@ -17,7 +17,7 @@ There are two kinds of refresh:
 
 A push that only changes `template.html`, the pages in `static/` or the texts on GitHub reuses the events of the last refresh and takes about a minute. Any other push runs a full refresh.
 
-**Before launch** only the morning refresh runs. `PRELAUNCH: "false"` in `refresh.yml` switches on the other refreshes, the health report and the same-day ticket deals.
+**Six refreshes a day** (`rhythm.py`): in the morning every source; after that short ones that read only the agendas that change during the day. Mid-morning the sources that gave no answer are tried once more, late in the afternoon the pages of tonight's events are checked for sold out. So each venue is visited once a day. `SHORT_REFRESHES: "false"` in `refresh.yml` leaves only the morning one. `PRELAUNCH: "false"` switches on the health report and the same-day ticket deals.
 
 ## Good manners
 
@@ -42,7 +42,7 @@ A push that only changes `template.html`, the pages in `static/` or the texts on
 ## What it remembers
 
 Texts, prices, times, film info, pins and translations are kept between refreshes on the branch `data`, one commit that is replaced every time (`saved.py`). The copy before it is on `data-previous`. On another machine or branch: `python3 saved.py load`.
-Any `.json` file in the main folder that a refresh makes or changes is kept. A file that is broken or suddenly half empty is not.
+Any `.json` file in the main folder that a refresh makes or changes is kept. A broken file is not: the last good copy stays. From a file that is suddenly half empty, what it lost stays and what is new is added.
 
 ## Tests
 
@@ -56,6 +56,10 @@ Any `.json` file in the main folder that a refresh makes or changes is kept. A f
 ## Health
 
 - After launch every full refresh writes `HEALTH.md` (`health.py`): which sources need a fix, which went quiet, and whether the site as a whole looks normal. A source counts as broken after 4 bad days in a row, because some sites refuse some of GitHub's machines.
+- `sound.py`: every event passes it twice, as it comes from a source and just before publishing. An hour as 9:30 becomes 09:30, an odd field is left out, links are web addresses only. "odd:" in the log.
+- A source with 20 or more events ahead that suddenly has less than 30% of them keeps the missing ones for at most 3 days, then it is believed ("the missing ones stay for now" in the log). After a fix that takes many wrong events off on purpose: `ALLOW_DROP` = `1` for one run.
+- A reader that gets pages 1 to 3 and then no answer calls `_net.cut(key)`: the events that are missing stay as well, also at most 3 days. Do this in every new reader that reads more than one page.
+- The download stops after 30 minutes (normally 6). Sources that were not finished keep their old events. Reading one source's pages stops after 90 seconds, a build that hangs after 35 minutes, with the place in the log.
 - The old site stays online when the new list can't be read, when more than half of the events would vanish, or when the page doesn't open. For a big drop on purpose: repository variable `ALLOW_DROP` = `1` for one run.
 - Tool versions are fixed in `requirements.txt` and `requirements-translate.txt`. To update them, change the numbers on a branch and run "Dump source data" there with `check_tools`.
 

@@ -18,7 +18,7 @@ def _title(t):
 
 def parse(text, today):
     if "<" not in text: return []
-    end = today + datetime.timedelta(days=120)
+    end = today + datetime.timedelta(days=240)
     out, seen = [], set()
     for tr in BeautifulSoup(text, "html.parser").select("tr"):
         h4, p, a = tr.find("h4"), tr.find("p"), tr.find("a", href=True)

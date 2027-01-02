@@ -57,7 +57,7 @@ def parse(text, today):
         e = {"t": title, "d": start.date().isoformat(), "h": start.strftime("%H:%M"), "v": geo.get("address") or geo.get("short_address") or "Amsterdam",
              "u": "https://luma.com/" + ev["url"], "c": "talk" if TECH.search(title) else "other", "s": "luma"}
         co = ev.get("coordinate") or {}
-        if co.get("latitude"): e["la"], e["lo"] = round(co["latitude"], 6), round(co["longitude"], 6)
+        if co.get("latitude"): e["pin"] = [round(co["latitude"], 6), round(co["longitude"], 6)]
         tk = ent.get("ticket_info") or {}
         pr = tk.get("price") or {}
         if pr.get("cents"):

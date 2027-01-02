@@ -23,6 +23,14 @@ on:
         description: "With test_build: also open event pages for prices, descriptions and start times, as a real refresh does (about 10 minutes more)"
         type: boolean
         default: false
+      short:
+        description: "With test_build: a short refresh as rhythm.py plans it in the afternoon, with a second try of the sources named in 'again'"
+        type: boolean
+        default: false
+      again:
+        description: "With short: sources for the second try, separated by spaces"
+        type: string
+        default: ""
       samples:
         description: "Make reader samples (tests/samples.py) and commit them to this branch: 'now' downloads the pages first, the number of an earlier run uses the pages of that run"
         type: string
@@ -73,7 +81,13 @@ jobs:
 
       - name: Fetch listings
         if: ${{ inputs.only == '' && !inputs.only_probes && !inputs.check_tools && (inputs.samples == '' || inputs.samples == 'now') }}
-        run: python fetch.py
+        env:
+          TZ: Europe/Amsterdam
+          AGAIN: ${{ inputs.again }}
+          SHORT: ${{ inputs.short && '--quick --again' || '' }}
+        run: |
+          if [ -n "$SHORT" ]; then python -c "import json, os, rhythm; json.dump({**rhythm.record(), 'again': os.environ['AGAIN'].split()}, open(rhythm.RECORD, 'w'))"; fi
+          python fetch.py $SHORT
 
       - name: Get the pages of an earlier run
         if: ${{ inputs.samples != '' && inputs.samples != 'now' }}
@@ -129,6 +143,8 @@ jobs:
           PAGE_PRICES_MAX: ${{ inputs.read_pages && '500' || '0' }}
           BLURBS_MAX: ${{ inputs.read_pages && '400' || '0' }}
           NO_PAGE_TIMES: ${{ !inputs.read_pages && '1' || '' }}
+          QUICK_REFRESH: ${{ inputs.short && '1' || '' }}
+          TONIGHT: ${{ inputs.short && '1' || '' }}
         run: |
           set -o pipefail
           cat _data/fetch_status.json || true
@@ -139,7 +155,7 @@ jobs:
           echo SOURCELIST $(python tests/venue_counts.py public/events.json)     # read back from the log for the private source list
 
       - name: Read the same pages as if it were January
-        if: ${{ inputs.test_build }}
+        if: ${{ inputs.test_build && !inputs.short }}
         env:
           TZ: Europe/Amsterdam
         run: python -u -W ignore tests/new_year.py _data

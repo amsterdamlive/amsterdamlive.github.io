@@ -1,5 +1,5 @@
 {
- "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. names: a long venue name and the short one to show. addresses: what to look up for the pin of a place whose own words are not found. films: the title in small letters without punctuation, as in filmmeta.json.",
+ "_": "Corrections made by hand. They always win from what a refresh finds. venues: a pin (lat, lon, area) or {\"skip\": true} for no pin. names: a long venue name and the short one to show. addresses: what to look up for the pin of a place that is not found or stands in the wrong spot; looked up once, also when there is a pin already. films: the title in small letters without punctuation, as in filmmeta.json.",
  "venues": {
   "ARTIS Amsterdam Royal Zoo": {
    "lat": 52.36696,
@@ -12,6 +12,12 @@
    "lon": 4.8918,
    "area": "Centrum",
    "q": "manual: Rokin 112, 1012LB Amsterdam"
+  },
+  "Bajesdorp - GROND": {
+   "lat": 52.33588,
+   "lon": 4.92661,
+   "q": "hand: Bijdorpstraat 1, 1096AP",
+   "area": "Oost"
   },
   "Bar Restaurant Van de Werf": {
    "lat": 52.40132,
@@ -43,6 +49,18 @@
    "q": "hand",
    "area": "Zuid"
   },
+  "Club Annie": {
+   "lat": 52.36478,
+   "lon": 4.88107,
+   "area": "Centrum",
+   "q": "Melkweg's own club nights, by hand"
+  },
+  "Comedytrain (Toomler)": {
+   "lat": 52.3861,
+   "lon": 4.87411,
+   "q": "hand: moved to the Westergas, Pazzanistraat 1, 1014DB (comedytrain.nl)",
+   "area": "West"
+  },
   "De Nieuwe Kerk Amsterdam": {
    "lat": 52.37372,
    "lon": 4.89187,
@@ -61,6 +79,12 @@
    "q": "hand",
    "area": "Zuid"
   },
+  "English Reformed Church": {
+   "lat": 52.36933,
+   "lon": 4.89011,
+   "q": "hand: Begijnhof 48",
+   "area": "Centrum"
+  },
   "Framer Framed Noord": {
    "lat": 52.42215,
    "lon": 4.89153,
@@ -73,6 +97,18 @@
    "area": "Centrum",
    "q": "manual: Herengracht 386, 1016CJ Amsterdam"
   },
+  "Grond": {
+   "lat": 52.33588,
+   "lon": 4.92661,
+   "q": "hand: Bijdorpstraat 1, 1096AP",
+   "area": "Oost"
+  },
+  "Helicopter Amsterdam": {
+   "lat": 52.34183,
+   "lon": 4.8445,
+   "q": "hand: Helicopterstraat 8, 1059CG",
+   "area": "Zuid"
+  },
   "Het Documentaire Paviljoen": {
    "lat": 52.3613,
    "lon": 4.877,
@@ -80,10 +116,22 @@
    "area": "Zuid"
   },
   "Het Skatecafé": {
-   "lat": 52.38412,
-   "lon": 4.92073,
-   "area": "Noord",
-   "q": "manual: Gedempt Hamerkanaal 96, 1021KR Amsterdam"
+   "lat": 52.38545,
+   "lon": 4.9256,
+   "q": "hand: Gedempt Hamerkanaal 42, 1021KM",
+   "area": "Noord"
+  },
+  "Informatiepunt Amstel 1": {
+   "lat": 52.36768,
+   "lon": 4.90252,
+   "area": "Centrum",
+   "q": "Stadhuis, Amstel 1, by hand"
+  },
+  "Informatiepunt Amstel1": {
+   "lat": 52.36768,
+   "lon": 4.90252,
+   "area": "Centrum",
+   "q": "Stadhuis, Amstel 1, by hand"
   },
   "Lola Lieven": {
    "lat": 52.34783,
@@ -109,29 +157,41 @@
    "q": "hand",
    "area": "Noord"
   },
-  "STRAAT Museum – Street art en graffiti in Amsterdam": {
-   "lat": 52.4001,
-   "lon": 4.89373,
-   "area": "Noord",
-   "q": "manual: NDSM-plein, Amsterdam"
+  "Molli Chaoot": {
+   "lat": 52.35196,
+   "lon": 4.88952,
+   "q": "hand: Van Ostadestraat 55hs, 1072SN",
+   "area": "Zuid"
   },
-  "Club Annie": {
-   "lat": 52.36478,
-   "lon": 4.88107,
-   "area": "Centrum",
-   "q": "Melkweg's own club nights, by hand"
+  "NDSM FUSE": {
+   "lat": 52.40101,
+   "lon": 4.89532,
+   "q": "hand: NDSM-plein 29, 1033WC",
+   "area": "Noord"
   },
-  "Informatiepunt Amstel 1": {
-   "lat": 52.36768,
-   "lon": 4.90252,
-   "area": "Centrum",
-   "q": "Stadhuis, Amstel 1, by hand"
+  "NDSM Fuse": {
+   "lat": 52.40101,
+   "lon": 4.89532,
+   "q": "hand: NDSM-plein 29, 1033WC",
+   "area": "Noord"
   },
-  "Informatiepunt Amstel1": {
-   "lat": 52.36768,
-   "lon": 4.90252,
-   "area": "Centrum",
-   "q": "Stadhuis, Amstel 1, by hand"
+  "Pinksterkerk": {
+   "skip": true
+  },
+  "Portuguese Synagogue": {
+   "lat": 52.36753,
+   "lon": 4.90536,
+   "q": "hand: Mr. Visserplein 3",
+   "area": "Centrum"
+  },
+  "RopeTouch Studio (Near Westerpark)": {
+   "skip": true
+  },
+  "Rozenstraat": {
+   "lat": 52.37274,
+   "lon": 4.88114,
+   "q": "hand: Rozenstraat 59, 1016NN",
+   "area": "Centrum"
   },
   "STRAAT Museum": {
    "lat": 52.4001,
@@ -139,17 +199,35 @@
    "area": "Noord",
    "q": "manual: NDSM-plein, Amsterdam"
   },
-  "Skatecafe Karin & Yvonne": {
-   "lat": 52.38412,
-   "lon": 4.92073,
+  "STRAAT Museum – Street art en graffiti in Amsterdam": {
+   "lat": 52.4001,
+   "lon": 4.89373,
    "area": "Noord",
-   "q": "manual: Gedempt Hamerkanaal 96, 1021KR Amsterdam"
+   "q": "manual: NDSM-plein, Amsterdam"
+  },
+  "Salon de IJzerstaven": {
+   "lat": 52.38555,
+   "lon": 4.88831,
+   "q": "hand: Bickersgracht 10, 1013LE",
+   "area": "Centrum"
+  },
+  "Skatecafe Karin & Yvonne": {
+   "lat": 52.38545,
+   "lon": 4.9256,
+   "q": "hand: Gedempt Hamerkanaal 42, 1021KM",
+   "area": "Noord"
   },
   "Southend Comedy Club": {
    "lat": 52.34047,
    "lon": 4.8507,
    "q": "addr (IJsbaanpad 45, by hand)",
    "area": "Zuid"
+  },
+  "Stadsmuseum Weesp": {
+   "lat": 52.30676,
+   "lon": 5.04278,
+   "q": "hand: Nieuwstraat 41, 1381BB Weesp",
+   "area": "Weesp"
   },
   "Stedelijk Museum - Modern and Contemporary Art and Design": {
    "lat": 52.35791,
@@ -163,17 +241,29 @@
    "area": "Zuid",
    "q": "manual: Tolstraat 182, 1074VM Amsterdam"
   },
+  "Studio K": {
+   "lat": 52.36512,
+   "lon": 4.93592,
+   "q": "hand: Timorplein 62, 1094CC",
+   "area": "Oost"
+  },
   "SugarFactory": {
    "lat": 52.36481,
    "lon": 4.88183,
    "area": "Centrum",
    "q": "manual: Lijnbaansgracht 238, 1017PH Amsterdam"
   },
-  "The Tequila Club": {
-   "lat": 52.36475,
-   "lon": 4.8826,
-   "area": "Centrum",
-   "q": "hand: Korte Leidsedwarsstraat 28, 1017RC, placed a few doors from Jimmy Woo at 18"
+  "Supermercator": {
+   "lat": 52.36896,
+   "lon": 4.85129,
+   "q": "hand: Mercatorplein 3H, 1057BX",
+   "area": "West"
+  },
+  "The Anarchist Library": {
+   "lat": 52.35413,
+   "lon": 4.85434,
+   "q": "hand: Eerste Schinkelstraat 14-16, 1075TX",
+   "area": "Zuid"
   },
   "The Loft": {
    "lat": 52.38386,
@@ -199,11 +289,31 @@
    "area": "Centrum",
    "q": "manual: Leidsekade 90-1, 1017PN Amsterdam"
   },
+  "Theater De Landing – nieuwe hotspot Uilenstede": {
+   "lat": 52.32094,
+   "lon": 4.87419,
+   "q": "hand: Uilenstede 106, 1183AM Amstelveen"
+  },
   "Theater de Roode Bioscoop": {
    "lat": 52.38408,
    "lon": 4.88398,
    "area": "Centrum",
    "q": "manual: Haarlemmerplein 7-H, 1013HP Amsterdam"
+  },
+  "VOX-POP": {
+   "lat": 52.36906,
+   "lon": 4.89476,
+   "q": "hand: Binnengasthuisstraat 9, 1012ZA",
+   "area": "Centrum"
+  },
+  "Vereniging de Noorderspeeltuin": {
+   "skip": true
+  },
+  "Vondelbunker": {
+   "lat": 52.36081,
+   "lon": 4.87705,
+   "q": "hand: Vondelpark 8A, 1071AA",
+   "area": "Zuid"
   },
   "Vue Amsterdam": {
    "lat": 52.39322,
@@ -284,12 +394,41 @@
   "Joods Museum + junior": "Joods Museum",
   "Grachtenmuseum Amsterdam": "Museum of the Canals",
   "Vincent Hall | Playmobil Exhibition | Amsterdam": "Vincent Hall",
-  "Stopera (Centrale hal van het Stadsloket Centrum)": "Stopera"
+  "Stopera (Centrale hal van het Stadsloket Centrum)": "Stopera",
+  "Comedytrain (Toomler)": "Comedytrain",
+  "Comedytrain - Westergas": "Comedytrain",
+  "Skatecafe": "Het Skatecafé",
+  "Mike’s Badhuistheater": "Badhuistheater",
+  "Theater de Griffioen": "Griffioen",
+  "LEIDSE Amsterdam": "Club Leidse",
+  "in- Station Amsterdam CS": "Station Amsterdam CS",
+  "in- Station Amsterdam": "Station Amsterdam CS",
+  "in- Amsterdam Centraal": "Amsterdam Centraal"
  },
 "addresses": {
+"Bau Oost": "Entrepotdok 4",
+"Bau West": "Van Diemenstraat 408",
 "Boven de A10 op de Jan van Galenstraat, vlakbij OLVG West": "Station Jan van Galenstraat",
+"De Omval": "Ouddiemerlaan 104, Diemen",
 "De Rietwijker": "Parlevinker 9",
+"Eetcafé Edita": "Jan van Galenstraat 92",
+"FC Hyena": "Aambeeldstraat 24",
+"Frans Halsbuurt": "Frans Halsstraat",
+"Griffioen": "De Boelelaan 1111",
+"Ijland": "tt. Vasumweg 171",
 "Jan van Galenstraat A10 snelweg": "Station Jan van Galenstraat",
-"Lineausstraat 112, vlakbij Jumbo supermarkt": "Linnaeusstraat 112"
+"Jimmy Woo": "Korte Leidsedwarsstraat 18",
+"Kaap Amsterdam": "IJdijk 10",
+"Kazerne Reigersbos": "Remmerdenplein 100",
+"Lineausstraat 112, vlakbij Jumbo supermarkt": "Linnaeusstraat 112",
+"NedPhO-Koepel": "Batjanstraat 3",
+"Panama": "Oostelijke Handelskade 4",
+"Rialto De Pijp": "Ceintuurbaan 338",
+"Schuilkerk De Hoop": "Hartveldseweg 23, Diemen",
+"Stichting WG Kunst": "Marius van Bouwdijk Bastiaansestraat 28",
+"The Social Hub Amsterdam City": "Wibautstraat 129",
+"The Tequila Club": "Korte Leidsedwarsstraat 28",
+"Transnatural Art & Design": "Jan van Galenstraat 125",
+"Van Eesteren Museum": "Noordzijde 31"
 }
 }

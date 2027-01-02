@@ -31,7 +31,7 @@ def on_its_day(title, days):
     named=[n for n,rx in enumerate(WEEKDAYS) if rx.search(title)]
     return [d for d in days if d.weekday() in named] or days if len(named)==1 else days
 def parse_pages(pages, today):
-    seen=set(); out=[]; end=today+datetime.timedelta(days=120)
+    seen=set(); out=[]; end=today+datetime.timedelta(days=240)
     for html in pages:
         for href,p,t in cards(html):
             if not href or href in seen: continue
