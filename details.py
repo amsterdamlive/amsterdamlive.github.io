@@ -57,7 +57,7 @@ def _no_date(t, day):
     back = rf"{_MONTHS[m - 1]}\.?\s+0?{d}(?:st|nd|rd|th)?(?![\d:.])(?:,?\s+20{y % 100}\b)?"
     if (m, d) in NAMED_DAYS: word = back = num
     when = rf"(?:{_DAY}\b\.?,?\s*)?(?:{num}|{word}|{back})"
-    for rx, new in ((rf"^\W*{when}\s*[-–—|:•]\s*", ""), (rf"(?<![-–&+/\d])(?<![-–&+/]\s)\s*[-–—|:•,(]?\s*(?<![\w-]){when}\s*\)?\s*$", ""), (rf"(?<=[^\W\d])\s+{when}(?=\s*:)", "")):
+    for rx, new in ((rf"^\W*{when}\s*[-–—|:•]\s*", ""), (rf"(?<![-–&+/\d])(?<![-–&+/]\s)\s*[-–—|:•,(]?\s*(?<![\w-]){when}\s*\)?(?:\s*[-–—|:•,]\s*\d\d?[:.]\d\d)?\s*$", ""), (rf"(?<=[^\W\d])\s+{when}(?=\s*:)", "")):
         x = re.sub(rx, new, t, count=1, flags=re.I).strip()
         if x != t and len(re.findall(r"[^\W\d_]", x)) >= 4 and not re.search(r"\b(?:op|on|vanaf|from|t/m|until|tot|and|en|&)$", x, re.I): return x
     return t
@@ -68,12 +68,23 @@ def _no_venue(t, venue):
     house = re.split(r" · |, ", venue or "")[0].strip()
     if len(house) < 4: return t
     name = r"(?:de |het |the )?" + re.escape(re.sub(r"(?i)^(?:de|het|the) ", "", house))
-    m = re.search(rf"\s*(?P<sep>[|–—•]|\s-|@|\b(?:at|in|bij)\b)\s*{name}(?:,? amsterdam)?\W*$", t, re.I)
+    m = re.search(rf"\s*(?P<sep>[|–—•]|\s-|@|(?<=[”»])(?=\s)|\b(?:at|in|bij)\b)\s*{name}(?:,? amsterdam)?\W*$", t, re.I)
     if not m: return t
     rest = t[:m.start()].rstrip(EDGE)
     words, last = re.findall(r"[^\W_]+", rest), re.findall(r"[^\W_]+", rest.rsplit("|", 1)[-1])
     if len(words) < (3 if re.match(r"\w|@", m.group("sep")) else 2) or "|" in rest and len(last) < 2 or re.search(r"(?<![-–\d])\d+(?:e|th|st|nd|rd)? (?:jaar|jubileum|years?|anniversary)\b(?!\s*\))", rest, re.I) or re.search(r"\b(?:de|het|een|the|a|of|van|in|at|and|en)$", rest, re.I): return t
     return rest
+
+
+def _once(t):
+    """A page that has its heading twice, the second time for phones: 'Ecstatic Dance | Samaya Ecstatic Dance Samaya (dj)'. What starts
+    again with the same words, and says nothing new, goes."""
+    words = [(m.group(0).lower(), m.start()) for m in re.finditer(r"[^\W_]+", t)]
+    w = [x for x, _ in words]
+    for i in range(2, len(w) - 1):
+        if w[i:i + 2] == w[:2] and len(w[0] + w[1]) >= 8 and set(w[i:]) - {"dj", "djs", "live", "livemuziek", "band"} <= set(w[:i]) and re.search(r"[^\W_]\s+$", t[:words[i][1]]):
+            return t[:words[i][1]].rstrip(EDGE)
+    return t
 
 
 def title(t, day=None, venue=""):
@@ -88,7 +99,7 @@ def title(t, day=None, venue=""):
         t = t[:m.start()]
     t = NEW_DATE.sub("", t)
     if day: t = _no_date(t, day)
-    t = _no_venue(_no_pictures(t), venue)
+    t = _once(_no_venue(_no_pictures(t), venue))
     if t != old or t[-1:] in ":|,": t = t.rstrip(EDGE).lstrip(EDGE)
     if t.count("(") > t.count(")") and old.count("(") == old.count(")"): t = t.rstrip("( ")
     return (t, said) if len(re.findall(r"\w", t)) >= 2 else (old, None)
@@ -310,6 +321,11 @@ SHOWN = re.compile(r"(?<!in )(?<!door )(?<!bij )(?<!through )\b(?:een|deze|this|
 RESIDENCY = re.compile(r"\b(?:in|tijdens (?:de|deze|haar|zijn|hun)|during (?:the|their|her|his)) (?:residentie|residency|residence)\b", re.I)
 
 
+def goes_on(text, end):
+    """'13:00-15:00: brunch, 15:00-end: the party': at three it only begins."""
+    return bool(re.search(rf"\b{end[:2]}[:.]{end[3:]}\s*(?:-|–|—|tot|to|till?|until)\s*(?:the )?(?:end|eind|late\b|laat\b|close|clos|sluit|\?)", text or "", re.I))
+
+
 def hours(html, e, today):
     """What the event's own page says about when it is: {h, eh}, {days: [[day, hour]]} for the performances in a run,
     {ex: 1} for a run that is an exhibition, {no: 1} for artists at work there, with nothing to visit."""
@@ -337,6 +353,7 @@ def hours(html, e, today):
                 if h and h[3:] in ("00", "15", "30", "45"): return {"h": h, **({"eh": eh} if eh and eh != h else {})}
     got = _auto.page_facts(html, e["u"], today, day(e["d"]))
     if not _round(got.get("h")): return {}
+    if got.get("eh") and goes_on(_auto.text_of(_auto.soup_of(html)), got["eh"]): got.pop("eh")
     return {"h": got["h"], **({"eh": got["eh"]} if _round(got.get("eh")) and got["eh"] != got["h"] else {})}
 
 

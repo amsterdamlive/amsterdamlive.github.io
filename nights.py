@@ -11,7 +11,7 @@ gets the same link, also when Resident Advisor does not list that night. A name 
 """
 import datetime, json, os, re, unicodedata
 
-import lineups
+import details, lineups
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "djs.json")
@@ -98,7 +98,7 @@ def end_time(e):
     for text in (e.get("b"), e.get("x")):
         for a, b in RANGE.findall(text or ""):
             a, b = _hm(a), _hm(b)
-            if a == e["h"] and b != a and b < "24:00" and b[3:] < "60": return b
+            if a == e["h"] and b != a and b < "24:00" and b[3:] < "60" and not details.goes_on(text, b): return b
     return None
 
 

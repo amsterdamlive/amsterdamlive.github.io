@@ -204,6 +204,7 @@ def _call_local(key, texts):
 
 def enrich(events, call=_call):
     """Replace Dutch title and description with English on events marked tl=1. Returns how many texts were newly translated."""
+    only = {id(e) for e in events if e.get("tl") == 2}             # only the title: the text was translated by an earlier refresh
     flagged = [e for e in events if e.pop("tl", None)]
     if not flagged:
         return 0
@@ -211,7 +212,7 @@ def enrich(events, call=_call):
     key = os.environ.get("DEEPL_API_KEY", "").strip()
     need = []
     for e in flagged:
-        for f in ("t", "b"):
+        for f in ("t",) if id(e) in only else ("t", "b"):
             for s in texts_of(e[f], f) if e.get(f) else []:
                 if s not in cache and s not in need: need.append(s)
     done = 0
@@ -249,7 +250,7 @@ def enrich(events, call=_call):
     cache = {s: t for s, t in cache.items() if used[s] >= old}
     _save({**cache, "_used": {s: d for s, d in used.items() if s in cache}})
     for e in flagged:
-        for f in ("t", "b"):
+        for f in ("t",) if id(e) in only else ("t", "b"):
             s = e.get(f)
             t = english(s, f, cache) if s else None
             if t and t != s:
