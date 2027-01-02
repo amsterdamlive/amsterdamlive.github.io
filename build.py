@@ -1241,6 +1241,11 @@ def main():
         json.dump(vi, open(vi_path, "w"), ensure_ascii=False, indent=0)
     except Exception as ex: print(f"  !! venue text translation skipped ({ex})")
     open(os.path.join(out, "index.html"), "w").write(open(os.path.join(HERE, "template.html")).read().replace("__CONTACT__", os.environ.get("CONTACT_EMAIL", "")))
+    try:                                             # a page per event for the preview of a shared link (shares.py)
+        import shares
+        texts = json.load(open(os.path.join(out, "venues_info.json")))
+        print(f"  share pages: {shares.write(events, films_out, texts, open(os.path.join(HERE, 'template.html')).read(), today, out)}")
+    except Exception as ex: print(f"  !! share pages skipped ({ex})")
 
     final = {}
     for e in events: final[e["s"]] = final.get(e["s"], 0) + 1

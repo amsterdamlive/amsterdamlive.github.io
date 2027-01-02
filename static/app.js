@@ -18,6 +18,13 @@
   /* ---------- Share ---------- */
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 15V3M7.5 7L12 2.8 16.5 7M7 11H4.5v10h15V11H17"/></svg>';
   var esc = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  /* The address to share has a page of its own, with the name in it for the preview in a chat (shares.py makes them; the same rules as slug() there).
+     kind: e/2027-01-03 for an event, x for an exhibition, f for a film, v for a venue. A name without plain letters keeps the # address. */
+  window.shareSlug = function (t, n) {
+    var s = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+    return s.length <= n ? s : s.slice(0, n + 1).replace(/-[^-]*$/, '').slice(0, n);
+  };
+  window.sharePath = function (kind, name, hash) { return /^[a-z0-9-]{1,110}$/.test(name) ? kind + '/' + name : hash; };
   window.shareH = function (to, title) {
     return '<button type="button" class="shr" data-share="' + esc(to) + '" data-title="' + esc(title) + '">' + ICON + '<span class="s1">Share</span><span class="s2">Copy link</span></button>';
   };
