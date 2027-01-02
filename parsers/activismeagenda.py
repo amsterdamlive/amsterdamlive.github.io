@@ -22,7 +22,7 @@ ACTION = re.compile(r"protest|demonstrat|vigil|\b(?:wake|mars|march|vlaggen)\b",
 
 def fetch(out, today=None):
     today = today or datetime.date.today()
-    items = []
+    items, total = [], 0
     for p in range(1, MAX_PAGES + 1):
         d = None
         for attempt in range(4):                    # the server resets some connections: retry a page before giving up
@@ -33,11 +33,13 @@ def fetch(out, today=None):
         if d is None:
             if items: _net.cut("activismeagenda"); break        # half a list: the build adds what was on the site already
             raise RuntimeError("no response")
+        total = max(total, d.get("total") or 0)
         ev = d.get("events") or []
         if not ev: break
         items += ev
         if not d.get("next_rest_url"): break
     if not items: raise RuntimeError("no events")
+    if len(items) < 0.9 * total: _net.cut("activismeagenda")        # an answer without events in the middle of the list
     with open(out, "w") as f: json.dump(items, f)
     return len(items)
 

@@ -467,9 +467,12 @@ def fetch_detail(status, today, key):
     status[key + "_detail"] = f"ok ({got} pages)"
 
 
-# Sources that change during the day and are cheap to read: the quick refresh (every 3 hours) reads only these
+# Agendas that change during the day and are cheap to read: the short refreshes read only these. Club nights (new, moved, sold out),
+# demonstrations, which are often called at a day's notice, the city's own meetings, and sign-ups that fill up. Measured 27 Dec - 2 Jan:
+# venues hardly ever add a show for the same day; what does change there is "sold out", and for that the 15:17 refresh opens the page
+# of each event of tonight (details.tonight) instead of whole agendas.
 # (python3 fetch.py --quick); every other source keeps the events of the last full refresh (see build.py).
-QUICK = {"ra", "radar", "watkanikdoen", "xr", "rightsforum", "activismeagenda", "aktieagenda", "socialisme", "amsterdamcal", "luma"}
+QUICK = {"ra", "radar", "watkanikdoen", "xr", "activismeagenda", "amsterdamcal", "luma"}
 
 
 # Which sources a job reads, when that is not just the one it is named after
@@ -516,6 +519,9 @@ def main():
     today = datetime.date.today()
     args = sys.argv[1:]
     want = set(QUICK) if "--quick" in args else {a for a in args if not a.startswith("--")}
+    if "--again" in args:                                 # the second try of the day, see rhythm.py
+        import rhythm
+        want |= set(rhythm.record().get("again") or [])
     pages = dict(PAGES); pages.update(cavia_urls(today)); pages.update({k: v[0] for k, v in SCROLL.items()})
     if want: pages = {k: v for k, v in pages.items() if k in want or k.removesuffix("_more") in want or (k.startswith("cavia") and "cavia" in want)}
     status, times = {}, {}
@@ -534,8 +540,8 @@ def main():
     jobs = []
     if pages or not want or "dehallen" in want: jobs.append(("browser", browser_job))
     if not want or "iamsterdam" in want: jobs.append(("iamsterdam", lambda: fetch_iamsterdam(status)))
-    if not want or "cinemas" in want:
-        for name, fn in cinema_jobs(status, today): jobs.append((name, fn))
+    for name, fn in cinema_jobs(status, today):
+        if not want or "cinemas" in want or KEYS.get(name, {name}) & want: jobs.append((name, fn))
     if not want or "ruigoord" in want: jobs.append(("ruigoord", lambda: fetch_ruigoord(status)))
     if not want or "radar" in want: jobs.append(("radar", lambda: fetch_radar(status)))
     if not want or "ade" in want: jobs.append(("ade", lambda: fetch_ade(status, today)))

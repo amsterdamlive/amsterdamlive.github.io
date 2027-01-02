@@ -8,7 +8,7 @@ venue changed its website.
 """
 import concurrent.futures as cf, contextlib, copy, datetime, difflib, glob, html, importlib, json, os, re, signal, sys, threading, time, unicodedata
 from collections import Counter
-import sound
+import rhythm, sound
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
@@ -897,9 +897,9 @@ def check_size(events, previous, today):
     if len(ahead) >= 500 and len(events) < 0.5 * len(ahead) and os.environ.get("ALLOW_DROP") != "1":
         sys.exit(f"STOPPED: only {len(events)} events, the site has {len(ahead)}; the site stays as it is")
 
-KEEP_DAYS = 7       # a source that keeps failing keeps its old events this long, then they leave the site
+KEEP_DAYS = 14      # a source that keeps failing keeps its old events this long, then they leave the site
 KEEP_LONGER = {"comedycafe": 30, "bijlmerparktheater": 30}      # their sites refuse the refresh and no other agenda covers them
-SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}}, saved between refreshes
+SINCE = os.path.join(HERE, "kept_since.json")      # {"since": {source: first day of the failing stretch}, ...}, saved between refreshes, see rhythm.py
 
 def failing_since(path=SINCE):
     try: return json.load(open(path))["since"]
@@ -919,18 +919,20 @@ FEW, SHARE, FALL_DAYS = 20, 0.3, 3
 def fallen(k, evs, previous, since, today, cut=False):
     """A source with FEW or more events ahead on the site that suddenly has less than SHARE of them: half a page or a new design read
     wrong is far more likely than a venue that clears its agenda. The missing ones stay FALL_DAYS days, then the source is believed.
-    cut: the download noticed that the site stopped answering partway, then any missing event counts.
+    cut: the download noticed that the site stopped answering partway: then any missing event counts, and they stay as long as those of a site
+    that does not answer at all.
     (first day, what it has now and the missing ones), or None when all is well. ALLOW_DROP=1 switches it off."""
     ahead = lambda es: [e for e in es if (e.get("ed") or e["d"]) > today.isoformat()]
     before, first = ahead(e for e in previous if e["s"] == k), since.get(k) or today.isoformat()
     wrong = {id(e) for x in crowded(before).values() for e in x}
     before = [e for e in before if id(e) not in wrong]
     if not cut and (len(before) < FEW or len(ahead(evs)) >= SHARE * len(before)) or os.environ.get("ALLOW_DROP") == "1": return None
-    if (today - datetime.date.fromisoformat(first)).days >= FALL_DAYS: return None
+    days = KEEP_LONGER.get(k, KEEP_DAYS) if cut else FALL_DAYS
+    if (today - datetime.date.fromisoformat(first)).days >= days: return None
     have = {(e["d"], norm(e["t"])) for e in evs}
     missing = [{f: y for f, y in e.items() if f not in ("la", "lo", "ar", "a")} for e in before if (e["d"], norm(e["t"])) not in have]
     if not missing: return None
-    print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {FALL_DAYS} days)")
+    print(f"  !! {k}: {'the site stopped answering partway, ' if cut else ''}{len(ahead(evs))} events, the site has {len(before)}: the missing ones stay for now (since {first}, at most {days} days)")
     return first, evs + missing
 
 TOO_MANY = 25       # different events in one place on one day; the busiest real day has 6
@@ -961,6 +963,10 @@ def side_by_side(*steps):
         try: step()
         except Exception as ex: print(f"  !! {step.__name__} skipped ({ex})")
     with cf.ThreadPoolExecutor(len(steps)) as ex: list(ex.map(one, steps))
+
+def cinema_page(k):
+    try: return [open(os.path.join(DATA, f"{k}.cin"), errors="ignore").read()]
+    except OSError: return []
 
 _clock = [time.monotonic()]
 def took(what):
@@ -1163,16 +1169,20 @@ def main():
     def status():                                    # sold out, cancelled or moved, from the pages of events in the coming days (status.json)
         import details
         print(f"  status: {details.check(events, today, lists)} pages of the coming days read")
+    def tonight():                                   # once more in the afternoon, for what starts later today (rhythm.py)
+        import details
+        print(f"  tonight: {details.tonight(events, datetime.datetime.now(), lists)} pages read")
     def players():                                   # who plays on a club night, from its own page (lineups.py, lineups.json)
         import lineups
         st = lineups.fill(events, today)
         print(f"  line-ups: {st['with names']} of {st['wanted']} club nights have names on their page, {st['read']} pages read")
     took("map pins and doubles")
-    side_by_side(prices, descriptions, *([] if quick else [pictures]), players, status)     # mostly waiting for websites, and each fills its own fields
+    side_by_side(prices, descriptions, *([tonight] if os.environ.get("TONIGHT") else []) if quick else [pictures, status], players)     # mostly waiting for websites, and each fills its own fields
     for e in events: e.pop("_j", None)
+    off = []
     try:
         import details
-        events, n_sold, n_off = details.settle(events, today, lists, lambda a, b: same_venue(a, b) == 2 and same_event(a["t"], b["t"]))
+        events, n_sold, n_off = details.settle(events, today, lists, lambda a, b: same_venue(a, b) == 2 and same_event(a["t"], b["t"]), off=off)
         print(f"  status: {n_sold} more marked sold out, {n_off} cancelled or moved taken out")
         print(f"  no time listed: {sum(1 for e in events if not e.get('h') and e.get('c') != 'exhibition')} events besides exhibitions")
     except Exception as ex: print(f"  !! status skipped ({ex})")
@@ -1200,7 +1210,7 @@ def main():
         import quick as halves
         events = halves.settle(events, on_site, {k for k, evs in per.items() if evs and k not in kept}, today,
                                lambda a, b: bool(night_match(a, b)) or same_slot(a, b) or (same_venue(a, b) and same_event(a["t"], b["t"])), fill_gaps,
-                               lambda e: nights.still_on(e, datetime.datetime.now()))
+                               lambda e: nights.still_on(e, datetime.datetime.now()), off)
     elif os.environ.get("SAME_DAY_DEALS"):           # off until launch, see refresh.yml; a quick refresh leaves the marks as they are
         try:
             import deals
@@ -1266,8 +1276,16 @@ def main():
     site = {"events": len(events), "placed": placed, "priced": sum(1 for e in events if e.get("p")), "timed": sum(1 for e in events if e.get("h")),
             "films": len(films_out), "posters": sum(1 for f in films_out.values() if f.get("ps"))}
     if os.path.isdir(DATA):
-        if not quick:      # the quick refresh leaves most sources unread on purpose: it starts no clock
-            json.dump({"since": failing}, open(SINCE, "w"), sort_keys=True)
+        rec = rhythm.record(SINCE)
+        if quick:          # a short refresh leaves most sources unread on purpose: it starts no clock, it only stops that of a source that answers again
+            well = {k for k, evs in per.items() if evs and k not in kept}
+            rec = {**rec, "since": {k: d for k, d in since.items() if k not in well}, "again": []}
+        elif os.path.exists(os.path.join(DATA, "fetch_status.json")):
+            said = (_load_json(os.path.join(DATA, "fetch_status.json")) or {}).get("status") or {}
+            again = sorted(k for k in failing if not rhythm.refused(said.get(k), _spare.pages(DATA, k) + cinema_page(k)))
+            rec = {"since": failing, "again": again, "full": today.isoformat()}
+            print(f"second try later today: {', '.join(again) or 'not needed'}")
+        json.dump(rec, open(SINCE, "w"), sort_keys=True)
         json.dump({"day": today.isoformat(), "quick": quick, "names": {k: v[0] for k, v in SOURCES.items()},
                    "sources": status, "site": site}, open(os.path.join(DATA, "build_status.json"), "w"), ensure_ascii=False)
 

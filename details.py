@@ -274,6 +274,11 @@ def check(events, today, listings=(), path=CACHE, get=_get):
         if ent and _unsure(e) and len(ent) < 3: ent = None                 # saved before hours were asked
         if e["d"] > day(NO_TIME if _unsure(e) else LATER) or host in NO_VISIT or ent and _age(ent, today) < (1 if day(0) <= e["d"] <= day(SOON) else WEEK): continue
         if e["u"] in hosts[host] or len(hosts[host]) < HOST_MAX: hosts[host][e["u"]] = 1
+    return _visit(hosts, get)
+
+
+def _visit(hosts, get):
+    """Open these pages, one site after the other on its own thread; reading.py keeps them for settle(). Returns how many were read."""
     until, read = reading.end("side by side"), [0]
 
     def site(urls):
@@ -287,6 +292,15 @@ def check(events, today, listings=(), path=CACHE, get=_get):
     if hosts:
         with cf.ThreadPoolExecutor(THREADS) as ex: list(ex.map(site, list(hosts.values())))
     return read[0]
+
+
+def tonight(events, now, listings=(), get=_get):
+    """Once more the own page of what starts later today: a house sells out on the day itself. Nothing for what is sold out already."""
+    day, hour, hosts = now.date().isoformat(), now.strftime("%H:%M"), collections.defaultdict(dict)
+    for e in _wanted(events, now.date(), listings):
+        host = urlsplit(e["u"]).netloc.lower()
+        if e["d"] == day and not e.get("ed") and (e.get("h") or "") > hour and not e.get("so") and host not in NO_VISIT: hosts[host][e["u"]] = 1
+    return _visit(hosts, get)
 
 
 def _round(h): return bool(h) and h[3:] in ("00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55")      # 11:58 is a clock, not a start
@@ -366,10 +380,11 @@ def _make_way(events, today, same):
     return [e for e in events if id(e) not in gone] + more
 
 
-def settle(events, today, listings=(), same=None, path=CACHE):
+def settle(events, today, listings=(), same=None, path=CACHE, off=None):
     """Every page that this refresh opened, by whichever step, says what is sold out or off, and when an event without a time is.
-    Returns (events, sold out, taken out)."""
-    cache, sold, off, times, other, none, split = _load(path), 0, [], 0, 0, set(), {}
+    Returns (events, sold out, taken out). off: a list that gets the events taken out."""
+    cache, sold, times, other, none, split = _load(path), 0, 0, 0, set(), {}
+    off = [] if off is None else off
     for e in _wanted(events, today, listings):
         k = _key(e)
         if reading.known(e["u"]):
@@ -391,7 +406,7 @@ def settle(events, today, listings=(), same=None, path=CACHE):
         if what == "so" and not e.get("so"): e["so"] = 1; sold += 1
         if what == "off": off.append(e)
     if len(off) > max(20, 0.02 * len(events)):       # never believe that a large part of the city is cancelled
-        print(f"  !! {len(off)} events look cancelled; that cannot be right, nothing taken out"); off = []
+        print(f"  !! {len(off)} events look cancelled; that cannot be right, nothing taken out"); off.clear()
     for e in off[:12]: print(f"    off: {e['d']} {e['t'][:60]} ({e['s']})")
     ids = {id(e) for e in off} | none
     first = (today - datetime.timedelta(days=KEEP)).isoformat()

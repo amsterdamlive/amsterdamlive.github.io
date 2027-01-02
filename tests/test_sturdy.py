@@ -106,16 +106,19 @@ class HalfADownload(unittest.TestCase):
         self.assertEqual(len(evs), 100)
         self.assertIn("stopped answering partway", log)
         self.assertIsNone(build.fallen("a", was, was, {}, DAY, True))                       # everything came all the same
-        self.assertIsNone(build.fallen("a", was[:70], was, {"a": "2027-01-07"}, DAY, True))
+        self.assertIsNone(build.fallen("a", was[:70], was, {"a": "2026-12-27"}, DAY, True))
+        self.assertIsNotNone(quiet(build.fallen, "a", was[:70], was, {"a": "2026-12-28"}, DAY, True)[0])      # as long as a site that does not answer at all
         import _net, activismeagenda
-        pages = iter([json.dumps({"events": [{"title": "x"}], "next_rest_url": "more"})] + ["no"] * 4)
+        first = json.dumps({"events": [{"title": "x"}], "total": 3, "next_rest_url": "more"})
+        answers = [first] + ["no"] * 4, [first, json.dumps({"code": "error"})]               # no answer any more, or one without events (31 Dec 2026)
         run, sleep = activismeagenda.subprocess.run, activismeagenda.time.sleep
         activismeagenda.subprocess.run = lambda *a, **k: types.SimpleNamespace(stdout=next(pages))
         activismeagenda.time.sleep = lambda s: None
         try:
-            _net.CUT.clear()
-            with tempfile.TemporaryDirectory() as tmp: self.assertEqual(activismeagenda.fetch(os.path.join(tmp, "x")), 1)
-            self.assertEqual(_net.CUT, {"activismeagenda"})
+            for a in answers:
+                pages = iter(a); _net.CUT.clear()
+                with tempfile.TemporaryDirectory() as tmp: self.assertEqual(activismeagenda.fetch(os.path.join(tmp, "x")), 1)
+                self.assertEqual(_net.CUT, {"activismeagenda"})
         finally:
             activismeagenda.subprocess.run, activismeagenda.time.sleep = run, sleep; _net.CUT.clear()
 

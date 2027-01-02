@@ -8,7 +8,7 @@
 2. `build.py` runs one small reader per source (`parsers/`), merges events that several sources list, adds pins, districts, prices, start times, languages and pictures, and writes the site into `public/`.
 3. `smoke.py` opens the built page in Chrome. Only when it works is it published with GitHub Pages.
 
-A source that fails keeps its last good events for 7 days.
+A source that fails keeps its last good events for 14 days.
 
 There are two kinds of refresh:
 
@@ -17,7 +17,7 @@ There are two kinds of refresh:
 
 A push that only changes `template.html`, the pages in `static/` or the texts on GitHub reuses the events of the last refresh and takes about a minute. Any other push runs a full refresh.
 
-**Before launch** only the morning refresh runs. `PRELAUNCH: "false"` in `refresh.yml` switches on the other refreshes, the health report and the same-day ticket deals.
+**Six refreshes a day** (`rhythm.py`): in the morning every source; after that short ones that read only the agendas that change during the day. Mid-morning the sources that gave no answer are tried once more, late in the afternoon the pages of tonight's events are checked for sold out. So each venue is visited once a day. `SHORT_REFRESHES: "false"` in `refresh.yml` leaves only the morning one. `PRELAUNCH: "false"` switches on the health report and the same-day ticket deals.
 
 ## Good manners
 
