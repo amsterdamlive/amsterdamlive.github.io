@@ -2,7 +2,7 @@
 <title>Film, Amsterdam Live</title>
 <script>/* language: English by default, Dutch with ?lang=nl or once chosen (nl.js does the swap) */(function(){var l;try{l=localStorage.getItem('lang')}catch(e){}var m=location.search.match(/[?&]lang=(nl|en)\b/);if(m){l=m[1];try{localStorage.setItem('lang',l)}catch(e){}}window.LANG=l==='nl'?'nl':'en';window.langLink=function(box){if(!box||box.querySelector('.lgl'))return;var nl=LANG==='nl',a=document.createElement('a'),q=location.search.replace(/[?&]lang=(nl|en)\b/,'').replace(/^&/,'?');a.className='lgl';if(!document.getElementById('lgls')){var st=document.createElement('style');st.id='lgls';st.textContent='.flag .lgl{font:700 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;color:#9a948c;border:1px solid #4a4642;border-radius:3px;padding:4px 5px;text-decoration:none}.flag .lgl{white-space:nowrap}.flag .lgl b{color:#fff;font-weight:800}.flag .lgl:hover span{color:#fff}@media(max-width:520px){.flag .lgl{font-size:9px;letter-spacing:0;border:0;padding:0}.flag .bs{gap:8px}.flag .bsr{gap:9px!important}}@media(max-width:400px){.flag .bs{padding-left:12px;padding-right:12px}}';document.head.appendChild(st)}a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash;a.onclick=function(){a.href=(q?q+'&':'?')+'lang='+(nl?'en':'nl')+location.hash};a.innerHTML=nl?'<span>EN</span> | <b>NL</b>':'<b>EN</b> | <span>NL</span>';a.setAttribute('aria-label',nl?'EN | NL: switch to English':'EN | NL: Nederlandse versie');a.setAttribute('data-notr','');box.insertBefore(a,box.firstChild)};if(LANG==='nl'){document.documentElement.lang='nl';document.write('<script src="nl.js"><\/script>')}})()</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="robots" content="noindex,follow"><!-- one page for every film, chosen after the #: a search engine only ever sees it empty -->
 <meta name="description" content="Every screening in Amsterdam, by day and cinema.">
 <meta property="og:type" content="website">
@@ -206,7 +206,7 @@ html:root .syn{font-size:15.5px;line-height:1.5;color:#2E2926}html:root .facts{f
 }
 /* the ring for people who use the keyboard: buttons are "all:unset", which took it away */
 :is(a,button):focus-visible{outline:3px solid var(--hred);outline-offset:2px}
-</style><script src="app.js"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</style><script src="app.js?v=2"></script><script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body><div class="wrap">
 <header class="flag"><div class="rs"></div><div class="bs"><h1 aria-label="Amsterdam Live"><a href="index.html"><em>amsterdam</em>live</a></h1><span class="bsr"><a class="abt" href="about.html">About</a><span class="xs" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg><svg viewBox="0 0 40 40"><path d="M5 5L35 35M35 5L5 35" stroke-width="8" fill="none"/></svg></span></span></div><div class="rs"></div></header>
 <nav class="tabs" aria-label="Sections"><a href="index.html#agenda">Agenda</a><a class="on" href="index.html#cinema">Cinema</a><a href="index.html#exhibitions">Exhibitions</a></nav>
@@ -311,7 +311,7 @@ Promise.all([fetch('cinema.json').then(r=>r.json()),fetch('films.json').then(r=>
     ${gn.length?`<div class="gts">${gn.slice(0,3).map(x=>`<span class="gtag" style="--gc:${deep(GCOL[x]||'#8A857F')}"><i></i>${esc(x)}</span>`).join('')}</div>`:''}</div>
     ${facts.length?`<dl class="facts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
     ${syn?`<p class="syn">${esc(syn)}</p>`:''}
-    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button>${shareH('film.html#'+encodeURIComponent(KEY),title)}<a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>
+    <div class="btns">${info.tr?`<button type="button" class="pri" id="trb">Watch the trailer</button>`:''}<button type="button" class="sv" id="svb"></button>${shareH(sharePath('f',shareSlug(KEY,100),'film.html#'+encodeURIComponent(KEY)),title)}<a class="more" id="svl" href="index.html#saved" hidden>See all saved</a></div>
     <p class="ext"><span>More on</span>${info.cv?`<a href="https://www.cineville.nl/films/${encodeURIComponent(info.cv)}" target="_blank" rel="noopener">Cineville</a>`:''}<a href="${im}" target="_blank" rel="noopener">IMDb</a><a href="${lb}" target="_blank" rel="noopener">Letterboxd</a></p></div>`;
   // Saved: kept in this browser, the same list as on the main page
   { const b=$('#svb'), id='film|'+KEY, get=()=>{ try{ return JSON.parse(localStorage.getItem('agenda-want')||'[]'); }catch(e){ return []; } };

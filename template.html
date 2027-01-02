@@ -19,7 +19,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#151213">
 <meta name="apple-mobile-web-app-title" content="Amsterdam Live">
@@ -1321,11 +1321,11 @@ html:root{--soft:#4A4541;--mute:#4A4541;--paper:#E9E5DE}
 html:root body{padding-left:0;padding-right:0;padding-top:0}
 html:root .wrap{padding-top:0;border-left:0;border-right:0}
 html:root :is(.flag,nav.tabs){margin-inline:-12px}
-/* rows: the type's colour only as a bar and a breath at the right edge */
+/* rows: the type's colour fades in from both sides, as on a laptop but stronger: a phone in daylight washed it out (2 Jan) */
 html:root .evl.rw{--tt:#1C1819;--tw:0px;margin-inline:-12px;gap:12px}
 html:root .hg{border-width:1.5px 0}
-html:root .rw .ev.st{--s:15%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 22%),#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:12px 14px 13px 18px}
-html:root .rw .ev.st.clb{--s:30%;--sl:16%;background:linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),transparent 34%),linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent),transparent 62%),#fff}
+html:root .rw .ev.st{--s:30%;--s2:13%;--sl:24%;background:linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent),transparent 46%),linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),color-mix(in srgb,var(--gb) var(--s2),transparent) 30%,transparent 62%),#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:12px 14px 13px 18px}
+html:root .rw .ev.st.clb{--s:40%;--s2:20%;--sl:34%;background:linear-gradient(90deg,color-mix(in srgb,var(--gb) var(--sl),transparent),transparent 56%),linear-gradient(270deg,color-mix(in srgb,var(--ga) var(--s),transparent),color-mix(in srgb,var(--gb) var(--s2),transparent) 32%,transparent 68%),#fff}
 html:root .rw .ev.st+.ev.st{border-top:1px solid #CFC8BC}
 html:root .rw .ev.st::before{left:0;width:6px}
 html:root .rw .t,html:root .rw .t.nw{order:1;padding:0;display:flex;align-items:baseline;gap:6px;font-size:19px;line-height:1.1;color:#4F4943}
@@ -1370,7 +1370,7 @@ html:root .rw .fm .det{order:7;margin-left:-64px;width:calc(100% + 64px);flex-ba
 html:root .fm .det .cin{grid-template-columns:1fr;gap:2px}
 }
 </style>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script data-goatcounter="https://amsterdamlive.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -1402,7 +1402,7 @@ html:root .fm .det .cin{grid-template-columns:1fr;gap:2px}
     <div class="daybar"><button class="arr" data-a="day.prev" data-for="days" aria-label="Earlier days">‹</button><div class="days" id="days" role="group" aria-label="Pick a day"></div><button class="arr" data-a="day.next" data-for="days" aria-label="Later days">›</button></div>
     <div class="dayhead"><h2 id="agtitle"></h2><span class="hr"><span class="n" id="agcount" aria-live="polite"></span><span class="one" id="agone" role="group" aria-label="Filters"></span><button type="button" class="clr" id="agclr" data-a="clr.ag" hidden>Clear filters</button><input type="search" id="q" placeholder="Search" aria-label="Search events"><span class="vsw"></span></span></div>
     <div id="agfilters"></div>
-    <div id="aglist"><p class="boot" role="status">Loading the listings…</p></div>
+    <div id="aglist"><p class="boot" role="status">Loading the listings…</p><!--PLAINLIST--></div>
   </section>
 
   <section id="view-cin" role="tabpanel" aria-labelledby="tab-cin" hidden>
@@ -1479,7 +1479,9 @@ const TYPES = [
   ["live","Live music","#A8504B"],["classical","Classical","#8C3F5E"],["club","Club night","#6E3458"],["stage","Stage","#46698F"],
   ["comedy","Comedy","#9A7B00"],["talk","Talk","#A06A32"],["class","Workshop","#4F7A68"],["community","Community","#7A6A3F"]
 ];
-const LABELS = [["xmas","Christmas","#7E3040"],["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
+/* Christmas comes and goes by itself every year: the filter and the word on events are there from 15 November (Sinterklaas arrives) up to and including 31 December. */
+const XSEASON = (d=>d.getMonth()===11||d.getMonth()===10&&d.getDate()>=15 ? d.getFullYear() : 0)(amsNow());
+const LABELS = [...(XSEASON?[["xmas","Christmas","#7E3040"]]:[]),["queer","Queer","#8E4C8A"],["food","Food","#45808A"],["protest","Protest","#B3261E"]];
 const KIDS = ["Kids","#6B5B95"];
 const CATS = [...TYPES,...LABELS];
 const CLASSICAL_VENUES = /concertgebouw|muziekgebouw|nationale opera|orgelpark|waalse kerk|geelvinck|westerkerk|oude kerk/i;
@@ -1489,7 +1491,7 @@ const STAGE_DANCE = /delamar|nationale opera|frascati|cc amstel|theater|meervaar
 const QUEER_RX = /queer|lgbt|lhbt|hbtq|\bgay\b|lesbi|\bpride\b|\bdrag\b|\broze\b|pink dance|dyke|sapphic|transgender|\btrans (rights|pride|day|women|people)|non-?binary/i;
 const QUEER_VENUES = /prik|queen.s head|de trut|club nyx|^exit\b/i;
 const XM_RX=/christmas|kerst(?!raat|rijd|uin|eeg|ijd)|xmas|sinterklaas|\bsint\b(?![- ]?(jan|pieter|anna|maarten|olof|agnes|nicolaas|antonie))|pakjesboot|\bpieten\b|intocht|nutcracker|notenkraker|\bcarol(?:s|l?ing| service| concert)\b|\badvent(?!ur|ist|itio)|\bsanta\b(?! (?:rosa|cruz|barbara|fe|maria|monica|clara|ana)\b)|oud en nieuw|oudejaar|new year|winter ?market|wintermarkt|light festival|lichtfestival|ice skat|schaatsen/i;
-const isXmas = e => /-(?:11|12|01)-/.test(e.d+(e.ed||"")) && XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
+const isXmas = e => !!XSEASON && /-(?:11|12|01)-/.test(e.d+(e.ed||"")) && XM_RX.test(e.t+" "+(e.b||"")+" "+(e.lb||""));
 const isQueer = e => !!e.qr || QUEER_RX.test((e.t||"")+" "+(e.b||"")) || QUEER_VENUES.test(e.v||"");
 function typeOf(e){
   const v=e.v||"";
@@ -1714,10 +1716,10 @@ const countsBy = list => { const c={}; list.forEach(e=>{ if(!span(e)) c[e.d]=(c[
 
 /* ---------- Agenda state ---------- */
 const store = load("agenda-prefs-v6", {});
-const save = () => put("agenda-prefs-v6",{xm2:1,cats:[...state.cats],pm:state.pm,areas:[...state.areas],venues:[...state.venues],en:state.en,price:state.price});
+const save = () => put("agenda-prefs-v6",{xm2:XSEASON||store.xm2||0,cats:[...state.cats],pm:state.pm,areas:[...state.areas],venues:[...state.venues],en:state.en,price:state.price});
 let ALLVEN; fromData(()=>{ ALLVEN = [...new Set(EVENTS.map(e=>e.v).filter(Boolean))].sort((a,b)=>a.localeCompare(b)); });
 const isVen = v => !FULL||ALLVEN.includes(v);   // with only the first days in, a venue we do not see yet may still exist
-const okCats = (store.cats||[]).filter(k=>CATS.some(c=>c[0]===k)); if(okCats.length && !store.xm2) okCats.push("xmas");   // Christmas became a normal chip on 29 Nov: on for everyone once
+const okCats = (store.cats||[]).filter(k=>CATS.some(c=>c[0]===k)); if(XSEASON && okCats.length && !store.pm && store.xm2!==XSEASON && !okCats.includes("xmas")) okCats.push("xmas");   // back every November: on for everyone once, also with filters kept from before
 let first, last; fromData(()=>{ first = SNAP>todayIso ? SNAP : todayIso; last = EVENTS.reduce((m,e)=>e.d>m?e.d:m, DATA.last>first?DATA.last:first); });   // the strip starts on the real today, even when a refresh is late
 const PASSES = [["cjp","CJP","Culture card, up to 30","https://www.cjp.nl"],["stadspas","Stadspas","City pass, low income","https://www.amsterdam.nl/stadspas/"],
   ["student","Student","Valid student card"],["uitpas","Uitpas","€2.50 a month, last-minute deals","https://www.iamsterdam.com/en/tickets/uitpas"],
@@ -1924,9 +1926,9 @@ function route(push){
 let LATE=false;
 /* One event or exhibition has its own address, made from its title and place: #agenda/2026-12-31/some-title-at-some-venue, #exhibitions/some-title-at-some-museum.
    The page opens there with no filters on, unfolds it and scrolls to it. Not in the listings any more: you see the day. */
-const slug=(t,n)=>{ const s=plain(t).replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,""); return s.length<=n?s:s.slice(0,n+1).replace(/-[^-]*$/,"").slice(0,n); };
+const slug=shareSlug;   // app.js
 const linkOf=e=>slug(e.t,60)+"-at-"+(slug(e.v||"",40)||"amsterdam");
-const shareOf=e=>shareH(e.c==="exhibition"?"#exhibitions/"+linkOf(e):`#agenda/${e.d<todayIso?todayIso:e.d}/${linkOf(e)}`,e.t);
+const shareOf=e=>shareH(e.c==="exhibition"?sharePath("x",linkOf(e),"#exhibitions/"+linkOf(e)):sharePath("e/"+e.d,linkOf(e),`#agenda/${e.d<todayIso?todayIso:e.d}/${linkOf(e)}`),e.t);   // a small page with the name for the preview, see shares.py
 let GOTO=null;   // {tab, link}: what to open once it is on the page
 function goTo(){
   if(!GOTO||GOTO.tab!==CUR) return;
